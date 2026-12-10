@@ -1,0 +1,18 @@
+extends RefCounted
+## An elemental production node or a faction HQ.
+
+var id: String = ""
+var cell: Vector2i = Vector2i.ZERO
+var element: String = "earth"   # "hq" for headquarters
+var is_hq: bool = false
+var home_player: int = -1      # HQs only: whose headquarters this is
+var fixed: bool = true          # fixed elements stay fixed; adaptive nodes come in Milestone B
+var owner: int = -1
+var pending_player: int = -1    # side currently trying to capture it
+var pending_unit: int = -1      # unit that must still be standing here at that side's next turn
+var production_used_turn: int = -1
+
+
+func clear_pending() -> void:
+	pending_player = -1
+	pending_unit = -1

@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_PLAYTEST_VALUES",
+  "starting": {
+    "biomass": 10,
+    "engineering_points": 8,
+    "commanders_per_side": 1,
+    "scouts_per_side": 1,
+    "owned_nodes_per_side": 1,
+    "income_on_first_turn": false
+  },
+  "deployment": {
+    "cap_dp": 6,
+    "kaiju_dp": {
+      "small": 2,
+      "medium": 3,
+      "large": 4,
+      "colossal": 6
+    },
+    "tera_dp": {
+      "light": 1,
+      "medium": 2,
+      "heavy": 3
+    },
+    "reserve_cost": {
+      "small": 8,
+      "medium": 12,
+      "large": 16,
+      "colossal": 24,
+      "light": 8,
+      "medium_tera": 12,
+      "heavy": 16
+    },
+    "reserve_spawn_elements": [
+      "earth",
+      "matching_affinity"
+    ],
+    "support_cap": 8
+  },
+  "economy": {
+    "node_income": 3,
+    "city_income_enabled_in_milestone_a": false,
+    "hq_income": 0,
+    "generic_hq_recruitment": false,
+    "production_per_node_per_turn": 1,
+    "new_unit_ap": 0,
+    "capture_hold_until_next_own_turn": true,
+    "contested_node_income": false,
+    "adaptive_conversion_cost": 5,
+    "adaptive_conversion_turns": 1,
+    "devour_district_income": 5
+  },
+  "combat": {
+    "ap": 2,
+    "max_moves_per_turn": 1,
+    "max_attacks_per_turn": 1,
+    "minimum_damage": 1,
+    "forest_cover": 1,
+    "urban_cover": 1,
+    "prototype_footprint_hexes": 1
+  },
+  "map": {
+    "width": 12,
+    "height": 8,
+    "seed": 111,
+    "elements": [
+      "earth",
+      "fire",
+      "wind",
+      "water",
+      "energy",
+      "void"
+    ],
+    "milestone_a_enabled_production": [
+      "earth",
+      "fire"
+    ],
+    "milestone_b_enabled_production": [
+      "wind",
+      "water"
+    ]
+  },
+  "evolution": {
+    "natural_kaiju_stages": 3,
+    "tera_evolves": false,
+    "kaiju_costs": [
+      10,
+      16
+    ],
+    "tera_upgrade_costs": [
+      10,
+      16
+    ],
+    "at_hq_only": true,
+    "evolution_turns": 1,
+    "titan_awakens_on_own_turn": 5,
+    "normal_rebirth_turns": 2,
+    "king_of_monsters_rebirth_turns": 6
+  },
+  "definitions": {
+    "kaiju_commander": {
+      "hp": 32,
+      "attack": 7,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/ignarok_stage_1.png"
+    },
+    "tera_light": {
+      "hp": 15,
+      "attack": 4,
+      "armor": 1,
+      "move": 3,
+      "range": 2,
+      "asset": "assets/units/atlas.png"
+    },
+    "tera_medium": {
+      "hp": 22,
+      "attack": 5,
+      "armor": 2,
+      "move": 2,
+      "range": 2,
+      "asset": "assets/units/atlas.png"
+    },
+    "tera_heavy": {
+      "hp": 30,
+      "attack": 7,
+      "armor": 3,
+      "move": 1,
+      "range": 2,
+      "asset": "assets/units/atlas.png"
+    },
+    "scout": {
+      "hp": 8,
+      "attack": 2,
+      "armor": 0,
+      "move": 3,
+      "range": 1
+    }
+  },
+  "catalog": {
+    "earth": {
+      "kaiju": [
+        {
+          "id": "kaiju_earth_1",
+          "name": "Armored Beast",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_earth_2",
+          "name": "Burrower",
+          "cost": 8,
+          "requires_research": "kaiju_earth_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_earth_1",
+          "name": "Armored Walker",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_earth_2",
+          "name": "Tunnel Vehicle",
+          "cost": 8,
+          "requires_research": "tera_earth_advanced",
+          "layer": "surface"
+        }
+      ]
+    },
+    "fire": {
+      "kaiju": [
+        {
+          "id": "kaiju_fire_1",
+          "name": "Flame Beast",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_fire_2",
+          "name": "Bombardment Beast",
+          "cost": 8,
+          "requires_research": "kaiju_fire_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_fire_1",
+          "name": "Assault Tank",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_fire_2",
+          "name": "Heavy Artillery",
+          "cost": 8,
+          "requires_research": "tera_fire_advanced",
+          "layer": "surface"
+        }
+      ]
+    },
+    "wind": {
+      "kaiju": [
+        {
+          "id": "kaiju_wind_1",
+          "name": "Flying Predator",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "air"
+        },
+        {
+          "id": "kaiju_wind_2",
+          "name": "Aerial Scout",
+          "cost": 8,
+          "requires_research": "kaiju_wind_advanced",
+          "layer": "air"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_wind_1",
+          "name": "Fighter",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "air"
+        },
+        {
+          "id": "tera_wind_2",
+          "name": "Recon Drone",
+          "cost": 8,
+          "requires_research": "tera_wind_advanced",
+          "layer": "air"
+        }
+      ]
+    },
+    "water": {
+      "kaiju": [
+        {
+          "id": "kaiju_water_1",
+          "name": "Sea Serpent",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "submerged"
+        },
+        {
+          "id": "kaiju_water_2",
+          "name": "Amphibious Hunter",
+          "cost": 8,
+          "requires_research": "kaiju_water_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_water_1",
+          "name": "Submarine",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "submerged"
+        },
+        {
+          "id": "tera_water_2",
+          "name": "Warship",
+          "cost": 8,
+          "requires_research": "tera_water_advanced",
+          "layer": "surface"
+        }
+      ]
+    },
+    "energy": {
+      "kaiju": [
+        {
+          "id": "kaiju_energy_1",
+          "name": "Regenerator",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_energy_2",
+          "name": "Energy Absorber",
+          "cost": 8,
+          "requires_research": "kaiju_energy_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_energy_1",
+          "name": "Repair Vehicle",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_energy_2",
+          "name": "Energy Artillery",
+          "cost": 8,
+          "requires_research": "tera_energy_advanced",
+          "layer": "surface"
+        }
+      ]
+    },
+    "void": {
+      "kaiju": [
+        {
+          "id": "kaiju_void_1",
+          "name": "Phantom Beast",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_void_2",
+          "name": "Void Walker",
+          "cost": 8,
+          "requires_research": "kaiju_void_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_void_1",
+          "name": "Stealth Interceptor",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_void_2",
+          "name": "Dimensional Detector",
+          "cost": 8,
+          "requires_research": "tera_void_advanced",
+          "layer": "surface"
+        }
+      ]
+    }
+  }
+}

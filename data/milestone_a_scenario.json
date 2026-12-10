@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_PLAYTEST_VALUES",
+  "id": "milestone_a_fixed_battle",
+  "title": "Milestone A: Fixed Test Battle",
+  "notes": "Everything in this file is editable tuning for playtests. Gameplay numbers that already exist in prototype_rules.json (AP, income, costs, DP, commander stats) are read from there, not duplicated here.",
+
+  "factions": {
+    "tera": {
+      "name": "TERA TEK Command",
+      "short": "TERA",
+      "resource_key": "engineering_points",
+      "resource_label": "EP",
+      "catalog_key": "tera",
+      "color": "#3fb8e0"
+    },
+    "kaiju": {
+      "name": "Kaiju Brood",
+      "short": "KAIJU",
+      "resource_key": "biomass",
+      "resource_label": "Biomass",
+      "catalog_key": "kaiju",
+      "color": "#e0465a"
+    }
+  },
+
+  "players": [
+    { "faction": "tera", "label": "Player 1" },
+    { "faction": "kaiju", "label": "Player 2" }
+  ],
+
+  "terrain": {
+    "plains":   { "passable": true,  "cover_key": null,          "asset": "assets/terrain/plains.png" },
+    "forest":   { "passable": true,  "cover_key": "forest_cover", "asset": "assets/terrain/forest.png" },
+    "urban":    { "passable": true,  "cover_key": "urban_cover",  "asset": "assets/terrain/urban.png" },
+    "desert":   { "passable": true,  "cover_key": null,          "asset": "assets/terrain/desert.png" },
+    "volcanic": { "passable": true,  "cover_key": null,          "asset": "assets/terrain/volcanic.png" },
+    "hive":     { "passable": true,  "cover_key": null,          "asset": "assets/terrain/hive.png" },
+    "mountain": { "passable": false, "cover_key": null,          "asset": "assets/terrain/mountain.png" },
+    "ocean":    { "passable": false, "cover_key": null,          "asset": "assets/terrain/ocean.png" }
+  },
+
+  "map": {
+    "layout": "odd-r offset rows, pointy-top hexes. Each character is one hex.",
+    "legend": { ".": "plains", "f": "forest", "u": "urban", "d": "desert", "v": "volcanic", "h": "hive", "m": "mountain", "w": "ocean" },
+    "rows": [
+      "www..f..m...",
+      "ww..u...f...",
+      "w.f...m..u..",
+      "...f..v..d..",
+      "..d..v..f...",
+      "..u..m...f.w",
+      "...f...u..ww",
+      "...m..f..www"
+    ],
+    "hq": [
+      { "player": 0, "id": "hq_tera",  "cell": [1, 4] },
+      { "player": 1, "id": "hq_kaiju", "cell": [10, 3] }
+    ],
+    "nodes": [
+      { "id": "earth_tera_start",  "element": "earth", "cell": [2, 6], "owner": 0 },
+      { "id": "earth_kaiju_start", "element": "earth", "cell": [9, 1], "owner": 1 },
+      { "id": "fire_north",        "element": "fire",  "cell": [5, 1], "owner": -1 },
+      { "id": "fire_south",        "element": "fire",  "cell": [6, 6], "owner": -1 },
+      { "id": "earth_west",        "element": "earth", "cell": [4, 3], "owner": -1 },
+      { "id": "earth_east",        "element": "earth", "cell": [7, 4], "owner": -1 },
+      { "id": "water_northwest",   "element": "water", "cell": [2, 1], "owner": -1 },
+      { "id": "wind_southeast",    "element": "wind",  "cell": [9, 6], "owner": -1 }
+    ],
+    "starting_units": [
+      { "player": 0, "kind": "commander", "cell": [2, 4] },
+      { "player": 0, "kind": "scout",     "cell": [2, 5] },
+      { "player": 1, "kind": "commander", "cell": [9, 3] },
+      { "player": 1, "kind": "scout",     "cell": [9, 2] }
+    ]
+  },
+
+  "presets": {
+    "tera": {
+      "id": "four_horsemen",
+      "name": "Four Horsemen",
+      "active_slot": "tera_vanguard",
+      "slots": [
+        { "id": "tera_vanguard", "pilot": "Vanguard (placeholder Oni pilot)", "chassis": "medium", "affinity": "earth" },
+        { "id": "tera_bastion",  "pilot": "Bastion (placeholder Oni pilot)",  "chassis": "medium", "affinity": "fire" },
+        { "id": "tera_lancer",   "pilot": "Lancer (placeholder Oni pilot)",   "chassis": "light",  "affinity": "wind" },
+        { "id": "tera_warden",   "pilot": "Warden (placeholder Oni pilot)",   "chassis": "light",  "affinity": "water" }
+      ]
+    },
+    "kaiju": {
+      "id": "twin_brood",
+      "name": "Twin Brood",
+      "active_slot": "kaiju_alpha",
+      "slots": [
+        { "id": "kaiju_alpha", "name": "Brood Titan A (placeholder)", "size": "medium", "affinity": "fire" },
+        { "id": "kaiju_beta",  "name": "Brood Titan B (placeholder)", "size": "medium", "affinity": "earth" }
+      ]
+    }
+  },
+
+  "commander_assets": {
+    "tera": "assets/units/atlas.png",
+    "kaiju": "assets/units/ignarok_stage_1.png"
+  },
+
+  "scouts": {
+    "tera":  { "name": "Recon Scout", "asset": "assets/units/hornet.png" },
+    "kaiju": { "name": "Scout Swarmer", "asset": "assets/units/stinger.png" }
+  },
+
+  "support_stats": {
+    "tera_earth_1":  { "hp": 16, "attack": 4, "armor": 2, "move": 2, "range": 1, "asset": "assets/units/sentinel.png" },
+    "tera_fire_1":   { "hp": 12, "attack": 5, "armor": 1, "move": 2, "range": 2, "asset": "assets/units/bulldog.png" },
+    "kaiju_earth_1": { "hp": 18, "attack": 4, "armor": 2, "move": 2, "range": 1, "asset": "assets/units/crusher.png" },
+    "kaiju_fire_1":  { "hp": 12, "attack": 5, "armor": 1, "move": 2, "range": 2, "asset": "assets/units/crawler.png" }
+  },
+
+  "element_colors": {
+    "earth": "#a8743a",
+    "fire": "#ff6a2a",
+    "wind": "#bfe8ff",
+    "water": "#2a7bff",
+    "energy": "#ffe14a",
+    "void": "#8a4aff",
+    "hq": "#ffffff"
+  },
+
+  "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed."
+}
