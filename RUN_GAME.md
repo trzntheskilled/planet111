@@ -1,4 +1,4 @@
-# How to open and play KAIJU NOIDS (Milestone A)
+# How to open and play KAIJU NOIDS (Milestone B1)
 
 You do not need to know how to code for any of this.
 
@@ -45,9 +45,18 @@ Pick a mode:
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
 
+### New in Milestone B1: air, sea and research
+
+- **Three layers.** A hex can hold one unit in the **air**, one on the **surface** and one **submerged** at the same time. Clicking a hex with two of your units on it again switches between them. Flying units are drawn high up with a shadow and an "AIR" tag; submerged units are drawn dark under ripples with a "SUB" tag.
+- **Wind nodes** (Wi) build flying units. They launch straight into the air above the node, even if one of your ground units is standing on it. Fliers cross mountains and sea, but they **cannot capture** nodes and do not contest them.
+- **Water nodes** (Wa) sit on a **harbor** (blue quay on the coast). Harbors are where ships and submarines launch and dock; land units can stand there too. Submarines and ships stay on sea and harbor tiles. The Kaiju Amphibious Hunter walks on land and swims at sea, and can capture.
+- **Hidden submarines.** Submerged units are invisible to the enemy unless an enemy unit that can detect them is close (submarines, warships, the Amphibious Hunter, and the Recon Drone / Aerial Scout right next to them). A submerged unit that attacks is revealed until the end of the enemy's next turn. Submerged units can only strike targets on water tiles (sea or harbor).
+- **Who can hit what.** The unit panel shows each unit's layer and which layers it can hit. Mechs, Kaiju commanders, fighters, fliers and warships can hit air; scouts, tanks, walkers and artillery cannot. Only submarines, sea serpents, warships and the Amphibious Hunter can hit submerged units.
+- **Research.** Press **Research** (bottom right). Each element has a cheap **basic** research (+1 income from every node of that element you own) and an **advanced** research that unlocks the second unit at those nodes (Warship, Recon Drone, Heavy Artillery, Tunnel Vehicle and the Kaiju versions). Research is paid with your normal EP or Biomass and stays even if you lose the node.
+
 ### What is not in this build yet
 
-Wind (air) and Water (sea) units show up in the recruit list but are locked until Milestone B, because the air and sea layers are not built yet. Wind and Water nodes still pay income. Advanced units say "Requires research", which also comes in Milestone B. Evolution, TERA upgrades, saving, fog of war and random maps come later. There is no online play.
+Gray adaptive nodes, city districts and Devour, Kaiju evolution and TERA upgrades, the King of Monsters scenario, saving a match, and a smarter computer opponent are the next steps of Milestone B (B2 and B3). Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
 
 ## 6. Change the balance yourself
 
@@ -71,7 +80,7 @@ godot --headless --path . -s res://tests/run_tests.gd
 On Windows, use the `Godot_v4.7.2-stable_win64_console.exe` that came in the same zip, so the results print in the window.
 The last line says how many checks passed and failed.
 
-There is also a test that clicks through the real screen with the mouse (menu, handoff screen, selecting and moving a unit, recruiting, End Turn). It needs a window, so run it **without** `--headless`. A game window opens for a few seconds and closes by itself:
+There is also a test that clicks through the real screen with the mouse (menu, handoff screen, selecting and moving a unit, recruiting, End Turn, the Research panel, building a flier at a Wind node, and switching between two units on one hex). It needs a window, so run it **without** `--headless`. A game window opens for a few seconds and closes by itself:
 
 ```
 godot --path . -s res://tests/run_ui_tests.gd

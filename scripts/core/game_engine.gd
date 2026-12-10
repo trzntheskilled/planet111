@@ -22,6 +22,7 @@ var turn: int = 0                   # counts every player-turn started, from 1
 var winner: int = -1
 var win_reason: String = ""
 var log_lines: Array[String] = []
+var log_private: Array[int] = []    # per log line: -1 = everyone may read it, else only that player
 var next_unit_id: int = 1
 
 
@@ -36,6 +37,7 @@ func new_match(p_rules: Rules, ai_players: Array = [], presets: Dictionary = {})
 	units.clear()
 	players.clear()
 	log_lines.clear()
+	log_private.clear()
 	active = 0
 	turn = 0
 	winner = -1
@@ -562,7 +564,13 @@ func cmd_recruit(node_id: String, unit_id: String) -> Dictionary:
 	n.production_used_turn = turn
 	var u := _new_unit(active, "support", unit_id, str(entry["name"]), n.cell, st)
 	u.ap = rules.get_int(["economy", "new_unit_ap"], 0)
-	var ev: Array[String] = [_log("%s produced %s at %s for %d %s." % [p.label, u.display_name, _node_name(n), int(entry["cost"]), resource_label(active)])]
+	var ev: Array[String] = []
+	if u.layer == "submerged":
+		# The enemy only learns that something left the harbor, not what it is.
+		ev.append(_log("%s produced %s at %s for %d %s." % [p.label, u.display_name, _node_name(n), int(entry["cost"]), resource_label(active)], active))
+		_log("%s launched something from %s." % [p.label, _node_name(n)], 1 - active if players.size() == 2 else -2)
+	else:
+		ev.append(_log("%s produced %s at %s for %d %s." % [p.label, u.display_name, _node_name(n), int(entry["cost"]), resource_label(active)]))
 	return {"ok": true, "error": "", "events": ev}
 
 
@@ -761,9 +769,19 @@ func _node_name(n: NodeState) -> String:
 	return "%s node (%s)" % [n.element.capitalize(), n.id]
 
 
-func _log(msg: String) -> String:
+func _log(msg: String, private_to: int = -1) -> String:
 	log_lines.append(msg)
+	log_private.append(private_to)
 	return msg
+
+
+## The log lines player pi is allowed to read (hidden-unit details stay private).
+func log_for(pi: int) -> Array[String]:
+	var out: Array[String] = []
+	for i in log_lines.size():
+		if log_private[i] == -1 or log_private[i] == pi:
+			out.append(log_lines[i])
+	return out
 
 
 func _fail(msg: String) -> Dictionary:

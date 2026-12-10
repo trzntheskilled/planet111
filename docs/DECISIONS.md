@@ -25,3 +25,18 @@ These are interpretations made to get a playable build. Each one can be changed 
 
 ## Discrepancies noticed in the kit
 - The Tokyo concept image shows a TERA mech labelled "Stage II" and uses Crowns. Both conflict with the locked rules (mechs upgrade, never evolve; EP is the currency). The concept is used for reference only, not in-game.
+
+
+# Milestone B1 provisional decisions (2026-12-10)
+
+All of these are interpretations to get layers and research playable. Each is data-driven or easy to change. Nothing here is new canon.
+
+1. **Harbor terrain.** "The node is the spawn position" and "water units need a legal water/coastal production cell" are both kept by placing every Water node on a new coastal **harbor** hex. Land units may stand on it; ships and submarines may dock there. The Water node is therefore still capturable by land units.
+2. **Layers.** Air, surface and submerged, one unit each per hex. Underground (dig) and void are later milestones; Burrower and Tunnel Vehicle are ordinary surface units for now and their text says so.
+3. **Air units cannot capture or contest nodes** (they would have to land first; landing is not built yet). Ships (Warship) and submarines also cannot capture. The Amphibious Hunter can.
+4. **Detection.** Only submerged units hide in B1 (no fog of war yet, so air units are always seen, which matches "radar reveals exact position"). Detect ranges: submarine/sea serpent/warship 2, Amphibious Hunter 1, Recon Drone/Aerial Scout 1.
+5. **Submerged attackers** can only hit targets standing on water tiles (sea or harbor), and attacking reveals them until the end of the enemy's next turn. This stops invisible subs from shelling land armies.
+6. **Who hits air:** commanders (mechs and Kaiju), fighters/fliers and the Warship. Scouts, Earth and Fire supports cannot.
+7. **Research tree.** Per faction and element: a basic research (4) that gives +1 income per owned node of that element, and an advanced research (8, needs the basic one) that unlocks the second unit. Same rules for both factions, different names (mechanical vs biological). No research currency; no node needed to research; losing a node keeps research.
+8. **Map change.** Row 0 is now open sea joining both sides, `water_northeast` (harbor, Kaiju side) and `wind_southwest` (TERA side) were added so both sides have air and sea access.
+9. **Log privacy.** When a side builds a submerged unit, the other side's log only says that something left that harbor.

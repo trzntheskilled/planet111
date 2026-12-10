@@ -98,5 +98,68 @@ func _init() -> void:
 	await click(main.end_turn_btn.get_global_rect().get_center())
 	check(main.game.active == 1 and main.handoff.visible, "END TURN button passes to Player 2 with the handoff screen")
 
+	# ---- Milestone B1: research panel and air production, by real clicks, as Player 2 (Kaiju).
+	await click(main.handoff_btn.get_global_rect().get_center())
+	await process_frame
+	var g = main.game
+	g.players[1].resource = 40
+	await click(main.research_btn.get_global_rect().get_center())
+	await process_frame
+	var rbtn: Button = _find_button(main.actions_box, "Thermal Riding")
+	check(rbtn != null and not rbtn.disabled, "Research panel lists Kaiju Wind basic research")
+	if rbtn != null:
+		await _scroll_into_view(rbtn)
+		await click(rbtn.get_global_rect().get_center())
+		await process_frame
+	check("kaiju_wind_basic" in g.players[1].research, "clicking a research button researches it")
+	check(g.players[1].resource == 36, "research cost paid once")
+	await click(main.research_btn.get_global_rect().get_center())
+	await process_frame
+	check(not main.show_research, "Research button toggles the panel off")
+
+	var wind = g.node_by_id("wind_southeast")
+	wind.owner = 1
+	var ks = null
+	for u in g.units_of(1):
+		if u.kind == "scout":
+			ks = u
+	ks.cell = wind.cell   # scout stands on the node: the air layer above it is still free
+	main._refresh()
+	await process_frame
+	await click(screen_pos(main, wind.cell))
+	await process_frame
+	var fbtn: Button = _find_button(main.actions_box, "Flying Predator")
+	check(fbtn != null and not fbtn.disabled, "Wind node lists Flying Predator for Kaiju")
+	if fbtn != null:
+		await _scroll_into_view(fbtn)
+		await click(fbtn.get_global_rect().get_center())
+		await process_frame
+	var flier = g.unit_at(wind.cell, "air")
+	check(flier != null, "clicking Flying Predator produces an air unit on the node")
+	main._clear_selection()
+	await click(screen_pos(main, wind.cell))
+	var first_sel: int = main.board.selected_uid
+	await click(screen_pos(main, wind.cell))
+	var second_sel: int = main.board.selected_uid
+	check(flier != null and first_sel != second_sel and (first_sel == flier.id or second_sel == flier.id), "clicking a shared hex twice cycles between the flier and the scout")
+
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func _find_button(box: Node, prefix: String) -> Button:
+	for b in box.get_children():
+		if b is Button and (b as Button).text.begins_with(prefix):
+			return b
+	return null
+
+
+## The side panel scrolls. A player scrolls down to a button before clicking it; so does the test.
+func _scroll_into_view(c: Control) -> void:
+	var p: Node = c.get_parent()
+	while p != null and not (p is ScrollContainer):
+		p = p.get_parent()
+	if p != null:
+		(p as ScrollContainer).ensure_control_visible(c)
+	await process_frame
+	await process_frame

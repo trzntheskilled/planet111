@@ -433,7 +433,7 @@
         "air",
         "surface"
       ],
-      "role": "Air superiority. Flies over any terrain. Cannot capture."
+      "role": "Air superiority. Flies over any terrain."
     },
     "kaiju_wind_1": {
       "hp": 13,
@@ -447,7 +447,7 @@
         "air",
         "surface"
       ],
-      "role": "Hunts from the sky. Flies over any terrain. Cannot capture."
+      "role": "Hunts from the sky. Flies over any terrain."
     },
     "tera_wind_2": {
       "hp": 8,

@@ -2,7 +2,7 @@
 
 Planet 111 Studio. A 2D turn-based tactical hex strategy game made in Godot 4.
 
-**Status:** Milestone A playable prototype (draft art).
+**Status:** Milestone B1 playable prototype (draft art): air and sea layers, Wind and Water units, research.
 
 **Engine:** Godot 4.7 (tested with 4.7.2 stable, standard edition, GL Compatibility renderer).
 

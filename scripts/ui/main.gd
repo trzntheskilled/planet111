@@ -15,6 +15,8 @@ var game: GameEngine = null
 var ai := SimpleAI.new()
 var mode: String = "hotseat"
 var ai_running: bool = false
+var show_research: bool = false
+var target_uid: Dictionary = {}   # cell -> enemy unit id the selected unit would hit there
 
 var menu_root: Control
 var battle_root: Control
@@ -27,6 +29,7 @@ var actions_box: VBoxContainer
 var reserve_label: RichTextLabel
 var log_label: RichTextLabel
 var end_turn_btn: Button
+var research_btn: Button
 var handoff: Control
 var handoff_label: Label
 var handoff_btn: Button
@@ -77,7 +80,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  Milestone A prototype (draft art)"
+	studio.text = "Planet 111 Studio  ·  Milestone B1 prototype (draft art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)
@@ -202,18 +205,26 @@ func _build_battle() -> void:
 	outer.add_child(row)
 	end_turn_btn = Button.new()
 	end_turn_btn.text = "END TURN"
-	end_turn_btn.custom_minimum_size = Vector2(170, 44)
+	end_turn_btn.custom_minimum_size = Vector2(130, 44)
 	end_turn_btn.add_theme_font_size_override("font_size", 18)
 	end_turn_btn.pressed.connect(_on_end_turn)
 	row.add_child(end_turn_btn)
+	research_btn = Button.new()
+	research_btn.text = "Research"
+	research_btn.custom_minimum_size = Vector2(90, 44)
+	research_btn.toggle_mode = true
+	research_btn.toggled.connect(func(on: bool) -> void:
+		show_research = on
+		_refresh())
+	row.add_child(research_btn)
 	var rb := Button.new()
 	rb.text = "Restart"
-	rb.custom_minimum_size = Vector2(90, 44)
+	rb.custom_minimum_size = Vector2(70, 44)
 	rb.pressed.connect(func() -> void: _start(mode))
 	row.add_child(rb)
 	var mb := Button.new()
 	mb.text = "Menu"
-	mb.custom_minimum_size = Vector2(80, 44)
+	mb.custom_minimum_size = Vector2(60, 44)
 	mb.pressed.connect(_show_menu)
 	row.add_child(mb)
 
@@ -297,6 +308,8 @@ func _start(p_mode: String) -> void:
 		push_error(r["error"])
 		_toast("Could not start: " + str(r["error"]))
 	board.game = game
+	show_research = false
+	research_btn.set_pressed_no_signal(false)
 	board.selected_uid = -1
 	board.focus_cell = Vector2i(-99, -99)
 	menu_root.visible = false
@@ -308,10 +321,24 @@ func _start(p_mode: String) -> void:
 	_after_turn_change()
 
 
+## Whose eyes the screen shows. In Pass & Play it is the side whose turn it is;
+## against the computer it is always the human, even while the computer moves.
+func viewer() -> int:
+	if game == null:
+		return 0
+	if mode == "ai_kaiju":
+		return 0
+	if mode == "ai_tera":
+		return 1
+	return game.active
+
+
 func _after_turn_change() -> void:
 	if game == null:
 		return
 	_clear_selection()
+	show_research = false
+	research_btn.set_pressed_no_signal(false)
 	if game.is_over():
 		_show_gameover()
 		return
@@ -384,7 +411,6 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	if game == null or game.is_over() or ai_running or handoff.visible:
 		return
 	_toast("")
-	var clicked = game.unit_at(cell)
 	var sel = game.get_unit(board.selected_uid)
 	if sel != null and sel.owner == game.active:
 		if board.reach.has(cell):
@@ -392,15 +418,30 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 			board.focus_cell = cell
 			_refresh()
 			return
-		if clicked != null and board.targets.has(cell):
-			_apply(game.cmd_attack(sel.id, clicked.id))
-			if game.is_over():
-				_show_gameover()
-				return
-			_refresh()
+		if target_uid.has(cell):
+			_attack(sel.id, int(target_uid[cell]))
 			return
 	board.focus_cell = cell
-	board.selected_uid = clicked.id if (clicked != null and clicked.owner == game.active) else -1
+	# Several of your units can share a hex on different layers (air, surface, submerged).
+	# Clicking the same hex again cycles through them.
+	var mine: Array = []
+	for u in game.units_at(cell):
+		if u.owner == game.active:
+			mine.append(u)
+	if mine.is_empty():
+		board.selected_uid = -1
+	elif sel != null and sel.cell == cell and sel in mine:
+		board.selected_uid = mine[(mine.find(sel) + 1) % mine.size()].id
+	else:
+		board.selected_uid = mine[0].id
+	_refresh()
+
+
+func _attack(uid: int, tid: int) -> void:
+	_apply(game.cmd_attack(uid, tid))
+	if game.is_over():
+		_show_gameover()
+		return
 	_refresh()
 
 
@@ -437,11 +478,16 @@ func _refresh() -> void:
 	var sel = game.get_unit(board.selected_uid)
 	board.reach = {}
 	board.targets = {}
+	target_uid = {}
+	board.viewer = viewer()
 	if sel != null and sel.owner == game.active and not ai_running:
 		if game.can_move(sel):
 			board.reach = game.reachable(sel)
 		for t in game.attack_targets(sel):
-			board.targets[t.cell] = game.damage_preview(sel, t)
+			var dmg: int = game.damage_preview(sel, t)
+			if not target_uid.has(t.cell) or dmg > int(board.targets[t.cell]):
+				board.targets[t.cell] = dmg
+				target_uid[t.cell] = t.id
 	board.queue_redraw()
 
 	var p = game.players[game.active]
@@ -450,24 +496,29 @@ func _refresh() -> void:
 	header_label.text = "[font_size=20][color=%s][b]%s - %s[/b][/color][/font_size]\nTurn %d%s" % [col, p.label, str(fac.get("name", "")), game.turn, "  (computer)" if p.is_ai else ""]
 	resource_label.text = "[b]%s:[/b] [color=#f2c14e]%d[/color]   (+%d next turn from nodes)" % [game.resource_label(game.active), p.resource, game.income_for(game.active)]
 	end_turn_btn.disabled = ai_running or game.is_over()
+	research_btn.disabled = ai_running or game.is_over()
 
 	_fill_info()
 	_fill_reserve()
-	var lines: Array = game.log_lines.slice(maxi(0, game.log_lines.size() - 40))
+	var all_lines: Array[String] = game.log_for(viewer())
+	var lines: Array = all_lines.slice(maxi(0, all_lines.size() - 40))
 	log_label.text = "[color=#9aa7c7]" + "\n".join(lines) + "[/color]"
 
 
 func _fill_info() -> void:
 	for ch in actions_box.get_children():
 		ch.queue_free()
+	if show_research and not ai_running:
+		_fill_research()
+		return
 	var cell: Vector2i = board.focus_cell
 	if not game.in_bounds(cell):
 		info_label.text = "[color=#9aa7c7]Click one of your units to see where it can move (blue) and what it can attack (red).\nClick one of your nodes to recruit there.\n\n[b]Goal:[/b] capture the enemy HQ, or wipe out their commanders and reserves.\n\n[b]Capture:[/b] move onto a node and hold it until your next turn.[/color]"
 		return
 	var txt: String = ""
-	var u = game.unit_at(cell)
-	if u != null:
-		txt += _unit_text(u) + "\n"
+	for u in game.units_at(cell):
+		if game.is_visible_to(u, viewer()):
+			txt += _unit_text(u) + "\n"
 	var t: String = game.terrain_at(cell)
 	var cover: int = game.rules.terrain_cover(t)
 	txt += "[b]Terrain:[/b] %s%s\n" % [t.capitalize(), ("  (cover -%d damage)" % cover) if cover > 0 else ""]
@@ -475,8 +526,25 @@ func _fill_info() -> void:
 	if n != null:
 		txt += "\n" + _node_text(n)
 	info_label.text = txt
+	var sel = game.get_unit(board.selected_uid)
+	if sel != null and sel.owner == game.active and not game.players[game.active].is_ai:
+		_add_attack_buttons(sel)
 	if n != null and not n.is_hq and n.owner == game.active and not game.players[game.active].is_ai:
 		_add_production_buttons(n)
+
+
+func _add_attack_buttons(sel) -> void:
+	var ts: Array = game.attack_targets(sel)
+	if ts.is_empty():
+		return
+	var head := Label.new()
+	head.text = "%s can attack:" % sel.display_name
+	head.add_theme_color_override("font_color", ACCENT)
+	actions_box.add_child(head)
+	for t in ts:
+		var tid: int = t.id
+		_action_button("Attack %s (%s) for %d damage" % [t.display_name, t.layer, game.damage_preview(sel, t)], "",
+			func() -> void: _attack(sel.id, tid))
 
 
 func _unit_text(u) -> String:
@@ -492,8 +560,11 @@ func _unit_text(u) -> String:
 	elif u.kind == "scout":
 		s += "Scout: fast, fragile, can capture nodes.\n"
 	else:
-		s += "Support unit.\n"
+		s += "Support unit. %s\n" % str(game.rules.support_stats(u.def_id).get("role", ""))
 	s += "HP %d/%d   ATK %d   ARM %d   MOVE %d   RANGE %d\n" % [u.hp, u.max_hp, u.attack, u.armor, u.move, u.attack_range]
+	s += "Layer: %s.  Hits: %s.%s%s\n" % [_layer_name(u.layer), ", ".join(u.targets.map(func(x): return _layer_name(x))), ("  Detects submerged units within %d." % u.detect) if u.detect > 0 else "", "" if u.can_capture else "  Cannot capture."]
+	if u.layer == "submerged" and u.owner == viewer():
+		s += "[color=#9fd3ff]%s[/color]\n" % ("Revealed: it attacked, so the enemy can see it for now." if u.revealed_until >= game.turn else "Hidden from the enemy unless one of their detectors is close.")
 	if u.owner == game.active:
 		var st: Array[String] = []
 		st.append("can move" if game.can_move(u) else "moved")
@@ -518,9 +589,18 @@ func _node_text(n) -> String:
 		s2 += "[color=#f2c14e]%s is capturing (completes at their next turn if the unit stays).[/color]\n" % game.players[n.pending_player].label
 	elif n.owner != game.active:
 		s2 += "Move a unit here and hold it until your next turn to capture.\n"
-	if not game.rules.production_enabled(n.element):
-		s2 += "[color=#9aa7c7]%s units need the %s layer, which arrives in Milestone B. Income still works.[/color]\n" % [n.element.capitalize(), "air" if n.element == "wind" else "sea"]
+	if n.element == "wind":
+		s2 += "[color=#bfe8ff]Wind node: flying units launch straight into the air above it.[/color]\n"
+	elif n.element == "water":
+		s2 += "[color=#7fb2ff]Water node on a harbor: ships and submarines launch here.[/color]\n"
+	var bonus: int = game.research_income_bonus(n.owner, n.element) if n.owner >= 0 else 0
+	if bonus > 0:
+		s2 += "Research bonus: +%d income here.\n" % bonus
 	return s2
+
+
+func _layer_name(l: String) -> String:
+	return {"air": "air", "surface": "surface", "submerged": "submerged"}.get(l, l)
 
 
 func _add_production_buttons(n) -> void:
@@ -533,8 +613,17 @@ func _add_production_buttons(n) -> void:
 	for entry in game.rules.catalog_for(n.element, p.faction):
 		var uid: String = str(entry["id"])
 		var err: String = game.recruit_error(n.id, uid)
-		_action_button("%s  -  %d %s" % [str(entry["name"]), int(entry["cost"]), res], err,
+		var st: Dictionary = game.rules.support_stats(uid)
+		var layer: String = game.rules.domain_layer(str(st.get("domain", "land")))
+		_action_button("%s  -  %d %s%s" % [str(entry["name"]), int(entry["cost"]), res, "" if layer == "surface" else "  [" + layer + "]"], err,
 			func() -> void: _do(game.cmd_recruit(n.id, uid)))
+		if not st.is_empty():
+			var l := Label.new()
+			l.text = "   HP %d  ATK %d  ARM %d  MOVE %d  RNG %d.  %s" % [int(st.get("hp", 0)), int(st.get("attack", 0)), int(st.get("armor", 0)), int(st.get("move", 0)), int(st.get("range", 0)), str(st.get("role", ""))]
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.add_theme_font_size_override("font_size", 12)
+			l.add_theme_color_override("font_color", Color(0.7, 0.78, 0.9))
+			actions_box.add_child(l)
 	var any_reserve: bool = false
 	for s in p.reserve:
 		if s["state"] != "reserved":
@@ -573,6 +662,37 @@ func _do(r: Dictionary) -> void:
 	_refresh()
 
 
+func _fill_research() -> void:
+	var p = game.players[game.active]
+	var res: String = game.resource_label(game.active)
+	info_label.text = "[b]Research[/b]  (paid with %s, you have [color=#f2c14e]%d[/color])\nBasic research boosts income from nodes of that element. Advanced research unlocks the second unit at those nodes. Research is kept even if you lose the node." % [res, p.resource]
+	var last_elem: String = ""
+	for t in game.rules.techs_for(p.faction):
+		var tid: String = str(t["id"])
+		var elem: String = str(t.get("element", ""))
+		if elem != last_elem:
+			var h := Label.new()
+			h.text = elem.capitalize()
+			h.add_theme_color_override("font_color", Color(str(game.rules.scenario.get("element_colors", {}).get(elem, "#ffffff"))))
+			actions_box.add_child(h)
+			last_elem = elem
+		if tid in p.research:
+			var done := Label.new()
+			done.text = "   ✓ %s (%s): %s" % [str(t["name"]), str(t["tier"]), str(t.get("text", ""))]
+			done.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			done.add_theme_color_override("font_color", Color(0.45, 1.0, 0.55))
+			actions_box.add_child(done)
+			continue
+		_action_button("%s (%s)  -  %d %s" % [str(t["name"]), str(t["tier"]), int(t["cost"]), res], game.research_error(tid),
+			func() -> void: _do(game.cmd_research(tid)))
+		var l := Label.new()
+		l.text = "   " + str(t.get("text", ""))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_color_override("font_color", Color(0.7, 0.78, 0.9))
+		actions_box.add_child(l)
+
+
 func _fill_reserve() -> void:
 	var p = game.players[game.active]
 	var res: String = game.resource_label(game.active)
@@ -589,4 +709,9 @@ func _fill_reserve() -> void:
 				tag = "[color=#f2c14e]reserve: %d %s, deploy at Earth or %s node[/color]" % [int(slot["cost"]), res, str(slot["affinity"]).capitalize()]
 		s += "- %s (%s, %d DP)  %s\n" % [str(slot["name"]), str(slot["cls"]), int(slot["dp"]), tag]
 	s += "Support units: %d / %d" % [game.support_count(game.active), game.rules.get_int(["deployment", "support_cap"], 8)]
+	if not p.research.is_empty():
+		var names: Array = []
+		for tid in p.research:
+			names.append(str(game.rules.tech(tid).get("name", tid)))
+		s += "\nResearched: " + ", ".join(names)
 	reserve_label.text = s

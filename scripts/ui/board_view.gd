@@ -16,6 +16,7 @@ var hover_cell: Vector2i = Vector2i(-99, -99)
 var reach: Dictionary = {}
 var targets: Dictionary = {}   # cell -> damage preview
 var input_enabled: bool = true
+var viewer: int = 0            # whose eyes the map is drawn through (hidden units stay hidden)
 var _tex: Dictionary = {}
 var _font: Font
 
@@ -101,6 +102,12 @@ func _draw() -> void:
 			draw_texture_rect(t, Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h)), false)
 		else:
 			draw_colored_polygon(Hex.corners(center, HEX_SIZE - 1.0), Color(0.3, 0.4, 0.3))
+		if game.terrain_at(c) == "harbor":
+			# Draft harbor marker: a blue quay with two piers.
+			var q: Vector2 = center + Vector2(-HEX_SIZE * 0.5, HEX_SIZE * 0.15)
+			draw_rect(Rect2(q, Vector2(HEX_SIZE, HEX_SIZE * 0.35)), Color(0.16, 0.42, 0.75, 0.85))
+			draw_rect(Rect2(q + Vector2(5, -6), Vector2(5, 10)), Color(0.55, 0.45, 0.3))
+			draw_rect(Rect2(q + Vector2(HEX_SIZE - 10, -6), Vector2(5, 10)), Color(0.55, 0.45, 0.3))
 
 	# Movement / attack overlays
 	for c in reach.keys():
@@ -121,8 +128,17 @@ func _draw() -> void:
 		_hex_outline(hover_cell, Color(1, 1, 1, 0.55), 1.5)
 
 	# Units, back to front
-	var us: Array = game.units.values()
-	us.sort_custom(func(a, b) -> bool: return cell_center(a.cell).y < cell_center(b.cell).y)
+	var us: Array = []
+	for u in game.units.values():
+		if game.is_visible_to(u, viewer):
+			us.append(u)
+	var lorder: Dictionary = {"submerged": 0, "surface": 1, "air": 2}
+	us.sort_custom(func(a, b) -> bool:
+		var ya: float = cell_center(a.cell).y
+		var yb: float = cell_center(b.cell).y
+		if ya != yb:
+			return ya < yb
+		return int(lorder.get(a.layer, 1)) < int(lorder.get(b.layer, 1)))
 	for u in us:
 		_draw_unit(u)
 
@@ -164,6 +180,16 @@ func _draw_unit(u: RefCounted) -> void:
 	var center: Vector2 = cell_center(u.cell)
 	var feet: Vector2 = center + Vector2(0, HEX_SIZE * 0.42)
 	var col: Color = OWNER_COLORS[u.owner]
+	if u.layer == "air":
+		# Shadow on the ground, unit drawn high above it, smaller.
+		var sh := PackedVector2Array()
+		for i in 16:
+			var a0: float = TAU * i / 16.0
+			sh.append(feet + Vector2(cos(a0) * 14.0, sin(a0) * 5.0))
+		draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
+		feet = center + Vector2(HEX_SIZE * 0.32, -HEX_SIZE * 0.18)
+	elif u.layer == "submerged":
+		feet = center + Vector2(-HEX_SIZE * 0.05, HEX_SIZE * 0.5)
 	# Ownership base ring
 	var ring := PackedVector2Array()
 	for i in 20:
@@ -174,9 +200,13 @@ func _draw_unit(u: RefCounted) -> void:
 	draw_polyline(ring, col, 2.0)
 
 	var height_px: float = 82.0 if u.is_commander() else 60.0
+	if u.layer == "air":
+		height_px = 46.0
 	var t: Texture2D = tex(u.asset)
 	var dim: bool = u.owner == game.active and u.ap <= 0
 	var mod: Color = Color(0.55, 0.55, 0.6) if dim else Color.WHITE
+	if u.layer == "submerged":
+		mod = Color(mod.r * 0.45, mod.g * 0.75, mod.b * 1.0, 0.6)
 	if t != null:
 		var s: float = height_px / 256.0
 		var flip: float = -1.0 if u.owner == 1 else 1.0
@@ -195,6 +225,17 @@ func _draw_unit(u: RefCounted) -> void:
 	if u.is_commander():
 		draw_rect(Rect2(bp + Vector2(-13, -3), Vector2(11, 11)), Color(1, 0.84, 0.2))
 		draw_string(_font, bp + Vector2(-12, 7), "C", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.BLACK)
+	if u.layer == "submerged":
+		# Water ripples over a submerged unit (only drawn when it is visible to the viewer).
+		for k in 2:
+			var y: float = feet.y - 10.0 - k * 7.0
+			var pts := PackedVector2Array()
+			for i in 9:
+				pts.append(Vector2(feet.x - 20.0 + i * 5.0, y + sin(i * 1.3) * 2.0))
+			draw_polyline(pts, Color(0.6, 0.85, 1.0, 0.8), 1.5)
+	if u.layer != "surface":
+		var tag: String = "AIR" if u.layer == "air" else "SUB"
+		draw_string(_font, bp + Vector2(bw + 2, 6), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.85, 0.95, 1.0))
 	if u.id == selected_uid:
 		_hex_outline(u.cell, Color(1, 1, 0.3), 3.0, HEX_SIZE - 2.0)
 

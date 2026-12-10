@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.0 (Milestone B1), 2026-12-10: air, sea and research
+
+### Added
+- Movement layers: air, surface and submerged. One unit per layer per hex. Movement domains (land, amphibious, naval, submarine, air) decide which terrain a unit may enter. Rules live in `data/prototype_rules.json` under `layers`.
+- Wind production: Fighter / Recon Drone (TERA) and Flying Predator / Aerial Scout (Kaiju) launch into the air layer at an owned Wind node.
+- Water production: Submarine / Warship (TERA) and Sea Serpent / Amphibious Hunter (Kaiju) launch at an owned Water node, which now sits on a new **harbor** terrain on the coast.
+- Detection and targeting: submerged units are hidden unless an enemy detector is within range, are revealed for a turn after attacking, and can only strike targets on water tiles. Each unit lists the layers it can hit; attacks on other layers are rejected by the engine.
+- Research tree (`research.techs` in `data/prototype_rules.json`): basic research per element (+1 income per node of that element), advanced research unlocks the second unit. Paid with EP/Biomass. Kept when nodes are lost.
+- Stats for all eight air/sea units and the four advanced Earth/Fire units in `data/milestone_a_scenario.json`.
+- Map: the north edge is now open sea linking both sides, a second harbor (Kaiju side) and a second Wind node (TERA side).
+- UI: Research panel, richer node recruit menu (stats, role, layer), attack buttons for every valid target, click again to cycle units on a shared hex, air/sub drawing, harbor marker.
+- The battle log hides hidden units from the other side (private log lines).
+- The computer opponent researches, builds air and sea units, and hunts with units that cannot capture.
+
+### Tests
+- 7 new rules tests (harbors, air production, sea production and movement, layer targeting, hidden submarines and detection, fliers do not capture, research). 29 tests pass with Godot 4.7.2.
+- The real-click UI test now also opens Research, buys research, builds a flier at a Wind node and cycles units on one hex: 16 of 16 checks pass.
+
+
 ## 0.1.2, 2026-12-10: map clicks fixed
 
 ### Fixed

@@ -577,6 +577,16 @@ func test_submerged_hidden_and_detection() -> void:
 	var tc = first(g, 0, "commander")
 	tc.cell = kh.cell + Vector2i(-1, 1)
 	check(not g.is_visible_to(serpent, 0), "submerged serpent hidden from TERA")
+	var leaked: bool = false
+	for line in g.log_for(0):
+		if "Sea Serpent" in line:
+			leaked = true
+	check(not leaked, "TERA's log does not name the hidden Sea Serpent")
+	var own_log: bool = false
+	for line in g.log_for(1):
+		if "Sea Serpent" in line:
+			own_log = true
+	check(own_log, "Kaiju's own log names it")
 	check(g.is_visible_to(serpent, 1), "owner always sees it")
 	check(not (serpent in g.attack_targets(tc)), "hidden serpent cannot be targeted")
 	check(g.target_error(tc, serpent) != "", "mech cannot target the hidden serpent")

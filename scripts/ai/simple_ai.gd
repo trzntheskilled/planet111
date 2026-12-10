@@ -25,6 +25,7 @@ func take_turn(g: RefCounted) -> Array[String]:
 	if g.is_over():
 		return ev
 	ev.append_array(_produce(g, pi))
+	ev.append_array(_research(g, pi))
 	ev.append_array(g.cmd_end_turn()["events"])
 	return ev
 
@@ -55,6 +56,8 @@ func _choose_move(g: RefCounted, u: RefCounted) -> Vector2i:
 		return u.cell
 	var target: Vector2i = u.cell
 	var best_d: int = 1 << 20
+	if not u.can_capture:
+		return _hunt_move(g, u)
 	# Nodes we don't own and aren't already capturing.
 	for n in g.nodes:
 		if n.owner == pi or (n.pending_player == pi and n.pending_unit != u.id):
@@ -68,7 +71,7 @@ func _choose_move(g: RefCounted, u: RefCounted) -> Vector2i:
 	# Fighters go for nearby enemies.
 	if u.kind != "scout":
 		for e in g.units.values():
-			if e.owner == pi:
+			if e.owner == pi or not g.is_visible_to(e, pi):
 				continue
 			var d2: int = Hex.distance(u.cell, e.cell) - 1
 			if d2 < best_d and d2 <= 4:
@@ -88,10 +91,66 @@ func _choose_move(g: RefCounted, u: RefCounted) -> Vector2i:
 	return best_cell
 
 
+## Units that cannot capture (air, ships, submarines) close in on enemies they can hit,
+## using only what this side can see.
+func _hunt_move(g: RefCounted, u: RefCounted) -> Vector2i:
+	var pi: int = u.owner
+	var target: Vector2i = u.cell
+	var best_d: int = 1 << 20
+	for e in g.units.values():
+		if e.owner == pi or not g.is_visible_to(e, pi) or not (e.layer in u.targets):
+			continue
+		var d: int = Hex.distance(u.cell, e.cell)
+		if d < best_d:
+			best_d = d
+			target = e.cell
+	if target == u.cell:
+		var hq = g.hq_of(1 - pi) if g.players.size() == 2 else null
+		if hq != null:
+			target = hq.cell
+	var reach: Dictionary = g.reachable(u)
+	var best_cell: Vector2i = u.cell
+	var best_cd: int = Hex.distance(u.cell, target)
+	var keys: Array = reach.keys()
+	keys.sort()
+	for c in keys:
+		var cd: int = absi(Hex.distance(c, target) - u.attack_range)
+		if cd < absi(best_cd - u.attack_range):
+			best_cd = Hex.distance(c, target)
+			best_cell = c
+	return best_cell
+
+
+## Research when there is spare money: basic first, then advanced, for elements this side owns.
+func _research(g: RefCounted, pi: int) -> Array[String]:
+	var p = g.players[pi]
+	var owned: Dictionary = {}
+	for n in g.nodes:
+		if n.owner == pi and not n.is_hq:
+			owned[n.element] = true
+	for t in g.rules.techs_for(p.faction):
+		var tid: String = str(t["id"])
+		if not owned.has(str(t.get("element", ""))):
+			continue
+		if g.research_error(tid) == "" and p.resource >= int(t["cost"]) + 8:
+			var ev: Array[String] = []
+			ev.append_array(g.cmd_research(tid)["events"])
+			return ev
+	return []
+
+
 func _produce(g: RefCounted, pi: int) -> Array[String]:
 	var ev: Array[String] = []
 	var p = g.players[pi]
+	# Mix the army: air and sea nodes get first pick of the support cap.
+	var order: Array = []
 	for n in g.nodes:
+		if n.element == "wind" or n.element == "water":
+			order.append(n)
+	for n in g.nodes:
+		if not (n in order):
+			order.append(n)
+	for n in order:
 		if n.owner != pi or n.is_hq:
 			continue
 		# Commanders first: bring back a commander if none is on the map, otherwise when affordable.
@@ -104,7 +163,9 @@ func _produce(g: RefCounted, pi: int) -> Array[String]:
 					break
 		if deployed:
 			continue
-		for entry in g.rules.catalog_for(n.element, p.faction):
+		var options: Array = g.rules.catalog_for(n.element, p.faction).duplicate()
+		options.reverse()   # advanced unit first when it is unlocked
+		for entry in options:
 			if g.recruit_error(n.id, str(entry["id"])) == "":
 				ev.append_array(g.cmd_recruit(n.id, str(entry["id"]))["events"])
 				break
