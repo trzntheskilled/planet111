@@ -1,4 +1,4 @@
-# How to open and play KAIJU NOIDS (Milestone B1)
+# How to open and play KAIJU NOIDS (Milestone B1.1)
 
 You do not need to know how to code for any of this.
 
@@ -47,16 +47,20 @@ Losing one commander does **not** lose the game if you still have reserves you c
 
 ### New in Milestone B1: air, sea and research
 
-- **Three layers.** A hex can hold one unit in the **air**, one on the **surface** and one **submerged** at the same time. Clicking a hex with two of your units on it again switches between them. Flying units are drawn high up with a shadow and an "AIR" tag; submerged units are drawn dark under ripples with a "SUB" tag.
-- **Wind nodes** (Wi) build flying units. They launch straight into the air above the node, even if one of your ground units is standing on it. Fliers cross mountains and sea, but they **cannot capture** nodes and do not contest them.
-- **Water nodes** (Wa) sit on a **harbor** (blue quay on the coast). Harbors are where ships and submarines launch and dock; land units can stand there too. Submarines and ships stay on sea and harbor tiles. The Kaiju Amphibious Hunter walks on land and swims at sea, and can capture.
-- **Hidden submarines.** Submerged units are invisible to the enemy unless an enemy unit that can detect them is close (submarines, warships, the Amphibious Hunter, and the Recon Drone / Aerial Scout right next to them). A submerged unit that attacks is revealed until the end of the enemy's next turn. Submerged units can only strike targets on water tiles (sea or harbor).
-- **Who can hit what.** The unit panel shows each unit's layer and which layers it can hit. Mechs, Kaiju commanders, fighters, fliers and warships can hit air; scouts, tanks, walkers and artillery cannot. Only submarines, sea serpents, warships and the Amphibious Hunter can hit submerged units.
-- **Research.** Press **Research** (bottom right). Each element has a cheap **basic** research (+1 income from every node of that element you own) and an **advanced** research that unlocks the second unit at those nodes (Warship, Recon Drone, Heavy Artillery, Tunnel Vehicle and the Kaiju versions). Research is paid with your normal EP or Biomass and stays even if you lose the node.
+- **Pick a map** on the title screen with the **Map:** button: the standard battle or **Twin Shores**, the design team's test map with a sea channel through the middle.
+- **Two slots per hex.** A hex can hold one flying unit and one ground or water unit. Click the hex again to switch between your two units there. Your own units can move *through* each other but not stop on each other. Enemy units never stop in the same hex, even one in the air and one on the ground.
+- **Terrain costs.** Forest, hills and rubble cost 2 movement. Mountains and intact buildings block ground units. Flyers pay 1 everywhere.
+- **Wind nodes** (Wi) build flyers: the Kaiju **Skyscout** and the TERA **A-7 Kestrel**. They appear in the air above the node. Flyers cannot capture. The Skyscout can **Land** (button in the panel, 1 action) on a node to capture it, and **Take off** again later.
+- **Water nodes** (Wa) sit on the shore. Boats (**Shoalfin**, **P-4 Breakwater**) launch at the node's **dock**, the water hex with the anchor. Boats cannot capture the land node.
+- **Who can hit what.** The unit panel shows each unit's layer, which layers it can hit, its range and its actions. Skyscout talons only hit flyers. Scouts, tanks and walkers cannot hit flyers.
+- **Line of sight.** Mountains and buildings between two units block direct fire. Artillery fires over them.
+- **Retaliation.** A unit that survives an attack and can hit back does so once per round. Artillery never does.
+- **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
+- **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
 ### What is not in this build yet
 
-Gray adaptive nodes, city districts and Devour, Kaiju evolution and TERA upgrades, the King of Monsters scenario, saving a match, and a smarter computer opponent are the next steps of Milestone B (B2 and B3). Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
+TERA upgrades (F-01 Kiln), the Ashwing evolution line, saving a match, gray adaptive nodes, city districts and Devour, the King of Monsters scenario and a smarter computer opponent are the next steps of Milestone B. Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
 
 ## 6. Change the balance yourself
 

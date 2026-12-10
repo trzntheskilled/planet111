@@ -7,6 +7,7 @@ const Hex = preload("res://scripts/core/hex.gd")
 const Rules = preload("res://scripts/core/rules.gd")
 const GameEngine = preload("res://scripts/core/game_engine.gd")
 const UnitState = preload("res://scripts/model/unit_state.gd")
+const NodeState = preload("res://scripts/model/node_state.gd")
 const SimpleAI = preload("res://scripts/ai/simple_ai.gd")
 
 var passed: int = 0
@@ -24,9 +25,11 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
-		"test_harbors_on_coast", "test_wind_air_production", "test_water_production_and_movement",
-		"test_layer_targeting", "test_submerged_hidden_and_detection", "test_air_does_not_capture_or_contest",
-		"test_research_basic_and_advanced",
+		"test_terrain_costs", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
+		"test_water_dock_production_and_movement", "test_dock_is_not_a_capture_location",
+		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
+		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
+		"test_research_basic_and_advanced", "test_twin_shores_scenario",
 	]
 	for t in tests:
 		current = t
@@ -445,7 +448,8 @@ func test_ai_plays_legally() -> void:
 			ai.take_turn(g)   # let the AI drive both sides for a soak test
 		for p in g.players:
 			check(p.resource >= 0, "no negative balance")
-			check(g.support_count(p.index) <= g.rules.get_int(["deployment", "support_cap"]), "cap respected")
+			var cap: int = g.rules.get_int(["deployment", "support_cap"])
+			check(cap <= 0 or g.support_count(p.index) <= cap, "cap respected when one is set")
 		var cells: Dictionary = {}
 		for u in g.units.values():
 			var key: String = "%s/%s" % [str(u.cell), u.layer]
@@ -470,161 +474,268 @@ func own(g: GameEngine, nid: String, pi: int = 0) -> Variant:
 	return n
 
 
-func test_harbors_on_coast() -> void:
+func test_terrain_costs() -> void:
+	var r: Rules = Rules.load_default()
+	check(r.move_cost("land", "plains") == 1, "open ground costs 1")
+	check(r.move_cost("land", "forest") == 2 and r.move_cost("land", "hills") == 2 and r.move_cost("land", "rubble") == 2, "forest/hills/rubble cost 2")
+	check(r.move_cost("land", "mountain") == 0 and r.move_cost("land", "building") == 0, "mountains and intact buildings block ground units")
+	check(r.move_cost("land", "shallow") == 0 and r.move_cost("land", "ocean") == 0, "ground units cannot enter water")
+	check(r.move_cost("air", "mountain") == 1 and r.move_cost("air", "ocean") == 1 and r.move_cost("air", "forest") == 1, "flight costs 1 everywhere")
+	check(r.move_cost("aquatic", "shallow") == 1 and r.move_cost("aquatic", "ocean") == 1 and r.move_cost("aquatic", "plains") == 0, "aquatic: water only")
+	check(r.move_cost("amphibious", "shallow") == 1 and r.move_cost("amphibious", "ocean") == 0 and r.move_cost("amphibious", "ocean", true) == 1, "amphibious: shallow yes, deep only when able")
 	var g := fresh()
-	for n in g.nodes:
-		if n.element != "water":
-			continue
-		check(g.terrain_at(n.cell) == "harbor", "water node %s sits on a harbor" % n.id)
-		var coast: bool = false
-		for nb in Hex.neighbors(n.cell):
-			if g.terrain_at(nb) == "ocean":
-				coast = true
-		check(coast, "harbor %s touches the sea" % n.id)
+	var c = first(g, 0, "commander")
+	c.cell = ax(4, 3)   # earth_west node, forest at (3,3)
+	var reach: Dictionary = g.reachable(c)
+	check(reach.has(ax(3, 3)) and int(reach[ax(3, 3)]) == 2, "entering forest spends 2 of the commander's 2 movement")
+
+
+func test_pass_through_and_no_opposing_stack() -> void:
+	var g := fresh()
+	var c = first(g, 0, "commander")
+	var s0 = first(g, 0, "scout")
+	var ks = first(g, 1, "scout")
+	c.cell = ax(4, 4)
+	s0.cell = ax(5, 4)
+	ks.cell = ax(3, 4)
+	check(g._can_pass(c, s0.cell), "a friendly unit can be passed through")
+	check(not g._can_end(c, s0.cell), "but not ended on")
+	check(not g._can_pass(c, ks.cell), "an enemy ground unit blocks")
+	check(not g.reachable(c).has(s0.cell) and not g.reachable(c).has(ks.cell), "occupied hexes are not destinations")
+	var kw = own(g, "wind_southeast", 1)
+	g.active = 1
+	g.players[1].resource = 20
+	check(g.cmd_recruit(kw.id, "kaiju_wind_1")["ok"], "Skyscout recruited")
+	var sky = g.unit_at(kw.cell, "air")
+	g.active = 0
+	sky.cell = ax(6, 4)
+	check(not g._can_end(c, sky.cell), "a ground unit cannot end under an enemy flyer")
+	check(g._can_pass(c, sky.cell), "an enemy flyer overhead does not block ground passage")
+	g.active = 1
+	sky.ap = 1
+	check(g._can_pass(sky, ks.cell) and g._can_pass(sky, c.cell), "flyers cross over anything")
+	check(not g.reachable(sky).has(c.cell), "a flyer cannot end above an enemy ground unit")
 
 
 func test_wind_air_production() -> void:
 	var g := fresh()
 	var wind = own(g, "wind_southwest")
-	g.players[0].resource = 20
+	var p = g.players[0]
+	p.resource = 20
 	var scout = first(g, 0, "scout")
-	scout.cell = wind.cell   # a land unit standing on the node does not block the air layer
+	scout.cell = wind.cell   # a friendly ground unit does not block the air slot
 	var r: Dictionary = g.cmd_recruit(wind.id, "tera_wind_1")
-	check(r["ok"], "fighter produced at owned Wind node: " + str(r["error"]))
-	var f = g.unit_at(wind.cell, "air")
-	check(f != null and f.layer == "air" and f.domain == "air", "fighter is in the air layer on the node")
-	check(g.unit_at(wind.cell) == scout, "scout still on the surface of the same hex")
-	check(g.units_at(wind.cell).size() == 2, "two layers on one hex")
-	check(g.recruit_error(wind.id, "tera_wind_2") != "", "Recon Drone needs research")
-	check(g.recruit_error(g.node_by_id("earth_tera_start").id, "tera_wind_1") != "", "Earth node cannot build a fighter")
+	check(r["ok"], "A-7 Kestrel produced at owned Wind node: " + str(r["error"]))
+	check(p.resource == 16, "Kestrel costs 4 EP")
+	var k = g.unit_at(wind.cell, "air")
+	check(k != null and k.display_name == "A-7 Kestrel" and k.layer == "air", "Kestrel is in the air slot on the node")
+	check(g.unit_at(wind.cell) == scout and g.units_at(wind.cell).size() == 2, "air and ground slot share the hex")
+	check(k.ap == 0, "new recruit waits until next own turn")
+	check(k.reactions == 1, "new recruit starts with one reaction")
+	check(g.recruit_error(g.node_by_id("earth_tera_start").id, "tera_wind_1") != "", "Earth node cannot build a Kestrel")
 	cycle_to(g, 0)
-	f.cell = ax(1, 1)   # next to the ocean / mountains
-	var reach: Dictionary = g.reachable(f)
-	var over_sea: bool = false
-	var over_mountain: bool = false
-	for c in reach.keys():
-		if g.terrain_at(c) == "ocean":
-			over_sea = true
-		if g.terrain_at(c) == "mountain":
-			over_mountain = true
-	check(over_sea, "fighter can fly over ocean")
-	f.cell = ax(5, 2)
-	for c in g.reachable(f).keys():
-		if g.terrain_at(c) == "mountain":
-			over_mountain = true
-	check(over_mountain, "fighter can fly over mountains")
+	check(k.ap == 2 and k.max_moves == 2, "Kestrel has 2 actions and may move twice")
+	var d1: Vector2i = g.reachable(k).keys()[0]
+	check(g.cmd_move(k.id, d1)["ok"], "first move")
+	var d2: Vector2i = g.reachable(k).keys()[0]
+	check(g.cmd_move(k.id, d2)["ok"], "second move with the second action")
+	check(not g.can_move(k) and not g.can_attack(k), "no actions left")
+	# Blocked air slot: nothing is charged.
+	var g2 := fresh()
+	var w2 = own(g2, "wind_southwest")
+	g2.players[0].resource = 20
+	check(g2.cmd_recruit(w2.id, "tera_wind_1")["ok"], "first Kestrel")
+	cycle_to(g2, 0)
+	var snap: String = g2.snapshot()
+	var err: String = g2.recruit_error(w2.id, "tera_wind_1")
+	check(err.begins_with("No valid deployment space"), "occupied air slot reports no valid deployment space: " + err)
+	check(not g2.cmd_recruit(w2.id, "tera_wind_1")["ok"] and g2.snapshot() == snap, "no charge and no change when blocked")
 
 
-func test_water_production_and_movement() -> void:
+func test_water_dock_production_and_movement() -> void:
 	var g := fresh()
 	var w = own(g, "water_northwest")
 	var p = g.players[0]
-	p.resource = 30
-	check(g.recruit_error(w.id, "tera_water_2") != "", "Warship needs research")
+	p.resource = 20
+	check(w.has_dock() and g.rules.is_water(g.terrain_at(w.dock)), "Water node has a water dock hex")
+	check(not g.rules.is_water(g.terrain_at(w.cell)), "Water node itself is on land")
 	var r: Dictionary = g.cmd_recruit(w.id, "tera_water_1")
-	check(r["ok"], "submarine produced at owned harbor: " + str(r["error"]))
-	var sub = g.unit_at(w.cell, "submerged")
-	check(sub != null and sub.layer == "submerged", "submarine is submerged on the harbor")
-	check(g.unit_at(w.cell) == null, "surface of the harbor stays free")
+	check(r["ok"], "P-4 Breakwater produced: " + str(r["error"]))
+	var b = g.unit_at(w.dock)
+	check(b != null and b.display_name == "P-4 Breakwater", "boat launched exactly at the dock hex")
+	check(g.unit_at(w.cell) == null, "nothing placed on the land node")
 	cycle_to(g, 0)
-	var reach: Dictionary = g.reachable(sub)
-	check(not reach.is_empty(), "submarine can move")
-	for c in reach.keys():
-		check(g.rules.is_naval(g.terrain_at(c)), "submarine only moves on water tiles")
-	# A land unit standing on the harbor can still capture/stand there.
-	check(g.rules.is_passable("harbor"), "land units can stand on harbors")
-	check(not g.rules.can_enter("land", "ocean"), "land units cannot enter the sea")
-	check(g.rules.can_enter("amphibious", "ocean") and g.rules.can_enter("amphibious", "plains"), "amphibious goes both ways")
-	check(not g.rules.can_enter("naval", "plains"), "ships cannot sail on land")
+	for c in g.reachable(b).keys():
+		check(g.rules.is_water(g.terrain_at(c)), "boat only moves on water")
+	var snap: String = g.snapshot()
+	check(not g.cmd_recruit(w.id, "tera_water_1")["ok"], "dock occupied: rejected")
+	check(g.snapshot() == snap, "dock occupied: nothing charged")
+	check(g.recruit_error(g.node_by_id("fire_north").id, "tera_water_1") != "", "no boats from a Fire node")
+
+
+func test_dock_is_not_a_capture_location() -> void:
+	var g := fresh()
+	var kw = own(g, "water_northeast", 1)
+	var tw = g.node_by_id("water_northwest")
+	g.active = 1
+	g.players[1].resource = 20
+	check(g.cmd_recruit(kw.id, "kaiju_water_1")["ok"], "Shoalfin produced")
+	var sf = g.unit_at(kw.dock)
+	check(sf != null and sf.domain == "aquatic", "Shoalfin at the dock")
+	sf.cell = tw.dock + Vector2i(1, 0)
+	sf.ap = 1
+	check(g.rules.is_water(g.terrain_at(sf.cell)), "fixture: next to the TERA-side dock at sea")
+	check(g.cmd_move(sf.id, tw.dock)["ok"], "Shoalfin moves onto the neutral Water node's dock")
+	check(tw.pending_player == -1, "a boat on the dock does not capture the land node")
+	g.cmd_end_turn()
+	g.cmd_end_turn()
+	check(tw.owner == -1, "node still neutral")
+	# An objective placed on water can be captured by an aquatic unit.
+	var sea := NodeState.new()
+	sea.id = "test_sea_objective"
+	sea.element = "water"
+	sea.cell = ax(5, 0)
+	g.nodes.append(sea)
+	check(g.capture_node_for(sf, ax(5, 0)) == sea, "aquatic unit can capture an objective on water")
+
+
+func test_skyscout_land_capture_and_takeoff() -> void:
+	var g := fresh()
+	var kw = own(g, "wind_southeast", 1)
+	g.active = 1
+	g.players[1].resource = 20
+	g.cmd_recruit(kw.id, "kaiju_wind_1")
+	var sky = g.unit_at(kw.cell, "air")
+	var target = g.node_by_id("fire_south")
+	sky.cell = target.cell
+	sky.ap = 1
+	check(target.pending_player == -1, "airborne Skyscout does not capture")
+	check(g.land_error(sky.id) == "", "Skyscout may land on the node")
+	check(g.cmd_land(sky.id)["ok"], "landing costs its action")
+	check(sky.layer == "surface" and sky.move == 2, "landed Skyscout uses its 2-move ground profile")
+	check(target.pending_player == 1 and target.pending_unit == sky.id, "landing on a node starts the capture")
+	check(g.land_error(sky.id) != "", "cannot land twice")
+	g.cmd_end_turn()
+	# Damage does not interrupt the capture.
+	sky.hp -= 1
+	g.cmd_end_turn()
+	check(target.owner == 1, "landed Skyscout captured the node even after taking damage")
+	# Takeoff resets a capture in progress.
+	var other = g.node_by_id("earth_east")
+	sky.cell = other.cell
+	g._begin_capture(sky)
+	check(other.pending_unit == sky.id, "new capture begun")
+	sky.ap = 1
+	check(g.cmd_takeoff(sky.id)["ok"], "takeoff")
+	check(other.pending_player == -1, "taking off cancels the capture")
+	check(sky.layer == "air" and sky.move == 4, "back to flying profile")
 
 
 func test_layer_targeting() -> void:
 	var g := fresh()
-	var p = g.players[0]
 	var tc = first(g, 0, "commander")
 	var ts = first(g, 0, "scout")
 	var kw = own(g, "wind_southeast", 1)
 	g.active = 1
 	g.players[1].resource = 20
-	check(g.cmd_recruit(kw.id, "kaiju_wind_1")["ok"], "Kaiju flier produced")
-	var flier = g.unit_at(kw.cell, "air")
+	check(g.cmd_recruit(kw.id, "kaiju_wind_1")["ok"], "Skyscout produced")
+	var sky = g.unit_at(kw.cell, "air")
 	g.active = 0
-	flier.cell = ax(4, 4)
+	sky.cell = ax(4, 4)
 	tc.cell = ax(3, 4)
 	ts.cell = ax(5, 4)
 	ts.ap = 2
-	check(g.target_error(ts, flier) != "", "scout cannot hit flying units")
-	check(g.target_error(tc, flier) == "", "TERA mech can hit flying units")
-	check(not (flier in g.attack_targets(ts)), "flier not listed for scout")
+	check(g.target_error(ts, sky) != "", "scout cannot hit flying units")
+	check(g.target_error(tc, sky) == "", "TERA mech has anti-air permission")
 	var snap: String = g.snapshot()
-	check(not g.cmd_attack(ts.id, flier.id)["ok"], "scout attack on flier rejected")
+	check(not g.cmd_attack(ts.id, sky.id)["ok"], "scout attack on flyer rejected")
 	check(g.snapshot() == snap, "rejected layer attack changes nothing")
-	check(g.cmd_attack(tc.id, flier.id)["ok"], "mech shoots flier")
-	p.resource = 20
-	var tank_stats: Dictionary = g.rules.support_stats("tera_fire_1")
-	check(not ("air" in tank_stats["targets"]), "assault tank cannot hit air")
-	check("air" in g.rules.support_stats("tera_wind_1")["targets"], "fighter hits air")
+	check(g.target_error(sky, ts) != "", "Skyscout talons cannot hit surface units")
+	check("air" in g.rules.support_stats("tera_wind_1")["targets"] and "surface" in g.rules.support_stats("tera_wind_1")["targets"], "Kestrel hits air and surface")
+	check(not ("air" in g.rules.support_stats("tera_fire_1")["targets"]), "assault tank cannot hit air")
+	# Minimum range for siege guns.
+	g.players[0].research.assign(["tera_fire_basic", "tera_fire_advanced"])
+	var f = own(g, "fire_north")
+	g.players[0].resource = 20
+	check(g.cmd_recruit(f.id, "tera_fire_2")["ok"], "Heavy Artillery built")
+	var art = g.unit_at(f.cell)
+	art.ap = 2
+	var ks = first(g, 1, "scout")
+	ks.cell = art.cell + Vector2i(1, 0)
+	check(g.target_error(art, ks).begins_with("Target is too close"), "artillery cannot fire at an adjacent unit")
 
 
-func test_submerged_hidden_and_detection() -> void:
+func test_line_of_sight() -> void:
 	var g := fresh()
-	var kh = own(g, "water_northeast", 1)
+	var tc = first(g, 0, "commander")
+	var ks = first(g, 1, "scout")
+	# Mountain at offset (6,2). Line from (5,2) to (7,2) passes through it.
+	check(g.terrain_at(ax(6, 2)) == "mountain", "fixture: mountain")
+	tc.cell = ax(5, 2)
+	ks.cell = ax(7, 2)
+	tc.ap = 2
+	check(not g.has_line_of_sight(tc.cell, ks.cell), "mountain blocks the line")
+	check(g.target_error(tc, ks).begins_with("No line of sight"), "direct fire blocked by the mountain")
+	ks.cell = ax(5, 3)
+	check(Hex.distance(tc.cell, ks.cell) == 1 and g.has_line_of_sight(tc.cell, ks.cell), "adjacent hexes always see each other")
+	check(Hex.line(ax(0, 0), ax(0, 0)).size() == 1, "line to self")
+	check(Hex.line(ax(1, 1), ax(4, 1)).size() == 4, "line length = distance + 1")
+	var art := UnitState.new()
+	art.indirect = true
+	art.owner = 0
+	art.cell = ax(5, 2)
+	art.attack_range = 3
+	art.targets.assign(["surface"])
+	ks.cell = ax(7, 2)
+	check(g.target_error(art, ks) == "", "indirect fire ignores the mountain")
+
+
+func test_retaliation() -> void:
+	var g := fresh()
+	var tc = first(g, 0, "commander")
+	var ks = first(g, 1, "scout")
+	tc.cell = ax(4, 4)
+	ks.cell = ax(5, 4)
+	var hp_c: int = tc.hp
+	var back: int = g.damage_preview(ks, tc)
+	check(g.cmd_attack(tc.id, ks.id)["ok"], "attack")
+	check(ks.hp > 0, "scout survives")
+	check(tc.hp == hp_c - back, "surviving scout retaliates once with normal damage")
+	check(ks.reactions == 0, "reaction spent")
+	var ts = first(g, 0, "scout")
+	ts.cell = ax(5, 5) if g.unit_at(ax(5, 5)) == null else ax(4, 5)
+	ts.ap = 2
+	var hp_s: int = ts.hp
+	if Hex.distance(ts.cell, ks.cell) == 1:
+		g.cmd_attack(ts.id, ks.id)
+		check(ts.hp == hp_s or ks.hp <= 0, "no second retaliation in the same round")
+	g.cmd_end_turn()
+	check(ks.reactions == 1, "reaction refreshed at its own turn")
+	# Siege units never retaliate.
+	var art := UnitState.new()
+	art.retaliates = false
+	art.reactions = 1
+	check(not g.can_retaliate(art, tc), "siege profile does not retaliate")
+
+
+func test_submerged_switch() -> void:
+	var g := fresh()
+	g.rules.proto["layers"]["submerged_enabled"] = false
+	for e in g.rules.catalog_for("water", "tera"):
+		check(str(e["layer"]) != "submerged", "switched off: no submerged unit in the TERA Water roster")
+	g.rules.proto["layers"]["submerged_enabled"] = true
+	var kw = own(g, "water_northeast", 1)
 	g.active = 1
 	g.players[1].resource = 20
-	check(g.cmd_recruit(kh.id, "kaiju_water_1")["ok"], "Sea Serpent produced")
-	var serpent = g.unit_at(kh.cell, "submerged")
-	g.active = 0
-	var tc = first(g, 0, "commander")
-	tc.cell = kh.cell + Vector2i(-1, 1)
-	check(not g.is_visible_to(serpent, 0), "submerged serpent hidden from TERA")
+	check(g.cmd_recruit(kw.id, "kaiju_water_sub")["ok"], "Sea Serpent available when enabled")
+	var serpent = g.unit_at(kw.dock, "submerged")
+	check(serpent != null, "it is submerged at the dock")
+	check(not g.is_visible_to(serpent, 0), "and hidden from TERA")
 	var leaked: bool = false
 	for line in g.log_for(0):
 		if "Sea Serpent" in line:
 			leaked = true
-	check(not leaked, "TERA's log does not name the hidden Sea Serpent")
-	var own_log: bool = false
-	for line in g.log_for(1):
-		if "Sea Serpent" in line:
-			own_log = true
-	check(own_log, "Kaiju's own log names it")
-	check(g.is_visible_to(serpent, 1), "owner always sees it")
-	check(not (serpent in g.attack_targets(tc)), "hidden serpent cannot be targeted")
-	check(g.target_error(tc, serpent) != "", "mech cannot target the hidden serpent")
-	# TERA submarine with sonar next to it detects it.
-	var w = own(g, "water_northwest")
-	g.players[0].resource = 20
-	check(g.cmd_recruit(w.id, "tera_water_1")["ok"], "TERA sub produced")
-	var sub = g.unit_at(w.cell, "submerged")
-	sub.cell = kh.cell + Vector2i(-1, 0)
-	if g.terrain_at(sub.cell) != "ocean" and g.terrain_at(sub.cell) != "harbor":
-		sub.cell = kh.cell + Vector2i(0, -1)
-	check(g.is_visible_to(serpent, 0), "sonar detects the serpent")
-	sub.ap = 2
-	check(g.target_error(sub, serpent) == "", "sub can torpedo the detected serpent")
-	check(g.target_error(tc, serpent) != "", "mech still cannot hit a submerged unit (wrong layer)")
-	# Submerged attackers only hit water tiles.
-	var ks = first(g, 1, "scout")
-	ks.cell = ax(3, 1)   # plains next to the TERA harbor
-	sub.cell = w.cell
-	check(g.terrain_at(ks.cell) == "plains", "fixture: scout on land")
-	check(g.target_error(sub, ks) != "", "sub cannot torpedo a unit on land")
-	ks.cell = ax(1, 2) if g.rules.is_naval(g.terrain_at(ax(1, 2))) else ks.cell
-	# Attacking reveals the attacker.
-	g.active = 1
-	serpent.ap = 2
-	var tsub_cell: Vector2i = sub.cell
-	sub.cell = kh.cell + Vector2i(0, -1)
-	check(g.rules.is_naval(g.terrain_at(sub.cell)), "fixture: sub at sea")
-	check(g.target_error(serpent, sub) == "", "serpent sees and can hit the TERA sub (its own sonar)")
-	check(g.cmd_attack(serpent.id, sub.id)["ok"], "serpent attacks")
-	sub.cell = tsub_cell
-	tc.cell = ax(5, 5)
-	g.active = 0
-	check(g.is_visible_to(serpent, 0), "serpent revealed after attacking")
-	g.cmd_end_turn()
-	g.cmd_end_turn()
-	g.cmd_end_turn()
-	check(not g.is_visible_to(serpent, 0), "serpent hidden again later")
+	check(not leaked, "TERA's log does not name it")
 
 
 func test_air_does_not_capture_or_contest() -> void:
@@ -671,3 +782,31 @@ func test_research_basic_and_advanced() -> void:
 	home.owner = 1
 	check("tera_earth_advanced" in p.research, "research kept after losing the node")
 	check(g.recruit_error(home.id, "tera_earth_2") != "", "but production there is gone")
+
+
+func test_twin_shores_scenario() -> void:
+	var g := GameEngine.new()
+	var r: Dictionary = g.new_match(Rules.load_scenario_id("twin_shores"))
+	check(r["ok"], "Twin Shores loads: " + str(r.get("error", "")))
+	check(g.width == 12 and g.height == 8, "12x8")
+	for col in 12:
+		check(g.terrain_at(ax(col, 3)) == "shallow", "row 3 is shallow water")
+		check(g.terrain_at(ax(col, 4)) == "ocean", "row 4 is deep water")
+	check(g.terrain_at(ax(6, 0)) == "building" and g.terrain_at(ax(6, 1)) == "rubble" and g.terrain_at(ax(7, 2)) == "hills" and g.terrain_at(ax(4, 1)) == "forest", "test terrain placed")
+	check(g.hq_of(1).cell == ax(0, 1) and g.hq_of(0).cell == ax(11, 1), "Kaiju HQ west, military HQ east")
+	check(g.node_by_id("water_kaiju").dock == ax(2, 3) and g.node_by_id("water_neutral").dock == ax(5, 4), "docks as specified")
+	check(g.node_by_id("wind_kaiju").owner == 1 and g.node_by_id("water_tera").owner == 0, "each side owns its Wind and Water node")
+	g.players[0].resource = 20
+	check(g.cmd_recruit("wind_tera", "tera_wind_1")["ok"], "TERA builds a Kestrel on Twin Shores")
+	check(g.cmd_recruit("water_tera", "tera_water_1")["ok"], "TERA launches a Breakwater on Twin Shores")
+	# A land route along the north bank reaches the enemy HQ without swimming.
+	var c = first(g, 0, "commander")
+	var seen: Dictionary = {c.cell: true}
+	var frontier: Array = [c.cell]
+	while not frontier.is_empty():
+		var cur: Vector2i = frontier.pop_front()
+		for nb in Hex.neighbors(cur):
+			if g.in_bounds(nb) and not seen.has(nb) and g.rules.can_enter("land", g.terrain_at(nb)):
+				seen[nb] = true
+				frontier.append(nb)
+	check(seen.has(g.hq_of(1).cell), "land route to the Kaiju HQ")

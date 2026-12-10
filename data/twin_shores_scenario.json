@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_PLAYTEST_VALUES",
+  "base": "res://data/milestone_a_scenario.json",
+  "id": "twin_shores",
+  "title": "Twin Shores (B1 test map)",
+  "briefing": "Design-team B1 test map: a water channel splits the map. Row 3 is shallow, row 4 is deep, with no bridge. Both HQs sit on the north bank, so land assaults never need to swim. Each side starts owning a Wind node and a shoreline Water node.",
+  "notes": "From KAIJU_NOIDS_B1_Handoff.md (IDo, 2026-12-10). The handoff gives axial (q,r); this engine stores maps as offset (col,row) rows, so the handoff's coordinates are used directly as (col,row) to keep the rectangular 12x8 layout. HQs: Kaiju west, military/TERA east, as specified.",
+  "map": {
+    "rows": [
+      "......b.....",
+      "....f.r.....",
+      ".......l....",
+      "ssssssssssss",
+      "wwwwwwwwwwww",
+      "............",
+      "............",
+      "............"
+    ],
+    "hq": [
+      {
+        "player": 0,
+        "id": "hq_tera",
+        "cell": [
+          11,
+          1
+        ]
+      },
+      {
+        "player": 1,
+        "id": "hq_kaiju",
+        "cell": [
+          0,
+          1
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "wind_kaiju",
+        "element": "wind",
+        "cell": [
+          2,
+          1
+        ],
+        "owner": 1
+      },
+      {
+        "id": "wind_tera",
+        "element": "wind",
+        "cell": [
+          9,
+          1
+        ],
+        "owner": 0
+      },
+      {
+        "id": "water_kaiju",
+        "element": "water",
+        "cell": [
+          2,
+          2
+        ],
+        "dock": [
+          2,
+          3
+        ],
+        "owner": 1
+      },
+      {
+        "id": "water_tera",
+        "element": "water",
+        "cell": [
+          9,
+          2
+        ],
+        "dock": [
+          9,
+          3
+        ],
+        "owner": 0
+      },
+      {
+        "id": "wind_neutral",
+        "element": "wind",
+        "cell": [
+          5,
+          6
+        ],
+        "owner": -1
+      },
+      {
+        "id": "water_neutral",
+        "element": "water",
+        "cell": [
+          5,
+          5
+        ],
+        "dock": [
+          5,
+          4
+        ],
+        "owner": -1
+      }
+    ],
+    "cities": [],
+    "starting_units": [
+      {
+        "player": 0,
+        "kind": "commander",
+        "cell": [
+          11,
+          2
+        ]
+      },
+      {
+        "player": 0,
+        "kind": "scout",
+        "cell": [
+          10,
+          2
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "commander",
+        "cell": [
+          0,
+          2
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "scout",
+        "cell": [
+          1,
+          2
+        ]
+      }
+    ]
+  }
+}

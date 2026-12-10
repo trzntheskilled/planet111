@@ -16,6 +16,8 @@ var ai := SimpleAI.new()
 var mode: String = "hotseat"
 var ai_running: bool = false
 var show_research: bool = false
+var scenario_id: String = "standard"
+var scenario_btn: Button
 var target_uid: Dictionary = {}   # cell -> enemy unit id the selected unit would hit there
 
 var menu_root: Control
@@ -80,7 +82,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  Milestone B1 prototype (draft art)"
+	studio.text = "Planet 111 Studio  ·  Milestone B1.1 prototype (draft art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)
@@ -105,6 +107,9 @@ func _build_menu() -> void:
 	art.move_child(vs, 1)
 	v.add_child(art)
 
+	scenario_btn = _menu_button("", _cycle_scenario)
+	v.add_child(scenario_btn)
+	_update_scenario_btn()
 	v.add_child(_menu_button("Pass & Play  (2 players, one device)", func() -> void: _start("hotseat")))
 	v.add_child(_menu_button("Play TERA vs computer Kaiju", func() -> void: _start("ai_kaiju")))
 	v.add_child(_menu_button("Play Kaiju vs computer TERA", func() -> void: _start("ai_tera")))
@@ -114,6 +119,26 @@ func _build_menu() -> void:
 	note.modulate = Color(1, 1, 1, 0.5)
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(note)
+
+
+func _scenario_list() -> Array:
+	return Rules.load_default().get_value(["scenarios"], [{"id": "standard", "name": "Standard battle"}])
+
+
+func _cycle_scenario() -> void:
+	var list: Array = _scenario_list()
+	var i: int = 0
+	for k in list.size():
+		if str(list[k]["id"]) == scenario_id:
+			i = k
+	scenario_id = str(list[(i + 1) % list.size()]["id"])
+	_update_scenario_btn()
+
+
+func _update_scenario_btn() -> void:
+	for sc in _scenario_list():
+		if str(sc["id"]) == scenario_id:
+			scenario_btn.text = "Map: %s   (click to change)" % str(sc["name"])
 
 
 func _menu_button(text: String, cb: Callable) -> Button:
@@ -303,7 +328,7 @@ func _start(p_mode: String) -> void:
 	elif mode == "ai_tera":
 		ai_players = [0]
 	game = GameEngine.new()
-	var r: Dictionary = game.new_match(Rules.load_default(), ai_players)
+	var r: Dictionary = game.new_match(Rules.load_scenario_id(scenario_id), ai_players)
 	if not r["ok"]:
 		push_error(r["error"])
 		_toast("Could not start: " + str(r["error"]))
@@ -528,9 +553,19 @@ func _fill_info() -> void:
 	info_label.text = txt
 	var sel = game.get_unit(board.selected_uid)
 	if sel != null and sel.owner == game.active and not game.players[game.active].is_ai:
+		_add_flight_buttons(sel)
 		_add_attack_buttons(sel)
 	if n != null and not n.is_hq and n.owner == game.active and not game.players[game.active].is_ai:
 		_add_production_buttons(n)
+
+
+func _add_flight_buttons(sel) -> void:
+	if not sel.can_land:
+		return
+	if sel.layer == "air":
+		_action_button("Land here (1 action)", game.land_error(sel.id), func() -> void: _do(game.cmd_land(sel.id)))
+	else:
+		_action_button("Take off (1 action)", game.takeoff_error(sel.id), func() -> void: _do(game.cmd_takeoff(sel.id)))
 
 
 func _add_attack_buttons(sel) -> void:
@@ -561,7 +596,18 @@ func _unit_text(u) -> String:
 		s += "Scout: fast, fragile, can capture nodes.\n"
 	else:
 		s += "Support unit. %s\n" % str(game.rules.support_stats(u.def_id).get("role", ""))
-	s += "HP %d/%d   ATK %d   ARM %d   MOVE %d   RANGE %d\n" % [u.hp, u.max_hp, u.attack, u.armor, u.move, u.attack_range]
+	var rng: String = str(u.attack_range) if u.range_min <= 1 else "%d-%d" % [u.range_min, u.attack_range]
+	s += "HP %d/%d   ATK %d   ARM %d   MOVE %d   RANGE %s   ACTIONS %d\n" % [u.hp, u.max_hp, u.attack, u.armor, u.move, rng, u.actions]
+	var extra: Array[String] = []
+	if u.indirect:
+		extra.append("indirect fire (ignores line of sight)")
+	if not u.retaliates:
+		extra.append("never retaliates")
+	else:
+		extra.append("retaliation ready" if u.reactions > 0 else "retaliation used this round")
+	if u.can_land:
+		extra.append("landed" if u.layer == "surface" else "can land to capture")
+	s += "[color=#9aa7c7]%s[/color]\n" % ", ".join(extra)
 	s += "Layer: %s.  Hits: %s.%s%s\n" % [_layer_name(u.layer), ", ".join(u.targets.map(func(x): return _layer_name(x))), ("  Detects submerged units within %d." % u.detect) if u.detect > 0 else "", "" if u.can_capture else "  Cannot capture."]
 	if u.layer == "submerged" and u.owner == viewer():
 		s += "[color=#9fd3ff]%s[/color]\n" % ("Revealed: it attacked, so the enemy can see it for now." if u.revealed_until >= game.turn else "Hidden from the enemy unless one of their detectors is close.")
@@ -592,7 +638,7 @@ func _node_text(n) -> String:
 	if n.element == "wind":
 		s2 += "[color=#bfe8ff]Wind node: flying units launch straight into the air above it.[/color]\n"
 	elif n.element == "water":
-		s2 += "[color=#7fb2ff]Water node on a harbor: ships and submarines launch here.[/color]\n"
+		s2 += "[color=#7fb2ff]Water node: boats launch at its dock (the water hex marked with an anchor). Capture it with a land unit on this hex.[/color]\n"
 	var bonus: int = game.research_income_bonus(n.owner, n.element) if n.owner >= 0 else 0
 	if bonus > 0:
 		s2 += "Research bonus: +%d income here.\n" % bonus
@@ -615,11 +661,13 @@ func _add_production_buttons(n) -> void:
 		var err: String = game.recruit_error(n.id, uid)
 		var st: Dictionary = game.rules.support_stats(uid)
 		var layer: String = game.rules.domain_layer(str(st.get("domain", "land")))
+		if str(st.get("domain", "")) == "aquatic":
+			layer = "dock"
 		_action_button("%s  -  %d %s%s" % [str(entry["name"]), int(entry["cost"]), res, "" if layer == "surface" else "  [" + layer + "]"], err,
 			func() -> void: _do(game.cmd_recruit(n.id, uid)))
 		if not st.is_empty():
 			var l := Label.new()
-			l.text = "   HP %d  ATK %d  ARM %d  MOVE %d  RNG %d.  %s" % [int(st.get("hp", 0)), int(st.get("attack", 0)), int(st.get("armor", 0)), int(st.get("move", 0)), int(st.get("range", 0)), str(st.get("role", ""))]
+			l.text = "   HP %d  ATK %d  ARM %d  MOVE %d  RNG %d  ACT %d.  %s" % [int(st.get("hp", 0)), int(st.get("attack", 0)), int(st.get("armor", 0)), int(st.get("move", 0)), int(st.get("range", 0)), int(st.get("actions", 2)), str(st.get("role", ""))]
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.add_theme_font_size_override("font_size", 12)
 			l.add_theme_color_override("font_color", Color(0.7, 0.78, 0.9))
@@ -708,7 +756,8 @@ func _fill_reserve() -> void:
 			_:
 				tag = "[color=#f2c14e]reserve: %d %s, deploy at Earth or %s node[/color]" % [int(slot["cost"]), res, str(slot["affinity"]).capitalize()]
 		s += "- %s (%s, %d DP)  %s\n" % [str(slot["name"]), str(slot["cls"]), int(slot["dp"]), tag]
-	s += "Support units: %d / %d" % [game.support_count(game.active), game.rules.get_int(["deployment", "support_cap"], 8)]
+	var cap: int = game.rules.get_int(["deployment", "support_cap"], 0)
+	s += "Support units: %d%s" % [game.support_count(game.active), (" / %d" % cap) if cap > 0 else " (no cap)"]
 	if not p.research.is_empty():
 		var names: Array = []
 		for tid in p.research:

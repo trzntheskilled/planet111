@@ -40,3 +40,39 @@ All of these are interpretations to get layers and research playable. Each is da
 7. **Research tree.** Per faction and element: a basic research (4) that gives +1 income per owned node of that element, and an advanced research (8, needs the basic one) that unlocks the second unit. Same rules for both factions, different names (mechanical vs biological). No research currency; no node needed to research; losing a node keeps research.
 8. **Map change.** Row 0 is now open sea joining both sides, `water_northeast` (harbor, Kaiju side) and `wind_southwest` (TERA side) were added so both sides have air and sea access.
 9. **Log privacy.** When a side builds a submerged unit, the other side's log only says that something left that harbor.
+
+
+# Milestone B1.1: synced with the ChatGPT design project (2026-12-10)
+
+Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 01 Game Design Bible, 03 Claude Code Handoffs, 04 Art & UI, 06 Kaiju Bestiary, Planet 111 Canon) and `KAIJU_NOIDS_B1_Handoff.md` / `KAIJU_NOIDS_Four_Base_Kaiju_Factions_v0_1.md` saved in the creator's Documents folder. These are newer than the kit docs.
+
+## Creator-approved (authoritative), now implemented
+- Terrain costs: open ground/roads 1; forest, hills, rubble 2; mountains and intact building footprints block ground units. Flight costs 1 everywhere. Aquatic units move only on water (cost 1). Amphibious: land plus shallow water; deep water only with an explicit swim capability.
+- One surface slot plus one air slot per hex. Ground, amphibious and aquatic units share the surface slot. Friendly units may be passed through but not ended on. Opposing units never end sharing a hex, even across layers. Flyers may cross over enemies.
+- Flyers must land legally to capture. Flight alone never captures.
+- No hard cap on ordinary army size (`deployment.support_cap` = 0). Commander DP stays separate. (Supersedes the provisional cap of 8 from Milestone A.)
+- Recruitment only at owned nodes; HQ never recruits.
+
+## Design-team proposals, implemented as provisional (data-driven)
+- Four B1 supports with the handoff's experimental numbers: Skyscout (Kaiju Wind, air, 1 action, talons hit air only, lands to capture, 3 Biomass), Shoalfin (Kaiju Water, aquatic, 3 Biomass), A-7 Kestrel (Absalon Industries VTOL, 2 actions, range 1-2, 4 EP), P-4 Breakwater (Absalon patrol boat, 2 actions, anti-air, 4 EP). Manufacturer assignment is "proposed" in the handoff.
+- Landing/take-off each cost 1 action and switch slots in the same hex. Take-off cancels a capture; damage does not.
+- Retaliation: a surviving defender that can legally hit back (layer, range, visibility, line of sight) retaliates once per round with normal damage, no chains, costs no actions. Siege units (Heavy Artillery, Bombardment Beast) never retaliate. New recruits start with one reaction.
+- Line of sight for direct fire: mountains and intact buildings strictly between attacker and target block it. Indirect weapons (the siege units) ignore it.
+- Water nodes sit on land; boats launch at a designated dock hex in the water (exact location, no fallback). Per ChatGPT's follow-up, a dock is a production output only: a boat on a dock never captures the land node. Aquatic units capture only objectives that sit on water (none on the current maps).
+- Twin Shores (12x8) is a selectable test map. The handoff gives axial (q,r); this engine stores offset (col,row) rows, so those numbers are used as (col,row).
+
+## Kept as before (conflict flagged, awaiting the creator)
+- Exact-node spawn with no adjacent fallback (master handoff lock). The B1 proposal to let the player pick an adjacent hex when the node is blocked is NOT implemented.
+- Submerged layer: built in v0.2.0; the B1 handoff proposes deferring it. ChatGPT asked not to remove it silently, so it stays on (`layers.submerged_enabled`) until the creator chooses. Sea Serpent and Submarine are listed as extra Water units while it is on.
+- Research tree from v0.2.0 stays. ChatGPT's Milestone B order is B1 air & sea, B2 research + TERA upgrades, B3 one Kaiju evolution line, B4 save & resume.
+
+## Decided by the creator in ChatGPT, for upcoming slices
+- Fire first: Ashwing Brood (phoenix line, Cinderling -> Ashwing -> stage III title unresolved) and Absalon Industries' F-01 Kiln mech. Absalon Industries is the founding TERA TEK manufacturer.
+- Knights' influence created the Hollow Earth species; Zamba later forced them into Kaiju war forms. Zamba never has a Kaiju form.
+
+## Open creator questions
+- Stage III Ashwing title ("Pyre Crown" on the art sheet vs "Ashwing Ascendant" in the factions draft).
+- Absalon vs Absalom spelling, Leslie/Lezly naming.
+- Whether to allow the adjacent spawn fallback.
+- Whether to defer submerged combat.
+- Sprites for the four B1 units exist only in the ChatGPT library; until they are saved to `assets/units/b1/`, the game uses the old draft sprites as stand-ins.

@@ -35,7 +35,8 @@
       "earth",
       "matching_affinity"
     ],
-    "support_cap": 8
+    "support_cap": 0,
+    "support_cap_note": "0 = no hard cap on ordinary support units (creator-approved B1 movement/army rule). Commander Deployment Points stay separate."
   },
   "economy": {
     "node_income": 3,
@@ -48,7 +49,15 @@
     "contested_node_income": false,
     "adaptive_conversion_cost": 5,
     "adaptive_conversion_turns": 1,
-    "devour_district_income": 5
+    "devour_district_income": 5,
+    "adaptive_conversion_elements": [
+      "earth",
+      "fire",
+      "wind",
+      "water"
+    ],
+    "district_structure_hp": 2,
+    "devour_by": "kaiju_commanders"
   },
   "combat": {
     "ap": 2,
@@ -57,7 +66,11 @@
     "minimum_damage": 1,
     "forest_cover": 1,
     "urban_cover": 1,
-    "prototype_footprint_hexes": 1
+    "prototype_footprint_hexes": 1,
+    "retaliation": true,
+    "reactions_per_round": 1,
+    "line_of_sight": true,
+    "note": "B1 proposals (provisional): a surviving defender that can legally hit its attacker retaliates once per round with normal damage, no chains; siege units (retaliates=false) never retaliate. Direct fire needs line of sight: mountains and intact buildings between the two hexes block it. Indirect weapons ignore terrain. One initiated attack per own turn."
   },
   "map": {
     "width": 12,
@@ -95,7 +108,45 @@
     "evolution_turns": 1,
     "titan_awakens_on_own_turn": 5,
     "normal_rebirth_turns": 2,
-    "king_of_monsters_rebirth_turns": 6
+    "king_of_monsters_rebirth_turns": 6,
+    "kaiju_stage_bonus": [
+      {},
+      {
+        "hp": 16,
+        "attack": 2,
+        "armor": 1
+      },
+      {
+        "hp": 32,
+        "attack": 4,
+        "armor": 2
+      }
+    ],
+    "kaiju_stage_assets": [
+      "assets/units/ignarok_stage_1.png",
+      "assets/units/ignarok_stage_2.png",
+      "assets/units/ignarok_stage_3.png"
+    ],
+    "tera_tier_bonus": [
+      {},
+      {
+        "hp": 4,
+        "attack": 1,
+        "armor": 1
+      },
+      {
+        "hp": 8,
+        "attack": 2,
+        "armor": 2
+      }
+    ],
+    "tera_tier_names": [
+      "Mk I",
+      "Mk II",
+      "Mk III"
+    ],
+    "evolving_armor": 0,
+    "note": "Provisional B2 values. Kaiju evolve (stage I-III) and TERA mechs are upgraded (Mk I-III) only while standing on their own HQ. Both take evolution_turns of the owner's turns; the unit cannot act meanwhile. An evolving Kaiju is a vulnerable cocoon (armor set to evolving_armor). Bonuses are added on top of the commander's base stats."
   },
   "definitions": {
     "kaiju_commander": {
@@ -230,14 +281,14 @@
       "kaiju": [
         {
           "id": "kaiju_wind_1",
-          "name": "Flying Predator",
-          "cost": 5,
+          "name": "Skyscout",
+          "cost": 3,
           "requires_research": null,
           "layer": "air"
         },
         {
           "id": "kaiju_wind_2",
-          "name": "Aerial Scout",
+          "name": "Downdraft Striker",
           "cost": 8,
           "requires_research": "kaiju_wind_advanced",
           "layer": "air"
@@ -246,14 +297,14 @@
       "tera": [
         {
           "id": "tera_wind_1",
-          "name": "Fighter",
-          "cost": 5,
+          "name": "A-7 Kestrel",
+          "cost": 4,
           "requires_research": null,
           "layer": "air"
         },
         {
           "id": "tera_wind_2",
-          "name": "Recon Drone",
+          "name": "Fighter",
           "cost": 8,
           "requires_research": "tera_wind_advanced",
           "layer": "air"
@@ -264,10 +315,10 @@
       "kaiju": [
         {
           "id": "kaiju_water_1",
-          "name": "Sea Serpent",
-          "cost": 5,
+          "name": "Shoalfin",
+          "cost": 3,
           "requires_research": null,
-          "layer": "submerged"
+          "layer": "surface"
         },
         {
           "id": "kaiju_water_2",
@@ -280,10 +331,10 @@
       "tera": [
         {
           "id": "tera_water_1",
-          "name": "Submarine",
-          "cost": 5,
+          "name": "P-4 Breakwater",
+          "cost": 4,
           "requires_research": null,
-          "layer": "submerged"
+          "layer": "surface"
         },
         {
           "id": "tera_water_2",
@@ -593,35 +644,72 @@
     ]
   },
   "layers": {
-    "note": "Provisional Milestone B layer rules. One unit per layer per hex. Air flies over any terrain. Submerged units are hidden from the enemy unless a detecting unit is within its detect range, or the submerged unit attacked recently.",
+    "note": "Creator-approved B1 movement: one surface slot and one air slot per hex. Ground, amphibious and aquatic units share the surface slot. Friendly units may be passed through but not ended on; opposing units never end in the same hex, even on different layers; flyers may cross over anything. Flyers must land to capture. The submerged layer from v0.2.0 stays switched on (submerged_enabled) until the creator decides whether to defer it, as the B1 handoff proposes.",
     "domains": {
       "land": {
         "layer": "surface",
-        "terrain": "passable",
-        "can_capture": true
+        "can_capture": true,
+        "move": "ground"
       },
       "amphibious": {
         "layer": "surface",
-        "terrain": "passable_or_naval",
-        "can_capture": true
+        "can_capture": true,
+        "move": "amphibious"
       },
-      "naval": {
+      "aquatic": {
         "layer": "surface",
-        "terrain": "naval",
-        "can_capture": false
+        "can_capture": true,
+        "move": "water",
+        "captures": "water_hex_objective"
       },
       "submarine": {
         "layer": "submerged",
-        "terrain": "naval",
-        "can_capture": false
+        "can_capture": false,
+        "move": "water"
       },
       "air": {
         "layer": "air",
-        "terrain": "any",
-        "can_capture": false
+        "can_capture": false,
+        "move": "air"
       }
     },
     "submerged_attack_reveals_turns": 1,
-    "submerged_attackers_hit_naval_tiles_only": true
+    "submerged_enabled": true,
+    "submerged_attackers_hit_water_tiles_only": true
+  },
+  "scenarios": [
+    {
+      "id": "standard",
+      "name": "Standard battle",
+      "file": "res://data/milestone_a_scenario.json"
+    },
+    {
+      "id": "twin_shores",
+      "name": "Twin Shores (B1 test map)",
+      "file": "res://data/twin_shores_scenario.json"
+    }
+  ],
+  "deferred_catalog": {
+    "note": "Submerged units from v0.2.0. Listed in the Water roster while layers.submerged_enabled is true; pending the creator's call on deferring submerged combat.",
+    "water": {
+      "kaiju": [
+        {
+          "id": "kaiju_water_sub",
+          "name": "Sea Serpent",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "submerged"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_water_sub",
+          "name": "Submarine",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "submerged"
+        }
+      ]
+    }
   }
 }

@@ -11,6 +11,12 @@ var owner: int = -1
 var pending_player: int = -1    # side currently trying to capture it
 var pending_unit: int = -1      # unit that must still be standing here at that side's next turn
 var production_used_turn: int = -1
+var dock: Vector2i = Vector2i(-999, -999)   # Water nodes: the water hex where boats launch
+var adaptive: bool = false
+
+
+func has_dock() -> bool:
+	return dock.x > -999
 
 
 func clear_pending() -> void:

@@ -24,6 +24,17 @@ var targets: Array[String] = ["surface"]   # layers this unit's attacks can reac
 var detect: int = 0               # detects enemy submerged units within this distance
 var revealed_until: int = -1      # submerged units stay visible to enemies until this turn
 var can_capture: bool = true
+var swim_deep: bool = false       # amphibious units only: may enter deep water
+var actions: int = 2              # action points refreshed each own turn
+var max_moves: int = 1
+var max_attacks: int = 1
+var range_min: int = 1
+var indirect: bool = false        # indirect fire ignores line of sight
+var retaliates: bool = true
+var reactions: int = 1            # retaliations left until this unit's next own turn
+var can_land: bool = false        # flyers that may land (switch to the surface slot)
+var air_move: int = 0             # movement while flying (set for units that can land)
+var landed_move: int = 0          # movement while landed
 
 
 func is_commander() -> bool:

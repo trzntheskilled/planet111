@@ -18,8 +18,43 @@ static func load_default() -> RefCounted:
 
 func load_files(rules_path: String, scenario_path: String) -> bool:
 	proto = _read_json(rules_path)
-	scenario = _read_json(scenario_path)
+	scenario = load_scenario(scenario_path)
 	return load_error == ""
+
+
+## Loads one of the scenarios listed in prototype_rules.json "scenarios" by id.
+static func load_scenario_id(scenario_id: String) -> RefCounted:
+	var r = load("res://scripts/core/rules.gd").new()
+	r.proto = r._read_json(RULES_PATH)
+	var path: String = SCENARIO_PATH
+	for sc in r.get_value(["scenarios"], []):
+		if str(sc.get("id", "")) == scenario_id:
+			path = str(sc.get("file", SCENARIO_PATH))
+	r.scenario = r.load_scenario(path)
+	return r
+
+
+## A scenario file may name a "base" scenario. The base is loaded first and every
+## top-level key in this file replaces the base's key ("map" is merged one level deeper).
+func load_scenario(path: String) -> Dictionary:
+	var sc: Dictionary = _read_json(path)
+	if not sc.has("base"):
+		return sc
+	var base: Dictionary = load_scenario(str(sc["base"]))
+	for k in sc.keys():
+		if k == "map" and base.has("map"):
+			var m: Dictionary = (base["map"] as Dictionary).duplicate(true)
+			for mk in (sc["map"] as Dictionary).keys():
+				m[mk] = sc["map"][mk]
+			base["map"] = m
+		elif k == "terrain" and base.has("terrain"):
+			var t: Dictionary = (base["terrain"] as Dictionary).duplicate(true)
+			for tk in (sc["terrain"] as Dictionary).keys():
+				t[tk] = sc["terrain"][tk]
+			base["terrain"] = t
+		elif k != "base":
+			base[k] = sc[k]
+	return base
 
 
 func _read_json(path: String) -> Dictionary:
@@ -69,13 +104,30 @@ func terrain_cover(t: String) -> int:
 	return get_int(["combat", str(key)], 0)
 
 
+## Land units may stand here (ground movement cost above zero).
 func is_passable(t: String) -> bool:
-	return bool(terrain_def(t).get("passable", false))
+	return int(terrain_def(t).get("ground_cost", 0)) > 0
+
+
+## "shallow", "deep" or "" for dry land.
+func water_kind(t: String) -> String:
+	return str(terrain_def(t).get("water", ""))
+
+
+func is_water(t: String) -> bool:
+	return water_kind(t) != ""
+
+
+func blocks_los(t: String) -> bool:
+	return bool(terrain_def(t).get("blocks_los", false))
 
 
 func catalog_for(element: String, fid: String) -> Array:
 	var ck: String = str(faction(fid).get("catalog_key", fid))
-	return get_value(["catalog", element, ck], [])
+	var out: Array = (get_value(["catalog", element, ck], []) as Array).duplicate()
+	if get_bool(["layers", "submerged_enabled"], false):
+		out.append_array(get_value(["deferred_catalog", element, ck], []))
+	return out
 
 
 func catalog_entry(element: String, fid: String, unit_id: String) -> Dictionary:
@@ -90,10 +142,6 @@ func production_enabled(element: String) -> bool:
 		or element in (get_value(["map", "milestone_b_enabled_production"], []) as Array)
 
 
-func is_naval(t: String) -> bool:
-	return bool(terrain_def(t).get("naval", false))
-
-
 func domain_def(domain: String) -> Dictionary:
 	return get_value(["layers", "domains", domain], {})
 
@@ -106,23 +154,40 @@ func domain_can_capture(domain: String) -> bool:
 	return bool(domain_def(domain).get("can_capture", domain == "land"))
 
 
-## True when a unit of this movement domain may stand on terrain t.
-func can_enter(domain: String, t: String) -> bool:
+## Movement points a unit of this domain spends to enter terrain t. 0 means it cannot enter.
+## Creator-approved B1 costs: open ground 1, forest/hills/rubble 2, mountains and intact
+## buildings block ground units, flight costs 1 everywhere, water costs 1 for swimmers.
+func move_cost(domain: String, t: String, swim_deep: bool = false) -> int:
 	if t == "":
-		return false
-	match str(domain_def(domain).get("terrain", "passable")):
-		"any":
-			return true
-		"naval":
-			return is_naval(t)
-		"passable_or_naval":
-			return is_passable(t) or is_naval(t)
+		return 0
+	var water: String = water_kind(t)
+	match str(domain_def(domain).get("move", "ground")):
+		"air":
+			return 1
+		"water":
+			return 1 if water != "" else 0
+		"amphibious":
+			if water == "shallow":
+				return 1
+			if water == "deep":
+				return 1 if swim_deep else 0
+			return int(terrain_def(t).get("ground_cost", 0))
 		_:
-			return is_passable(t)
+			if water != "":
+				return 0
+			return int(terrain_def(t).get("ground_cost", 0))
+
+
+## True when a unit of this movement domain may stand on terrain t.
+func can_enter(domain: String, t: String, swim_deep: bool = false) -> bool:
+	return move_cost(domain, t, swim_deep) > 0
 
 
 func support_stats(unit_id: String) -> Dictionary:
-	return scenario.get("support_stats", {}).get(unit_id, {})
+	var st: Dictionary = scenario.get("support_stats", {}).get(unit_id, {})
+	if st.is_empty() and get_bool(["layers", "submerged_enabled"], false):
+		st = scenario.get("deferred_support_stats", {}).get(unit_id, {})
+	return st
 
 
 func techs_for(fid: String) -> Array:

@@ -61,3 +61,21 @@ static func corners(center: Vector2, size: float) -> PackedVector2Array:
 		var ang: float = deg_to_rad(60.0 * i - 30.0)
 		pts.append(center + Vector2(cos(ang), sin(ang)) * size)
 	return pts
+
+
+## Hexes on the straight line from a to b, inclusive. The end points are nudged by a tiny
+## fixed offset so lines that run exactly along hex edges always resolve the same way.
+static func line(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+	var n: int = distance(a, b)
+	var out: Array[Vector2i] = []
+	if n == 0:
+		out.append(a)
+		return out
+	var aq: float = float(a.x) + 1e-6
+	var ar: float = float(a.y) + 1e-6
+	var bq: float = float(b.x) + 1e-6
+	var br: float = float(b.y) + 1e-6
+	for i in n + 1:
+		var t: float = float(i) / float(n)
+		out.append(cube_round(lerpf(aq, bq, t), lerpf(ar, br, t)))
+	return out

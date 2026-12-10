@@ -99,15 +99,13 @@ func _draw() -> void:
 		var td: Dictionary = game.rules.terrain_def(game.terrain_at(c))
 		var t: Texture2D = tex(str(td.get("asset", "")))
 		if t != null:
-			draw_texture_rect(t, Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h)), false)
+			var tint: Color = Color(str(td.get("tint", "#ffffff")))
+			draw_texture_rect(t, Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h)), false, tint)
+			if game.terrain_at(c) == "building":
+				draw_rect(Rect2(center + Vector2(-12, -16), Vector2(24, 26)), Color(0.75, 0.72, 0.85))
+				draw_rect(Rect2(center + Vector2(-12, -16), Vector2(24, 26)), Color(0.2, 0.2, 0.3), false, 2.0)
 		else:
 			draw_colored_polygon(Hex.corners(center, HEX_SIZE - 1.0), Color(0.3, 0.4, 0.3))
-		if game.terrain_at(c) == "harbor":
-			# Draft harbor marker: a blue quay with two piers.
-			var q: Vector2 = center + Vector2(-HEX_SIZE * 0.5, HEX_SIZE * 0.15)
-			draw_rect(Rect2(q, Vector2(HEX_SIZE, HEX_SIZE * 0.35)), Color(0.16, 0.42, 0.75, 0.85))
-			draw_rect(Rect2(q + Vector2(5, -6), Vector2(5, 10)), Color(0.55, 0.45, 0.3))
-			draw_rect(Rect2(q + Vector2(HEX_SIZE - 10, -6), Vector2(5, 10)), Color(0.55, 0.45, 0.3))
 
 	# Movement / attack overlays
 	for c in reach.keys():
@@ -120,6 +118,8 @@ func _draw() -> void:
 	# Nodes and HQs
 	for n in game.nodes:
 		_draw_node(n)
+		if n.has_dock():
+			_draw_dock(n)
 
 	# Focus / hover
 	if game.in_bounds(focus_cell):
@@ -174,6 +174,17 @@ func _draw_node(n: RefCounted) -> void:
 		var fp: Vector2 = center + Vector2(HEX_SIZE * 0.45, -HEX_SIZE * 0.55)
 		draw_line(fp, fp + Vector2(0, 18), Color.WHITE, 2.0)
 		draw_colored_polygon(PackedVector2Array([fp, fp + Vector2(12, 4), fp + Vector2(0, 8)]), OWNER_COLORS[n.pending_player])
+
+
+## Anchor marker on a Water node's dock hex, in the node owner's colour.
+func _draw_dock(n: RefCounted) -> void:
+	var c: Vector2 = cell_center(n.dock) + Vector2(0, -HEX_SIZE * 0.42)
+	var col: Color = OWNER_COLORS[n.owner] if n.owner >= 0 else NEUTRAL
+	draw_line(cell_center(n.cell), cell_center(n.dock), Color(col, 0.5), 2.0)
+	draw_circle(c, 9.0, Color(0.05, 0.07, 0.12, 0.85))
+	draw_line(c + Vector2(0, -6), c + Vector2(0, 6), col, 2.0)
+	draw_line(c + Vector2(-4, -3), c + Vector2(4, -3), col, 2.0)
+	draw_arc(c + Vector2(0, 1), 5.0, 0.2, PI - 0.2, 8, col, 2.0)
 
 
 func _draw_unit(u: RefCounted) -> void:

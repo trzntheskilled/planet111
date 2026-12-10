@@ -88,6 +88,9 @@ func new_match(p_rules: Rules, ai_players: Array = [], presets: Dictionary = {})
 		n2.id = str(nd["id"])
 		n2.cell = _cell(nd["cell"])
 		n2.element = str(nd["element"])
+		n2.adaptive = bool(nd.get("adaptive", false))
+		if nd.has("dock"):
+			n2.dock = _cell(nd["dock"])
 		n2.owner = int(nd.get("owner", -1))
 		nodes.append(n2)
 
@@ -235,8 +238,32 @@ func hq_of(pi: int) -> NodeState:
 func is_contested(n: NodeState) -> bool:
 	if n.owner < 0:
 		return false
-	var occ: UnitState = unit_at(n.cell)
-	return occ != null and occ.owner != n.owner and occ.can_capture
+	for u: UnitState in units.values():
+		if u.owner != n.owner and capture_node_for(u, u.cell) == n:
+			return true
+	return false
+
+
+## The node a unit standing on `cell` would be capturing, or null.
+## Ground and amphibious capturers take the node on their own hex. Aquatic capturers only
+## take objectives placed on water. Flyers must land first; submerged units never capture.
+func capture_node_for(u: UnitState, cell: Vector2i) -> NodeState:
+	if not u.can_capture or u.layer != "surface":
+		return null
+	if str(rules.domain_def(u.domain).get("captures", "")) == "water_hex_objective":
+		# Aquatic units capture only objectives that sit on water. A dock is a production
+		# output, not a capture location, so a boat on a dock never captures the land node.
+		if not rules.is_water(terrain_at(cell)):
+			return null
+	return node_at(cell)
+
+
+## True when a unit of player pi is anywhere on this hex (any layer).
+func has_enemy_in_hex(cell: Vector2i, pi: int) -> bool:
+	for u: UnitState in units.values():
+		if u.cell == cell and u.owner != pi:
+			return true
+	return false
 
 
 func support_count(pi: int) -> int:
@@ -267,36 +294,60 @@ func is_over() -> bool:
 	return winner >= 0
 
 
-## In-bounds cells the unit can reach this turn (cell -> steps).
-## Terrain allowed depends on the unit's movement domain; units block others on the same layer.
+## Cells the unit may end its move on this turn (cell -> movement points spent).
+## Terrain costs come from the unit's movement domain. Friendly units may be passed through
+## but not ended on; enemy units on the same slot block; flyers cross anything; no unit may
+## end in a hex that holds an enemy on any layer.
 func reachable(u: UnitState) -> Dictionary:
-	var out: Dictionary = {}
+	var best: Dictionary = {u.cell: 0}
 	var frontier: Array[Vector2i] = [u.cell]
-	var dist: Dictionary = {u.cell: 0}
 	while not frontier.is_empty():
-		var cur: Vector2i = frontier.pop_front()
-		var d: int = dist[cur]
-		if d >= u.move:
-			continue
+		# Pick the cheapest frontier cell (maps are tiny, a linear scan is fine and deterministic).
+		var bi: int = 0
+		for i in frontier.size():
+			var a: Vector2i = frontier[i]
+			var b: Vector2i = frontier[bi]
+			if int(best[a]) < int(best[b]) or (int(best[a]) == int(best[b]) and (a.y < b.y or (a.y == b.y and a.x < b.x))):
+				bi = i
+		var cur: Vector2i = frontier[bi]
+		frontier.remove_at(bi)
+		var d: int = best[cur]
 		for nb in Hex.neighbors(cur):
-			if dist.has(nb) or not in_bounds(nb):
+			if not in_bounds(nb):
 				continue
-			if not rules.can_enter(u.domain, terrain_at(nb)):
+			var c: int = rules.move_cost(u.domain, terrain_at(nb), u.swim_deep)
+			if c <= 0 or d + c > u.move:
 				continue
-			if unit_at(nb, u.layer) != null:
+			if not _can_pass(u, nb):
 				continue
-			dist[nb] = d + 1
-			out[nb] = d + 1
-			frontier.append(nb)
+			if not best.has(nb) or d + c < int(best[nb]):
+				best[nb] = d + c
+				if not (nb in frontier):
+					frontier.append(nb)
+	var out: Dictionary = {}
+	for cell in best.keys():
+		if cell != u.cell and _can_end(u, cell):
+			out[cell] = best[cell]
 	return out
 
 
+func _can_pass(u: UnitState, cell: Vector2i) -> bool:
+	if u.layer == "air":
+		return true
+	var occ: UnitState = unit_at(cell, u.layer)
+	return occ == null or occ.owner == u.owner
+
+
+func _can_end(u: UnitState, cell: Vector2i) -> bool:
+	return unit_at(cell, u.layer) == null and not has_enemy_in_hex(cell, u.owner)
+
+
 func can_move(u: UnitState) -> bool:
-	return u.ap > 0 and u.moves_made < rules.get_int(["combat", "max_moves_per_turn"], 1)
+	return u.ap > 0 and u.moves_made < u.max_moves
 
 
 func can_attack(u: UnitState) -> bool:
-	return u.ap > 0 and u.attacks_made < rules.get_int(["combat", "max_attacks_per_turn"], 1)
+	return u.ap > 0 and u.attacks_made < u.max_attacks
 
 
 func attack_targets(u: UnitState) -> Array[UnitState]:
@@ -318,8 +369,11 @@ func target_error(u: UnitState, t: UnitState) -> String:
 		return "You cannot attack your own side."
 	if not is_visible_to(t, u.owner):
 		return "No target there."
-	if Hex.distance(u.cell, t.cell) > u.attack_range:
+	var dist: int = Hex.distance(u.cell, t.cell)
+	if dist > u.attack_range:
 		return "Target is out of range."
+	if dist < u.range_min:
+		return "Target is too close (minimum range %d)." % u.range_min
 	if not (t.layer in u.targets):
 		match t.layer:
 			"air":
@@ -328,14 +382,26 @@ func target_error(u: UnitState, t: UnitState) -> String:
 				return "%s cannot hit submerged units." % u.display_name
 			_:
 				return "%s cannot hit surface units." % u.display_name
-	if u.layer == "submerged" and rules.get_bool(["layers", "submerged_attackers_hit_naval_tiles_only"], true) \
-			and not rules.is_naval(terrain_at(t.cell)):
+	if u.layer == "submerged" and rules.get_bool(["layers", "submerged_attackers_hit_water_tiles_only"], true) \
+			and not rules.is_water(terrain_at(t.cell)):
 		return "Submerged units can only strike targets on water tiles."
+	if not u.indirect and rules.get_bool(["combat", "line_of_sight"], true) and not has_line_of_sight(u.cell, t.cell):
+		return "No line of sight (a mountain or building is in the way)."
 	return ""
 
 
+## Direct fire is blocked by any mountain or intact building strictly between the two hexes.
+## Hex.line nudges the line slightly so corner cases are always resolved the same way.
+func has_line_of_sight(a: Vector2i, b: Vector2i) -> bool:
+	var cells: Array[Vector2i] = Hex.line(a, b)
+	for i in range(1, cells.size() - 1):
+		if rules.blocks_los(terrain_at(cells[i])):
+			return false
+	return true
+
+
 func damage_preview(att: UnitState, def: UnitState) -> int:
-	var cover: int = rules.terrain_cover(terrain_at(def.cell))
+	var cover: int = rules.terrain_cover(terrain_at(def.cell)) if def.layer == "surface" else 0
 	return maxi(rules.get_int(["combat", "minimum_damage"], 1), att.attack - def.armor - cover)
 
 
@@ -424,16 +490,16 @@ func recruit_error(node_id: String, unit_id: String) -> String:
 	var req: Variant = entry.get("requires_research", null)
 	if req != null and not (_unlock_owned(p, str(req), unit_id)):
 		return "Requires research: %s." % _unlock_name(p, unit_id)
-	var domain: String = str(st.get("domain", "land"))
-	if not rules.can_enter(domain, terrain_at(n.cell)):
-		return "This unit needs a harbor or sea tile to launch."
-	if support_count(active) >= rules.get_int(["deployment", "support_cap"], 8):
+	var slot: Dictionary = spawn_slot(n, st)
+	if slot.has("error"):
+		return str(slot["error"])
+	var cap: int = rules.get_int(["deployment", "support_cap"], 0)
+	if cap > 0 and support_count(active) >= cap:
 		return "Support cap reached."
 	if n.production_used_turn == turn:
 		return "This node already produced a unit this turn."
-	var layer: String = rules.domain_layer(domain)
-	if unit_at(n.cell, layer) != null:
-		return "Node tile is occupied%s. Move the unit off the node first." % ("" if layer == "surface" else " (" + layer + " layer)")
+	if unit_at(slot["cell"], slot["layer"]) != null or has_enemy_in_hex(slot["cell"], active):
+		return "No valid deployment space: the %s %s slot is occupied. Move the unit off first." % ["dock" if slot["cell"] != n.cell else "node", slot["layer"]]
 	var cost: int = int(entry.get("cost", 999))
 	if p.resource < cost:
 		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, p.resource]
@@ -455,6 +521,21 @@ func _unlock_name(p: PlayerState, unit_id: String) -> String:
 		if str(t.get("effect", {}).get("unlocks", "")) == unit_id:
 			return str(t.get("name", ""))
 	return "advanced research"
+
+
+## Where a support unit with these stats appears when built at node n: the exact node hex
+## (air slot for flyers), or the Water node's dock hex for boats. Never anywhere else.
+func spawn_slot(n: NodeState, st: Dictionary) -> Dictionary:
+	var domain: String = str(st.get("domain", "land"))
+	var layer: String = rules.domain_layer(domain)
+	var cell: Vector2i = n.cell
+	if str(rules.domain_def(domain).get("move", "ground")) == "water":
+		if not n.has_dock():
+			return {"error": "This node has no dock for boats."}
+		cell = n.dock
+	if not rules.can_enter(domain, terrain_at(cell), bool(st.get("swim_deep", false))):
+		return {"error": "This unit cannot be placed on that terrain."}
+	return {"cell": cell, "layer": layer}
 
 
 func deploy_error(node_id: String, slot_id: String) -> String:
@@ -481,8 +562,8 @@ func deploy_error(node_id: String, slot_id: String) -> String:
 		return "Needs an Earth node or a %s node." % str(s["affinity"]).capitalize()
 	if n.production_used_turn == turn:
 		return "This node already produced a unit this turn."
-	if unit_at(n.cell) != null:
-		return "Node tile is occupied. Move the unit off the node first."
+	if unit_at(n.cell) != null or has_enemy_in_hex(n.cell, active):
+		return "No valid deployment space: node tile is occupied. Move the unit off the node first."
 	if p.resource < int(s["cost"]):
 		return "Not enough %s (need %d, have %d)." % [resource_label(active), int(s["cost"]), p.resource]
 	return ""
@@ -502,22 +583,96 @@ func cmd_move(uid: int, dest: Vector2i) -> Dictionary:
 		return _fail("This unit cannot move again this turn.")
 	if not reachable(u).has(dest):
 		return _fail("That tile is out of reach or blocked.")
-	var old: NodeState = node_at(u.cell)
-	if old != null and old.pending_unit == u.id:
-		old.clear_pending()
+	_clear_capture_by(u)
 	u.cell = dest
 	u.ap -= 1
 	u.moves_made += 1
+	var ev: Array[String] = _begin_capture(u)
+	return {"ok": true, "error": "", "events": ev}
+
+
+## Leaving, dying, taking off or losing eligibility resets any capture this unit was making.
+func _clear_capture_by(u: UnitState) -> void:
+	for n in nodes:
+		if n.pending_unit == u.id:
+			n.clear_pending()
+
+
+## Capture starts automatically when an eligible unit occupies an objective it does not own.
+func _begin_capture(u: UnitState) -> Array[String]:
 	var ev: Array[String] = []
-	var n: NodeState = node_at(dest)
-	if n != null and n.owner != active and u.can_capture and u.layer == "surface":
+	var n: NodeState = capture_node_for(u, u.cell)
+	if n != null and n.owner != u.owner and n.pending_unit != u.id:
 		n.pending_player = active
 		n.pending_unit = u.id
 		if n.owner >= 0:
 			ev.append(_log("%s moved onto %s. It is contested and will be captured if held until %s's next turn." % [u.display_name, _node_name(n), players[active].label]))
 		else:
 			ev.append(_log("%s is occupying %s. Hold it until your next turn to capture it." % [u.display_name, _node_name(n)]))
+	return ev
+
+
+func land_error(uid: int) -> String:
+	var u: UnitState = get_unit(uid)
+	if is_over():
+		return "The battle is over."
+	if u == null or u.owner != active:
+		return "No such unit of yours."
+	if not u.can_land or u.layer != "air":
+		return "This unit cannot land."
+	if u.ap <= 0:
+		return "No actions left."
+	if not rules.can_enter("land", terrain_at(u.cell)):
+		return "Cannot land on this terrain."
+	if unit_at(u.cell, "surface") != null:
+		return "The ground slot here is occupied."
+	return ""
+
+
+## Landing costs 1 action and switches the flyer to the ground slot of the same hex,
+## using its ground profile. A landed capture-eligible unit starts capturing a node here.
+func cmd_land(uid: int) -> Dictionary:
+	var err: String = land_error(uid)
+	if err != "":
+		return _fail(err)
+	var u: UnitState = get_unit(uid)
+	u.ap -= 1
+	u.layer = "surface"
+	u.domain = "land"
+	u.move = u.landed_move
+	u.can_capture = bool(rules.support_stats(u.def_id).get("captures_when_landed", true))
+	var ev: Array[String] = [_log("%s landed." % u.display_name)]
+	ev.append_array(_begin_capture(u))
 	return {"ok": true, "error": "", "events": ev}
+
+
+func takeoff_error(uid: int) -> String:
+	var u: UnitState = get_unit(uid)
+	if is_over():
+		return "The battle is over."
+	if u == null or u.owner != active:
+		return "No such unit of yours."
+	if not u.can_land or u.layer != "surface":
+		return "This unit is not landed."
+	if u.ap <= 0:
+		return "No actions left."
+	if unit_at(u.cell, "air") != null:
+		return "The air slot here is occupied."
+	return ""
+
+
+func cmd_takeoff(uid: int) -> Dictionary:
+	var err: String = takeoff_error(uid)
+	if err != "":
+		return _fail(err)
+	var u: UnitState = get_unit(uid)
+	u.ap -= 1
+	_clear_capture_by(u)
+	u.layer = "air"
+	u.domain = "air"
+	u.move = u.air_move
+	u.can_capture = false
+	return {"ok": true, "error": "", "events": [_log("%s took off." % u.display_name)]}
 
 
 func cmd_attack(uid: int, target_id: int) -> Dictionary:
@@ -549,7 +704,25 @@ func cmd_attack(uid: int, target_id: int) -> Dictionary:
 		_remove_unit(t)
 		ev.append(_log("%s was destroyed." % t.display_name))
 		ev.append_array(_check_defeat_all())
+	elif can_retaliate(t, u):
+		# One retaliation per round, normal damage, no chains, costs the defender no actions.
+		var back: int = damage_preview(t, u)
+		t.reactions -= 1
+		u.hp -= back
+		ev.append(_log("%s retaliated against %s for %d damage." % [t.display_name, u.display_name, back]))
+		if u.hp <= 0:
+			_remove_unit(u)
+			ev.append(_log("%s was destroyed." % u.display_name))
+			ev.append_array(_check_defeat_all())
 	return {"ok": true, "error": "", "events": ev}
+
+
+func can_retaliate(defender: UnitState, attacker: UnitState) -> bool:
+	if not rules.get_bool(["combat", "retaliation"], true):
+		return false
+	if defender.reactions <= 0 or not defender.retaliates:
+		return false
+	return target_error(defender, attacker) == ""
 
 
 func cmd_recruit(node_id: String, unit_id: String) -> Dictionary:
@@ -560,9 +733,10 @@ func cmd_recruit(node_id: String, unit_id: String) -> Dictionary:
 	var n: NodeState = node_by_id(node_id)
 	var entry: Dictionary = rules.catalog_entry(n.element, p.faction, unit_id)
 	var st: Dictionary = rules.support_stats(unit_id)
+	var slot: Dictionary = spawn_slot(n, st)
 	p.resource -= int(entry["cost"])
 	n.production_used_turn = turn
-	var u := _new_unit(active, "support", unit_id, str(entry["name"]), n.cell, st)
+	var u := _new_unit(active, "support", unit_id, str(entry["name"]), slot["cell"], st)
 	u.ap = rules.get_int(["economy", "new_unit_ap"], 0)
 	var ev: Array[String] = []
 	if u.layer == "submerged":
@@ -618,8 +792,8 @@ func _start_turn() -> Array[String]:
 	for n in nodes:
 		if n.pending_player != active:
 			continue
-		var occ: UnitState = unit_at(n.cell)
-		if occ == null or occ.id != n.pending_unit or occ.owner != active:
+		var occ: UnitState = get_unit(n.pending_unit)
+		if occ == null or occ.owner != active or capture_node_for(occ, occ.cell) != n:
 			n.clear_pending()
 			continue
 		var prev: int = n.owner
@@ -638,11 +812,12 @@ func _start_turn() -> Array[String]:
 		ev.append(_log("%s gained %d %s from nodes." % [p.label, inc, resource_label(active)]))
 
 	# 3. Refresh this side's units.
-	var ap: int = rules.get_int(["combat", "ap"], 2)
+	var reactions: int = rules.get_int(["combat", "reactions_per_round"], 1)
 	for u in units_of(active):
-		u.ap = ap
+		u.ap = u.actions
 		u.moves_made = 0
 		u.attacks_made = 0
+		u.reactions = reactions
 
 	ev.append_array(_check_defeat_all())
 	return ev
@@ -723,7 +898,7 @@ func _spawn_scout(p: PlayerState, cell: Vector2i) -> UnitState:
 	var st: Dictionary = rules.get_value(["definitions", "scout"], {})
 	var sd: Dictionary = rules.scenario.get("scouts", {}).get(p.faction, {})
 	var u := _new_unit(p.index, "scout", "scout", str(sd.get("name", "Scout")), cell, st, str(sd.get("asset", "")))
-	u.ap = rules.get_int(["combat", "ap"], 2)
+	u.ap = u.actions
 	return u
 
 
@@ -745,17 +920,28 @@ func _new_unit(owner: int, kind: String, def_id: String, uname: String, cell: Ve
 	u.domain = str(st.get("domain", "land"))
 	u.layer = rules.domain_layer(u.domain)
 	u.can_capture = rules.domain_can_capture(u.domain)
+	u.swim_deep = bool(st.get("swim_deep", false))
+	u.actions = int(st.get("actions", rules.get_int(["combat", "ap"], 2)))
+	u.max_moves = int(st.get("max_moves", rules.get_int(["combat", "max_moves_per_turn"], 1)))
+	u.max_attacks = int(st.get("max_attacks", rules.get_int(["combat", "max_attacks_per_turn"], 1)))
+	u.range_min = int(st.get("range_min", 1))
+	u.indirect = str(st.get("los", "direct")) == "indirect"
+	u.retaliates = bool(st.get("retaliates", true))
+	u.reactions = rules.get_int(["combat", "reactions_per_round"], 1)
+	u.can_land = bool(st.get("can_land", false))
+	u.air_move = u.move
+	u.landed_move = int(st.get("landed_move", u.move))
 	u.targets.assign(st.get("targets", ["surface"]))
 	u.detect = int(st.get("detect", 0))
 	u.asset = asset if asset != "" else str(st.get("asset", ""))
+	if not ResourceLoader.exists("res://" + u.asset) and st.has("fallback_asset"):
+		u.asset = str(st["fallback_asset"])   # approved sprite not imported yet: draft stand-in
 	units[u.id] = u
 	return u
 
 
 func _remove_unit(u: UnitState) -> void:
-	var n: NodeState = node_at(u.cell)
-	if n != null and n.pending_unit == u.id:
-		n.clear_pending()
+	_clear_capture_by(u)
 	if u.is_commander():
 		var s: Dictionary = players[u.owner].slot(u.reserve_slot_id)
 		if not s.is_empty():

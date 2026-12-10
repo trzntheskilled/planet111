@@ -51,6 +51,11 @@ func _init() -> void:
 	for b in main.menu_root.find_children("*", "Button", true, false):
 		if (b as Button).text.begins_with("Pass & Play"):
 			hotseat_btn = b
+	var before: String = main.scenario_btn.text
+	await click(main.scenario_btn.get_global_rect().get_center())
+	check(main.scenario_id == "twin_shores" and main.scenario_btn.text != before, "map button switches to Twin Shores")
+	await click(main.scenario_btn.get_global_rect().get_center())
+	check(main.scenario_id == "standard", "map button cycles back to the standard battle")
 	await click(hotseat_btn.get_global_rect().get_center())
 	check(main.game != null and main.handoff.visible, "menu click starts Pass & Play and shows the handoff screen")
 
@@ -128,20 +133,44 @@ func _init() -> void:
 	await process_frame
 	await click(screen_pos(main, wind.cell))
 	await process_frame
-	var fbtn: Button = _find_button(main.actions_box, "Flying Predator")
-	check(fbtn != null and not fbtn.disabled, "Wind node lists Flying Predator for Kaiju")
+	var fbtn: Button = _find_button(main.actions_box, "Skyscout")
+	check(fbtn != null and not fbtn.disabled, "Wind node lists Skyscout for Kaiju")
 	if fbtn != null:
 		await _scroll_into_view(fbtn)
 		await click(fbtn.get_global_rect().get_center())
 		await process_frame
 	var flier = g.unit_at(wind.cell, "air")
-	check(flier != null, "clicking Flying Predator produces an air unit on the node")
+	check(flier != null, "clicking Skyscout produces an air unit on the node")
 	main._clear_selection()
 	await click(screen_pos(main, wind.cell))
 	var first_sel: int = main.board.selected_uid
 	await click(screen_pos(main, wind.cell))
 	var second_sel: int = main.board.selected_uid
 	check(flier != null and first_sel != second_sel and (first_sel == flier.id or second_sel == flier.id), "clicking a shared hex twice cycles between the flier and the scout")
+
+	# Land button: put the Skyscout over a neutral node and land it by clicking.
+	if flier != null:
+		g.cmd_end_turn()
+		await click(main.handoff_btn.get_global_rect().get_center())
+		g.cmd_end_turn()
+		main._after_turn_change()
+		await click(main.handoff_btn.get_global_rect().get_center())
+		await process_frame
+		var target = g.node_by_id("fire_south")
+		flier.cell = target.cell
+		main._clear_selection()
+		main._refresh()
+		await process_frame
+		await click(screen_pos(main, target.cell))
+		if main.board.selected_uid != flier.id:
+			await click(screen_pos(main, target.cell))
+		var lbtn: Button = _find_button(main.actions_box, "Land here")
+		check(lbtn != null and not lbtn.disabled, "selected Skyscout shows an enabled Land button")
+		if lbtn != null:
+			await _scroll_into_view(lbtn)
+			await click(lbtn.get_global_rect().get_center())
+			await process_frame
+		check(flier.layer == "surface" and target.pending_unit == flier.id, "clicking Land lands it and starts the capture")
 
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

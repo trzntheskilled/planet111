@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.1 (Milestone B1.1), 2026-12-10: matched to the design team's B1 handoff
+
+### Changed
+- Movement now uses the creator-approved B1 rules: terrain costs (forest/hills/rubble 2, mountains and buildings block), friendly pass-through, no enemy units sharing a hex on any layer, flyers cross anything.
+- No hard cap on support units.
+- Basic Wind/Water units are now the handoff's Skyscout, Shoalfin, A-7 Kestrel and P-4 Breakwater with their experimental stats and costs. Units have their own action counts (Kestrel and Breakwater 2, Skyscout and Shoalfin 1).
+- Water nodes are back on land and launch boats at a dock hex in the water (anchor marker). The harbor terrain is gone.
+- Combat: weapon layer permissions, minimum range, line of sight (mountains and buildings block direct fire), and one retaliation per round with no chains. Siege units never retaliate.
+
+### Added
+- Landing and take-off for the Skyscout (1 action each); landing on a node starts a capture, taking off cancels it.
+- New terrain: shallow water, hills, rubble, intact building.
+- Twin Shores test map, picked with the new "Map:" button on the title screen.
+- Scenario files can build on a base scenario (`"base"` key).
+- `docs/DECISIONS.md` lists what came from the ChatGPT design project and what still needs the creator.
+
+### Tests
+- 41 rules tests pass (2,076 checks with Godot 4.7.2; the count varies with how long the AI soak match runs).
+- Real-click UI test: 20 of 20 pass, now including the Map button and landing a Skyscout by clicking "Land here".
+
+
 ## 0.2.0 (Milestone B1), 2026-12-10: air, sea and research
 
 ### Added

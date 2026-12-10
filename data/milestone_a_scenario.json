@@ -34,52 +34,78 @@
   ],
   "terrain": {
     "plains": {
-      "passable": true,
+      "ground_cost": 1,
       "cover_key": null,
       "asset": "assets/terrain/plains.png"
     },
     "forest": {
-      "passable": true,
+      "ground_cost": 2,
       "cover_key": "forest_cover",
       "asset": "assets/terrain/forest.png"
     },
+    "hills": {
+      "ground_cost": 2,
+      "cover_key": null,
+      "asset": "assets/terrain/desert.png",
+      "tint": "#c8b48a",
+      "note": "Draft: uses desert art with a tint until hill art exists."
+    },
+    "rubble": {
+      "ground_cost": 2,
+      "cover_key": null,
+      "asset": "assets/terrain/volcanic.png",
+      "tint": "#9a9a9a",
+      "note": "Destroyed buildings or districts. Draft art."
+    },
     "urban": {
-      "passable": true,
+      "ground_cost": 1,
       "cover_key": "urban_cover",
-      "asset": "assets/terrain/urban.png"
+      "asset": "assets/terrain/urban.png",
+      "note": "City district streets: standable."
+    },
+    "building": {
+      "ground_cost": 0,
+      "blocks_los": true,
+      "cover_key": null,
+      "asset": "assets/terrain/urban.png",
+      "tint": "#d8d0ff",
+      "note": "Intact building footprint: blocks ground movement and line of sight."
     },
     "desert": {
-      "passable": true,
+      "ground_cost": 1,
       "cover_key": null,
       "asset": "assets/terrain/desert.png"
     },
     "volcanic": {
-      "passable": true,
+      "ground_cost": 1,
       "cover_key": null,
       "asset": "assets/terrain/volcanic.png"
     },
     "hive": {
-      "passable": true,
+      "ground_cost": 1,
       "cover_key": null,
       "asset": "assets/terrain/hive.png"
     },
     "mountain": {
-      "passable": false,
+      "ground_cost": 0,
+      "blocks_los": true,
       "cover_key": null,
       "asset": "assets/terrain/mountain.png"
     },
-    "harbor": {
-      "passable": true,
-      "naval": true,
-      "cover_key": null,
-      "asset": "assets/terrain/plains.png",
-      "note": "Coastal harbor: land units can stand here and ships/submarines can dock here. Water nodes sit on harbors."
-    },
-    "ocean": {
-      "passable": false,
+    "shallow": {
+      "ground_cost": 0,
+      "water": "shallow",
       "cover_key": null,
       "asset": "assets/terrain/ocean.png",
-      "naval": true
+      "tint": "#9fe0ff",
+      "note": "Shallow water: aquatic and amphibious units."
+    },
+    "ocean": {
+      "ground_cost": 0,
+      "water": "deep",
+      "cover_key": null,
+      "asset": "assets/terrain/ocean.png",
+      "note": "Deep water: aquatic units, amphibious only with swim_deep."
     }
   },
   "map": {
@@ -87,18 +113,21 @@
     "legend": {
       ".": "plains",
       "f": "forest",
+      "l": "hills",
+      "r": "rubble",
       "u": "urban",
+      "b": "building",
       "d": "desert",
       "v": "volcanic",
       "h": "hive",
       "m": "mountain",
-      "w": "ocean",
-      "p": "harbor"
+      "s": "shallow",
+      "w": "ocean"
     },
     "rows": [
       "wwwwwwwwwwww",
-      "wwp.u...f.p.",
-      "w.f...m..u..",
+      "ws..u...f...",
+      "s.f...m..u..",
       "...f..v..d..",
       "..d..v..f...",
       "..u..m...f.w",
@@ -185,7 +214,11 @@
           2,
           1
         ],
-        "owner": -1
+        "owner": -1,
+        "dock": [
+          2,
+          0
+        ]
       },
       {
         "id": "wind_southeast",
@@ -203,7 +236,11 @@
           10,
           1
         ],
-        "owner": -1
+        "owner": -1,
+        "dock": [
+          10,
+          0
+        ]
       },
       {
         "id": "wind_southwest",
@@ -406,7 +443,10 @@
       "targets": [
         "surface"
       ],
-      "role": "Long-range siege gun, fragile."
+      "role": "Long-range siege gun: indirect fire, range 2-3, never retaliates.",
+      "retaliates": false,
+      "los": "indirect",
+      "range_min": 2
     },
     "kaiju_fire_2": {
       "hp": 11,
@@ -419,111 +459,114 @@
       "targets": [
         "surface"
       ],
-      "role": "Long-range bombardment, fragile."
+      "role": "Long-range bombardment: indirect fire, range 2-3, never retaliates.",
+      "retaliates": false,
+      "los": "indirect",
+      "range_min": 2
     },
-    "tera_wind_1": {
-      "hp": 12,
-      "attack": 5,
-      "armor": 1,
+    "kaiju_wind_1": {
+      "hp": 6,
+      "attack": 2,
+      "armor": 0,
       "move": 4,
       "range": 1,
-      "asset": "assets/units/hornet.png",
+      "actions": 1,
+      "max_moves": 1,
+      "domain": "air",
+      "targets": [
+        "air"
+      ],
+      "can_land": true,
+      "landed_move": 2,
+      "asset": "assets/units/b1/skyscout.png",
+      "fallback_asset": "assets/units/stinger.png",
+      "role": "Aerial scout/interceptor. Talons hit air only. Lands (1 action) to capture.",
+      "source": "B1 handoff sheet, experimental"
+    },
+    "kaiju_water_1": {
+      "hp": 8,
+      "attack": 3,
+      "armor": 0,
+      "move": 3,
+      "range": 1,
+      "actions": 1,
+      "max_moves": 1,
+      "domain": "aquatic",
+      "targets": [
+        "surface"
+      ],
+      "asset": "assets/units/b1/shoalfin.png",
+      "fallback_asset": "assets/units/tide_serpent.png",
+      "role": "Water patrol. Hits surface and shore targets. Captures Water nodes from their dock.",
+      "source": "B1 handoff sheet, experimental"
+    },
+    "tera_wind_1": {
+      "hp": 7,
+      "attack": 2,
+      "armor": 0,
+      "move": 4,
+      "range": 2,
+      "range_min": 1,
+      "actions": 2,
+      "max_moves": 2,
       "domain": "air",
       "targets": [
         "air",
         "surface"
       ],
-      "role": "Air superiority. Flies over any terrain."
+      "asset": "assets/units/b1/kestrel.png",
+      "fallback_asset": "assets/units/hornet.png",
+      "role": "Absalon Industries VTOL air patrol (model assignment proposed). Conventional pilot. Cannot land or capture in B1.",
+      "source": "B1 handoff sheet, experimental"
     },
-    "kaiju_wind_1": {
+    "tera_water_1": {
+      "hp": 10,
+      "attack": 2,
+      "armor": 0,
+      "move": 3,
+      "range": 2,
+      "range_min": 1,
+      "actions": 2,
+      "max_moves": 2,
+      "domain": "aquatic",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "asset": "assets/units/b1/breakwater.png",
+      "fallback_asset": "assets/units/neptune_sub.png",
+      "role": "Absalon Industries patrol boat (model assignment proposed). Anti-air escort. Captures Water nodes from their dock.",
+      "source": "B1 handoff sheet, experimental"
+    },
+    "kaiju_wind_2": {
       "hp": 13,
       "attack": 5,
       "armor": 1,
       "move": 4,
       "range": 1,
-      "asset": "assets/units/stinger.png",
       "domain": "air",
       "targets": [
         "air",
         "surface"
       ],
-      "role": "Hunts from the sky. Flies over any terrain."
+      "asset": "assets/units/stinger.png",
+      "role": "Mobile harassment from the air (name from the Four Kaiju Factions draft). Cannot land in B1.",
+      "source": "placeholder"
     },
     "tera_wind_2": {
-      "hp": 8,
-      "attack": 2,
-      "armor": 0,
-      "move": 5,
-      "range": 1,
-      "asset": "assets/units/hornet.png",
-      "domain": "air",
-      "targets": [
-        "air",
-        "surface"
-      ],
-      "detect": 1,
-      "role": "Fast spotter. Detects submerged units next to it."
-    },
-    "kaiju_wind_2": {
-      "hp": 8,
-      "attack": 2,
-      "armor": 0,
-      "move": 5,
-      "range": 1,
-      "asset": "assets/units/stinger.png",
-      "domain": "air",
-      "targets": [
-        "air",
-        "surface"
-      ],
-      "detect": 1,
-      "role": "Fast spotter. Detects submerged units next to it."
-    },
-    "tera_water_1": {
-      "hp": 14,
-      "attack": 6,
-      "armor": 1,
-      "move": 3,
-      "range": 1,
-      "asset": "assets/units/neptune_sub.png",
-      "domain": "submarine",
-      "targets": [
-        "surface",
-        "submerged"
-      ],
-      "detect": 2,
-      "role": "Hidden under water. Torpedoes hit ships and units on water tiles."
-    },
-    "kaiju_water_1": {
-      "hp": 16,
-      "attack": 6,
-      "armor": 1,
-      "move": 3,
-      "range": 1,
-      "asset": "assets/units/tide_serpent.png",
-      "domain": "submarine",
-      "targets": [
-        "surface",
-        "submerged"
-      ],
-      "detect": 2,
-      "role": "Hidden under water. Strikes ships and units on water tiles."
-    },
-    "tera_water_2": {
-      "hp": 20,
+      "hp": 12,
       "attack": 5,
-      "armor": 2,
-      "move": 3,
-      "range": 2,
-      "asset": "assets/units/neptune_sub.png",
-      "domain": "naval",
+      "armor": 1,
+      "move": 4,
+      "range": 1,
+      "domain": "air",
       "targets": [
-        "surface",
         "air",
-        "submerged"
+        "surface"
       ],
-      "detect": 2,
-      "role": "Surface warship with anti-air and depth charges. Sea and harbors only."
+      "asset": "assets/units/hornet.png",
+      "role": "Air superiority fighter. Placeholder.",
+      "source": "placeholder"
     },
     "kaiju_water_2": {
       "hp": 16,
@@ -531,14 +574,28 @@
       "armor": 1,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/tide_serpent.png",
       "domain": "amphibious",
       "targets": [
-        "surface",
-        "submerged"
+        "surface"
       ],
-      "detect": 1,
-      "role": "Moves on land and sea. Can capture nodes."
+      "asset": "assets/units/tide_serpent.png",
+      "role": "Walks on land and through shallow water. Can capture.",
+      "source": "placeholder"
+    },
+    "tera_water_2": {
+      "hp": 20,
+      "attack": 5,
+      "armor": 2,
+      "move": 3,
+      "range": 2,
+      "domain": "aquatic",
+      "targets": [
+        "surface",
+        "air"
+      ],
+      "asset": "assets/units/neptune_sub.png",
+      "role": "Heavy warship with anti-air. Placeholder.",
+      "source": "placeholder"
     }
   },
   "element_colors": {
@@ -550,5 +607,37 @@
     "void": "#8a4aff",
     "hq": "#ffffff"
   },
-  "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed."
+  "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed.",
+  "deferred_support_stats": {
+    "kaiju_water_sub": {
+      "hp": 16,
+      "attack": 6,
+      "armor": 1,
+      "move": 3,
+      "range": 1,
+      "domain": "submarine",
+      "targets": [
+        "surface",
+        "submerged"
+      ],
+      "detect": 2,
+      "asset": "assets/units/tide_serpent.png",
+      "role": "Hidden under water."
+    },
+    "tera_water_sub": {
+      "hp": 14,
+      "attack": 6,
+      "armor": 1,
+      "move": 3,
+      "range": 1,
+      "domain": "submarine",
+      "targets": [
+        "surface",
+        "submerged"
+      ],
+      "detect": 2,
+      "asset": "assets/units/neptune_sub.png",
+      "role": "Hidden under water."
+    }
+  }
 }

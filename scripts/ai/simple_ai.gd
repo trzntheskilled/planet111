@@ -14,6 +14,7 @@ func take_turn(g: RefCounted) -> Array[String]:
 			return ev
 		if not g.units.has(u.id):
 			continue
+		ev.append_array(_flight_step(g, u))
 		ev.append_array(_try_attack(g, u))
 		if g.can_move(u) and g.units.has(u.id):
 			var dest: Vector2i = _choose_move(g, u)
@@ -22,11 +23,30 @@ func take_turn(g: RefCounted) -> Array[String]:
 				ev.append_array(r["events"])
 		if g.units.has(u.id):
 			ev.append_array(_try_attack(g, u))
+		if g.units.has(u.id) and u.can_land and u.layer == "air":
+			# Flyers that can land do so on a node they do not own, to capture it.
+			var n = g.node_at(u.cell)
+			if n != null and n.owner != pi and g.land_error(u.id) == "":
+				ev.append_array(g.cmd_land(u.id)["events"])
 	if g.is_over():
 		return ev
 	ev.append_array(_produce(g, pi))
 	ev.append_array(_research(g, pi))
 	ev.append_array(g.cmd_end_turn()["events"])
+	return ev
+
+
+## Landing flyers: land on a node they do not own to capture it; take off again once
+## there is nothing left to capture here.
+func _flight_step(g: RefCounted, u: RefCounted) -> Array[String]:
+	var ev: Array[String] = []
+	if not u.can_land:
+		return ev
+	var n = g.node_at(u.cell)
+	if u.layer == "air" and n != null and n.owner != u.owner and g.land_error(u.id) == "":
+		ev.append_array(g.cmd_land(u.id)["events"])
+	elif u.layer == "surface" and (n == null or n.owner == u.owner) and g.takeoff_error(u.id) == "":
+		ev.append_array(g.cmd_takeoff(u.id)["events"])
 	return ev
 
 
@@ -56,7 +76,7 @@ func _choose_move(g: RefCounted, u: RefCounted) -> Vector2i:
 		return u.cell
 	var target: Vector2i = u.cell
 	var best_d: int = 1 << 20
-	if not u.can_capture:
+	if not u.can_capture and not (u.can_land and u.layer == "air"):
 		return _hunt_move(g, u)
 	# Nodes we don't own and aren't already capturing.
 	for n in g.nodes:
@@ -139,6 +159,14 @@ func _research(g: RefCounted, pi: int) -> Array[String]:
 	return []
 
 
+func _non_capturers(g: RefCounted, pi: int) -> int:
+	var c: int = 0
+	for u in g.units_of(pi):
+		if u.kind == "support" and not u.can_capture and not u.can_land:
+			c += 1
+	return c
+
+
 func _produce(g: RefCounted, pi: int) -> Array[String]:
 	var ev: Array[String] = []
 	var p = g.players[pi]
@@ -166,6 +194,10 @@ func _produce(g: RefCounted, pi: int) -> Array[String]:
 		var options: Array = g.rules.catalog_for(n.element, p.faction).duplicate()
 		options.reverse()   # advanced unit first when it is unlocked
 		for entry in options:
+			var st: Dictionary = g.rules.support_stats(str(entry["id"]))
+			var capturer: bool = g.rules.domain_can_capture(str(st.get("domain", "land"))) or bool(st.get("can_land", false))
+			if not capturer and _non_capturers(g, pi) >= 4:
+				continue   # keep the army able to take objectives
 			if g.recruit_error(n.id, str(entry["id"])) == "":
 				ev.append_array(g.cmd_recruit(n.id, str(entry["id"]))["events"])
 				break
