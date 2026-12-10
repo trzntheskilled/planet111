@@ -1,0 +1,197 @@
+extends Node2D
+## Draws the hex battlefield. Purely visual: it reads the engine and reports clicks.
+
+signal cell_clicked(cell: Vector2i)
+
+const Hex = preload("res://scripts/core/hex.gd")
+
+const HEX_SIZE: float = 37.0
+const OWNER_COLORS: Array[Color] = [Color("#3fb8e0"), Color("#e0465a")]
+const NEUTRAL: Color = Color("#9aa0a8")
+
+var game: RefCounted = null
+var selected_uid: int = -1
+var focus_cell: Vector2i = Vector2i(-99, -99)
+var hover_cell: Vector2i = Vector2i(-99, -99)
+var reach: Dictionary = {}
+var targets: Dictionary = {}   # cell -> damage preview
+var input_enabled: bool = true
+var _tex: Dictionary = {}
+var _font: Font
+
+
+func _ready() -> void:
+	_font = ThemeDB.fallback_font
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+func margin() -> Vector2:
+	return Vector2(HEX_SIZE * Hex.SQRT3 * 0.5 + 6.0, HEX_SIZE + 6.0)
+
+
+func cell_center(a: Vector2i) -> Vector2:
+	# Shift so offset column 0 of every row lines up with the left edge.
+	return Hex.to_pixel(a, HEX_SIZE) + margin()
+
+
+func pixel_size() -> Vector2:
+	if game == null:
+		return Vector2(900, 520)
+	var w: float = HEX_SIZE * Hex.SQRT3 * (float(game.width) + 0.5) + 12.0
+	var h: float = HEX_SIZE * 1.5 * float(game.height - 1) + HEX_SIZE * 2.0 + 12.0
+	return Vector2(w, h)
+
+
+func cell_at_local(p: Vector2) -> Vector2i:
+	return Hex.from_pixel(p - margin(), HEX_SIZE)
+
+
+func tex(path: String) -> Texture2D:
+	if path == "":
+		return null
+	if not _tex.has(path):
+		var t: Texture2D = null
+		if ResourceLoader.exists("res://" + path):
+			t = load("res://" + path) as Texture2D
+		_tex[path] = t
+	return _tex[path]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if game == null or not visible or not input_enabled:
+		return
+	if event is InputEventMouseMotion:
+		var c: Vector2i = cell_at_local(get_local_mouse_position())
+		if c != hover_cell:
+			hover_cell = c
+			queue_redraw()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var cell: Vector2i = cell_at_local(get_local_mouse_position())
+		if game.in_bounds(cell):
+			get_viewport().set_input_as_handled()
+			cell_clicked.emit(cell)
+
+
+func _draw() -> void:
+	if game == null:
+		return
+	var w: float = HEX_SIZE * Hex.SQRT3
+	var h: float = HEX_SIZE * 2.0
+	var cells: Array = game.terrain.keys()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+
+	# Terrain
+	for c in cells:
+		var center: Vector2 = cell_center(c)
+		var td: Dictionary = game.rules.terrain_def(game.terrain_at(c))
+		var t: Texture2D = tex(str(td.get("asset", "")))
+		if t != null:
+			draw_texture_rect(t, Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h)), false)
+		else:
+			draw_colored_polygon(Hex.corners(center, HEX_SIZE - 1.0), Color(0.3, 0.4, 0.3))
+
+	# Movement / attack overlays
+	for c in reach.keys():
+		_hex_fill(c, Color(0.25, 0.85, 1.0, 0.33))
+		_hex_outline(c, Color(0.4, 0.95, 1.0, 0.9), 1.5)
+	for c in targets.keys():
+		_hex_fill(c, Color(1.0, 0.2, 0.25, 0.35))
+		_hex_outline(c, Color(1.0, 0.3, 0.3, 1.0), 2.5)
+
+	# Nodes and HQs
+	for n in game.nodes:
+		_draw_node(n)
+
+	# Focus / hover
+	if game.in_bounds(focus_cell):
+		_hex_outline(focus_cell, Color(1.0, 0.85, 0.2), 3.0)
+	if game.in_bounds(hover_cell) and input_enabled:
+		_hex_outline(hover_cell, Color(1, 1, 1, 0.55), 1.5)
+
+	# Units, back to front
+	var us: Array = game.units.values()
+	us.sort_custom(func(a, b) -> bool: return cell_center(a.cell).y < cell_center(b.cell).y)
+	for u in us:
+		_draw_unit(u)
+
+	# Damage previews on targets
+	for c in targets.keys():
+		var p: Vector2 = cell_center(c) + Vector2(-14, -HEX_SIZE * 0.55)
+		draw_rect(Rect2(p + Vector2(-2, -13), Vector2(34, 16)), Color(0, 0, 0, 0.75))
+		draw_string(_font, p, "-%d" % int(targets[c]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.45, 0.45))
+
+
+func _draw_node(n: RefCounted) -> void:
+	var center: Vector2 = cell_center(n.cell)
+	var owner_col: Color = OWNER_COLORS[n.owner] if n.owner >= 0 else NEUTRAL
+	var elem_col: Color = Color(str(game.rules.scenario.get("element_colors", {}).get(n.element, "#ffffff")))
+	var p: Vector2 = center + Vector2(0, -HEX_SIZE * 0.42)
+	if n.is_hq:
+		var r := Rect2(p - Vector2(15, 11), Vector2(30, 22))
+		draw_rect(r, Color(0.05, 0.07, 0.12, 0.92))
+		draw_rect(r, owner_col, false, 2.5)
+		draw_string(_font, p + Vector2(-11, 6), "HQ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, owner_col)
+	else:
+		_hex_outline(n.cell, owner_col, 3.0, HEX_SIZE - 3.0)
+		draw_circle(p, 11.0, Color(0.05, 0.07, 0.12, 0.9))
+		draw_circle(p, 8.5, elem_col)
+		draw_arc(p, 11.0, 0, TAU, 24, owner_col, 2.5)
+		var letter: String = {"earth": "E", "fire": "F", "wind": "Wi", "water": "Wa", "energy": "En", "void": "V"}.get(n.element, "?")
+		var lw: float = _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		draw_string(_font, p + Vector2(-lw * 0.5, 4), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.08))
+	if game.is_contested(n):
+		_hex_outline(n.cell, Color(1, 0.15, 0.15), 3.5, HEX_SIZE - 6.0)
+	if n.pending_player >= 0:
+		# Little capture flag in the capturing side's colour.
+		var fp: Vector2 = center + Vector2(HEX_SIZE * 0.45, -HEX_SIZE * 0.55)
+		draw_line(fp, fp + Vector2(0, 18), Color.WHITE, 2.0)
+		draw_colored_polygon(PackedVector2Array([fp, fp + Vector2(12, 4), fp + Vector2(0, 8)]), OWNER_COLORS[n.pending_player])
+
+
+func _draw_unit(u: RefCounted) -> void:
+	var center: Vector2 = cell_center(u.cell)
+	var feet: Vector2 = center + Vector2(0, HEX_SIZE * 0.42)
+	var col: Color = OWNER_COLORS[u.owner]
+	# Ownership base ring
+	var ring := PackedVector2Array()
+	for i in 20:
+		var a: float = TAU * i / 20.0
+		ring.append(feet + Vector2(cos(a) * 22.0, sin(a) * 8.0))
+	draw_colored_polygon(ring, Color(col, 0.45))
+	ring.append(ring[0])
+	draw_polyline(ring, col, 2.0)
+
+	var height_px: float = 82.0 if u.is_commander() else 60.0
+	var t: Texture2D = tex(u.asset)
+	var dim: bool = u.owner == game.active and u.ap <= 0
+	var mod: Color = Color(0.55, 0.55, 0.6) if dim else Color.WHITE
+	if t != null:
+		var s: float = height_px / 256.0
+		var flip: float = -1.0 if u.owner == 1 else 1.0
+		draw_set_transform(feet, 0.0, Vector2(flip * s, s))
+		draw_texture(t, Vector2(-128, -244), mod)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		draw_circle(feet + Vector2(0, -20), 16, col)
+
+	# HP bar
+	var bw: float = 40.0
+	var bp: Vector2 = feet + Vector2(-bw * 0.5, 6)
+	draw_rect(Rect2(bp, Vector2(bw, 5)), Color(0, 0, 0, 0.8))
+	var frac: float = clampf(float(u.hp) / float(maxi(1, u.max_hp)), 0.0, 1.0)
+	draw_rect(Rect2(bp, Vector2(bw * frac, 5)), Color(0.3, 1.0, 0.4) if frac > 0.5 else (Color(1, 0.8, 0.2) if frac > 0.25 else Color(1, 0.3, 0.3)))
+	if u.is_commander():
+		draw_rect(Rect2(bp + Vector2(-13, -3), Vector2(11, 11)), Color(1, 0.84, 0.2))
+		draw_string(_font, bp + Vector2(-12, 7), "C", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.BLACK)
+	if u.id == selected_uid:
+		_hex_outline(u.cell, Color(1, 1, 0.3), 3.0, HEX_SIZE - 2.0)
+
+
+func _hex_fill(c: Vector2i, color: Color) -> void:
+	draw_colored_polygon(Hex.corners(cell_center(c), HEX_SIZE - 1.0), color)
+
+
+func _hex_outline(c: Vector2i, color: Color, width: float, radius: float = HEX_SIZE - 1.0) -> void:
+	var pts: PackedVector2Array = Hex.corners(cell_center(c), radius)
+	pts.append(pts[0])
+	draw_polyline(pts, color, width)

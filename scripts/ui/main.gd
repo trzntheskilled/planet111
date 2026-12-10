@@ -1,0 +1,589 @@
+extends Control
+## Main menu, battle screen, Pass & Play handoff screen and game-over screen.
+## All rules live in scripts/core/game_engine.gd; this file only shows state and sends commands.
+
+const Rules = preload("res://scripts/core/rules.gd")
+const GameEngine = preload("res://scripts/core/game_engine.gd")
+const BoardView = preload("res://scripts/ui/board_view.gd")
+const SimpleAI = preload("res://scripts/ai/simple_ai.gd")
+
+const PANEL_W: float = 410.0
+const BG: Color = Color("#0b1020")
+const ACCENT: Color = Color("#f2c14e")
+
+var game: GameEngine = null
+var ai := SimpleAI.new()
+var mode: String = "hotseat"
+var ai_running: bool = false
+
+var menu_root: Control
+var battle_root: Control
+var board_holder: Control
+var board: BoardView
+var header_label: RichTextLabel
+var resource_label: RichTextLabel
+var info_label: RichTextLabel
+var actions_box: VBoxContainer
+var reserve_label: RichTextLabel
+var log_label: RichTextLabel
+var end_turn_btn: Button
+var handoff: Control
+var handoff_label: Label
+var handoff_btn: Button
+var gameover: Control
+var gameover_label: Label
+var toast_label: Label
+
+
+func _ready() -> void:
+	var th := Theme.new()
+	th.default_font_size = 15
+	theme = th
+	var bg := ColorRect.new()
+	bg.color = BG
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(bg)
+	_build_menu()
+	_build_battle()
+	_build_handoff()
+	_build_gameover()
+	_show_menu()
+	resized.connect(_layout_board)
+
+
+# ------------------------------------------------------------------ building the screens
+
+func _build_menu() -> void:
+	menu_root = CenterContainer.new()
+	menu_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(menu_root)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	menu_root.add_child(v)
+
+	var title := Label.new()
+	title.text = "KAIJU NOIDS"
+	title.add_theme_font_size_override("font_size", 56)
+	title.add_theme_color_override("font_color", ACCENT)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(title)
+	var sub := Label.new()
+	sub.text = "THE GREAT SURFACE WAR"
+	sub.add_theme_font_size_override("font_size", 24)
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(sub)
+	var studio := Label.new()
+	studio.text = "Planet 111 Studio  ·  Milestone A prototype (draft art)"
+	studio.modulate = Color(1, 1, 1, 0.6)
+	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(studio)
+
+	var art := HBoxContainer.new()
+	art.alignment = BoxContainer.ALIGNMENT_CENTER
+	art.add_theme_constant_override("separation", 40)
+	for path in ["res://assets/units/atlas.png", "res://assets/units/ignarok_stage_1.png"]:
+		var tr := TextureRect.new()
+		if ResourceLoader.exists(path):
+			tr.texture = load(path)
+		tr.custom_minimum_size = Vector2(170, 170)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art.add_child(tr)
+	var vs := Label.new()
+	vs.text = "VS"
+	vs.add_theme_font_size_override("font_size", 32)
+	vs.add_theme_color_override("font_color", ACCENT)
+	art.add_child(vs)
+	art.move_child(vs, 1)
+	v.add_child(art)
+
+	v.add_child(_menu_button("Pass & Play  (2 players, one device)", func() -> void: _start("hotseat")))
+	v.add_child(_menu_button("Play TERA vs computer Kaiju", func() -> void: _start("ai_kaiju")))
+	v.add_child(_menu_button("Play Kaiju vs computer TERA", func() -> void: _start("ai_tera")))
+	v.add_child(_menu_button("Quit", func() -> void: get_tree().quit()))
+	var note := Label.new()
+	note.text = "Local play only. No online features."
+	note.modulate = Color(1, 1, 1, 0.5)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(note)
+
+
+func _menu_button(text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(380, 46)
+	b.add_theme_font_size_override("font_size", 18)
+	b.pressed.connect(cb)
+	return b
+
+
+func _build_battle() -> void:
+	battle_root = Control.new()
+	battle_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	battle_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(battle_root)
+
+	board_holder = Control.new()
+	board_holder.anchor_right = 1.0
+	board_holder.anchor_bottom = 1.0
+	board_holder.offset_right = -PANEL_W
+	board_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_holder.clip_contents = true
+	battle_root.add_child(board_holder)
+	board = BoardView.new()
+	board_holder.add_child(board)
+	board.cell_clicked.connect(_on_cell_clicked)
+	board_holder.resized.connect(_layout_board)
+
+	toast_label = Label.new()
+	toast_label.position = Vector2(12, 8)
+	toast_label.add_theme_color_override("font_color", Color(1, 0.55, 0.5))
+	toast_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	toast_label.add_theme_constant_override("outline_size", 6)
+	toast_label.add_theme_font_size_override("font_size", 17)
+	board_holder.add_child(toast_label)
+
+	var panel := PanelContainer.new()
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.anchor_bottom = 1.0
+	panel.offset_left = -PANEL_W
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#121a2e")
+	sb.border_color = Color("#2b3a5e")
+	sb.border_width_left = 2
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 8
+	sb.content_margin_bottom = 8
+	panel.add_theme_stylebox_override("panel", sb)
+	battle_root.add_child(panel)
+
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 6)
+	panel.add_child(outer)
+
+	header_label = _rich(46)
+	outer.add_child(header_label)
+	resource_label = _rich(26)
+	outer.add_child(resource_label)
+
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	outer.add_child(scroll)
+	var inner := VBoxContainer.new()
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	inner.add_theme_constant_override("separation", 6)
+	scroll.add_child(inner)
+	info_label = _rich(0)
+	inner.add_child(info_label)
+	actions_box = VBoxContainer.new()
+	actions_box.add_theme_constant_override("separation", 4)
+	inner.add_child(actions_box)
+	inner.add_child(HSeparator.new())
+	reserve_label = _rich(0)
+	inner.add_child(reserve_label)
+
+	log_label = _rich(110)
+	log_label.scroll_following = true
+	log_label.fit_content = false
+	log_label.add_theme_font_size_override("normal_font_size", 13)
+	outer.add_child(log_label)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	outer.add_child(row)
+	end_turn_btn = Button.new()
+	end_turn_btn.text = "END TURN"
+	end_turn_btn.custom_minimum_size = Vector2(170, 44)
+	end_turn_btn.add_theme_font_size_override("font_size", 18)
+	end_turn_btn.pressed.connect(_on_end_turn)
+	row.add_child(end_turn_btn)
+	var rb := Button.new()
+	rb.text = "Restart"
+	rb.custom_minimum_size = Vector2(90, 44)
+	rb.pressed.connect(func() -> void: _start(mode))
+	row.add_child(rb)
+	var mb := Button.new()
+	mb.text = "Menu"
+	mb.custom_minimum_size = Vector2(80, 44)
+	mb.pressed.connect(_show_menu)
+	row.add_child(mb)
+
+
+func _rich(min_h: int) -> RichTextLabel:
+	var r := RichTextLabel.new()
+	r.bbcode_enabled = true
+	r.fit_content = true
+	r.scroll_active = min_h > 100
+	r.custom_minimum_size = Vector2(0, min_h)
+	r.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
+	return r
+
+
+func _build_handoff() -> void:
+	handoff = ColorRect.new()
+	(handoff as ColorRect).color = Color("#05070d")
+	handoff.set_anchors_preset(Control.PRESET_FULL_RECT)
+	handoff.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(handoff)
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	handoff.add_child(c)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 18)
+	c.add_child(v)
+	handoff_label = Label.new()
+	handoff_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	handoff_label.add_theme_font_size_override("font_size", 26)
+	v.add_child(handoff_label)
+	handoff_btn = Button.new()
+	handoff_btn.custom_minimum_size = Vector2(360, 56)
+	handoff_btn.add_theme_font_size_override("font_size", 20)
+	handoff_btn.pressed.connect(_on_handoff_ready)
+	v.add_child(handoff_btn)
+
+
+func _build_gameover() -> void:
+	gameover = ColorRect.new()
+	(gameover as ColorRect).color = Color(0, 0, 0, 0.82)
+	gameover.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gameover.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(gameover)
+	var c := CenterContainer.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	gameover.add_child(c)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	c.add_child(v)
+	gameover_label = Label.new()
+	gameover_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gameover_label.add_theme_font_size_override("font_size", 30)
+	gameover_label.add_theme_color_override("font_color", ACCENT)
+	v.add_child(gameover_label)
+	v.add_child(_menu_button("Play again", func() -> void: _start(mode)))
+	v.add_child(_menu_button("Main menu", _show_menu))
+
+
+# ------------------------------------------------------------------ flow
+
+func _show_menu() -> void:
+	ai_running = false
+	game = null
+	menu_root.visible = true
+	battle_root.visible = false
+	handoff.visible = false
+	gameover.visible = false
+
+
+func _start(p_mode: String) -> void:
+	mode = p_mode
+	var ai_players: Array = []
+	if mode == "ai_kaiju":
+		ai_players = [1]
+	elif mode == "ai_tera":
+		ai_players = [0]
+	game = GameEngine.new()
+	var r: Dictionary = game.new_match(Rules.load_default(), ai_players)
+	if not r["ok"]:
+		push_error(r["error"])
+		_toast("Could not start: " + str(r["error"]))
+	board.game = game
+	board.selected_uid = -1
+	board.focus_cell = Vector2i(-99, -99)
+	menu_root.visible = false
+	battle_root.visible = true
+	gameover.visible = false
+	handoff.visible = false
+	_layout_board()
+	_refresh()
+	_after_turn_change()
+
+
+func _after_turn_change() -> void:
+	if game == null:
+		return
+	_clear_selection()
+	if game.is_over():
+		_show_gameover()
+		return
+	if game.players[game.active].is_ai:
+		_run_ai()
+	elif mode == "hotseat":
+		_show_handoff()
+	else:
+		_refresh()
+
+
+func _run_ai() -> void:
+	ai_running = true
+	board.input_enabled = false
+	_refresh()
+	_toast("Computer is thinking...")
+	await get_tree().create_timer(0.6).timeout
+	if game == null or not ai_running:
+		return
+	ai.take_turn(game)
+	ai_running = false
+	board.input_enabled = true
+	_toast("")
+	_after_turn_change()
+
+
+func _show_handoff() -> void:
+	# Hide everything the previous player could see before the device changes hands.
+	board.visible = false
+	battle_root.visible = false
+	var p = game.players[game.active]
+	var fac: Dictionary = game.rules.faction(p.faction)
+	handoff_label.text = "Pass the device to %s\n%s\n\n%s: please look away." % [p.label, str(fac.get("name", "")), game.players[1 - game.active].label]
+	handoff_btn.text = "I am %s - start my turn" % p.label
+	handoff.visible = true
+
+
+func _on_handoff_ready() -> void:
+	handoff.visible = false
+	battle_root.visible = true
+	board.visible = true
+	_refresh()
+
+
+func _show_gameover() -> void:
+	_refresh()
+	var p = game.players[game.winner]
+	gameover_label.text = "%s (%s) WINS!\n%s" % [p.label, str(game.rules.faction(p.faction).get("name", "")), game.win_reason]
+	gameover.visible = true
+
+
+func _on_end_turn() -> void:
+	if game == null or ai_running or game.is_over():
+		return
+	var r: Dictionary = game.cmd_end_turn()
+	if not r["ok"]:
+		_toast(r["error"])
+	_after_turn_change()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and game != null:
+		_clear_selection()
+		_refresh()
+
+
+# ------------------------------------------------------------------ clicks and commands
+
+func _on_cell_clicked(cell: Vector2i) -> void:
+	if game == null or game.is_over() or ai_running or handoff.visible:
+		return
+	_toast("")
+	var clicked = game.unit_at(cell)
+	var sel = game.get_unit(board.selected_uid)
+	if sel != null and sel.owner == game.active:
+		if board.reach.has(cell):
+			_apply(game.cmd_move(sel.id, cell))
+			board.focus_cell = cell
+			_refresh()
+			return
+		if clicked != null and board.targets.has(cell):
+			_apply(game.cmd_attack(sel.id, clicked.id))
+			if game.is_over():
+				_show_gameover()
+				return
+			_refresh()
+			return
+	board.focus_cell = cell
+	board.selected_uid = clicked.id if (clicked != null and clicked.owner == game.active) else -1
+	_refresh()
+
+
+func _apply(r: Dictionary) -> void:
+	if not r["ok"]:
+		_toast(r["error"])
+
+
+func _clear_selection() -> void:
+	board.selected_uid = -1
+	board.focus_cell = Vector2i(-99, -99)
+
+
+func _toast(msg: String) -> void:
+	toast_label.text = msg
+
+
+# ------------------------------------------------------------------ drawing the panel
+
+func _layout_board() -> void:
+	if board == null:
+		return
+	var avail: Vector2 = board_holder.size
+	var bs: Vector2 = board.pixel_size()
+	var s: float = minf(avail.x / bs.x, avail.y / bs.y)
+	s = maxf(s, 0.3)
+	board.scale = Vector2(s, s)
+	board.position = (avail - bs * s) * 0.5
+
+
+func _refresh() -> void:
+	if game == null:
+		return
+	var sel = game.get_unit(board.selected_uid)
+	board.reach = {}
+	board.targets = {}
+	if sel != null and sel.owner == game.active and not ai_running:
+		if game.can_move(sel):
+			board.reach = game.reachable(sel)
+		for t in game.attack_targets(sel):
+			board.targets[t.cell] = game.damage_preview(sel, t)
+	board.queue_redraw()
+
+	var p = game.players[game.active]
+	var fac: Dictionary = game.rules.faction(p.faction)
+	var col: String = "#3fb8e0" if game.active == 0 else "#e0465a"
+	header_label.text = "[font_size=20][color=%s][b]%s - %s[/b][/color][/font_size]\nTurn %d%s" % [col, p.label, str(fac.get("name", "")), game.turn, "  (computer)" if p.is_ai else ""]
+	resource_label.text = "[b]%s:[/b] [color=#f2c14e]%d[/color]   (+%d next turn from nodes)" % [game.resource_label(game.active), p.resource, game.income_for(game.active)]
+	end_turn_btn.disabled = ai_running or game.is_over()
+
+	_fill_info()
+	_fill_reserve()
+	var lines: Array = game.log_lines.slice(maxi(0, game.log_lines.size() - 40))
+	log_label.text = "[color=#9aa7c7]" + "\n".join(lines) + "[/color]"
+
+
+func _fill_info() -> void:
+	for ch in actions_box.get_children():
+		ch.queue_free()
+	var cell: Vector2i = board.focus_cell
+	if not game.in_bounds(cell):
+		info_label.text = "[color=#9aa7c7]Click one of your units to see where it can move (blue) and what it can attack (red).\nClick one of your nodes to recruit there.\n\n[b]Goal:[/b] capture the enemy HQ, or wipe out their commanders and reserves.\n\n[b]Capture:[/b] move onto a node and hold it until your next turn.[/color]"
+		return
+	var txt: String = ""
+	var u = game.unit_at(cell)
+	if u != null:
+		txt += _unit_text(u) + "\n"
+	var t: String = game.terrain_at(cell)
+	var cover: int = game.rules.terrain_cover(t)
+	txt += "[b]Terrain:[/b] %s%s\n" % [t.capitalize(), ("  (cover -%d damage)" % cover) if cover > 0 else ""]
+	var n = game.node_at(cell)
+	if n != null:
+		txt += "\n" + _node_text(n)
+	info_label.text = txt
+	if n != null and not n.is_hq and n.owner == game.active and not game.players[game.active].is_ai:
+		_add_production_buttons(n)
+
+
+func _unit_text(u) -> String:
+	var owner_p = game.players[u.owner]
+	var col: String = "#3fb8e0" if u.owner == 0 else "#e0465a"
+	var s: String = "[color=%s][b]%s[/b][/color]  (%s)\n" % [col, u.display_name, owner_p.label]
+	if u.is_commander():
+		var slot: Dictionary = owner_p.slot(u.reserve_slot_id)
+		if owner_p.faction == "tera":
+			s += "Commander: TERA TEK mech, %s chassis, piloted by a human Oni.\nEngineering tier 0 (mechs are upgraded, never evolved).\n" % str(slot.get("cls", "")).capitalize()
+		else:
+			s += "Commander: Kaiju, %s size, Stage I of 3.\n" % str(slot.get("cls", "")).capitalize()
+	elif u.kind == "scout":
+		s += "Scout: fast, fragile, can capture nodes.\n"
+	else:
+		s += "Support unit.\n"
+	s += "HP %d/%d   ATK %d   ARM %d   MOVE %d   RANGE %d\n" % [u.hp, u.max_hp, u.attack, u.armor, u.move, u.attack_range]
+	if u.owner == game.active:
+		var st: Array[String] = []
+		st.append("can move" if game.can_move(u) else "moved")
+		st.append("can attack" if game.can_attack(u) else "attacked")
+		s += "AP %d  (%s)\n" % [u.ap, ", ".join(st)]
+	return s
+
+
+func _node_text(n) -> String:
+	if n.is_hq:
+		var hp = game.players[n.home_player]
+		var s: String = "[b]%s's HQ[/b]\nNot a production node. If an enemy holds this tile until their next turn, %s loses.\n" % [hp.label, hp.label]
+		if n.pending_player >= 0:
+			s += "[color=#ff6a6a]Enemy unit is capturing it![/color]\n"
+		return s
+	var owner: String = "Neutral" if n.owner < 0 else game.players[n.owner].label
+	var s2: String = "[b]%s node[/b]   owner: %s\n" % [n.element.capitalize(), owner]
+	s2 += "Pays %d %s at the start of its owner's turn.\n" % [game.rules.get_int(["economy", "node_income"], 3), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
+	if game.is_contested(n):
+		s2 += "[color=#ff6a6a]Contested: no income or production.[/color]\n"
+	if n.pending_player >= 0:
+		s2 += "[color=#f2c14e]%s is capturing (completes at their next turn if the unit stays).[/color]\n" % game.players[n.pending_player].label
+	elif n.owner != game.active:
+		s2 += "Move a unit here and hold it until your next turn to capture.\n"
+	if not game.rules.production_enabled(n.element):
+		s2 += "[color=#9aa7c7]%s units need the %s layer, which arrives in Milestone B. Income still works.[/color]\n" % [n.element.capitalize(), "air" if n.element == "wind" else "sea"]
+	return s2
+
+
+func _add_production_buttons(n) -> void:
+	var p = game.players[game.active]
+	var res: String = game.resource_label(game.active)
+	var head := Label.new()
+	head.text = "Recruit here (unit appears on this node):"
+	head.add_theme_color_override("font_color", ACCENT)
+	actions_box.add_child(head)
+	for entry in game.rules.catalog_for(n.element, p.faction):
+		var uid: String = str(entry["id"])
+		var err: String = game.recruit_error(n.id, uid)
+		_action_button("%s  -  %d %s" % [str(entry["name"]), int(entry["cost"]), res], err,
+			func() -> void: _do(game.cmd_recruit(n.id, uid)))
+	var any_reserve: bool = false
+	for s in p.reserve:
+		if s["state"] != "reserved":
+			continue
+		if not any_reserve:
+			var h2 := Label.new()
+			h2.text = "Deploy a reserve commander here:"
+			h2.add_theme_color_override("font_color", ACCENT)
+			actions_box.add_child(h2)
+			any_reserve = true
+		var sid: String = str(s["id"])
+		var err2: String = game.deploy_error(n.id, sid)
+		_action_button("%s  -  %d %s" % [str(s["name"]), int(s["cost"]), res], err2,
+			func() -> void: _do(game.cmd_deploy_reserve(n.id, sid)))
+
+
+func _action_button(text: String, err: String, cb: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.disabled = err != ""
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 34)
+	b.pressed.connect(cb)
+	actions_box.add_child(b)
+	if err != "":
+		var l := Label.new()
+		l.text = "   " + err
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_color_override("font_color", Color(0.75, 0.6, 0.6))
+		actions_box.add_child(l)
+
+
+func _do(r: Dictionary) -> void:
+	_apply(r)
+	_refresh()
+
+
+func _fill_reserve() -> void:
+	var p = game.players[game.active]
+	var res: String = game.resource_label(game.active)
+	var s: String = "[b]Commander roster: %s[/b]  (%d / %d DP)\n" % [p.preset_name, p.committed_dp(), game.rules.get_int(["deployment", "cap_dp"], 6)]
+	for slot in p.reserve:
+		var state: String = str(slot["state"])
+		var tag: String
+		match state:
+			"active":
+				tag = "[color=#6dff8a]ON THE FIELD[/color]"
+			"destroyed":
+				tag = "[color=#ff6a6a]DESTROYED[/color]"
+			_:
+				tag = "[color=#f2c14e]reserve: %d %s, deploy at Earth or %s node[/color]" % [int(slot["cost"]), res, str(slot["affinity"]).capitalize()]
+		s += "- %s (%s, %d DP)  %s\n" % [str(slot["name"]), str(slot["cls"]), int(slot["dp"]), tag]
+	s += "Support units: %d / %d" % [game.support_count(game.active), game.rules.get_int(["deployment", "support_cap"], 8)]
+	reserve_label.text = s

@@ -1,2 +1,25 @@
-# planet111
-Planet 111 Reader (published from Planet 111 Studio)
+# KAIJU NOIDS: THE GREAT SURFACE WAR
+
+Planet 111 Studio. A 2D turn-based tactical hex strategy game made in Godot 4.
+
+**Status:** Milestone A playable prototype (draft art).
+
+- **How to play:** see [RUN_GAME.md](RUN_GAME.md)
+- **What changed:** see [CHANGELOG.md](CHANGELOG.md)
+- **Design, canon, art and technical plan:** see `docs/`
+- **Balance values (editable):** `data/prototype_rules.json` and `data/milestone_a_scenario.json`
+- **Agent instructions:** `CLAUDE.md`
+
+## Project layout
+```
+project.godot          Godot project file (open this)
+scenes/main.tscn       Main scene
+scripts/core/          Rules engine, hex math, data loader
+scripts/model/         Unit, node and player data
+scripts/ai/            Simple computer opponent
+scripts/ui/            Menu, battle screen, board drawing
+data/                  Editable JSON rules and scenario
+assets/                Draft pixel art from the development kit
+tests/run_tests.gd     Headless rule tests
+docs/                  Development kit documents
+```
