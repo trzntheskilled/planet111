@@ -1,6 +1,14 @@
 # Art direction and asset handoff
 Target: crisp detailed 2D pixel art, futuristic ruined cities, continuous natural landscape, selective hex overlay, strong silhouettes, dramatic golden/cyan/purple accents. Camera strategic -> tactical -> cinematic. UI resembles tactical military command interface but remains legible at mobile scale. Nearest-neighbor texture filtering, integer scaling when feasible, sprite bottom anchors and y-sort. Use small vehicles/scouts and tall towers to communicate Kaiju scale. Avoid implying physical collision from sprite bounds; overlay footprint when selected.
 
+## OFFICIAL ART STYLE (locked by Andre, 2026-12-10)
+Reference: `docs/art_reference/official_style_sheet_v1.png` (12-unit sheet). Every new sprite, icon and UI element must match it from now on, including the battle UI designed with ChatGPT.
+- Crisp, hand-placed-looking pixel art with dark 1-2px outlines, chunky readable silhouettes, three-quarter side view facing right, soft drop shadow under each unit, on a near-black blue-gray backdrop (about #1c1d26).
+- Kaiju: charcoal/obsidian bodies (#2a2633 to #4a4152) with molten crimson accents (#e0284a, #ff5a3a), glowing red eyes, bone/ivory claws and spikes (#e8d9b0), gold armor plates on higher stages (#d9a53a), lava-crack veins that grow brighter with each stage. Stage I small and compact, stage II bulkier, stage III huge with gold-tipped spines and a glowing core. Water Kaiju swap crimson for teal glow (#4fd6d0) with splash effects.
+- TERA TEK machines: gunmetal and charcoal plating (#3a3d45 to #8a8f99) with hazard gold/yellow stripes (#e0b030), cyan or red sensor lights (#5fe0ff, #ff3a3a), boxy industrial panels, visible rivets and vents. Mechs are tall, broad and blocky with a glowing chest core.
+- UI should borrow the same palette: dark panels, gold trim for TERA, crimson trim for Kaiju, cyan for information and highlights, pixel-style bevels, no glossy gradients.
+- The sheet is a style reference, not a finished asset pack. The 12 figures are not yet assigned to roster names; Andre decides which unit each one is.
+
 ## Concept references
 - `assets/concepts/battlefield_tokyo.png`: latest detailed city-scale battlefield with pilot bar, nodes, mini-map. Primary visual target. Not a finished screenshot; don't reproduce illegible generated text or UI clutter. Humanize any horned pilot portraits.
 - `assets/concepts/battlefield_ui.png`: previous game interface mockup, useful for layout and faction differentiation; earlier mechanics in image not authoritative.

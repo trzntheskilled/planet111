@@ -1,12 +1,31 @@
 # Changelog
 
+## 0.3.1, 2026-12-10: new battle UI (popups instead of the side panel)
+
+### Changed
+- The right-hand side panel is gone. A slim top bar shows the player, turn, resources, Research, Restart and Menu. A slim bottom bar has Log & Roster, hints and messages, CONFIRM/CANCEL while attacking, and END TURN.
+- Clicking your unit opens an action popup at the far edge of the map: Move, Attack (with damage and hit-back preview), Land/Take off, Upgrade, Wait, Info. Unavailable actions stay visible and say why.
+- Clicking your node opens a recruit popup with Units and Commanders tabs. Picking a row only highlights it; the RECRUIT / DEPLOY button buys.
+- Attacks need CONFIRM, so a stray click never starts a fight.
+- Health bars are replaced by HP numbers. Damage floats up as a red "-N", healing and upgrade gains as a green "+N HP".
+- Close a popup with X, Esc or right-click. Popups, previews and numbers are cleared before the Pass & Play handoff.
+- Colors follow the official style sheet Andre locked (docs/art_reference/official_style_sheet_v1.png): near-black panels, hazard gold for TERA, crimson for Kaiju, cyan for information.
+- Upgrade button now spells out the timing (this turn ends, next turn in the hangar, back the turn after) and shows before/after stats. The install timer field is now `tera_install_turns`.
+
+### Added
+- "Wait" command (gives up the unit's remaining actions).
+
+### Tests
+- 49 rules tests pass (4,308 checks). Real-click UI test: 35 of 35, now covering the unit popup, the recruit popup (pick then RECRUIT), closing by X and right-click, and attack preview then CONFIRM with a floating damage number.
+
+
 ## 0.3.0 (Milestone B2), 2026-12-10: TERA mech upgrades in the HQ hangar
 
 ### Added
 - Engineering tiers for TERA commander mechs: Mk I -> Mk II -> Mk III. Mechs are upgraded, never evolved.
 - Two new TERA research items, "Mk II Engineering" (6 EP) and "Mk III Engineering" (10 EP, needs Mk II). Research unlocks the tier for your whole army but upgrades nothing by itself.
 - "Upgrade to Mk II/III" button on a selected TERA commander. It only works on your own HQ, with an action left, the research done and enough EP (10 for Mk II, 16 for Mk III). Disabled buttons say why.
-- The hangar: the mech pays once, its turn ends, it sits out its next own turn (cannot move, attack, retaliate), and rolls out at the start of the turn after with +4 HP / +1 attack / +1 armor per tier. Max HP and current HP rise by the same amount: no free repair.
+- The hangar: the mech pays once, its turn ends, it sits out its next own turn (cannot move, attack, retaliate), and rolls out at the start of the turn after with +4 HP / +1 attack / +1 armor per tier. Max HP and current HP rise by the same amount, so damage taken is kept.
 - Board tags: "HANGAR n" under a mech being upgraded, "MKII"/"MKIII" next to an upgraded mech.
 - The computer TERA buys engineering research after its opening and upgrades a mech that is home with spare EP.
 

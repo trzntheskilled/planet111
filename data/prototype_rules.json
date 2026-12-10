@@ -145,6 +145,7 @@
       "tera_engineering_mk3"
     ],
     "upgrade_cancel_refund": false,
+    "tera_install_turns": 1,
     "tera_tier_names": [
       "Mk I",
       "Mk II",

@@ -1,4 +1,4 @@
-# How to open and play KAIJU NOIDS (Milestone B2)
+# How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
 You do not need to know how to code for any of this.
 
@@ -44,6 +44,14 @@ Pick a mode:
 - Destroy the enemy's commanders when they have no way to bring another one back.
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
+
+### New in v0.3.1: the battle screen
+
+- **Click your unit**: its action menu opens at the edge of the map. Blue hexes are moves, red hexes are attacks.
+- **Attacking**: click a red hex (or an Attack line in the menu). The bottom bar shows the preview (damage, and whether it hits back). Press **CONFIRM** to attack or **CANCEL**.
+- **Click your node** to open its recruit menu. Pick a unit (Units tab) or a reserve commander (Commanders tab), then press **RECRUIT** or **DEPLOY**.
+- **Numbers, not bars**: each unit shows its HP as a green number. Damage pops up in red, healing and upgrades in green.
+- Close any menu with **X**, **Esc** or a **right-click**. **Log & Roster** (bottom left) shows the battle log and your commanders.
 
 ### New in Milestone B2: upgrading TERA mechs
 

@@ -531,7 +531,7 @@ func upgrade_error(uid: int) -> String:
 
 
 ## Starts an engineering upgrade: pays once, ends this mech's turn, and keeps it in the hangar
-## for evolution_turns of its owner's turns. It completes at the start of the owner's turn after that.
+## for tera_install_turns of its owner's turns. It completes at the start of the owner's turn after that.
 func cmd_upgrade(uid: int) -> Dictionary:
 	var err: String = upgrade_error(uid)
 	if err != "":
@@ -540,7 +540,7 @@ func cmd_upgrade(uid: int) -> Dictionary:
 	var p: PlayerState = players[active]
 	var to_tier: int = u.tier + 1
 	var cost: int = upgrade_cost(to_tier)
-	var wait: int = maxi(0, rules.get_int(["evolution", "evolution_turns"], 1))
+	var wait: int = maxi(0, rules.get_int(["evolution", "tera_install_turns"], 1))
 	p.resource -= cost
 	u.status = "upgrading"
 	u.status_target = to_tier
@@ -694,6 +694,21 @@ func cmd_move(uid: int, dest: Vector2i) -> Dictionary:
 	u.moves_made += 1
 	var ev: Array[String] = _begin_capture(u)
 	return {"ok": true, "error": "", "events": ev}
+
+
+## Wait: the unit gives up the rest of its actions this turn. Nothing else changes.
+func cmd_wait(uid: int) -> Dictionary:
+	if is_over():
+		return _fail("The battle is over.")
+	var u: UnitState = get_unit(uid)
+	if u == null:
+		return _fail("No such unit.")
+	if u.owner != active:
+		return _fail("That unit belongs to the other side.")
+	if u.ap <= 0:
+		return _fail("This unit has no actions left.")
+	u.ap = 0
+	return {"ok": true, "error": "", "events": []}
 
 
 ## Leaving, dying, taking off or losing eligibility resets any capture this unit was making.

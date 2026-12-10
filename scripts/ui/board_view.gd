@@ -19,11 +19,71 @@ var input_enabled: bool = true
 var viewer: int = 0            # whose eyes the map is drawn through (hidden units stay hidden)
 var _tex: Dictionary = {}
 var _font: Font
+## Floating combat numbers: {pos: Vector2, text: String, color: Color, age: float}
+var floaters: Array[Dictionary] = []
+const FLOAT_TIME: float = 1.0
+var _last_hp: Dictionary = {}     # unit id -> [hp, cell] as last seen by the current viewer
+var _last_viewer: int = -1
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## Compares every visible unit's HP with what was last seen and spawns floating numbers:
+## red "-N" for damage (and for a unit that was destroyed), green "+N" for healing or upgrade gains.
+## Only units the viewer can see produce numbers, so hidden units never leak.
+func sync_hp() -> void:
+	if game == null:
+		return
+	if viewer != _last_viewer:
+		# A different player is looking: start fresh, never replay the other side's view.
+		_last_viewer = viewer
+		_last_hp.clear()
+		for u in game.units.values():
+			if game.is_visible_to(u, viewer):
+				_last_hp[u.id] = [u.hp, u.cell]
+		return
+	var now: Dictionary = {}
+	for u in game.units.values():
+		if not game.is_visible_to(u, viewer):
+			continue
+		now[u.id] = [u.hp, u.cell]
+		if _last_hp.has(u.id):
+			var d: int = u.hp - int(_last_hp[u.id][0])
+			if d != 0:
+				add_floater(u.cell, d)
+	for uid in _last_hp.keys():
+		if not now.has(uid) and not game.units.has(uid):
+			add_floater(_last_hp[uid][1], -int(_last_hp[uid][0]))
+	_last_hp = now
+
+
+func add_floater(cell: Vector2i, delta: int) -> void:
+	var same: int = 0
+	for f in floaters:
+		if f["cell"] == cell:
+			same += 1
+	floaters.append({
+		"cell": cell,
+		"pos": cell_center(cell) + Vector2(0, -50 - 22 * (same % 3)),
+		"text": ("+%d HP" % delta) if delta > 0 else ("-%d" % -delta),
+		"color": Color("#62e6a2") if delta > 0 else Color("#ff6b78"),
+		"age": -0.18 * same,   # several numbers on one unit start 180 ms apart
+	})
+	set_process(true)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if floaters.is_empty():
+		set_process(false)
+		return
+	for f in floaters:
+		f["age"] = float(f["age"]) + delta
+	floaters = floaters.filter(func(f): return float(f["age"]) < FLOAT_TIME)
+	queue_redraw()
 
 
 func margin() -> Vector2:
@@ -148,6 +208,17 @@ func _draw() -> void:
 		draw_rect(Rect2(p + Vector2(-2, -13), Vector2(34, 16)), Color(0, 0, 0, 0.75))
 		draw_string(_font, p, "-%d" % int(targets[c]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.45, 0.45))
 
+	# Floating combat numbers rise and fade.
+	for f in floaters:
+		if float(f["age"]) < 0.0:
+			continue
+		var k: float = float(f["age"]) / FLOAT_TIME
+		var fp: Vector2 = Vector2(f["pos"]) + Vector2(-14, -32.0 * k)
+		var fc: Color = Color(f["color"])
+		fc.a = 1.0 - k * k
+		draw_string_outline(_font, fp, str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 5, Color(0, 0, 0, fc.a))
+		draw_string(_font, fp, str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, fc)
+
 
 func _draw_node(n: RefCounted) -> void:
 	var center: Vector2 = cell_center(n.cell)
@@ -227,15 +298,20 @@ func _draw_unit(u: RefCounted) -> void:
 	else:
 		draw_circle(feet + Vector2(0, -20), 16, col)
 
-	# HP bar
+	# HP number badge (replaces the old bar): white when healthy, amber when hurt, red when low.
 	var bw: float = 40.0
 	var bp: Vector2 = feet + Vector2(-bw * 0.5, 6)
-	draw_rect(Rect2(bp, Vector2(bw, 5)), Color(0, 0, 0, 0.8))
 	var frac: float = clampf(float(u.hp) / float(maxi(1, u.max_hp)), 0.0, 1.0)
-	draw_rect(Rect2(bp, Vector2(bw * frac, 5)), Color(0.3, 1.0, 0.4) if frac > 0.5 else (Color(1, 0.8, 0.2) if frac > 0.25 else Color(1, 0.3, 0.3)))
+	var hp_txt: String = str(u.hp)
+	var tw: float = _font.get_string_size(hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	var badge := Rect2(feet + Vector2(-maxf(tw + 10, 28) * 0.5, 2), Vector2(maxf(tw + 10, 28), 21))
+	draw_rect(badge, Color(0.07, 0.07, 0.1, 0.92))
+	draw_rect(badge, col, false, 2.0)   # owner color frame; the number itself is always green
+	var hp_col: Color = Color("#62e6a2") if frac > 0.25 else Color("#ffd37a")
+	draw_string(_font, badge.position + Vector2((badge.size.x - tw) * 0.5, 17), hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, hp_col)
 	if u.is_commander():
-		draw_rect(Rect2(bp + Vector2(-13, -3), Vector2(11, 11)), Color(1, 0.84, 0.2))
-		draw_string(_font, bp + Vector2(-12, 7), "C", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.BLACK)
+		draw_rect(Rect2(badge.position + Vector2(-13, 2), Vector2(11, 11)), Color(1, 0.84, 0.2))
+		draw_string(_font, badge.position + Vector2(-12, 12), "C", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.BLACK)
 	if u.layer == "submerged":
 		# Water ripples over a submerged unit (only drawn when it is visible to the viewer).
 		for k in 2:

@@ -74,12 +74,18 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Source rules: GAME_DESIGN "TERA upgrades only at authorized hangar/base, spend EP, no evolution; up to three upgrade tiers"; IMPLEMENTATION "upgrades HQ restricted and paid". ChatGPT's B2 checklist asked for explicit prerequisites, atomic rejections, separate research and install costs, engine-validated location, timers tested in both seat orders, no same-turn completion, and stats applied once.
 - Location: the mech must stand on its own home HQ, the HQ must be under its control, and no enemy may be in that hex (any layer).
 - Costs (data, `evolution`): research Mk II Engineering 6 EP, Mk III Engineering 10 EP; install Mk II 10 EP, Mk III 16 EP. Charged once, at the start.
-- Timer: `evolution_turns` = 1. Starting ends the mech's turn. It skips its next own turn and finishes at the start of the own turn after that, then acts normally. Opponent turns never advance it.
+- Timer: `tera_install_turns` = 1 (a mechanical field, separate from Kaiju evolution). Example: start on own turn N (the mech's turn ends), it sits out own turn N+1, and it rolls out at the start of own turn N+2 and acts. That is one full owner turn of downtime. Opponent turns never advance it. The upgrade button spells out this sequence.
+- Location note: ChatGPT had proposed a production node; the HQ is used because GAME_DESIGN/IMPLEMENTATION say "HQ restricted". Provisional for Andre. Installing at the HQ does not let the HQ recruit.
 - While upgrading: no move, attack, land, retaliation or capture. Armor stays normal (only Kaiju cocoons will be vulnerable).
 - Interruption: destroyed in the hangar = gone for good, no refund, its reserve slot is marked destroyed. Cancelling is not possible in B2 (`upgrade_cancel_refund` false). Losing the HQ ends the match anyway.
-- Stats per tier (on top of chassis stats): Mk II +4 HP/+1 ATK/+1 ARM, Mk III +8/+2/+2 total. Max HP and current HP both rise by the difference; no healing.
+- Stats per tier (on top of chassis stats): Mk II +4 HP/+1 ATK/+1 ARM, Mk III +8/+2/+2 total. Max HP and current HP both rise by the difference: damage taken is preserved (remaining health does go up).
 - Identity: same unit, pilot and reserve slot; DP unchanged. Only commanders can be upgraded; Kaiju are refused ("they evolve instead").
 - Open: which roster mech is the Absalon F-01 Kiln, and whether its upgrades should have their own names or art per tier.
+
+## Battle UI v1 (v0.3.1), from Andre's request and ChatGPT's KAIJU_NOIDS_Battle_UI_Handoff_v1.md
+- Andre asked for a node recruit dropdown, a unit action popup and HP numbers with red/green floating numbers, with UniWar/XCOM as feel references only. Layout and art are original.
+- Built per ChatGPT's spec: top 64px and bottom 72px bars replace the sidebar; popups 360px wide; touch targets at least 48px; pick-then-confirm for purchases and attacks; Wait and Info actions; HP number badges; floating numbers 1 s, rising 32 px, 180 ms stagger, up to 3 stacked.
+- Deviations: colors follow Andre's locked style sheet instead of ChatGPT's blue-teal palette (HP green and damage red kept from the spec). Popups dock to the far edge of the battlefield instead of below the node, because a 520px popup rarely fits below a hex at 720p and would cover the move hexes. A hex with your unit and your node shows the unit actions and the recruit menu in one popup; shared air/surface hexes still cycle by clicking again (ChatGPT's layer chooser is not built yet). Move is not confirmed (one click on a blue hex), only attacks and purchases are.
 
 ## Open creator questions
 - Stage III Ashwing title ("Pyre Crown" on the art sheet vs "Ashwing Ascendant" in the factions draft).

@@ -5,6 +5,8 @@ extends SceneTree
 ## It needs a real window (no --headless), because the headless mode has no mouse picking.
 ## A window opens for a few seconds and closes by itself. Exit code 0 = all passed.
 
+const Hex = preload("res://scripts/core/hex.gd")
+
 var passed: int = 0
 var failed: int = 0
 
@@ -25,6 +27,18 @@ func click(canvas_pos: Vector2) -> void:
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = MOUSE_BUTTON_LEFT
+		ev.pressed = pressed
+		ev.position = pos
+		ev.global_position = pos
+		root.push_input(ev)
+		await process_frame
+
+
+func rclick(canvas_pos: Vector2) -> void:
+	var pos: Vector2 = root.get_final_transform() * canvas_pos
+	for pressed in [true, false]:
+		var ev := InputEventMouseButton.new()
+		ev.button_index = MOUSE_BUTTON_RIGHT
 		ev.pressed = pressed
 		ev.position = pos
 		ev.global_position = pos
@@ -82,7 +96,13 @@ func _init() -> void:
 		print("\n%d UI checks passed, %d failed." % [passed, failed])
 		quit(1)
 		return
+	await process_frame
+	check(main.popup.visible and _find_button(main.actions_box, "Move") != null and _find_button(main.actions_box, "Wait") != null, "selecting a unit opens its action popup (Move, Wait...)")
 	var dest: Vector2i = main.board.reach.keys()[0]
+	for c in main.board.reach.keys():
+		if not main.popup.get_global_rect().has_point(main.get_viewport().get_canvas_transform().affine_inverse() * (root.get_final_transform() * screen_pos(main, c))) and not main.popup.get_global_rect().has_point(screen_pos(main, c)):
+			dest = c
+			break
 	await click(screen_pos(main, dest))
 	check(cmd.cell == dest, "clicking a blue hex moves the commander")
 
@@ -93,12 +113,34 @@ func _init() -> void:
 	check(main.board.focus_cell == enemy.cell and main.board.selected_uid == -1, "clicking an enemy shows its info without selecting it")
 
 	var home = main.game.node_by_id("earth_tera_start")
+	await rclick(screen_pos(main, home.cell))   # right-click on the board closes the enemy info popup
+	await process_frame
+	check(not main.popup.visible, "right-click on the board closes the popup")
 	await click(screen_pos(main, home.cell))
 	var recruit_buttons: int = 0
 	for b in main.actions_box.get_children():
 		if b is Button:
 			recruit_buttons += 1
-	check(recruit_buttons > 0, "clicking an owned node lists recruit buttons")
+	check(recruit_buttons > 0 and main.popup.visible, "clicking an owned node opens the recruit popup")
+	var res_before: int = main.game.players[0].resource
+	var row: Button = _find_button(main.actions_box, "Recon Scout")
+	if row == null:
+		for b in main.actions_box.get_children():
+			if b is Button and b.toggle_mode and b.text.contains("HP "):
+				row = b
+				break
+	if row != null:
+		await _scroll_into_view(row)
+		await click(row.get_global_rect().get_center())
+		await process_frame
+	check(main.game.players[0].resource == res_before and main.recruit_pick != "", "picking a recruit row selects it without buying")
+	var x_btn: Button = null
+	for b in main.popup.find_children("*", "Button", true, false):
+		if (b as Button).text == "X":
+			x_btn = b
+	await click(x_btn.get_global_rect().get_center())
+	await process_frame
+	check(not main.popup.visible, "the X button closes the popup")
 
 	await click(main.end_turn_btn.get_global_rect().get_center())
 	check(main.game.active == 1 and main.handoff.visible, "END TURN button passes to Player 2 with the handoff screen")
@@ -134,10 +176,16 @@ func _init() -> void:
 	await click(screen_pos(main, wind.cell))
 	await process_frame
 	var fbtn: Button = _find_button(main.actions_box, "Skyscout")
-	check(fbtn != null and not fbtn.disabled, "Wind node lists Skyscout for Kaiju")
+	check(fbtn != null, "Wind node lists Skyscout for Kaiju")
 	if fbtn != null:
 		await _scroll_into_view(fbtn)
 		await click(fbtn.get_global_rect().get_center())
+		await process_frame
+	var rec: Button = _find_button(main.actions_box, "RECRUIT Skyscout")
+	check(rec != null and not rec.disabled, "picking Skyscout enables its RECRUIT button")
+	if rec != null:
+		await _scroll_into_view(rec)
+		await click(rec.get_global_rect().get_center())
 		await process_frame
 	var flier = g.unit_at(wind.cell, "air")
 	check(flier != null, "clicking Skyscout produces an air unit on the node")
@@ -209,6 +257,45 @@ func _init() -> void:
 		await process_frame
 	check(tc.status == "upgrading" and g.players[0].resource == 40 - 6 - 10, "clicking Upgrade sends the mech into the hangar and charges 10 EP")
 	check(main.info_label.text.contains("IN THE HANGAR"), "panel shows the hangar status")
+
+	# Attacks need CONFIRM; damage shows as a floating red number; HP is a number, not a bar.
+	var ts = null
+	for u in g.units_of(0):
+		if u.kind == "scout":
+			ts = u
+	var victim = null
+	for u in g.units_of(1):
+		if u.layer == "surface" and u.kind != "commander":
+			victim = u
+	if ts != null and victim != null:
+		var spot: Vector2i = Vector2i(-99, -99)
+		for nb in Hex.neighbors(victim.cell):
+			if g.in_bounds(nb) and g.unit_at(nb) == null and g.rules.can_enter("land", g.terrain_at(nb)):
+				spot = nb
+				break
+		ts.cell = spot
+		ts.ap = ts.actions
+		ts.moves_made = 0
+		ts.attacks_made = 0
+		victim.hp = 99
+		victim.max_hp = 99
+		main._close_popup()
+		await process_frame
+		await click(screen_pos(main, ts.cell))
+		await process_frame
+		check(main.board.targets.has(victim.cell), "enemy shows as a red target")
+		await click(screen_pos(main, victim.cell))
+		await process_frame
+		check(victim.hp == 99 and main.pending_attack.size() == 2 and main.confirm_btn.visible, "clicking a red hex only previews; CONFIRM appears")
+		check(main.toast_label.text.begins_with("PREVIEW"), "bottom bar shows the damage preview")
+		await click(main.confirm_btn.get_global_rect().get_center())
+		await process_frame
+		check(victim.hp < 99, "CONFIRM performs the attack")
+		var red: bool = false
+		for f in main.board.floaters:
+			if str(f["text"]).begins_with("-"):
+				red = true
+		check(red, "a red floating damage number appears")
 
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

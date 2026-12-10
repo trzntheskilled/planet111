@@ -33,7 +33,7 @@ func _init() -> void:
 		"test_retaliation_refresh_both_orders", "test_twin_shores_conventions",
 		"test_tera_upgrade_rejections_atomic", "test_tera_upgrade_timer_and_stats",
 		"test_tera_upgrade_both_player_orders", "test_upgrade_interrupted_by_destruction",
-		"test_upgrade_canon_and_ai",
+		"test_upgrade_canon_and_ai", "test_wait_command",
 	]
 	for t in tests:
 		current = t
@@ -1123,3 +1123,17 @@ func test_upgrade_canon_and_ai() -> void:
 			check(g2.players[u.owner].faction == "tera" or u.tier == 0, "Kaiju never get mech tiers")
 		for pl in g2.players:
 			check(pl.resource >= 0, "no negative balance")
+
+
+func test_wait_command() -> void:
+	var g := fresh()
+	var sc = first(g, 0, "scout")
+	var ks = first(g, 1, "scout")
+	var snap: String = g.snapshot()
+	check(not g.cmd_wait(ks.id)["ok"] and g.snapshot() == snap, "cannot make the enemy wait")
+	check(g.cmd_wait(sc.id)["ok"] and sc.ap == 0, "wait spends the remaining actions")
+	snap = g.snapshot()
+	check(not g.cmd_wait(sc.id)["ok"] and g.snapshot() == snap, "nothing left to wait")
+	check(not g.can_move(sc) and not g.can_attack(sc), "a waiting unit cannot act")
+	cycle_to(g, 0)
+	check(sc.ap == sc.actions, "actions come back next turn")
