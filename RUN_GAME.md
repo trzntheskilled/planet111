@@ -5,7 +5,7 @@ You do not need to know how to code for any of this.
 ## 1. Install Godot (free, one time)
 
 1. Go to https://godotengine.org/download/ and download **Godot 4** (the standard edition, *not* the ".NET" one).
-   This build was tested with **Godot 4.3**. Any newer Godot 4.x should also open it.
+   The project uses **Godot 4.7** and was tested with **Godot 4.7.2**. Use 4.7.2 or a newer 4.7.x. Older versions such as 4.3 may refuse to open it or show errors.
 2. Godot does not need an installer. Unzip the download and keep the Godot program somewhere easy, for example your Desktop.
 
 ## 2. Get the game files
@@ -68,5 +68,5 @@ Open a terminal in the project folder and run (replace the Godot path with yours
 godot --headless --path . -s res://tests/run_tests.gd
 ```
 
-On Windows, use the `Godot_v4.x-stable_win64_console.exe` that came in the same zip, so the results print in the window.
+On Windows, use the `Godot_v4.7.2-stable_win64_console.exe` that came in the same zip, so the results print in the window.
 The last line says how many checks passed and failed.
