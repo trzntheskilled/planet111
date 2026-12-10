@@ -57,19 +57,31 @@ func tex(path: String) -> Texture2D:
 	return _tex[path]
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Called by the battle screen's board area (a Control) for every mouse event over the map.
+## Input arrives through the GUI system on purpose: full-screen Controls stop mouse clicks
+## before _unhandled_input ever sees them, which made units unclickable in the first build.
+func handle_input(event: InputEvent) -> void:
 	if game == null or not visible or not input_enabled:
 		return
 	if event is InputEventMouseMotion:
-		var c: Vector2i = cell_at_local(get_local_mouse_position())
+		var c: Vector2i = cell_at_local(get_local_mouse_position_from(event))
 		if c != hover_cell:
 			hover_cell = c
 			queue_redraw()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var cell: Vector2i = cell_at_local(get_local_mouse_position())
+		var cell: Vector2i = cell_at_local(get_local_mouse_position_from(event))
 		if game.in_bounds(cell):
-			get_viewport().set_input_as_handled()
 			cell_clicked.emit(cell)
+	elif event is InputEventScreenTouch and event.pressed:
+		var tcell: Vector2i = cell_at_local(get_local_mouse_position_from(event))
+		if game.in_bounds(tcell):
+			cell_clicked.emit(tcell)
+
+
+## The event position is in the board area's local space; undo the board's own offset and zoom.
+func get_local_mouse_position_from(event: InputEvent) -> Vector2:
+	var p: Vector2 = event.position
+	return (p - position) / scale
 
 
 func _draw() -> void:

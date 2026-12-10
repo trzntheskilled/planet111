@@ -36,6 +36,8 @@ var toast_label: Label
 
 
 func _ready() -> void:
+	# The root screen must not swallow clicks meant for the map.
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var th := Theme.new()
 	th.default_font_size = 15
 	theme = th
@@ -130,8 +132,9 @@ func _build_battle() -> void:
 	board_holder.anchor_right = 1.0
 	board_holder.anchor_bottom = 1.0
 	board_holder.offset_right = -PANEL_W
-	board_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_holder.mouse_filter = Control.MOUSE_FILTER_STOP
 	board_holder.clip_contents = true
+	board_holder.gui_input.connect(func(ev: InputEvent) -> void: board.handle_input(ev))
 	battle_root.add_child(board_holder)
 	board = BoardView.new()
 	board_holder.add_child(board)

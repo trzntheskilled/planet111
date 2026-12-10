@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.2, 2026-12-10: map clicks fixed
+
+### Fixed
+- Units, nodes and hexes on the map could not be clicked (buttons still worked). The full-screen root Control was catching every mouse click before the map saw it. The map area is now a Control that receives clicks directly, and the root screen ignores the mouse.
+
+### Added
+- `tests/run_ui_tests.gd`: sends real mouse clicks through the window (menu, handoff, select, move, inspect enemy, open node recruit list, End Turn). It failed on the old build and passes now. Checked at 1280x720, 1600x900, 1024x768 and 1920x1080 windows with Godot 4.7.2: 9 of 9 checks pass at each size.
+
 ## 0.1.1, 2026-12-10: moved to Godot 4.7
 
 ### Changed

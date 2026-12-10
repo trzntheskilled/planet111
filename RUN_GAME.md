@@ -70,3 +70,9 @@ godot --headless --path . -s res://tests/run_tests.gd
 
 On Windows, use the `Godot_v4.7.2-stable_win64_console.exe` that came in the same zip, so the results print in the window.
 The last line says how many checks passed and failed.
+
+There is also a test that clicks through the real screen with the mouse (menu, handoff screen, selecting and moving a unit, recruiting, End Turn). It needs a window, so run it **without** `--headless`. A game window opens for a few seconds and closes by itself:
+
+```
+godot --path . -s res://tests/run_ui_tests.gd
+```
