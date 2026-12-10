@@ -18,7 +18,12 @@ var moves_made: int = 0
 var attacks_made: int = 0
 var asset: String = ""
 var reserve_slot_id: String = ""  # commanders only
-var layer: String = "surface"
+var layer: String = "surface"     # "surface", "air" or "submerged"
+var domain: String = "land"       # movement domain: land, amphibious, naval, submarine, air
+var targets: Array[String] = ["surface"]   # layers this unit's attacks can reach
+var detect: int = 0               # detects enemy submerged units within this distance
+var revealed_until: int = -1      # submerged units stay visible to enemies until this turn
+var can_capture: bool = true
 
 
 func is_commander() -> bool:

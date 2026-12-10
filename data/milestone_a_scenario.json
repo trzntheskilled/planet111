@@ -4,7 +4,6 @@
   "id": "milestone_a_fixed_battle",
   "title": "Milestone A: Fixed Test Battle",
   "notes": "Everything in this file is editable tuning for playtests. Gameplay numbers that already exist in prototype_rules.json (AP, income, costs, DP, commander stats) are read from there, not duplicated here.",
-
   "factions": {
     "tera": {
       "name": "TERA TEK Command",
@@ -23,29 +22,82 @@
       "color": "#e0465a"
     }
   },
-
   "players": [
-    { "faction": "tera", "label": "Player 1" },
-    { "faction": "kaiju", "label": "Player 2" }
+    {
+      "faction": "tera",
+      "label": "Player 1"
+    },
+    {
+      "faction": "kaiju",
+      "label": "Player 2"
+    }
   ],
-
   "terrain": {
-    "plains":   { "passable": true,  "cover_key": null,          "asset": "assets/terrain/plains.png" },
-    "forest":   { "passable": true,  "cover_key": "forest_cover", "asset": "assets/terrain/forest.png" },
-    "urban":    { "passable": true,  "cover_key": "urban_cover",  "asset": "assets/terrain/urban.png" },
-    "desert":   { "passable": true,  "cover_key": null,          "asset": "assets/terrain/desert.png" },
-    "volcanic": { "passable": true,  "cover_key": null,          "asset": "assets/terrain/volcanic.png" },
-    "hive":     { "passable": true,  "cover_key": null,          "asset": "assets/terrain/hive.png" },
-    "mountain": { "passable": false, "cover_key": null,          "asset": "assets/terrain/mountain.png" },
-    "ocean":    { "passable": false, "cover_key": null,          "asset": "assets/terrain/ocean.png" }
+    "plains": {
+      "passable": true,
+      "cover_key": null,
+      "asset": "assets/terrain/plains.png"
+    },
+    "forest": {
+      "passable": true,
+      "cover_key": "forest_cover",
+      "asset": "assets/terrain/forest.png"
+    },
+    "urban": {
+      "passable": true,
+      "cover_key": "urban_cover",
+      "asset": "assets/terrain/urban.png"
+    },
+    "desert": {
+      "passable": true,
+      "cover_key": null,
+      "asset": "assets/terrain/desert.png"
+    },
+    "volcanic": {
+      "passable": true,
+      "cover_key": null,
+      "asset": "assets/terrain/volcanic.png"
+    },
+    "hive": {
+      "passable": true,
+      "cover_key": null,
+      "asset": "assets/terrain/hive.png"
+    },
+    "mountain": {
+      "passable": false,
+      "cover_key": null,
+      "asset": "assets/terrain/mountain.png"
+    },
+    "harbor": {
+      "passable": true,
+      "naval": true,
+      "cover_key": null,
+      "asset": "assets/terrain/plains.png",
+      "note": "Coastal harbor: land units can stand here and ships/submarines can dock here. Water nodes sit on harbors."
+    },
+    "ocean": {
+      "passable": false,
+      "cover_key": null,
+      "asset": "assets/terrain/ocean.png",
+      "naval": true
+    }
   },
-
   "map": {
     "layout": "odd-r offset rows, pointy-top hexes. Each character is one hex.",
-    "legend": { ".": "plains", "f": "forest", "u": "urban", "d": "desert", "v": "volcanic", "h": "hive", "m": "mountain", "w": "ocean" },
+    "legend": {
+      ".": "plains",
+      "f": "forest",
+      "u": "urban",
+      "d": "desert",
+      "v": "volcanic",
+      "h": "hive",
+      "m": "mountain",
+      "w": "ocean",
+      "p": "harbor"
+    },
     "rows": [
-      "www..f..m...",
-      "ww..u...f...",
+      "wwwwwwwwwwww",
+      "wwp.u...f.p.",
       "w.f...m..u..",
       "...f..v..d..",
       "..d..v..f...",
@@ -54,37 +106,180 @@
       "...m..f..www"
     ],
     "hq": [
-      { "player": 0, "id": "hq_tera",  "cell": [1, 4] },
-      { "player": 1, "id": "hq_kaiju", "cell": [10, 3] }
+      {
+        "player": 0,
+        "id": "hq_tera",
+        "cell": [
+          1,
+          4
+        ]
+      },
+      {
+        "player": 1,
+        "id": "hq_kaiju",
+        "cell": [
+          10,
+          3
+        ]
+      }
     ],
     "nodes": [
-      { "id": "earth_tera_start",  "element": "earth", "cell": [2, 6], "owner": 0 },
-      { "id": "earth_kaiju_start", "element": "earth", "cell": [9, 1], "owner": 1 },
-      { "id": "fire_north",        "element": "fire",  "cell": [5, 1], "owner": -1 },
-      { "id": "fire_south",        "element": "fire",  "cell": [6, 6], "owner": -1 },
-      { "id": "earth_west",        "element": "earth", "cell": [4, 3], "owner": -1 },
-      { "id": "earth_east",        "element": "earth", "cell": [7, 4], "owner": -1 },
-      { "id": "water_northwest",   "element": "water", "cell": [2, 1], "owner": -1 },
-      { "id": "wind_southeast",    "element": "wind",  "cell": [9, 6], "owner": -1 }
+      {
+        "id": "earth_tera_start",
+        "element": "earth",
+        "cell": [
+          2,
+          6
+        ],
+        "owner": 0
+      },
+      {
+        "id": "earth_kaiju_start",
+        "element": "earth",
+        "cell": [
+          9,
+          1
+        ],
+        "owner": 1
+      },
+      {
+        "id": "fire_north",
+        "element": "fire",
+        "cell": [
+          5,
+          1
+        ],
+        "owner": -1
+      },
+      {
+        "id": "fire_south",
+        "element": "fire",
+        "cell": [
+          6,
+          6
+        ],
+        "owner": -1
+      },
+      {
+        "id": "earth_west",
+        "element": "earth",
+        "cell": [
+          4,
+          3
+        ],
+        "owner": -1
+      },
+      {
+        "id": "earth_east",
+        "element": "earth",
+        "cell": [
+          7,
+          4
+        ],
+        "owner": -1
+      },
+      {
+        "id": "water_northwest",
+        "element": "water",
+        "cell": [
+          2,
+          1
+        ],
+        "owner": -1
+      },
+      {
+        "id": "wind_southeast",
+        "element": "wind",
+        "cell": [
+          9,
+          6
+        ],
+        "owner": -1
+      },
+      {
+        "id": "water_northeast",
+        "element": "water",
+        "cell": [
+          10,
+          1
+        ],
+        "owner": -1
+      },
+      {
+        "id": "wind_southwest",
+        "element": "wind",
+        "cell": [
+          2,
+          7
+        ],
+        "owner": -1
+      }
     ],
     "starting_units": [
-      { "player": 0, "kind": "commander", "cell": [2, 4] },
-      { "player": 0, "kind": "scout",     "cell": [2, 5] },
-      { "player": 1, "kind": "commander", "cell": [9, 3] },
-      { "player": 1, "kind": "scout",     "cell": [9, 2] }
+      {
+        "player": 0,
+        "kind": "commander",
+        "cell": [
+          2,
+          4
+        ]
+      },
+      {
+        "player": 0,
+        "kind": "scout",
+        "cell": [
+          2,
+          5
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "commander",
+        "cell": [
+          9,
+          3
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "scout",
+        "cell": [
+          9,
+          2
+        ]
+      }
     ]
   },
-
   "presets": {
     "tera": {
       "id": "four_horsemen",
       "name": "Four Horsemen",
       "active_slot": "tera_vanguard",
       "slots": [
-        { "id": "tera_vanguard", "pilot": "Vanguard (placeholder Oni pilot)", "chassis": "medium", "affinity": "earth" },
-        { "id": "tera_bastion",  "pilot": "Bastion (placeholder Oni pilot)",  "chassis": "medium", "affinity": "fire" },
-        { "id": "tera_lancer",   "pilot": "Lancer (placeholder Oni pilot)",   "chassis": "light",  "affinity": "wind" },
-        { "id": "tera_warden",   "pilot": "Warden (placeholder Oni pilot)",   "chassis": "light",  "affinity": "water" }
+        {
+          "id": "tera_vanguard",
+          "pilot": "Vanguard (placeholder Oni pilot)",
+          "chassis": "medium",
+          "affinity": "earth"
+        },
+        {
+          "id": "tera_bastion",
+          "pilot": "Bastion (placeholder Oni pilot)",
+          "chassis": "medium",
+          "affinity": "fire"
+        },
+        {
+          "id": "tera_lancer",
+          "pilot": "Lancer (placeholder Oni pilot)",
+          "chassis": "light",
+          "affinity": "wind"
+        },
+        {
+          "id": "tera_warden",
+          "pilot": "Warden (placeholder Oni pilot)",
+          "chassis": "light",
+          "affinity": "water"
+        }
       ]
     },
     "kaiju": {
@@ -92,29 +287,260 @@
       "name": "Twin Brood",
       "active_slot": "kaiju_alpha",
       "slots": [
-        { "id": "kaiju_alpha", "name": "Brood Titan A (placeholder)", "size": "medium", "affinity": "fire" },
-        { "id": "kaiju_beta",  "name": "Brood Titan B (placeholder)", "size": "medium", "affinity": "earth" }
+        {
+          "id": "kaiju_alpha",
+          "name": "Brood Titan A (placeholder)",
+          "size": "medium",
+          "affinity": "fire"
+        },
+        {
+          "id": "kaiju_beta",
+          "name": "Brood Titan B (placeholder)",
+          "size": "medium",
+          "affinity": "earth"
+        }
       ]
     }
   },
-
   "commander_assets": {
     "tera": "assets/units/atlas.png",
     "kaiju": "assets/units/ignarok_stage_1.png"
   },
-
   "scouts": {
-    "tera":  { "name": "Recon Scout", "asset": "assets/units/hornet.png" },
-    "kaiju": { "name": "Scout Swarmer", "asset": "assets/units/stinger.png" }
+    "tera": {
+      "name": "Recon Scout",
+      "asset": "assets/units/hornet.png"
+    },
+    "kaiju": {
+      "name": "Scout Swarmer",
+      "asset": "assets/units/stinger.png"
+    }
   },
-
   "support_stats": {
-    "tera_earth_1":  { "hp": 16, "attack": 4, "armor": 2, "move": 2, "range": 1, "asset": "assets/units/sentinel.png" },
-    "tera_fire_1":   { "hp": 12, "attack": 5, "armor": 1, "move": 2, "range": 2, "asset": "assets/units/bulldog.png" },
-    "kaiju_earth_1": { "hp": 18, "attack": 4, "armor": 2, "move": 2, "range": 1, "asset": "assets/units/crusher.png" },
-    "kaiju_fire_1":  { "hp": 12, "attack": 5, "armor": 1, "move": 2, "range": 2, "asset": "assets/units/crawler.png" }
+    "tera_earth_1": {
+      "hp": 16,
+      "attack": 4,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/sentinel.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Tough frontline walker."
+    },
+    "tera_fire_1": {
+      "hp": 12,
+      "attack": 5,
+      "armor": 1,
+      "move": 2,
+      "range": 2,
+      "asset": "assets/units/bulldog.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Ranged assault."
+    },
+    "kaiju_earth_1": {
+      "hp": 18,
+      "attack": 4,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/crusher.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Tough frontline beast."
+    },
+    "kaiju_fire_1": {
+      "hp": 12,
+      "attack": 5,
+      "armor": 1,
+      "move": 2,
+      "range": 2,
+      "asset": "assets/units/crawler.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Ranged fire breath."
+    },
+    "tera_earth_2": {
+      "hp": 18,
+      "attack": 4,
+      "armor": 3,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/sentinel.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Heavily armored. Tunneling arrives in a later milestone."
+    },
+    "kaiju_earth_2": {
+      "hp": 20,
+      "attack": 5,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/crusher.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Armored brute. Burrowing arrives in a later milestone."
+    },
+    "tera_fire_2": {
+      "hp": 10,
+      "attack": 7,
+      "armor": 0,
+      "move": 1,
+      "range": 3,
+      "asset": "assets/units/bulldog.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Long-range siege gun, fragile."
+    },
+    "kaiju_fire_2": {
+      "hp": 11,
+      "attack": 7,
+      "armor": 0,
+      "move": 1,
+      "range": 3,
+      "asset": "assets/units/crawler.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Long-range bombardment, fragile."
+    },
+    "tera_wind_1": {
+      "hp": 12,
+      "attack": 5,
+      "armor": 1,
+      "move": 4,
+      "range": 1,
+      "asset": "assets/units/hornet.png",
+      "domain": "air",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "role": "Air superiority. Flies over any terrain. Cannot capture."
+    },
+    "kaiju_wind_1": {
+      "hp": 13,
+      "attack": 5,
+      "armor": 1,
+      "move": 4,
+      "range": 1,
+      "asset": "assets/units/stinger.png",
+      "domain": "air",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "role": "Hunts from the sky. Flies over any terrain. Cannot capture."
+    },
+    "tera_wind_2": {
+      "hp": 8,
+      "attack": 2,
+      "armor": 0,
+      "move": 5,
+      "range": 1,
+      "asset": "assets/units/hornet.png",
+      "domain": "air",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "detect": 1,
+      "role": "Fast spotter. Detects submerged units next to it."
+    },
+    "kaiju_wind_2": {
+      "hp": 8,
+      "attack": 2,
+      "armor": 0,
+      "move": 5,
+      "range": 1,
+      "asset": "assets/units/stinger.png",
+      "domain": "air",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "detect": 1,
+      "role": "Fast spotter. Detects submerged units next to it."
+    },
+    "tera_water_1": {
+      "hp": 14,
+      "attack": 6,
+      "armor": 1,
+      "move": 3,
+      "range": 1,
+      "asset": "assets/units/neptune_sub.png",
+      "domain": "submarine",
+      "targets": [
+        "surface",
+        "submerged"
+      ],
+      "detect": 2,
+      "role": "Hidden under water. Torpedoes hit ships and units on water tiles."
+    },
+    "kaiju_water_1": {
+      "hp": 16,
+      "attack": 6,
+      "armor": 1,
+      "move": 3,
+      "range": 1,
+      "asset": "assets/units/tide_serpent.png",
+      "domain": "submarine",
+      "targets": [
+        "surface",
+        "submerged"
+      ],
+      "detect": 2,
+      "role": "Hidden under water. Strikes ships and units on water tiles."
+    },
+    "tera_water_2": {
+      "hp": 20,
+      "attack": 5,
+      "armor": 2,
+      "move": 3,
+      "range": 2,
+      "asset": "assets/units/neptune_sub.png",
+      "domain": "naval",
+      "targets": [
+        "surface",
+        "air",
+        "submerged"
+      ],
+      "detect": 2,
+      "role": "Surface warship with anti-air and depth charges. Sea and harbors only."
+    },
+    "kaiju_water_2": {
+      "hp": 16,
+      "attack": 5,
+      "armor": 1,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/tide_serpent.png",
+      "domain": "amphibious",
+      "targets": [
+        "surface",
+        "submerged"
+      ],
+      "detect": 1,
+      "role": "Moves on land and sea. Can capture nodes."
+    }
   },
-
   "element_colors": {
     "earth": "#a8743a",
     "fire": "#ff6a2a",
@@ -124,6 +550,5 @@
     "void": "#8a4aff",
     "hq": "#ffffff"
   },
-
   "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed."
 }

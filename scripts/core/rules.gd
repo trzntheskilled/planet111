@@ -86,7 +86,58 @@ func catalog_entry(element: String, fid: String, unit_id: String) -> Dictionary:
 
 
 func production_enabled(element: String) -> bool:
-	return element in (get_value(["map", "milestone_a_enabled_production"], []) as Array)
+	return element in (get_value(["map", "milestone_a_enabled_production"], []) as Array) \
+		or element in (get_value(["map", "milestone_b_enabled_production"], []) as Array)
+
+
+func is_naval(t: String) -> bool:
+	return bool(terrain_def(t).get("naval", false))
+
+
+func domain_def(domain: String) -> Dictionary:
+	return get_value(["layers", "domains", domain], {})
+
+
+func domain_layer(domain: String) -> String:
+	return str(domain_def(domain).get("layer", "surface"))
+
+
+func domain_can_capture(domain: String) -> bool:
+	return bool(domain_def(domain).get("can_capture", domain == "land"))
+
+
+## True when a unit of this movement domain may stand on terrain t.
+func can_enter(domain: String, t: String) -> bool:
+	if t == "":
+		return false
+	match str(domain_def(domain).get("terrain", "passable")):
+		"any":
+			return true
+		"naval":
+			return is_naval(t)
+		"passable_or_naval":
+			return is_passable(t) or is_naval(t)
+		_:
+			return is_passable(t)
+
+
+func support_stats(unit_id: String) -> Dictionary:
+	return scenario.get("support_stats", {}).get(unit_id, {})
+
+
+func techs_for(fid: String) -> Array:
+	var out: Array = []
+	for t in get_value(["research", "techs"], []):
+		if str(t.get("faction", "")) == fid:
+			out.append(t)
+	return out
+
+
+func tech(tech_id: String) -> Dictionary:
+	for t in get_value(["research", "techs"], []):
+		if str(t.get("id", "")) == tech_id:
+			return t
+	return {}
 
 
 ## DP value of a commander class ("light"/"medium"/"heavy" for TERA, size for Kaiju).

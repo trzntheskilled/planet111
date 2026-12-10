@@ -24,6 +24,9 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
+		"test_harbors_on_coast", "test_wind_air_production", "test_water_production_and_movement",
+		"test_layer_targeting", "test_submerged_hidden_and_detection", "test_air_does_not_capture_or_contest",
+		"test_research_basic_and_advanced",
 	]
 	for t in tests:
 		current = t
@@ -259,7 +262,7 @@ func test_recruit_rejections_are_atomic() -> void:
 	_reject(g, "fire node cannot build wind fighter", fire.id, "tera_wind_1")
 	_reject(g, "fire node cannot build submarine", fire.id, "tera_water_1")
 	wind.owner = 0
-	_reject(g, "wind production locked in A", wind.id, "tera_wind_1")
+	_reject(g, "wind node cannot build an earth unit", wind.id, "tera_earth_1")
 	# blocked tile
 	var scout = first(g, 0, "scout")
 	scout.cell = home.cell
@@ -445,9 +448,10 @@ func test_ai_plays_legally() -> void:
 			check(g.support_count(p.index) <= g.rules.get_int(["deployment", "support_cap"]), "cap respected")
 		var cells: Dictionary = {}
 		for u in g.units.values():
-			check(not cells.has(u.cell), "no two units share a tile")
-			cells[u.cell] = true
-			check(g.rules.is_passable(g.terrain_at(u.cell)), "units only on passable tiles")
+			var key: String = "%s/%s" % [str(u.cell), u.layer]
+			check(not cells.has(key), "no two units share a tile layer")
+			cells[key] = true
+			check(g.rules.can_enter(u.domain, g.terrain_at(u.cell)), "units only on legal terrain for their domain")
 	check(g.turn > 4, "AI soak ran several turns")
 
 
@@ -456,3 +460,204 @@ func test_canon_flags() -> void:
 	check(r.get_bool(["evolution", "tera_evolves"], true) == false, "TERA never evolves")
 	check(r.get_int(["evolution", "natural_kaiju_stages"]) == 3, "Kaiju have 3 natural stages")
 	check(r.get_bool(["economy", "generic_hq_recruitment"], true) == false, "no generic HQ recruitment")
+
+
+# ------------------------------------------------------------------ Milestone B1: layers and research
+
+func own(g: GameEngine, nid: String, pi: int = 0) -> Variant:
+	var n = g.node_by_id(nid)
+	n.owner = pi
+	return n
+
+
+func test_harbors_on_coast() -> void:
+	var g := fresh()
+	for n in g.nodes:
+		if n.element != "water":
+			continue
+		check(g.terrain_at(n.cell) == "harbor", "water node %s sits on a harbor" % n.id)
+		var coast: bool = false
+		for nb in Hex.neighbors(n.cell):
+			if g.terrain_at(nb) == "ocean":
+				coast = true
+		check(coast, "harbor %s touches the sea" % n.id)
+
+
+func test_wind_air_production() -> void:
+	var g := fresh()
+	var wind = own(g, "wind_southwest")
+	g.players[0].resource = 20
+	var scout = first(g, 0, "scout")
+	scout.cell = wind.cell   # a land unit standing on the node does not block the air layer
+	var r: Dictionary = g.cmd_recruit(wind.id, "tera_wind_1")
+	check(r["ok"], "fighter produced at owned Wind node: " + str(r["error"]))
+	var f = g.unit_at(wind.cell, "air")
+	check(f != null and f.layer == "air" and f.domain == "air", "fighter is in the air layer on the node")
+	check(g.unit_at(wind.cell) == scout, "scout still on the surface of the same hex")
+	check(g.units_at(wind.cell).size() == 2, "two layers on one hex")
+	check(g.recruit_error(wind.id, "tera_wind_2") != "", "Recon Drone needs research")
+	check(g.recruit_error(g.node_by_id("earth_tera_start").id, "tera_wind_1") != "", "Earth node cannot build a fighter")
+	cycle_to(g, 0)
+	f.cell = ax(1, 1)   # next to the ocean / mountains
+	var reach: Dictionary = g.reachable(f)
+	var over_sea: bool = false
+	var over_mountain: bool = false
+	for c in reach.keys():
+		if g.terrain_at(c) == "ocean":
+			over_sea = true
+		if g.terrain_at(c) == "mountain":
+			over_mountain = true
+	check(over_sea, "fighter can fly over ocean")
+	f.cell = ax(5, 2)
+	for c in g.reachable(f).keys():
+		if g.terrain_at(c) == "mountain":
+			over_mountain = true
+	check(over_mountain, "fighter can fly over mountains")
+
+
+func test_water_production_and_movement() -> void:
+	var g := fresh()
+	var w = own(g, "water_northwest")
+	var p = g.players[0]
+	p.resource = 30
+	check(g.recruit_error(w.id, "tera_water_2") != "", "Warship needs research")
+	var r: Dictionary = g.cmd_recruit(w.id, "tera_water_1")
+	check(r["ok"], "submarine produced at owned harbor: " + str(r["error"]))
+	var sub = g.unit_at(w.cell, "submerged")
+	check(sub != null and sub.layer == "submerged", "submarine is submerged on the harbor")
+	check(g.unit_at(w.cell) == null, "surface of the harbor stays free")
+	cycle_to(g, 0)
+	var reach: Dictionary = g.reachable(sub)
+	check(not reach.is_empty(), "submarine can move")
+	for c in reach.keys():
+		check(g.rules.is_naval(g.terrain_at(c)), "submarine only moves on water tiles")
+	# A land unit standing on the harbor can still capture/stand there.
+	check(g.rules.is_passable("harbor"), "land units can stand on harbors")
+	check(not g.rules.can_enter("land", "ocean"), "land units cannot enter the sea")
+	check(g.rules.can_enter("amphibious", "ocean") and g.rules.can_enter("amphibious", "plains"), "amphibious goes both ways")
+	check(not g.rules.can_enter("naval", "plains"), "ships cannot sail on land")
+
+
+func test_layer_targeting() -> void:
+	var g := fresh()
+	var p = g.players[0]
+	var tc = first(g, 0, "commander")
+	var ts = first(g, 0, "scout")
+	var kw = own(g, "wind_southeast", 1)
+	g.active = 1
+	g.players[1].resource = 20
+	check(g.cmd_recruit(kw.id, "kaiju_wind_1")["ok"], "Kaiju flier produced")
+	var flier = g.unit_at(kw.cell, "air")
+	g.active = 0
+	flier.cell = ax(4, 4)
+	tc.cell = ax(3, 4)
+	ts.cell = ax(5, 4)
+	ts.ap = 2
+	check(g.target_error(ts, flier) != "", "scout cannot hit flying units")
+	check(g.target_error(tc, flier) == "", "TERA mech can hit flying units")
+	check(not (flier in g.attack_targets(ts)), "flier not listed for scout")
+	var snap: String = g.snapshot()
+	check(not g.cmd_attack(ts.id, flier.id)["ok"], "scout attack on flier rejected")
+	check(g.snapshot() == snap, "rejected layer attack changes nothing")
+	check(g.cmd_attack(tc.id, flier.id)["ok"], "mech shoots flier")
+	p.resource = 20
+	var tank_stats: Dictionary = g.rules.support_stats("tera_fire_1")
+	check(not ("air" in tank_stats["targets"]), "assault tank cannot hit air")
+	check("air" in g.rules.support_stats("tera_wind_1")["targets"], "fighter hits air")
+
+
+func test_submerged_hidden_and_detection() -> void:
+	var g := fresh()
+	var kh = own(g, "water_northeast", 1)
+	g.active = 1
+	g.players[1].resource = 20
+	check(g.cmd_recruit(kh.id, "kaiju_water_1")["ok"], "Sea Serpent produced")
+	var serpent = g.unit_at(kh.cell, "submerged")
+	g.active = 0
+	var tc = first(g, 0, "commander")
+	tc.cell = kh.cell + Vector2i(-1, 1)
+	check(not g.is_visible_to(serpent, 0), "submerged serpent hidden from TERA")
+	check(g.is_visible_to(serpent, 1), "owner always sees it")
+	check(not (serpent in g.attack_targets(tc)), "hidden serpent cannot be targeted")
+	check(g.target_error(tc, serpent) != "", "mech cannot target the hidden serpent")
+	# TERA submarine with sonar next to it detects it.
+	var w = own(g, "water_northwest")
+	g.players[0].resource = 20
+	check(g.cmd_recruit(w.id, "tera_water_1")["ok"], "TERA sub produced")
+	var sub = g.unit_at(w.cell, "submerged")
+	sub.cell = kh.cell + Vector2i(-1, 0)
+	if g.terrain_at(sub.cell) != "ocean" and g.terrain_at(sub.cell) != "harbor":
+		sub.cell = kh.cell + Vector2i(0, -1)
+	check(g.is_visible_to(serpent, 0), "sonar detects the serpent")
+	sub.ap = 2
+	check(g.target_error(sub, serpent) == "", "sub can torpedo the detected serpent")
+	check(g.target_error(tc, serpent) != "", "mech still cannot hit a submerged unit (wrong layer)")
+	# Submerged attackers only hit water tiles.
+	var ks = first(g, 1, "scout")
+	ks.cell = ax(3, 1)   # plains next to the TERA harbor
+	sub.cell = w.cell
+	check(g.terrain_at(ks.cell) == "plains", "fixture: scout on land")
+	check(g.target_error(sub, ks) != "", "sub cannot torpedo a unit on land")
+	ks.cell = ax(1, 2) if g.rules.is_naval(g.terrain_at(ax(1, 2))) else ks.cell
+	# Attacking reveals the attacker.
+	g.active = 1
+	serpent.ap = 2
+	var tsub_cell: Vector2i = sub.cell
+	sub.cell = kh.cell + Vector2i(0, -1)
+	check(g.rules.is_naval(g.terrain_at(sub.cell)), "fixture: sub at sea")
+	check(g.target_error(serpent, sub) == "", "serpent sees and can hit the TERA sub (its own sonar)")
+	check(g.cmd_attack(serpent.id, sub.id)["ok"], "serpent attacks")
+	sub.cell = tsub_cell
+	tc.cell = ax(5, 5)
+	g.active = 0
+	check(g.is_visible_to(serpent, 0), "serpent revealed after attacking")
+	g.cmd_end_turn()
+	g.cmd_end_turn()
+	g.cmd_end_turn()
+	check(not g.is_visible_to(serpent, 0), "serpent hidden again later")
+
+
+func test_air_does_not_capture_or_contest() -> void:
+	var g := fresh()
+	var kw = own(g, "wind_southeast", 1)
+	g.active = 1
+	g.players[1].resource = 20
+	g.cmd_recruit(kw.id, "kaiju_wind_1")
+	var flier = g.unit_at(kw.cell, "air")
+	var home = g.node_by_id("earth_tera_start")
+	flier.cell = home.cell + Vector2i(1, 0)
+	flier.ap = 2
+	check(g.cmd_move(flier.id, home.cell)["ok"], "flier moves over TERA node")
+	check(home.pending_player == -1, "flier does not start a capture")
+	g.active = 0
+	check(not g.is_contested(home), "flier overhead does not contest the node")
+	check(g.income_for(0) > 0, "node still pays")
+
+
+func test_research_basic_and_advanced() -> void:
+	var g := fresh()
+	var p = g.players[0]
+	p.resource = 3
+	var snap: String = g.snapshot()
+	check(not g.cmd_research("tera_earth_basic")["ok"], "cannot afford research")
+	check(g.snapshot() == snap, "failed research changes nothing")
+	p.resource = 30
+	snap = g.snapshot()
+	check(not g.cmd_research("tera_earth_advanced")["ok"], "advanced needs basic first")
+	check(not g.cmd_research("kaiju_earth_basic")["ok"], "cannot research the other faction's tree")
+	check(not g.cmd_research("nope")["ok"], "unknown research rejected")
+	check(g.snapshot() == snap, "rejections atomic")
+	var inc0: int = g.income_for(0)
+	check(g.cmd_research("tera_earth_basic")["ok"], "basic research works")
+	check(p.resource == 26, "basic research costs 4")
+	check(g.income_for(0) == inc0 + 1, "basic Earth research adds +1 per Earth node")
+	check(not g.cmd_research("tera_earth_basic")["ok"], "cannot research twice")
+	var home = g.node_by_id("earth_tera_start")
+	check(g.recruit_error(home.id, "tera_earth_2") != "", "Tunnel Vehicle still locked")
+	check(g.cmd_research("tera_earth_advanced")["ok"], "advanced research works")
+	check(g.recruit_error(home.id, "tera_earth_2") == "", "Tunnel Vehicle unlocked")
+	check(g.cmd_recruit(home.id, "tera_earth_2")["ok"], "Tunnel Vehicle built at Earth node")
+	# Losing the node does not remove research.
+	home.owner = 1
+	check("tera_earth_advanced" in p.research, "research kept after losing the node")
+	check(g.recruit_error(home.id, "tera_earth_2") != "", "but production there is gone")

@@ -162,11 +162,36 @@ func terrain_at(a: Vector2i) -> String:
 	return str(terrain.get(a, ""))
 
 
-func unit_at(a: Vector2i) -> UnitState:
+## The unit on one layer of a hex ("surface" by default). Each layer holds at most one unit.
+func unit_at(a: Vector2i, layer: String = "surface") -> UnitState:
 	for u: UnitState in units.values():
-		if u.cell == a:
+		if u.cell == a and u.layer == layer:
 			return u
 	return null
+
+
+## Every unit on a hex, any layer, in a stable order (air, surface, submerged).
+func units_at(a: Vector2i) -> Array[UnitState]:
+	var out: Array[UnitState] = []
+	for layer in ["air", "surface", "submerged"]:
+		var u: UnitState = unit_at(a, layer)
+		if u != null:
+			out.append(u)
+	return out
+
+
+## Whether player pi can see unit u. Only submerged units can hide in Milestone B.
+## A hidden unit is seen when an enemy detector is within its detect range,
+## or for a short time after it attacks.
+func is_visible_to(u: UnitState, pi: int) -> bool:
+	if u.owner == pi or u.layer != "submerged":
+		return true
+	if u.revealed_until >= turn:
+		return true
+	for o: UnitState in units.values():
+		if o.owner == pi and o.detect > 0 and Hex.distance(o.cell, u.cell) <= o.detect:
+			return true
+	return false
 
 
 func node_at(a: Vector2i) -> NodeState:
@@ -209,7 +234,7 @@ func is_contested(n: NodeState) -> bool:
 	if n.owner < 0:
 		return false
 	var occ: UnitState = unit_at(n.cell)
-	return occ != null and occ.owner != n.owner
+	return occ != null and occ.owner != n.owner and occ.can_capture
 
 
 func support_count(pi: int) -> int:
@@ -240,7 +265,8 @@ func is_over() -> bool:
 	return winner >= 0
 
 
-## Passable, in-bounds cells the unit can reach this turn (cell -> steps). Units block movement.
+## In-bounds cells the unit can reach this turn (cell -> steps).
+## Terrain allowed depends on the unit's movement domain; units block others on the same layer.
 func reachable(u: UnitState) -> Dictionary:
 	var out: Dictionary = {}
 	var frontier: Array[Vector2i] = [u.cell]
@@ -253,9 +279,9 @@ func reachable(u: UnitState) -> Dictionary:
 		for nb in Hex.neighbors(cur):
 			if dist.has(nb) or not in_bounds(nb):
 				continue
-			if not rules.is_passable(terrain_at(nb)):
+			if not rules.can_enter(u.domain, terrain_at(nb)):
 				continue
-			if unit_at(nb) != null:
+			if unit_at(nb, u.layer) != null:
 				continue
 			dist[nb] = d + 1
 			out[nb] = d + 1
@@ -275,10 +301,35 @@ func attack_targets(u: UnitState) -> Array[UnitState]:
 	var out: Array[UnitState] = []
 	if not can_attack(u):
 		return out
-	for o: UnitState in units.values():
-		if o.owner != u.owner and Hex.distance(u.cell, o.cell) <= u.attack_range:
+	var ids: Array = units.keys()
+	ids.sort()
+	for k in ids:
+		var o: UnitState = units[k]
+		if target_error(u, o) == "":
 			out.append(o)
 	return out
+
+
+## Why u cannot hit t right now ("" when it can). Shared by the UI, the AI and cmd_attack.
+func target_error(u: UnitState, t: UnitState) -> String:
+	if t.owner == u.owner:
+		return "You cannot attack your own side."
+	if not is_visible_to(t, u.owner):
+		return "No target there."
+	if Hex.distance(u.cell, t.cell) > u.attack_range:
+		return "Target is out of range."
+	if not (t.layer in u.targets):
+		match t.layer:
+			"air":
+				return "%s cannot hit flying units." % u.display_name
+			"submerged":
+				return "%s cannot hit submerged units." % u.display_name
+			_:
+				return "%s cannot hit surface units." % u.display_name
+	if u.layer == "submerged" and rules.get_bool(["layers", "submerged_attackers_hit_naval_tiles_only"], true) \
+			and not rules.is_naval(terrain_at(t.cell)):
+		return "Submerged units can only strike targets on water tiles."
+	return ""
 
 
 func damage_preview(att: UnitState, def: UnitState) -> int:
@@ -292,8 +343,55 @@ func income_for(pi: int) -> int:
 	for n in nodes:
 		if n.owner != pi or is_contested(n):
 			continue
-		total += rules.get_int(["economy", "hq_income"], 0) if n.is_hq else per
+		if n.is_hq:
+			total += rules.get_int(["economy", "hq_income"], 0)
+		else:
+			total += per + research_income_bonus(pi, n.element)
 	return total
+
+
+## Extra income per owned node of this element from research.
+func research_income_bonus(pi: int, element: String) -> int:
+	var bonus: int = 0
+	for tid in players[pi].research:
+		var t: Dictionary = rules.tech(tid)
+		if str(t.get("element", "")) == element:
+			bonus += int(t.get("effect", {}).get("node_income_bonus", 0))
+	return bonus
+
+
+# ------------------------------------------------------------------ research
+
+## Returns "" when the active player may research tech_id now, otherwise the reason.
+func research_error(tech_id: String) -> String:
+	if is_over():
+		return "The battle is over."
+	var p: PlayerState = players[active]
+	var t: Dictionary = rules.tech(tech_id)
+	if t.is_empty():
+		return "No such research."
+	if str(t.get("faction", "")) != p.faction:
+		return "That research belongs to the other faction."
+	if tech_id in p.research:
+		return "Already researched."
+	for req in t.get("requires", []):
+		if not (str(req) in p.research):
+			return "Requires %s first." % str(rules.tech(str(req)).get("name", req))
+	var cost: int = int(t.get("cost", 999))
+	if p.resource < cost:
+		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, p.resource]
+	return ""
+
+
+func cmd_research(tech_id: String) -> Dictionary:
+	var err: String = research_error(tech_id)
+	if err != "":
+		return _fail(err)
+	var p: PlayerState = players[active]
+	var t: Dictionary = rules.tech(tech_id)
+	p.resource -= int(t["cost"])
+	p.research.append(tech_id)
+	return {"ok": true, "error": "", "events": [_log("%s researched %s for %d %s." % [p.label, str(t["name"]), int(t["cost"]), resource_label(active)])]}
 
 
 # ------------------------------------------------------------------ production checks
@@ -317,22 +415,44 @@ func recruit_error(node_id: String, unit_id: String) -> String:
 	if entry.is_empty():
 		return "A %s node cannot produce that unit." % n.element.capitalize()
 	if not rules.production_enabled(n.element):
-		return "%s production unlocks in Milestone B (its movement layer is not built yet)." % n.element.capitalize()
-	var req: Variant = entry.get("requires_research", null)
-	if req != null and not (str(req) in p.research):
-		return "Requires research (research arrives in Milestone B)."
-	if not rules.scenario.get("support_stats", {}).has(unit_id):
+		return "%s production is not available yet." % n.element.capitalize()
+	var st: Dictionary = rules.support_stats(unit_id)
+	if st.is_empty():
 		return "No stats defined for this unit yet."
+	var req: Variant = entry.get("requires_research", null)
+	if req != null and not (_unlock_owned(p, str(req), unit_id)):
+		return "Requires research: %s." % _unlock_name(p, unit_id)
+	var domain: String = str(st.get("domain", "land"))
+	if not rules.can_enter(domain, terrain_at(n.cell)):
+		return "This unit needs a harbor or sea tile to launch."
 	if support_count(active) >= rules.get_int(["deployment", "support_cap"], 8):
 		return "Support cap reached."
 	if n.production_used_turn == turn:
 		return "This node already produced a unit this turn."
-	if unit_at(n.cell) != null:
-		return "Node tile is occupied. Move the unit off the node first."
+	var layer: String = rules.domain_layer(domain)
+	if unit_at(n.cell, layer) != null:
+		return "Node tile is occupied%s. Move the unit off the node first." % ("" if layer == "surface" else " (" + layer + " layer)")
 	var cost: int = int(entry.get("cost", 999))
 	if p.resource < cost:
 		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, p.resource]
 	return ""
+
+
+## Research ids in the catalog name the advanced tech that unlocks a unit.
+func _unlock_owned(p: PlayerState, req: String, unit_id: String) -> bool:
+	if req in p.research:
+		return true
+	for tid in p.research:
+		if str(rules.tech(tid).get("effect", {}).get("unlocks", "")) == unit_id:
+			return true
+	return false
+
+
+func _unlock_name(p: PlayerState, unit_id: String) -> String:
+	for t in rules.techs_for(p.faction):
+		if str(t.get("effect", {}).get("unlocks", "")) == unit_id:
+			return str(t.get("name", ""))
+	return "advanced research"
 
 
 func deploy_error(node_id: String, slot_id: String) -> String:
@@ -388,7 +508,7 @@ func cmd_move(uid: int, dest: Vector2i) -> Dictionary:
 	u.moves_made += 1
 	var ev: Array[String] = []
 	var n: NodeState = node_at(dest)
-	if n != null and n.owner != active:
+	if n != null and n.owner != active and u.can_capture and u.layer == "surface":
 		n.pending_player = active
 		n.pending_unit = u.id
 		if n.owner >= 0:
@@ -411,13 +531,17 @@ func cmd_attack(uid: int, target_id: int) -> Dictionary:
 		return _fail("You cannot attack your own side.")
 	if not can_attack(u):
 		return _fail("This unit cannot attack again this turn.")
-	if Hex.distance(u.cell, t.cell) > u.attack_range:
-		return _fail("Target is out of range.")
+	var terr: String = target_error(u, t)
+	if terr != "":
+		return _fail(terr)
 	var dmg: int = damage_preview(u, t)
 	t.hp -= dmg
 	u.ap -= 1
 	u.attacks_made += 1
 	var ev: Array[String] = []
+	if u.layer == "submerged":
+		# Attacking gives the position away until the end of the enemy's next turn.
+		u.revealed_until = turn + rules.get_int(["layers", "submerged_attack_reveals_turns"], 1)
 	ev.append(_log("%s hit %s for %d damage." % [u.display_name, t.display_name, dmg]))
 	if t.hp <= 0:
 		_remove_unit(t)
@@ -433,7 +557,7 @@ func cmd_recruit(node_id: String, unit_id: String) -> Dictionary:
 	var p: PlayerState = players[active]
 	var n: NodeState = node_by_id(node_id)
 	var entry: Dictionary = rules.catalog_entry(n.element, p.faction, unit_id)
-	var st: Dictionary = rules.scenario["support_stats"][unit_id]
+	var st: Dictionary = rules.support_stats(unit_id)
 	p.resource -= int(entry["cost"])
 	n.production_used_turn = turn
 	var u := _new_unit(active, "support", unit_id, str(entry["name"]), n.cell, st)
@@ -610,6 +734,11 @@ func _new_unit(owner: int, kind: String, def_id: String, uname: String, cell: Ve
 	u.armor = int(st.get("armor", 0))
 	u.move = int(st.get("move", 1))
 	u.attack_range = int(st.get("range", 1))
+	u.domain = str(st.get("domain", "land"))
+	u.layer = rules.domain_layer(u.domain)
+	u.can_capture = rules.domain_can_capture(u.domain)
+	u.targets.assign(st.get("targets", ["surface"]))
+	u.detect = int(st.get("detect", 0))
 	u.asset = asset if asset != "" else str(st.get("asset", ""))
 	units[u.id] = u
 	return u
@@ -645,12 +774,12 @@ func _fail(msg: String) -> Dictionary:
 func snapshot() -> String:
 	var parts: Array[String] = ["a%d t%d w%d" % [active, turn, winner]]
 	for p in players:
-		parts.append("p%d r%d o%d i%d %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, str(p.reserve)])
+		parts.append("p%d r%d o%d i%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, str(p.reserve), str(p.research)])
 	for n in nodes:
 		parts.append("n%s o%d pp%d pu%d u%d" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn])
 	var ids: Array = units.keys()
 	ids.sort()
 	for k in ids:
 		var u: UnitState = units[k]
-		parts.append("u%d %s o%d %s hp%d ap%d m%d a%d" % [u.id, u.def_id, u.owner, str(u.cell), u.hp, u.ap, u.moves_made, u.attacks_made])
+		parts.append("u%d %s o%d %s %s hp%d ap%d m%d a%d rv%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.ap, u.moves_made, u.attacks_made, u.revealed_until])
 	return "\n".join(parts)

@@ -104,7 +104,11 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/ignarok_stage_1.png"
+      "asset": "assets/units/ignarok_stage_1.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
     },
     "tera_light": {
       "hp": 15,
@@ -112,7 +116,11 @@
       "armor": 1,
       "move": 3,
       "range": 2,
-      "asset": "assets/units/atlas.png"
+      "asset": "assets/units/atlas.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
     },
     "tera_medium": {
       "hp": 22,
@@ -120,7 +128,11 @@
       "armor": 2,
       "move": 2,
       "range": 2,
-      "asset": "assets/units/atlas.png"
+      "asset": "assets/units/atlas.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
     },
     "tera_heavy": {
       "hp": 30,
@@ -128,14 +140,21 @@
       "armor": 3,
       "move": 1,
       "range": 2,
-      "asset": "assets/units/atlas.png"
+      "asset": "assets/units/atlas.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
     },
     "scout": {
       "hp": 8,
       "attack": 2,
       "armor": 0,
       "move": 3,
-      "range": 1
+      "range": 1,
+      "targets": [
+        "surface"
+      ]
     }
   },
   "catalog": {
@@ -343,5 +362,266 @@
         }
       ]
     }
+  },
+  "research": {
+    "note": "Provisional Milestone B tree. Research is paid with the faction's normal resource (EP or Biomass). No separate research currency. Losing a node never removes research.",
+    "techs": [
+      {
+        "id": "tera_earth_basic",
+        "faction": "tera",
+        "element": "earth",
+        "tier": "basic",
+        "name": "Ground Logistics",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Earth node you own."
+      },
+      {
+        "id": "tera_earth_advanced",
+        "faction": "tera",
+        "element": "earth",
+        "tier": "advanced",
+        "name": "Tunnel Engineering",
+        "cost": 8,
+        "requires": [
+          "tera_earth_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_earth_2"
+        },
+        "text": "Unlocks the advanced Earth unit at Earth nodes you own."
+      },
+      {
+        "id": "tera_fire_basic",
+        "faction": "tera",
+        "element": "fire",
+        "tier": "basic",
+        "name": "Munitions Supply",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Fire node you own."
+      },
+      {
+        "id": "tera_fire_advanced",
+        "faction": "tera",
+        "element": "fire",
+        "tier": "advanced",
+        "name": "Heavy Ordnance",
+        "cost": 8,
+        "requires": [
+          "tera_fire_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_fire_2"
+        },
+        "text": "Unlocks the advanced Fire unit at Fire nodes you own."
+      },
+      {
+        "id": "tera_wind_basic",
+        "faction": "tera",
+        "element": "wind",
+        "tier": "basic",
+        "name": "Airfield Logistics",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Wind node you own."
+      },
+      {
+        "id": "tera_wind_advanced",
+        "faction": "tera",
+        "element": "wind",
+        "tier": "advanced",
+        "name": "Drone Avionics",
+        "cost": 8,
+        "requires": [
+          "tera_wind_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_wind_2"
+        },
+        "text": "Unlocks the advanced Wind unit at Wind nodes you own."
+      },
+      {
+        "id": "tera_water_basic",
+        "faction": "tera",
+        "element": "water",
+        "tier": "basic",
+        "name": "Harbor Logistics",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Water node you own."
+      },
+      {
+        "id": "tera_water_advanced",
+        "faction": "tera",
+        "element": "water",
+        "tier": "advanced",
+        "name": "Naval Shipyards",
+        "cost": 8,
+        "requires": [
+          "tera_water_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_water_2"
+        },
+        "text": "Unlocks the advanced Water unit at Water nodes you own."
+      },
+      {
+        "id": "kaiju_earth_basic",
+        "faction": "kaiju",
+        "element": "earth",
+        "tier": "basic",
+        "name": "Deep Root Feeding",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Earth node you own."
+      },
+      {
+        "id": "kaiju_earth_advanced",
+        "faction": "kaiju",
+        "element": "earth",
+        "tier": "advanced",
+        "name": "Burrowing Adaptation",
+        "cost": 8,
+        "requires": [
+          "kaiju_earth_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_earth_2"
+        },
+        "text": "Unlocks the advanced Earth unit at Earth nodes you own."
+      },
+      {
+        "id": "kaiju_fire_basic",
+        "faction": "kaiju",
+        "element": "fire",
+        "tier": "basic",
+        "name": "Ember Glands",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Fire node you own."
+      },
+      {
+        "id": "kaiju_fire_advanced",
+        "faction": "kaiju",
+        "element": "fire",
+        "tier": "advanced",
+        "name": "Bombardment Sacs",
+        "cost": 8,
+        "requires": [
+          "kaiju_fire_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_fire_2"
+        },
+        "text": "Unlocks the advanced Fire unit at Fire nodes you own."
+      },
+      {
+        "id": "kaiju_wind_basic",
+        "faction": "kaiju",
+        "element": "wind",
+        "tier": "basic",
+        "name": "Thermal Riding",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Wind node you own."
+      },
+      {
+        "id": "kaiju_wind_advanced",
+        "faction": "kaiju",
+        "element": "wind",
+        "tier": "advanced",
+        "name": "Hollow-Bone Brood",
+        "cost": 8,
+        "requires": [
+          "kaiju_wind_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_wind_2"
+        },
+        "text": "Unlocks the advanced Wind unit at Wind nodes you own."
+      },
+      {
+        "id": "kaiju_water_basic",
+        "faction": "kaiju",
+        "element": "water",
+        "tier": "basic",
+        "name": "Tidal Feeding",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Water node you own."
+      },
+      {
+        "id": "kaiju_water_advanced",
+        "faction": "kaiju",
+        "element": "water",
+        "tier": "advanced",
+        "name": "Amphibious Gills",
+        "cost": 8,
+        "requires": [
+          "kaiju_water_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_water_2"
+        },
+        "text": "Unlocks the advanced Water unit at Water nodes you own."
+      }
+    ]
+  },
+  "layers": {
+    "note": "Provisional Milestone B layer rules. One unit per layer per hex. Air flies over any terrain. Submerged units are hidden from the enemy unless a detecting unit is within its detect range, or the submerged unit attacked recently.",
+    "domains": {
+      "land": {
+        "layer": "surface",
+        "terrain": "passable",
+        "can_capture": true
+      },
+      "amphibious": {
+        "layer": "surface",
+        "terrain": "passable_or_naval",
+        "can_capture": true
+      },
+      "naval": {
+        "layer": "surface",
+        "terrain": "naval",
+        "can_capture": false
+      },
+      "submarine": {
+        "layer": "submerged",
+        "terrain": "naval",
+        "can_capture": false
+      },
+      "air": {
+        "layer": "air",
+        "terrain": "any",
+        "can_capture": false
+      }
+    },
+    "submerged_attack_reveals_turns": 1,
+    "submerged_attackers_hit_naval_tiles_only": true
   }
 }
