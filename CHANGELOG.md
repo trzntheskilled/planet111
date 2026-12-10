@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.0 (Milestone B2), 2026-12-10: TERA mech upgrades in the HQ hangar
+
+### Added
+- Engineering tiers for TERA commander mechs: Mk I -> Mk II -> Mk III. Mechs are upgraded, never evolved.
+- Two new TERA research items, "Mk II Engineering" (6 EP) and "Mk III Engineering" (10 EP, needs Mk II). Research unlocks the tier for your whole army but upgrades nothing by itself.
+- "Upgrade to Mk II/III" button on a selected TERA commander. It only works on your own HQ, with an action left, the research done and enough EP (10 for Mk II, 16 for Mk III). Disabled buttons say why.
+- The hangar: the mech pays once, its turn ends, it sits out its next own turn (cannot move, attack, retaliate), and rolls out at the start of the turn after with +4 HP / +1 attack / +1 armor per tier. Max HP and current HP rise by the same amount: no free repair.
+- Board tags: "HANGAR n" under a mech being upgraded, "MKII"/"MKIII" next to an upgraded mech.
+- The computer TERA buys engineering research after its opening and upgrades a mech that is home with spare EP.
+
+### Tests
+- 48 rules tests pass (4,302 checks with Godot 4.7.2; the count varies with the AI soak length). New: upgrade rejections are atomic, timer and stat changes in both seat orders, destruction in the hangar, canon and AI checks, plus the design team's two B1 regressions (retaliation refresh in both seat orders and recruits; Twin Shores map conventions).
+- Real-click UI test: 25 of 25 pass, now including clicking "Upgrade to Mk II" on the HQ.
+
+
 ## 0.2.1 (Milestone B1.1), 2026-12-10: matched to the design team's B1 handoff
 
 ### Changed

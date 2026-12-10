@@ -605,7 +605,8 @@
     "water": "#2a7bff",
     "energy": "#ffe14a",
     "void": "#8a4aff",
-    "hq": "#ffffff"
+    "hq": "#ffffff",
+    "engineering": "#f2c14e"
   },
   "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed.",
   "deferred_support_stats": {

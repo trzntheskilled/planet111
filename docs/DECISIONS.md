@@ -70,6 +70,17 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Fire first: Ashwing Brood (phoenix line, Cinderling -> Ashwing -> stage III title unresolved) and Absalon Industries' F-01 Kiln mech. Absalon Industries is the founding TERA TEK manufacturer.
 - Knights' influence created the Hollow Earth species; Zamba later forced them into Kaiju war forms. Zamba never has a Kaiju form.
 
+## B2 (v0.3.0): TERA upgrades, provisional values from the design team's acceptance checklist
+- Source rules: GAME_DESIGN "TERA upgrades only at authorized hangar/base, spend EP, no evolution; up to three upgrade tiers"; IMPLEMENTATION "upgrades HQ restricted and paid". ChatGPT's B2 checklist asked for explicit prerequisites, atomic rejections, separate research and install costs, engine-validated location, timers tested in both seat orders, no same-turn completion, and stats applied once.
+- Location: the mech must stand on its own home HQ, the HQ must be under its control, and no enemy may be in that hex (any layer).
+- Costs (data, `evolution`): research Mk II Engineering 6 EP, Mk III Engineering 10 EP; install Mk II 10 EP, Mk III 16 EP. Charged once, at the start.
+- Timer: `evolution_turns` = 1. Starting ends the mech's turn. It skips its next own turn and finishes at the start of the own turn after that, then acts normally. Opponent turns never advance it.
+- While upgrading: no move, attack, land, retaliation or capture. Armor stays normal (only Kaiju cocoons will be vulnerable).
+- Interruption: destroyed in the hangar = gone for good, no refund, its reserve slot is marked destroyed. Cancelling is not possible in B2 (`upgrade_cancel_refund` false). Losing the HQ ends the match anyway.
+- Stats per tier (on top of chassis stats): Mk II +4 HP/+1 ATK/+1 ARM, Mk III +8/+2/+2 total. Max HP and current HP both rise by the difference; no healing.
+- Identity: same unit, pilot and reserve slot; DP unchanged. Only commanders can be upgraded; Kaiju are refused ("they evolve instead").
+- Open: which roster mech is the Absalon F-01 Kiln, and whether its upgrades should have their own names or art per tier.
+
 ## Open creator questions
 - Stage III Ashwing title ("Pyre Crown" on the art sheet vs "Ashwing Ascendant" in the factions draft).
 - Absalon vs Absalom spelling, Leslie/Lezly naming.

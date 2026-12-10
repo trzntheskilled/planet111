@@ -14,8 +14,14 @@ func take_turn(g: RefCounted) -> Array[String]:
 			return ev
 		if not g.units.has(u.id):
 			continue
+		if u.status != "":
+			continue   # in the hangar
 		ev.append_array(_flight_step(g, u))
 		ev.append_array(_try_attack(g, u))
+		if g.units.has(u.id) and u.is_commander() and g.upgrade_error(u.id) == "" and g.players[pi].resource >= g.upgrade_cost(u.tier + 1):
+			# A mech that is already home and has spare EP gets upgraded instead of acting.
+			ev.append_array(g.cmd_upgrade(u.id)["events"])
+			continue
 		if g.can_move(u) and g.units.has(u.id):
 			var dest: Vector2i = _choose_move(g, u)
 			if dest != u.cell:
@@ -30,6 +36,7 @@ func take_turn(g: RefCounted) -> Array[String]:
 				ev.append_array(g.cmd_land(u.id)["events"])
 	if g.is_over():
 		return ev
+	ev.append_array(_engineering(g, pi))
 	ev.append_array(_produce(g, pi))
 	ev.append_array(_research(g, pi))
 	ev.append_array(g.cmd_end_turn()["events"])
@@ -88,6 +95,14 @@ func _choose_move(g: RefCounted, u: RefCounted) -> Vector2i:
 		if d < best_d:
 			best_d = d
 			target = n.cell
+	# A mech with an unlocked, affordable upgrade heads home to the hangar when no enemy is close.
+	var wants_hangar: bool = false
+	if u.is_commander() and g.players[pi].faction == "tera" and u.tier < g.max_tier():
+		var tid: String = g.upgrade_research_for(u.tier + 1)
+		wants_hangar = (tid == "" or tid in g.players[pi].research) and g.players[pi].resource >= g.upgrade_cost(u.tier + 1)
+	if wants_hangar and g.hq_of(pi) != null:
+		target = g.hq_of(pi).cell
+		best_d = 3
 	# Fighters go for nearby enemies.
 	if u.kind != "scout":
 		for e in g.units.values():
@@ -142,6 +157,20 @@ func _hunt_move(g: RefCounted, u: RefCounted) -> Vector2i:
 
 
 ## Research when there is spare money: basic first, then advanced, for elements this side owns.
+## TERA only: after the opening, buy the next hangar tier before spending on new units.
+func _engineering(g: RefCounted, pi: int) -> Array[String]:
+	var p = g.players[pi]
+	var ev: Array[String] = []
+	if p.faction != "tera" or p.own_turns < 5:
+		return ev
+	for t in g.rules.techs_for(p.faction):
+		var tid: String = str(t["id"])
+		if str(t.get("element", "")) == "engineering" and g.research_error(tid) == "" and p.resource >= int(t["cost"]) + 4:
+			ev.append_array(g.cmd_research(tid)["events"])
+			return ev
+	return ev
+
+
 func _research(g: RefCounted, pi: int) -> Array[String]:
 	var p = g.players[pi]
 	var owned: Dictionary = {}
@@ -150,6 +179,12 @@ func _research(g: RefCounted, pi: int) -> Array[String]:
 			owned[n.element] = true
 	for t in g.rules.techs_for(p.faction):
 		var tid: String = str(t["id"])
+		if str(t.get("element", "")) == "engineering":
+			if g.research_error(tid) == "" and p.resource >= int(t["cost"]) + 12:
+				var ev2: Array[String] = []
+				ev2.append_array(g.cmd_research(tid)["events"])
+				return ev2
+			continue
 		if not owned.has(str(t.get("element", ""))):
 			continue
 		if g.research_error(tid) == "" and p.resource >= int(t["cost"]) + 8:

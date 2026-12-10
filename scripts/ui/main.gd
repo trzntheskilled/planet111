@@ -82,7 +82,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  Milestone B1.1 prototype (draft art)"
+	studio.text = "Planet 111 Studio  ·  Milestone B2 prototype (draft art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)
@@ -554,6 +554,7 @@ func _fill_info() -> void:
 	var sel = game.get_unit(board.selected_uid)
 	if sel != null and sel.owner == game.active and not game.players[game.active].is_ai:
 		_add_flight_buttons(sel)
+		_add_upgrade_button(sel)
 		_add_attack_buttons(sel)
 	if n != null and not n.is_hq and n.owner == game.active and not game.players[game.active].is_ai:
 		_add_production_buttons(n)
@@ -566,6 +567,17 @@ func _add_flight_buttons(sel) -> void:
 		_action_button("Land here (1 action)", game.land_error(sel.id), func() -> void: _do(game.cmd_land(sel.id)))
 	else:
 		_action_button("Take off (1 action)", game.takeoff_error(sel.id), func() -> void: _do(game.cmd_takeoff(sel.id)))
+
+
+func _add_upgrade_button(sel) -> void:
+	if not sel.is_commander() or game.players[sel.owner].faction != "tera":
+		return
+	if sel.status == "upgrading" or sel.tier >= game.max_tier():
+		return
+	var to_tier: int = sel.tier + 1
+	var turns: int = game.rules.get_int(["evolution", "evolution_turns"], 1)
+	_action_button("Upgrade to %s in the HQ hangar (%d %s, out of action %d turn%s)" % [game.tier_name(to_tier), game.upgrade_cost(to_tier), game.resource_label(sel.owner), turns, "" if turns == 1 else "s"],
+		game.upgrade_error(sel.id), func() -> void: _do(game.cmd_upgrade(sel.id)))
 
 
 func _add_attack_buttons(sel) -> void:
@@ -589,7 +601,9 @@ func _unit_text(u) -> String:
 	if u.is_commander():
 		var slot: Dictionary = owner_p.slot(u.reserve_slot_id)
 		if owner_p.faction == "tera":
-			s += "Commander: TERA TEK mech, %s chassis, piloted by a human Oni.\nEngineering tier 0 (mechs are upgraded, never evolved).\n" % str(slot.get("cls", "")).capitalize()
+			s += "Commander: TERA TEK mech, %s chassis, piloted by a human Oni.\nEngineering tier: %s of %s (mechs are upgraded, never evolved).\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier), game.tier_name(game.max_tier())]
+			if u.status == "upgrading":
+				s += "[color=#f2c14e]IN THE HANGAR: installing %s. Cannot move, attack or retaliate. Back in action in %d of its side's turns.[/color]\n" % [game.tier_name(u.status_target), game.upgrade_turns_left(u)]
 		else:
 			s += "Commander: Kaiju, %s size, Stage I of 3.\n" % str(slot.get("cls", "")).capitalize()
 	elif u.kind == "scout":
@@ -601,7 +615,9 @@ func _unit_text(u) -> String:
 	var extra: Array[String] = []
 	if u.indirect:
 		extra.append("indirect fire (ignores line of sight)")
-	if not u.retaliates:
+	if u.status == "upgrading":
+		extra.append("powered down in the hangar, cannot retaliate")
+	elif not u.retaliates:
 		extra.append("never retaliates")
 	else:
 		extra.append("retaliation ready" if u.reactions > 0 else "retaliation used this round")
@@ -713,7 +729,7 @@ func _do(r: Dictionary) -> void:
 func _fill_research() -> void:
 	var p = game.players[game.active]
 	var res: String = game.resource_label(game.active)
-	info_label.text = "[b]Research[/b]  (paid with %s, you have [color=#f2c14e]%d[/color])\nBasic research boosts income from nodes of that element. Advanced research unlocks the second unit at those nodes. Research is kept even if you lose the node." % [res, p.resource]
+	info_label.text = "[b]Research[/b]  (paid with %s, you have [color=#f2c14e]%d[/color])\nBasic research boosts income from nodes of that element. Advanced research unlocks the second unit at those nodes. Research is kept even if you lose the node.%s" % [res, p.resource, "\nEngineering research lets your HQ hangar install mech upgrades. It upgrades nothing by itself: each mech still pays and spends a turn in the hangar." if p.faction == "tera" else ""]
 	var last_elem: String = ""
 	for t in game.rules.techs_for(p.faction):
 		var tid: String = str(t["id"])

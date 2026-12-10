@@ -30,6 +30,10 @@ func _init() -> void:
 		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
 		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
 		"test_research_basic_and_advanced", "test_twin_shores_scenario",
+		"test_retaliation_refresh_both_orders", "test_twin_shores_conventions",
+		"test_tera_upgrade_rejections_atomic", "test_tera_upgrade_timer_and_stats",
+		"test_tera_upgrade_both_player_orders", "test_upgrade_interrupted_by_destruction",
+		"test_upgrade_canon_and_ai",
 	]
 	for t in tests:
 		current = t
@@ -810,3 +814,312 @@ func test_twin_shores_scenario() -> void:
 				seen[nb] = true
 				frontier.append(nb)
 	check(seen.has(g.hq_of(1).cell), "land route to the Kaiju HQ")
+
+
+# ------------------------------------------------------------------ B1 regressions and B2 upgrades
+
+## Same standard map, but the factions swap seats: Kaiju is player 0 (moves first), TERA player 1.
+func fresh_swapped() -> GameEngine:
+	var r: Rules = Rules.load_default()
+	var ps: Array = r.scenario["players"]
+	var f0: String = str(ps[0]["faction"])
+	ps[0]["faction"] = ps[1]["faction"]
+	ps[1]["faction"] = f0
+	var g := GameEngine.new()
+	var res: Dictionary = g.new_match(r)
+	check(res["ok"], "swapped match loads: " + str(res.get("error", "")))
+	return g
+
+
+func _place(g: GameEngine, u: UnitState, cell: Vector2i) -> void:
+	# Test fixture: move a unit straight to a vacant cell (no rules involved).
+	check(g.unit_at(cell, u.layer) == null or g.unit_at(cell, u.layer) == u, "fixture cell %s is free" % str(cell))
+	u.cell = cell
+
+
+func _retaliation_round(g: GameEngine, att_pi: int) -> void:
+	var def_pi: int = 1 - att_pi
+	if g.active != att_pi:
+		cycle_to(g, att_pi)
+	var a = first(g, att_pi, "commander")
+	var d = first(g, def_pi, "scout")
+	_place(g, a, ax(4, 4))
+	_place(g, d, ax(5, 4))
+	d.hp = 99
+	d.max_hp = 99
+	check(d.reactions == 1, "defender starts with its reaction")
+	var hp_a: int = a.hp
+	check(g.cmd_attack(a.id, d.id)["ok"], "attack")
+	check(a.hp < hp_a and d.reactions == 0, "defender retaliated once")
+	var s2 = first(g, att_pi, "scout")
+	_place(g, s2, ax(5, 5) if g.unit_at(ax(5, 5)) == null else ax(4, 5))
+	s2.ap = 2
+	s2.attacks_made = 0
+	var hp_s: int = s2.hp
+	if Hex.distance(s2.cell, d.cell) == 1:
+		check(g.cmd_attack(s2.id, d.id)["ok"], "second attacker")
+		check(s2.hp == hp_s, "no second retaliation before the defender's own turn")
+	# Defender's own turn starts: reaction refreshes exactly once.
+	g.cmd_end_turn()
+	check(g.active == def_pi, "defender's turn")
+	check(d.reactions == 1, "reaction refreshed at the start of the defender's own turn")
+	# A defender recruited during its own turn can retaliate on the enemy's next turn.
+	g.players[def_pi].resource = 50
+	var wind_id: String = "wind_southwest"
+	var wn = g.node_by_id(wind_id)
+	wn.owner = def_pi
+	var fac: String = g.players[def_pi].faction
+	var uid_air: String = fac + "_wind_1"
+	if g.recruit_error(wind_id, uid_air) == "":
+		g.cmd_recruit(wind_id, uid_air)
+		var newest = g.get_unit(g.next_unit_id - 1)
+		check(newest.reactions == 1, "newly recruited defender has its reaction for the enemy's turn")
+	g.cmd_end_turn()
+	check(g.active == att_pi, "attacker's next turn")
+	check(d.reactions == 1, "the attacker's turn start does not touch the defender's reaction")
+
+
+func test_retaliation_refresh_both_orders() -> void:
+	_retaliation_round(fresh(), 0)          # TERA attacks first
+	_retaliation_round(fresh(), 1)          # Kaiju attacks, TERA defends
+	_retaliation_round(fresh_swapped(), 0)  # Kaiju seated first
+	_retaliation_round(fresh_swapped(), 1)
+
+
+## Twin Shores uses the project-wide odd-r offset convention ([col,row], odd rows shifted right).
+func test_twin_shores_conventions() -> void:
+	var g := GameEngine.new()
+	check(g.new_match(Rules.load_scenario_id("twin_shores"))["ok"], "loads")
+	for n in g.nodes:
+		check(g.in_bounds(n.cell), "node %s in bounds" % n.id)
+		check(g.rules.is_passable(g.terrain_at(n.cell)), "node %s on passable ground" % n.id)
+		if n.has_dock():
+			check(Hex.distance(n.cell, n.dock) == 1, "dock of %s neighbors its node" % n.id)
+			check(g.rules.is_water(g.terrain_at(n.dock)), "dock of %s is water" % n.id)
+	for u in g.units.values():
+		check(g.in_bounds(u.cell) and g.rules.can_enter(u.domain, g.terrain_at(u.cell)), "%s starts on legal ground" % u.display_name)
+	# All water is one connected body, so every dock can reach every other.
+	var water: Array[Vector2i] = []
+	for c in g.terrain.keys():
+		if g.rules.is_water(g.terrain[c]):
+			water.append(c)
+	var seen: Dictionary = {water[0]: true}
+	var fr: Array = [water[0]]
+	while not fr.is_empty():
+		var cur: Vector2i = fr.pop_front()
+		for nb in Hex.neighbors(cur):
+			if g.in_bounds(nb) and not seen.has(nb) and g.rules.is_water(g.terrain_at(nb)):
+				seen[nb] = true
+				fr.append(nb)
+	check(seen.size() == water.size(), "water is connected")
+	# Both HQs reach each other over land.
+	for pi in 2:
+		var start: Vector2i = g.hq_of(pi).cell
+		var land: Dictionary = {start: true}
+		var q: Array = [start]
+		while not q.is_empty():
+			var cur2: Vector2i = q.pop_front()
+			for nb in Hex.neighbors(cur2):
+				if g.in_bounds(nb) and not land.has(nb) and g.rules.can_enter("land", g.terrain_at(nb)):
+					land[nb] = true
+					q.append(nb)
+		check(land.has(g.hq_of(1 - pi).cell), "land route from HQ %d to the other HQ" % pi)
+
+
+func _tera_on_hq(g: GameEngine, pi: int) -> UnitState:
+	var c = first(g, pi, "commander")
+	_place(g, c, g.hq_of(pi).cell)
+	c.ap = c.actions
+	c.moves_made = 0
+	c.attacks_made = 0
+	return c
+
+
+func test_tera_upgrade_rejections_atomic() -> void:
+	var g := fresh()
+	var p = g.players[0]
+	var c = first(g, 0, "commander")
+	p.resource = 100
+	var snap: String = g.snapshot()
+	check(g.upgrade_error(c.id).begins_with("Mechs are upgraded only in your own HQ"), "must be on own HQ")
+	check(not g.cmd_upgrade(c.id)["ok"], "rejected off-HQ")
+	_tera_on_hq(g, 0)
+	snap = g.snapshot()
+	check(g.upgrade_error(c.id).begins_with("Research Mk II Engineering"), "research gates the tier")
+	check(not g.cmd_research("tera_engineering_mk3")["ok"], "Mk III research needs Mk II research")
+	var sc = first(g, 0, "scout")
+	check(g.upgrade_error(sc.id) == "Only commander mechs can be upgraded.", "scouts cannot be upgraded")
+	check(g.upgrade_error(first(g, 1, "commander").id) == "That unit belongs to the other side.", "cannot upgrade enemy units")
+	check(g.upgrade_error(9999) == "No such unit.", "unknown unit")
+	check(g.snapshot() == snap, "all rejections changed nothing")
+	check(g.cmd_research("tera_engineering_mk2")["ok"], "Mk II research")
+	check(g.upgrade_error(c.id) == "", "upgrade allowed after research: " + g.upgrade_error(c.id))
+	# Research alone did not upgrade anything.
+	check(c.tier == 0 and c.status == "", "research does not auto-upgrade")
+	var cost: int = g.upgrade_cost(1)
+	p.resource = cost - 1
+	snap = g.snapshot()
+	check(g.upgrade_error(c.id).begins_with("Not enough"), "insufficient EP")
+	check(not g.cmd_upgrade(c.id)["ok"] and g.snapshot() == snap, "insufficient EP changes nothing")
+	c.ap = 0
+	p.resource = cost
+	check(g.upgrade_error(c.id) == "This mech has no actions left this turn.", "needs an action left")
+	c.ap = c.actions
+	# An enemy flyer over the hangar blocks the work.
+	var ks = first(g, 1, "scout")
+	var old_cell: Vector2i = ks.cell
+	ks.cell = c.cell
+	ks.layer = "air"
+	check(g.upgrade_error(c.id) == "An enemy is in the hangar hex.", "enemy in the hangar hex")
+	ks.cell = old_cell
+	ks.layer = "surface"
+	# Enemy-held HQ.
+	g.hq_of(0).owner = 1
+	check(g.upgrade_error(c.id) == "Your HQ is not under your control.", "lost HQ cannot upgrade")
+	g.hq_of(0).owner = 0
+	# Exact funds succeed and charge once.
+	check(g.cmd_upgrade(c.id)["ok"], "upgrade with exact funds")
+	check(p.resource == 0, "charged exactly once")
+	check(g.upgrade_error(c.id) == "Already in the hangar being upgraded.", "no duplicate upgrade")
+	snap = g.snapshot()
+	check(not g.cmd_upgrade(c.id)["ok"] and g.snapshot() == snap, "duplicate rejected atomically")
+
+
+func test_tera_upgrade_timer_and_stats() -> void:
+	var g := fresh()
+	var p = g.players[0]
+	var c = _tera_on_hq(g, 0)
+	p.resource = 100
+	g.cmd_research("tera_engineering_mk2")
+	g.cmd_research("tera_engineering_mk3")
+	check(g.upgrade_error(c.id) == "", "ready")
+	# Skipping a tier is impossible: the only offer is the next tier.
+	check(g.upgrade_cost(c.tier + 1) == 10, "Mk II costs 10 EP")
+	c.hp -= 6   # damaged before the upgrade
+	var base_hp: int = c.hp
+	var base_max: int = c.max_hp
+	var base_atk: int = c.attack
+	var base_arm: int = c.armor
+	var res0: int = p.resource
+	check(g.cmd_upgrade(c.id)["ok"], "start Mk II")
+	check(p.resource == res0 - 10, "paid 10 EP")
+	check(c.status == "upgrading" and c.ap == 0, "out of action at once")
+	check(not g.cmd_move(c.id, Hex.neighbors(c.cell)[0])["ok"], "cannot move while upgrading")
+	check(not g.can_attack(c), "cannot attack while upgrading")
+	check(g.upgrade_turns_left(c) == 2, "two of its own turn starts until it is back (this one is spent)")
+	# Enemy turn: the powered-down mech never retaliates.
+	g.cmd_end_turn()
+	var ks = first(g, 1, "scout")
+	var nb: Vector2i = Vector2i(-99, -99)
+	for x in Hex.neighbors(c.cell):
+		if g.in_bounds(x) and g.unit_at(x) == null and g.rules.can_enter("land", g.terrain_at(x)):
+			nb = x
+			break
+	_place(g, ks, nb)
+	ks.ap = 2
+	ks.attacks_made = 0
+	var ks_hp: int = ks.hp
+	var hp_before: int = c.hp
+	check(g.cmd_attack(ks.id, c.id)["ok"], "enemy attacks the hangar")
+	check(ks.hp == ks_hp, "no retaliation from the hangar")
+	var dmg_taken: int = hp_before - c.hp
+	check(c.status == "upgrading" and c.tier == 0, "an enemy turn does not advance or finish the upgrade")
+	g.cmd_end_turn()
+	check(g.active == 0, "back to TERA")
+	check(c.status == "upgrading" and c.ap == 0 and c.tier == 0, "first own turn after: still in the hangar")
+	check(g.upgrade_turns_left(c) == 1, "one turn left")
+	check(not g.can_move(c), "still cannot act")
+	cycle_to(g, 0)
+	check(c.status == "" and c.tier == 1, "Mk II finished at the start of the next own turn")
+	check(c.max_hp == base_max + 4 and c.hp == base_hp - dmg_taken + 4, "max HP and current HP both +4, no free repair")
+	check(c.attack == base_atk + 1 and c.armor == base_arm + 1, "attack and armor +1")
+	check(c.ap == c.actions and g.can_move(c), "acts normally on completion turn")
+	cycle_to(g, 0)
+	check(c.max_hp == base_max + 4 and c.attack == base_atk + 1, "bonus applied exactly once")
+	# Mk III.
+	c.cell = g.hq_of(0).cell
+	check(g.upgrade_cost(2) == 16, "Mk III costs 16 EP")
+	p.resource = 16
+	check(g.cmd_upgrade(c.id)["ok"], "start Mk III")
+	cycle_to(g, 0)
+	cycle_to(g, 0)
+	check(c.tier == 2 and c.max_hp == base_max + 8 and c.attack == base_atk + 2 and c.armor == base_arm + 2, "Mk III totals +8/+2/+2")
+	check(g.upgrade_error(c.id).begins_with("Already at Mk III"), "no tier past Mk III")
+	check(c.reserve_slot_id != "" and g.players[0].slot(c.reserve_slot_id)["state"] == "active", "same pilot/mech pairing kept")
+
+
+func test_tera_upgrade_both_player_orders() -> void:
+	var g := fresh_swapped()
+	check(g.players[1].faction == "tera", "TERA seated second")
+	cycle_to(g, 1)
+	var c = _tera_on_hq(g, 1)
+	g.players[1].resource = 50
+	g.cmd_research("tera_engineering_mk2")
+	check(g.cmd_upgrade(c.id)["ok"], "TERA (second seat) starts Mk II")
+	g.cmd_end_turn()   # Kaiju turn
+	check(c.status == "upgrading", "enemy turn does not finish it")
+	g.cmd_end_turn()   # TERA turn
+	check(c.status == "upgrading" and c.ap == 0, "still upgrading")
+	g.cmd_end_turn()
+	g.cmd_end_turn()
+	check(c.status == "" and c.tier == 1 and c.ap == c.actions, "finished at its own turn start in the second seat too")
+	# Kaiju may never use the mech upgrade path.
+	g.cmd_end_turn()
+	var k = first(g, 0, "commander")
+	k.cell = g.hq_of(0).cell
+	g.players[0].resource = 50
+	check(g.upgrade_error(k.id).begins_with("Kaiju are never upgraded"), "Kaiju cannot be upgraded")
+
+
+func test_upgrade_interrupted_by_destruction() -> void:
+	var g := fresh()
+	var p = g.players[0]
+	var c = _tera_on_hq(g, 0)
+	p.resource = 50
+	g.cmd_research("tera_engineering_mk2")
+	var res_before: int = p.resource
+	check(g.cmd_upgrade(c.id)["ok"], "start")
+	var cid: int = c.id
+	var sid: String = c.reserve_slot_id
+	g.cmd_end_turn()
+	c.hp = 1
+	var ks = first(g, 1, "commander")
+	for x in Hex.neighbors(c.cell):
+		if g.in_bounds(x) and g.unit_at(x) == null and g.rules.can_enter("land", g.terrain_at(x)):
+			ks.cell = x
+			break
+	ks.ap = 2
+	ks.attacks_made = 0
+	check(g.cmd_attack(ks.id, cid)["ok"], "attack the hangar")
+	check(g.get_unit(cid) == null, "destroyed in the hangar")
+	check(p.slot(sid)["state"] == "destroyed", "reserve slot marked destroyed")
+	for i in 3:
+		if g.is_over():
+			break
+		cycle_to(g, 0)
+		check(g.get_unit(cid) == null, "destroyed mech never comes back from the hangar")
+	check(p.resource >= res_before - g.upgrade_cost(1), "no refund, no extra charge")
+
+
+func test_upgrade_canon_and_ai() -> void:
+	var g := fresh()
+	check(not g.rules.get_bool(["evolution", "tera_evolves"], true), "TERA never evolves")
+	for t in g.rules.techs_for("tera"):
+		check(not str(t.get("name", "")).to_lower().contains("evol"), "no evolution wording on mech research")
+	# The AI upgrades a mech parked at home when it has spare EP, and never breaks the rules.
+	var c = _tera_on_hq(g, 0)
+	g.players[0].resource = 40
+	g.players[0].is_ai = true
+	check(g.cmd_research("tera_engineering_mk2")["ok"], "research for the AI")
+	SimpleAI.new().take_turn(g)
+	check(c.status == "upgrading", "AI sends a mech that is home with spare EP into the hangar")
+	var g2 := fresh([0, 1])
+	for i in 120:
+		if g2.is_over():
+			break
+		SimpleAI.new().take_turn(g2)
+		for u in g2.units.values():
+			check(u.tier <= 2 and (u.status == "" or u.kind == "commander"), "only commanders upgrade, tier in range")
+			check(g2.players[u.owner].faction == "tera" or u.tier == 0, "Kaiju never get mech tiers")
+		for pl in g2.players:
+			check(pl.resource >= 0, "no negative balance")

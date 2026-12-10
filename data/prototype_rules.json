@@ -140,13 +140,18 @@
         "armor": 2
       }
     ],
+    "tera_upgrade_research": [
+      "tera_engineering_mk2",
+      "tera_engineering_mk3"
+    ],
+    "upgrade_cancel_refund": false,
     "tera_tier_names": [
       "Mk I",
       "Mk II",
       "Mk III"
     ],
     "evolving_armor": 0,
-    "note": "Provisional B2 values. Kaiju evolve (stage I-III) and TERA mechs are upgraded (Mk I-III) only while standing on their own HQ. Both take evolution_turns of the owner's turns; the unit cannot act meanwhile. An evolving Kaiju is a vulnerable cocoon (armor set to evolving_armor). Bonuses are added on top of the commander's base stats."
+    "note": "Provisional B2 values. Research (tera_upgrade_research) unlocks each mech tier for the whole army but upgrades nothing by itself; each mech then pays tera_upgrade_costs[tier] EP on its own HQ and is out of action for evolution_turns of its owner's turns, finishing at the start of the turn after. No cancellation in B2. Kaiju evolve (stage I-III) and TERA mechs are upgraded (Mk I-III) only while standing on their own HQ. Both take evolution_turns of the owner's turns; the unit cannot act meanwhile. An evolving Kaiju is a vulnerable cocoon (armor set to evolving_armor). Bonuses are added on top of the commander's base stats."
   },
   "definitions": {
     "kaiju_commander": {
@@ -640,6 +645,34 @@
           "unlocks": "kaiju_water_2"
         },
         "text": "Unlocks the advanced Water unit at Water nodes you own."
+      },
+      {
+        "id": "tera_engineering_mk2",
+        "faction": "tera",
+        "element": "engineering",
+        "tier": "upgrade",
+        "name": "Mk II Engineering",
+        "cost": 6,
+        "requires": [],
+        "effect": {
+          "allows_upgrade_tier": 1
+        },
+        "text": "Lets your HQ hangar install Mk II upgrades. Each mech still pays EP and spends a turn in the hangar to be upgraded."
+      },
+      {
+        "id": "tera_engineering_mk3",
+        "faction": "tera",
+        "element": "engineering",
+        "tier": "upgrade",
+        "name": "Mk III Engineering",
+        "cost": 10,
+        "requires": [
+          "tera_engineering_mk2"
+        ],
+        "effect": {
+          "allows_upgrade_tier": 2
+        },
+        "text": "Lets your HQ hangar install Mk III upgrades on mechs that are already Mk II."
       }
     ]
   },

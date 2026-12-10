@@ -172,6 +172,44 @@ func _init() -> void:
 			await process_frame
 		check(flier.layer == "surface" and target.pending_unit == flier.id, "clicking Land lands it and starts the capture")
 
+	# B2: upgrade a TERA mech in its HQ hangar by clicking.
+	if g.active != 0:
+		g.cmd_end_turn()
+		main._after_turn_change()
+		await click(main.handoff_btn.get_global_rect().get_center())
+		await process_frame
+	var tc = null
+	for u in g.units_of(0):
+		if u.kind == "commander":
+			tc = u
+	var hq = g.hq_of(0)
+	var blocker = g.unit_at(hq.cell)
+	if blocker != null and blocker != tc:
+		blocker.cell = Vector2i(-50, -50)
+	tc.cell = hq.cell
+	tc.ap = tc.actions
+	tc.moves_made = 0
+	tc.attacks_made = 0
+	g.players[0].resource = 40
+	main._clear_selection()
+	main._refresh()
+	await process_frame
+	await click(screen_pos(main, hq.cell))
+	await process_frame
+	var ubtn: Button = _find_button(main.actions_box, "Upgrade to Mk II")
+	check(ubtn != null and ubtn.disabled, "Upgrade button shows but is disabled before research")
+	check(g.cmd_research("tera_engineering_mk2")["ok"], "research Mk II Engineering")
+	main._refresh()
+	await process_frame
+	ubtn = _find_button(main.actions_box, "Upgrade to Mk II")
+	check(ubtn != null and not ubtn.disabled, "Upgrade button enabled on the HQ after research")
+	if ubtn != null:
+		await _scroll_into_view(ubtn)
+		await click(ubtn.get_global_rect().get_center())
+		await process_frame
+	check(tc.status == "upgrading" and g.players[0].resource == 40 - 6 - 10, "clicking Upgrade sends the mech into the hangar and charges 10 EP")
+	check(main.info_label.text.contains("IN THE HANGAR"), "panel shows the hangar status")
+
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
 

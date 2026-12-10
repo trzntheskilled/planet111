@@ -1,4 +1,4 @@
-# How to open and play KAIJU NOIDS (Milestone B1.1)
+# How to open and play KAIJU NOIDS (Milestone B2)
 
 You do not need to know how to code for any of this.
 
@@ -44,6 +44,13 @@ Pick a mode:
 - Destroy the enemy's commanders when they have no way to bring another one back.
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
+
+### New in Milestone B2: upgrading TERA mechs
+
+- Press **Research** and buy **Mk II Engineering**. This unlocks the upgrade but does not upgrade anything yet.
+- Walk your commander mech onto **your own HQ**, click it, and press **Upgrade to Mk II**. It costs 10 EP.
+- The mech goes into the **hangar**: its turn ends, it sits out your next turn (it cannot move, attack or hit back), and it rolls out at the start of the turn after that, stronger (+4 HP, +1 attack, +1 armor). The map shows "HANGAR" under it while it works.
+- **Mk III Engineering** and a second upgrade (16 EP) take it to Mk III. Kaiju cannot do this: they will evolve instead in the next milestone.
 
 ### New in Milestone B1: air, sea and research
 

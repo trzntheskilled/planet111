@@ -462,6 +462,111 @@ func cmd_research(tech_id: String) -> Dictionary:
 	return {"ok": true, "error": "", "events": [_log("%s researched %s for %d %s." % [p.label, str(t["name"]), int(t["cost"]), resource_label(active)])]}
 
 
+# ------------------------------------------------------------------ TERA upgrades (never evolution)
+
+## The research id that unlocks installing engineering tier `to_tier` (1 = Mk II, 2 = Mk III).
+func upgrade_research_for(to_tier: int) -> String:
+	var ids: Array = rules.get_value(["evolution", "tera_upgrade_research"], [])
+	return str(ids[to_tier - 1]) if to_tier - 1 < ids.size() else ""
+
+
+func upgrade_cost(to_tier: int) -> int:
+	var costs: Array = rules.get_value(["evolution", "tera_upgrade_costs"], [])
+	return int(costs[to_tier - 1]) if to_tier - 1 < costs.size() else 999
+
+
+func tier_name(t: int) -> String:
+	var names: Array = rules.get_value(["evolution", "tera_tier_names"], [])
+	return str(names[t]) if t < names.size() else "Mk %d" % (t + 1)
+
+
+func max_tier() -> int:
+	return mini(rules.get_value(["evolution", "tera_tier_names"], []).size(), rules.get_value(["evolution", "tera_upgrade_costs"], []).size() + 1) - 1
+
+
+## Own turns this unit still has to wait before its upgrade completes (0 when not upgrading).
+func upgrade_turns_left(u: UnitState) -> int:
+	if u.status != "upgrading":
+		return 0
+	return maxi(1, u.status_ready - players[u.owner].own_turns)
+
+
+## Returns "" when the active player may start upgrading unit uid now, otherwise the reason.
+## The single source of truth for the UI button, the AI and cmd_upgrade.
+func upgrade_error(uid: int) -> String:
+	if is_over():
+		return "The battle is over."
+	var u: UnitState = get_unit(uid)
+	if u == null:
+		return "No such unit."
+	if u.owner != active:
+		return "That unit belongs to the other side."
+	var p: PlayerState = players[active]
+	if p.faction != "tera":
+		return "Kaiju are never upgraded; they evolve instead (coming next)."
+	if not u.is_commander():
+		return "Only commander mechs can be upgraded."
+	if u.status == "upgrading":
+		return "Already in the hangar being upgraded."
+	var to_tier: int = u.tier + 1
+	if to_tier > max_tier():
+		return "Already at %s, the top engineering tier." % tier_name(u.tier)
+	var n: NodeState = node_at(u.cell)
+	if rules.get_bool(["evolution", "at_hq_only"], true):
+		if n == null or not n.is_hq or n.home_player != active:
+			return "Mechs are upgraded only in your own HQ hangar. Move it onto your HQ first."
+		if n.owner != active:
+			return "Your HQ is not under your control."
+	if has_enemy_in_hex(u.cell, active):
+		return "An enemy is in the hangar hex."
+	if u.ap <= 0:
+		return "This mech has no actions left this turn."
+	var tid: String = upgrade_research_for(to_tier)
+	if tid != "" and not (tid in p.research):
+		return "Research %s first." % str(rules.tech(tid).get("name", tid))
+	var cost: int = upgrade_cost(to_tier)
+	if p.resource < cost:
+		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, p.resource]
+	return ""
+
+
+## Starts an engineering upgrade: pays once, ends this mech's turn, and keeps it in the hangar
+## for evolution_turns of its owner's turns. It completes at the start of the owner's turn after that.
+func cmd_upgrade(uid: int) -> Dictionary:
+	var err: String = upgrade_error(uid)
+	if err != "":
+		return _fail(err)
+	var u: UnitState = get_unit(uid)
+	var p: PlayerState = players[active]
+	var to_tier: int = u.tier + 1
+	var cost: int = upgrade_cost(to_tier)
+	var wait: int = maxi(0, rules.get_int(["evolution", "evolution_turns"], 1))
+	p.resource -= cost
+	u.status = "upgrading"
+	u.status_target = to_tier
+	u.status_ready = p.own_turns + wait + 1
+	u.ap = 0
+	_clear_capture_by(u)
+	return {"ok": true, "error": "", "events": [_log("%s entered the hangar for a %s upgrade (%d %s). Back in action in %d of %s's turns." % [u.display_name, tier_name(to_tier), cost, resource_label(active), upgrade_turns_left(u), p.label])]}
+
+
+func _finish_upgrade(u: UnitState) -> String:
+	var bonuses: Array = rules.get_value(["evolution", "tera_tier_bonus"], [])
+	var old_b: Dictionary = bonuses[u.tier] if u.tier < bonuses.size() else {}
+	var new_b: Dictionary = bonuses[u.status_target] if u.status_target < bonuses.size() else {}
+	var d_hp: int = int(new_b.get("hp", 0)) - int(old_b.get("hp", 0))
+	# Max HP rises by the bonus and current HP by the same amount: no free full repair.
+	u.max_hp += d_hp
+	u.hp += d_hp
+	u.attack += int(new_b.get("attack", 0)) - int(old_b.get("attack", 0))
+	u.armor += int(new_b.get("armor", 0)) - int(old_b.get("armor", 0))
+	u.tier = u.status_target
+	u.status = ""
+	u.status_target = -1
+	u.status_ready = -1
+	return _log("%s rolled out of the hangar as %s." % [u.display_name, tier_name(u.tier)])
+
+
 # ------------------------------------------------------------------ production checks
 
 ## Returns "" when the active player may recruit unit_id at node_id, otherwise the reason.
@@ -722,6 +827,8 @@ func can_retaliate(defender: UnitState, attacker: UnitState) -> bool:
 		return false
 	if defender.reactions <= 0 or not defender.retaliates:
 		return false
+	if defender.status != "":
+		return false   # a mech in the hangar is powered down
 	return target_error(defender, attacker) == ""
 
 
@@ -814,6 +921,13 @@ func _start_turn() -> Array[String]:
 	# 3. Refresh this side's units.
 	var reactions: int = rules.get_int(["combat", "reactions_per_round"], 1)
 	for u in units_of(active):
+		if u.status == "upgrading" and p.own_turns >= u.status_ready:
+			ev.append(_finish_upgrade(u))
+		if u.status == "upgrading":
+			u.ap = 0
+			u.reactions = 0
+			ev.append(_log("%s is still in the hangar (%d more turn%s)." % [u.display_name, upgrade_turns_left(u), "" if upgrade_turns_left(u) == 1 else "s"]))
+			continue
 		u.ap = u.actions
 		u.moves_made = 0
 		u.attacks_made = 0
@@ -985,5 +1099,5 @@ func snapshot() -> String:
 	ids.sort()
 	for k in ids:
 		var u: UnitState = units[k]
-		parts.append("u%d %s o%d %s %s hp%d ap%d m%d a%d rv%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.ap, u.moves_made, u.attacks_made, u.revealed_until])
+		parts.append("u%d %s o%d %s %s hp%d/%d at%d ar%d ap%d m%d a%d rv%d t%d %s%d>%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.max_hp, u.attack, u.armor, u.ap, u.moves_made, u.attacks_made, u.revealed_until, u.tier, u.status, u.status_target, u.status_ready])
 	return "\n".join(parts)

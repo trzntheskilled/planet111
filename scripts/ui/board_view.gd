@@ -247,6 +247,10 @@ func _draw_unit(u: RefCounted) -> void:
 	if u.layer != "surface":
 		var tag: String = "AIR" if u.layer == "air" else "SUB"
 		draw_string(_font, bp + Vector2(bw + 2, 6), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.85, 0.95, 1.0))
+	if u.status == "upgrading":
+		draw_string(_font, bp + Vector2(-8, 18), "HANGAR %d" % game.upgrade_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.76, 0.3))
+	elif u.tier > 0:
+		draw_string(_font, bp + Vector2(bw + 2, 6), "MK" + "I".repeat(u.tier + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.95, 0.76, 0.3))
 	if u.id == selected_uid:
 		_hex_outline(u.cell, Color(1, 1, 0.3), 3.0, HEX_SIZE - 2.0)
 

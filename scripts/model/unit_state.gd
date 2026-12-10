@@ -35,6 +35,10 @@ var reactions: int = 1            # retaliations left until this unit's next own
 var can_land: bool = false        # flyers that may land (switch to the surface slot)
 var air_move: int = 0             # movement while flying (set for units that can land)
 var landed_move: int = 0          # movement while landed
+var tier: int = 0                 # TERA engineering tier: 0 = Mk I, 1 = Mk II, 2 = Mk III (never evolution)
+var status: String = ""           # "" or "upgrading" (out of action in the HQ hangar)
+var status_target: int = -1       # tier being installed
+var status_ready: int = -1        # completes at the start of the owner's turn with this own_turns number
 
 
 func is_commander() -> bool:
