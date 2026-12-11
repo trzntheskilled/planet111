@@ -2,7 +2,7 @@
 
 ## Front end 1, 2026-12-11: new main menu, Pilot Foundry, Map Builder
 
-Built on top of 0.6.1. Version number to be set when merged with the Milestone B line.
+Built on top of 0.8.0. Version number to be set when merged with the Milestone B line.
 
 ### Added
 - **New main menu** (scripts/front_end/menu_screen.gd): kit-styled Pass & Play and vs-computer buttons, map picker (built-in maps plus your saved maps), a live preview of the chosen map, your TERA roster with portraits, How to Play, and the ways into the two new tools.
@@ -16,6 +16,41 @@ Built on top of 0.6.1. Version number to be set when merged with the Milestone B
 - New tests/run_front_end_tests.gd (headless): 100 checks for rosters, map checks, saving and playing custom maps.
 - New tests/run_front_end_ui_tests.gd (real clicks in a window): 33 checks covering the menu, Pilot Foundry and Map Builder end to end, including starting a battle with the saved roster and on a built map.
 - Existing suites still pass: 4,150 rules checks and 40 UI checks.
+## 0.8.0, 2026-12-11: decaying remains
+
+### Added
+- Andre's decaying remains (2026-12-11): a destroyed unit no longer vanishes. A Kaiju leaves a carcass, a TERA unit leaves a wreck, on the hex where it fell. Each round it decays a stage (fresh, rotting, then skeleton or stripped frame) and a tag on the map counts down the rounds.
+- It can only be used from the 3rd round after death (provisional: 3 rounds, +1 per Mk tier). Either side can use it, so a body becomes a contested objective.
+- From SUPPORT, a unit next to or on a ripe body can Harvest it (Kaiju side gets Biomass, TERA side gets EP; commander bodies 8, other units 3) or feed on it: Kaiju heal from carcasses, TERA units repair from wreck scrap (commander bodies heal 8, others 4). Each costs one action and uses up the body.
+- Click an empty body hex to see what it is and how many rounds are left. The AI uses bodies too (heals when below half health, otherwise harvests).
+- Remains art cut from ChatGPT's Combat FX & Remains kit (tools/cut_remains_v1.py into assets/remains).
+- Not yet: a dedicated TERA medic unit. For now any TERA unit can repair from scrap.
+
+### Tests
+- New rules tests: decay stages, no use before ripe (failed commands change nothing), harvest income for either side, Kaiju feed / TERA repair. Real-click UI test: 40 of 40.
+
+## 0.7.1, 2026-12-11: Basic Droids
+
+### Added
+- Basic Droid line (Andre, 2026-12-11): common pilotless TERA grunts, buildable at every node except Water, alongside the Armored Walker. Scout Droid (A) HP 10 ATK 3 ARM 0 MOV 4 RNG 1, 3 EP; Line Droid (B) HP 14 ATK 4 ARM 1 MOV 3 RNG 1-2, 4 EP; Bulwark Droid (C) HP 20 ATK 5 ARM 3 MOV 2 RNG 1, 6 EP. 2 actions, capture nodes, hit ground units. Names are placeholders. Sprites are the assembled Frame A/B/C art until the art thread's battle sprites arrive.
+- Not yet: Frame A's "sees submarines 2 hexes away" head perk.
+
+### Tests
+- 54 rules tests pass (new: droid rosters per node, recruit and stats). Real-click UI test: 40 of 40.
+
+## 0.7.0, 2026-12-11: cities, Crowns and Kaiju Devour
+
+### Added
+- City Siege test map (pick it with the map button on the main menu): an 18x11 battlefield with a 37-hex city in the middle (radius-3 hex, the closest hex shape to Andre's 36), streets you can move through and intact blocks that block movement and sight.
+- City center: captured like a node (stand on it until your next turn). Worth one Crown, pays city_income (4, provisional), produces no units. Crowns now count nodes plus cities as Andre defined.
+- Kaiju Devour (Andre's pick, 2026-12-11): a Kaiju commander next to an intact block can devour it from SUPPORT for +5 Biomass (devour_district_income) and one action. The block becomes devoured ground (crystal growth over rubble: passable, slow, no cover) for the rest of the battle. The AI Kaiju does it too.
+- City art from ChatGPT's City & Infrastructure kit and the Crown city node (tools/cut_city_v1.py into assets/city): four block styles, each with intact, ruined and devoured looks.
+
+### Fixed
+- Twin Shores no longer inherits the standard map's mountain art.
+
+### Tests
+- 53 rules tests pass (new: city capture, Crown and income; devour rules and atomic failures; AI soak on the city map). Real-click UI test: 40 of 40.
 
 ## 0.6.1, 2026-12-11: node buildings and HQs
 

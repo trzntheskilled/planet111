@@ -163,9 +163,6 @@ func _draw() -> void:
 			var tint: Color = Color(str(td.get("tint", "#ffffff")))
 			var gs: Vector2 = Vector2(w, h) + Vector2(2, 2)
 			draw_texture_rect(t, Rect2(center - gs * 0.5, gs), false, tint)
-			if game.terrain_at(c) == "building":
-				draw_rect(Rect2(center + Vector2(-12, -16), Vector2(24, 26)), Color(0.75, 0.72, 0.85))
-				draw_rect(Rect2(center + Vector2(-12, -16), Vector2(24, 26)), Color(0.2, 0.2, 0.3), false, 2.0)
 		else:
 			draw_colored_polygon(Hex.corners(center, HEX_SIZE - 1.0), Color(0.3, 0.4, 0.3))
 
@@ -174,7 +171,11 @@ func _draw() -> void:
 		_draw_set_piece(sp)
 	for c in cells:
 		_hex_outline(c, GHOST_GRID, 1.0, HEX_SIZE)
-	# Node buildings and HQs stand on the ground under the highlights and units.
+	# City blocks (intact, ruined, devoured), back to front, then node buildings and HQs.
+	for c in cells:
+		_draw_block(c)
+	for r in game.remains:
+		_draw_remains(r)
 	for n in game.nodes:
 		_draw_structure(n)
 
@@ -281,7 +282,7 @@ func _draw_node(n: RefCounted) -> void:
 		draw_circle(p, 11.0, Color(0.05, 0.07, 0.12, 0.9))
 		draw_circle(p, 8.5, elem_col)
 		draw_arc(p, 11.0, 0, TAU, 24, owner_col, 2.5)
-		var letter: String = {"earth": "E", "fire": "F", "wind": "Wi", "water": "Wa", "energy": "En", "void": "V"}.get(n.element, "?")
+		var letter: String = {"earth": "E", "fire": "F", "wind": "Wi", "water": "Wa", "energy": "En", "void": "V", "city": "C"}.get(n.element, "?")
 		var lw: float = _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string(_font, p + Vector2(-lw * 0.5, 4), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.08))
 	if game.is_contested(n):
@@ -304,6 +305,9 @@ func _draw_structure(n: RefCounted) -> void:
 	if n.is_hq:
 		path = "assets/structures/hq_%s.png" % side
 		width = HEX_SIZE * Hex.SQRT3 * 1.45
+	elif n.element == "city":
+		path = "assets/city/city_center.png"
+		width = HEX_SIZE * Hex.SQRT3 * 0.95
 	else:
 		path = "assets/structures/node_%s_%s.png" % [side, n.element]
 		width = HEX_SIZE * Hex.SQRT3 * 1.05
@@ -315,6 +319,43 @@ func _draw_structure(n: RefCounted) -> void:
 	var bottom: float = center.y + HEX_SIZE * 0.62
 	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
 	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, bottom - height), Vector2(width, height)), false, tint)
+
+
+## A fallen unit's body, decaying by stage; a small tag counts the rounds until it is ripe.
+func _draw_remains(r: Dictionary) -> void:
+	var stage: int = game.remains_stage(r)
+	var t: Texture2D = tex("assets/remains/%s_%d.png" % [str(r["kind"]), stage])
+	if t == null:
+		return
+	var center: Vector2 = cell_center(r["cell"])
+	var width: float = HEX_SIZE * Hex.SQRT3 * (1.15 if bool(r["big"]) else 0.75)
+	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var tint: Color = Color(1, 1, 1) if stage != 1 else Color(0.85, 0.8, 0.78)
+	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, center.y + HEX_SIZE * 0.55 - height), Vector2(width, height)), false, tint)
+	var tag: String = "READY" if stage == 2 else str(game.remains_rounds_left(r))
+	var col: Color = Color("#62e6a2") if stage == 2 else Color("#d8c8a8")
+	var tw: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var tp: Vector2 = center + Vector2(HEX_SIZE * 0.3, HEX_SIZE * 0.62)
+	draw_rect(Rect2(tp - Vector2(3, 10), Vector2(tw + 6, 13)), Color(0.05, 0.06, 0.1, 0.85))
+	draw_string(_font, tp, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
+
+
+const BLOCK_ART: Dictionary = {"building": "intact", "rubble": "ruined", "devoured": "devoured"}
+
+
+## City block art on building / rubble / devoured hexes; the variant is fixed per hex.
+func _draw_block(c: Vector2i) -> void:
+	var state: String = str(BLOCK_ART.get(game.terrain_at(c), ""))
+	if state == "":
+		return
+	var v: int = absi(c.x * 7 + c.y * 13) % 4
+	var t: Texture2D = tex("assets/city/block_%s_%d.png" % [state, v])
+	if t == null:
+		return
+	var width: float = HEX_SIZE * Hex.SQRT3 * 0.92
+	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var center: Vector2 = cell_center(c)
+	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, center.y + HEX_SIZE * 0.6 - height), Vector2(width, height)), false)
 
 
 ## Anchor marker on a Water node's dock hex, in the node owner's colour.

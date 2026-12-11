@@ -50,6 +50,11 @@ Losing one commander does **not** lose the game if you still have reserves you c
 - **CREATE PILOTS** opens the Pilot Foundry. Pick a pilot on the left, change their look and mech parts with the arrows in the middle, and set callsign, Oni class, chassis and deployment node on the right. The DP counter at the top must stay at 6 or less. Choose which pilot starts on the field, then press **SAVE ROSTER**. Every new battle now uses your pilots, and the battle screen shows their faces.
 - **MAP BUILDER** lets you make your own battlefield. Pick a tool on the right (terrain, a node, an HQ or the eraser), then click or drag on the map. Right click removes a node or HQ, Ctrl+Z undoes. The line under the map tells you what is missing. When it says "Map is ready to play", press **SAVE MAP**, then **Play it**. Saved maps also appear when you click the **Map** button in the main menu.
 - Your rosters and maps are saved on your computer in Godot's user folder (on Windows: `%APPDATA%\Godot\app_userdata\KAIJU NOIDS...`), not in the game folder, so updating the game keeps them.
+### New in v0.8.0: decaying remains
+Destroyed units now leave a carcass (Kaiju) or wreck (TERA) that rots a little each round. The tag on it counts the rounds left; at READY (3rd round) any unit next to it can open SUPPORT and Harvest it for Biomass or EP, or feed on it: Kaiju heal on carcasses, mechs repair from scrap. Either side can take it, so fight over the bodies.
+
+### New in v0.7.0: cities
+On the main menu, click the map button until it says City Siege. Capture the city center (stand on it until your next turn) for a Crown and +4 a turn. Playing Kaiju, move your commander next to a city block, open SUPPORT and pick Devour for +5 Biomass.
 
 ### New in v0.6.0: seamless terrain
 The battlefield is one continuous landscape now, with a faint hex grid over it, and the standard map has a giant 6-hex snow mountain in the south (impassable, blocks line of sight).

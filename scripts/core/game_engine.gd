@@ -16,6 +16,8 @@ var height: int = 0
 var terrain: Dictionary = {}        # Vector2i (axial) -> terrain name
 var nodes: Array[NodeState] = []
 var units: Dictionary = {}          # int id -> UnitState
+var remains: Array = []             # decaying carcasses / wrecks: Dictionary per body (see _leave_remains)
+var next_remains_id: int = 1
 var players: Array[PlayerState] = []
 var active: int = 0
 var turn: int = 0                   # counts every player-turn started, from 1
@@ -35,6 +37,8 @@ func new_match(p_rules: Rules, ai_players: Array = [], presets: Dictionary = {})
 	terrain.clear()
 	nodes.clear()
 	units.clear()
+	remains.clear()
+	next_remains_id = 1
 	players.clear()
 	log_lines.clear()
 	log_private.clear()
@@ -93,6 +97,15 @@ func new_match(p_rules: Rules, ai_players: Array = [], presets: Dictionary = {})
 			n2.dock = _cell(nd["dock"])
 		n2.owner = int(nd.get("owner", -1))
 		nodes.append(n2)
+
+	# Cities: a capturable city center (element "city") inside its district of streets and blocks.
+	for cd in map.get("cities", []):
+		var cn := NodeState.new()
+		cn.id = str(cd["id"])
+		cn.cell = _cell(cd["center"])
+		cn.element = "city"
+		cn.owner = int(cd.get("owner", -1))
+		nodes.append(cn)
 
 	# Scenario grants: exactly one active commander and one scout per side. Not recruitment.
 	for su in map.get("starting_units", []):
@@ -413,6 +426,8 @@ func income_for(pi: int) -> int:
 			continue
 		if n.is_hq:
 			total += rules.get_int(["economy", "hq_income"], 0)
+		elif n.element == "city":
+			total += rules.get_int(["economy", "city_income"], 4)
 		else:
 			total += per + research_income_bonus(pi, n.element)
 	return total
@@ -697,6 +712,52 @@ func cmd_move(uid: int, dest: Vector2i) -> Dictionary:
 
 
 ## Wait: the unit gives up the rest of its actions this turn. Nothing else changes.
+## Kaiju commanders can devour an intact city block next to them (or under them): the block
+## becomes "devoured" ground for good and the side gains Biomass once (Andre, 2026-12-11).
+func devour_targets(u: UnitState) -> Array:
+	var out: Array = []
+	if u == null:
+		return out
+	for c in terrain.keys():
+		if terrain[c] == "building" and Hex.distance(u.cell, c) <= 1:
+			out.append(c)
+	return out
+
+
+func devour_error(u: UnitState, cell: Vector2i) -> String:
+	if is_over():
+		return "The battle is over."
+	if u == null:
+		return "No such unit."
+	if u.owner != active:
+		return "That unit belongs to the other side."
+	var by: String = str(rules.get_value(["economy", "devour_by"], "kaiju_commanders"))
+	if players[u.owner].faction != "kaiju" or (by == "kaiju_commanders" and not u.is_commander()):
+		return "Only Kaiju commanders can devour city blocks."
+	if u.status != "":
+		return "This unit is busy."
+	if terrain_at(cell) != "building":
+		return "There is no intact city block there."
+	if Hex.distance(u.cell, cell) > 1:
+		return "The block must be next to the Kaiju."
+	if u.ap <= 0:
+		return "This unit has no actions left."
+	return ""
+
+
+func cmd_devour(uid: int, cell: Vector2i) -> Dictionary:
+	var u: UnitState = get_unit(uid)
+	var err: String = devour_error(u, cell)
+	if err != "":
+		return _fail(err)
+	var gain: int = rules.get_int(["economy", "devour_district_income"], 5)
+	terrain[cell] = "devoured"
+	players[u.owner].resource += gain
+	u.ap -= 1
+	var ev: String = _log("%s devours a city block: +%d %s." % [u.display_name, gain, resource_label(u.owner)])
+	return {"ok": true, "error": "", "events": [ev]}
+
+
 func cmd_wait(uid: int) -> Dictionary:
 	if is_over():
 		return _fail("The battle is over.")
@@ -901,6 +962,135 @@ func cmd_end_turn() -> Dictionary:
 	return {"ok": true, "error": "", "events": ev}
 
 
+# ------------------------------------------------------------------ remains (Andre, 2026-12-11)
+# A destroyed unit leaves its body: a Kaiju carcass or a mech wreck. It decays a stage each round
+# and can only be used once it is ripe (3 rounds, +1 per Kaiju stage / mech tier above the first).
+# Either side can harvest a ripe body for its own resource, or use it to heal: Kaiju eat carcasses,
+# TERA units patch themselves with wreck scrap.
+
+func _leave_remains(u: UnitState) -> void:
+	var big: bool = u.is_commander()
+	var vals: Dictionary = rules.get_value(["remains", "commander" if big else "unit"], {})
+	var lvl: int = u.tier
+	remains.append({
+		"id": next_remains_id,
+		"cell": u.cell,
+		"kind": "carcass" if players[u.owner].faction == "kaiju" else "wreck",
+		"big": big,
+		"name": u.display_name,
+		"death_turn": turn,
+		"ripe_rounds": rules.get_int(["remains", "ripe_rounds"], 3) + lvl * rules.get_int(["remains", "extra_rounds_per_level"], 1),
+		"value": int(vals.get("value", 3)),
+		"heal": int(vals.get("heal", 4)),
+	})
+	next_remains_id += 1
+
+
+## Full rounds since the body fell (each side has had this many turns since).
+func remains_age(r: Dictionary) -> int:
+	return int((turn - int(r["death_turn"])) / 2)
+
+
+func remains_ripe(r: Dictionary) -> bool:
+	return remains_age(r) >= int(r["ripe_rounds"])
+
+
+func remains_rounds_left(r: Dictionary) -> int:
+	return maxi(0, int(r["ripe_rounds"]) - remains_age(r))
+
+
+## Decay look: 0 fresh, 1 decaying, 2 ripe (skeleton / cold scrap).
+func remains_stage(r: Dictionary) -> int:
+	if remains_ripe(r):
+		return 2
+	return 0 if remains_age(r) == 0 else 1
+
+
+func get_remains(rid: int) -> Dictionary:
+	for r in remains:
+		if int(r["id"]) == rid:
+			return r
+	return {}
+
+
+func remains_at(cell: Vector2i) -> Array:
+	return remains.filter(func(r: Dictionary) -> bool: return r["cell"] == cell)
+
+
+func remains_near(u: UnitState) -> Array:
+	if u == null:
+		return []
+	return remains.filter(func(r: Dictionary) -> bool: return Hex.distance(u.cell, r["cell"]) <= 1)
+
+
+func _remains_common_error(u: UnitState, r: Dictionary) -> String:
+	if is_over():
+		return "The battle is over."
+	if u == null:
+		return "No such unit."
+	if u.owner != active:
+		return "That unit belongs to the other side."
+	if r.is_empty():
+		return "Nothing left there."
+	if u.status != "":
+		return "This unit is busy."
+	if Hex.distance(u.cell, r["cell"]) > 1:
+		return "The remains must be next to the unit."
+	if not remains_ripe(r):
+		return "Still decaying: ready in %d round(s)." % remains_rounds_left(r)
+	if u.ap <= 0:
+		return "This unit has no actions left."
+	return ""
+
+
+func harvest_error(uid: int, rid: int) -> String:
+	return _remains_common_error(get_unit(uid), get_remains(rid))
+
+
+## Feeding heals: Kaiju eat carcasses, TERA units repair from wreck scrap.
+func feed_error(uid: int, rid: int) -> String:
+	var u: UnitState = get_unit(uid)
+	var r: Dictionary = get_remains(rid)
+	var err: String = _remains_common_error(u, r)
+	if err != "":
+		return err
+	var want: String = "carcass" if players[u.owner].faction == "kaiju" else "wreck"
+	if str(r["kind"]) != want:
+		return "Kaiju heal from carcasses; mechs repair from wreck scrap."
+	if u.hp >= u.max_hp:
+		return "Already at full health."
+	return ""
+
+
+func cmd_harvest(uid: int, rid: int) -> Dictionary:
+	var err: String = harvest_error(uid, rid)
+	if err != "":
+		return _fail(err)
+	var u: UnitState = get_unit(uid)
+	var r: Dictionary = get_remains(rid)
+	players[u.owner].resource += int(r["value"])
+	remains.erase(r)
+	u.ap -= 1
+	var what: String = "carcass" if r["kind"] == "carcass" else "wreck"
+	var ev: String = _log("%s harvests the %s of %s: +%d %s." % [u.display_name, what, str(r["name"]), int(r["value"]), resource_label(u.owner)])
+	return {"ok": true, "error": "", "events": [ev]}
+
+
+func cmd_feed(uid: int, rid: int) -> Dictionary:
+	var err: String = feed_error(uid, rid)
+	if err != "":
+		return _fail(err)
+	var u: UnitState = get_unit(uid)
+	var r: Dictionary = get_remains(rid)
+	var healed: int = mini(int(r["heal"]), u.max_hp - u.hp)
+	u.hp += healed
+	remains.erase(r)
+	u.ap -= 1
+	var verb: String = "feeds on the carcass of" if r["kind"] == "carcass" else "repairs itself with scrap from"
+	var ev: String = _log("%s %s %s: +%d HP." % [u.display_name, verb, str(r["name"]), healed])
+	return {"ok": true, "error": "", "events": [ev]}
+
+
 # ------------------------------------------------------------------ turn flow
 
 func _start_turn() -> Array[String]:
@@ -1070,6 +1260,7 @@ func _new_unit(owner: int, kind: String, def_id: String, uname: String, cell: Ve
 
 
 func _remove_unit(u: UnitState) -> void:
+	_leave_remains(u)
 	_clear_capture_by(u)
 	if u.is_commander():
 		var s: Dictionary = players[u.owner].slot(u.reserve_slot_id)
@@ -1081,6 +1272,8 @@ func _remove_unit(u: UnitState) -> void:
 func _node_name(n: NodeState) -> String:
 	if n.is_hq:
 		return "%s HQ" % str(rules.faction(players[n.home_player].faction).get("short", ""))
+	if n.element == "city":
+		return "city center (%s)" % n.id
 	return "%s node (%s)" % [n.element.capitalize(), n.id]
 
 
@@ -1110,6 +1303,10 @@ func snapshot() -> String:
 		parts.append("p%d r%d o%d i%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, str(p.reserve), str(p.research)])
 	for n in nodes:
 		parts.append("n%s o%d pp%d pu%d u%d" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn])
+	parts.append(str(remains))
+	var tk: Array = terrain.keys()
+	tk.sort()
+	parts.append(str(tk.map(func(c: Vector2i) -> String: return str(terrain[c]))))
 	var ids: Array = units.keys()
 	ids.sort()
 	for k in ids:

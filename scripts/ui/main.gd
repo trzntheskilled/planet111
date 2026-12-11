@@ -1008,7 +1008,13 @@ func _fill_card() -> void:
 		card_portrait.clear_view()
 		card_mech.clear_view()
 		var n = game.node_at(board.focus_cell) if game.in_bounds(board.focus_cell) else null
-		if n != null:
+		var rs: Array = game.remains_at(board.focus_cell) if game.in_bounds(board.focus_cell) else []
+		if not rs.is_empty():
+			var r: Dictionary = rs[0]
+			var what2: String = "KAIJU CARCASS" if r["kind"] == "carcass" else "MECH WRECK"
+			var ready: String = "[color=#62e6a2]Ready to harvest.[/color]" if game.remains_ripe(r) else "Decaying: ready in %d round(s)." % game.remains_rounds_left(r)
+			card_label.text = "[font_size=11][color=#b6c4d2]%s[/color][/font_size]\n[font_size=17][b]%s[/b][/font_size]\n%s\nAny side's unit next to it can harvest it (+%d) or heal from it (Kaiju eat carcasses, mechs use wreck scrap)." % [what2, str(r["name"]).to_upper(), ready, int(r["value"])]
+		elif n != null:
 			card_label.text = _node_text(n).strip_edges()
 		else:
 			card_label.text = "[color=#b6c4d2]Select one of your units to command it.\nYour nodes recruit new units; your HQ upgrades mechs.[/color]"
@@ -1165,7 +1171,7 @@ func _fill_info() -> void:
 		info_label.text = _unit_header(sel)
 		_fill_unit_actions(sel)
 		shown = true
-	if n != null and n.owner == game.active and not n.is_hq and human:
+	if n != null and n.owner == game.active and not n.is_hq and n.element != "city" and human:
 		if not shown:
 			info_label.text = _node_header(n)
 		else:
@@ -1233,6 +1239,20 @@ func _unit_header(u) -> String:
 func _fill_unit_actions(sel) -> void:
 	_add_flight_buttons(sel)
 	_add_upgrade_button(sel)
+	for r in game.remains_near(sel):
+		var rid: int = int(r["id"])
+		var what: String = "carcass" if r["kind"] == "carcass" else "wreck"
+		_action_button("Harvest %s of %s: +%d %s" % [what, str(r["name"]), int(r["value"]), game.resource_label(sel.owner)], game.harvest_error(sel.id, rid), func() -> void:
+			_do(game.cmd_harvest(sel.id, rid)))
+		var heal_txt: String = "Feed on the carcass" if game.players[sel.owner].faction == "kaiju" else "Repair with scrap"
+		_action_button("%s: heal up to %d HP" % [heal_txt, int(r["heal"])], game.feed_error(sel.id, rid), func() -> void:
+			_do(game.cmd_feed(sel.id, rid)))
+	var devourer: bool = game.players[sel.owner].faction == "kaiju" and sel.is_commander()
+	for c in (game.devour_targets(sel) if devourer else []):
+		var cell: Vector2i = c
+		var off: Vector2i = Hex.axial_to_offset(cell)
+		_action_button("Devour city block (%d, %d): +%d %s" % [off.x, off.y, game.rules.get_int(["economy", "devour_district_income"], 5), game.resource_label(sel.owner)], game.devour_error(sel, cell), func() -> void:
+			_do(game.cmd_devour(sel.id, cell)))
 	_action_button("Wait (end this unit's actions)", "" if sel.ap > 0 else "No actions left.", func() -> void:
 		_do(game.cmd_wait(sel.id)))
 	_action_button("Hide info" if show_details else "Info", "", func() -> void:
@@ -1422,6 +1442,17 @@ func _node_text(n) -> String:
 			s += "[color=#ff6a6a]Enemy unit is capturing it![/color]\n"
 		return s
 	var owner: String = "Neutral" if n.owner < 0 else game.players[n.owner].label
+	if n.element == "city":
+		var sc: String = "[b]City center[/b]   owner: %s\n" % owner
+		sc += "Worth one Crown. Pays %d %s at the start of its owner's turn. Produces no units.\n" % [game.rules.get_int(["economy", "city_income"], 4), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
+		if game.is_contested(n):
+			sc += "[color=#ff6a6a]Contested: no income.[/color]\n"
+		if n.pending_player >= 0:
+			sc += "[color=#f2c14e]%s is capturing (completes at their next turn if the unit stays).[/color]\n" % game.players[n.pending_player].label
+		elif n.owner != game.active:
+			sc += "Move a unit here and hold it until your next turn to capture.\n"
+		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass.[/color]\n"
+		return sc
 	var s2: String = "[b]%s node[/b]   owner: %s\n" % [n.element.capitalize(), owner]
 	s2 += "Pays %d %s at the start of its owner's turn.\n" % [game.rules.get_int(["economy", "node_income"], 3), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
 	if game.is_contested(n):

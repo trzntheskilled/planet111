@@ -57,7 +57,9 @@
       "water"
     ],
     "district_structure_hp": 2,
-    "devour_by": "kaiju_commanders"
+    "devour_by": "kaiju_commanders",
+    "city_income": 4,
+    "city_note": "Andre 2026-12-11: a city center is captured like a node and counts as a Crown; it pays city_income, produces nothing. Kaiju commanders devour adjacent intact blocks once each for devour_district_income Biomass (1 action); the block becomes devoured ground. Numbers provisional."
   },
   "combat": {
     "ap": 2,
@@ -246,6 +248,27 @@
           "cost": 8,
           "requires_research": "tera_earth_advanced",
           "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
         }
       ]
     },
@@ -279,6 +302,27 @@
           "name": "Heavy Artillery",
           "cost": 8,
           "requires_research": "tera_fire_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
           "layer": "surface"
         }
       ]
@@ -314,6 +358,27 @@
           "cost": 8,
           "requires_research": "tera_wind_advanced",
           "layer": "air"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
         }
       ]
     },
@@ -382,6 +447,27 @@
           "cost": 8,
           "requires_research": "tera_energy_advanced",
           "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
         }
       ]
     },
@@ -415,6 +501,27 @@
           "name": "Dimensional Detector",
           "cost": 8,
           "requires_research": "tera_void_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
           "layer": "surface"
         }
       ]
@@ -721,6 +828,11 @@
       "id": "twin_shores",
       "name": "Twin Shores (B1 test map)",
       "file": "res://data/twin_shores_scenario.json"
+    },
+    {
+      "id": "city_siege",
+      "name": "City Siege (36-hex city test map)",
+      "file": "res://data/city_siege_scenario.json"
     }
   ],
   "deferred_catalog": {
@@ -744,6 +856,20 @@
           "layer": "submerged"
         }
       ]
+    }
+  },
+  "droid_note": "Andre 2026-12-11: Basic Droids (frames A/B/C) are common pilotless TERA grunt units, buildable at every node except Water, alongside the Armored Walker. Stats from Claude's proposal; names are placeholders.",
+  "remains": {
+    "note": "Andre 2026-12-11: destroyed units leave decaying bodies; usable only once ripe; either side harvests for its resource, Kaiju heal on carcasses, TERA repair from wrecks. Numbers provisional.",
+    "ripe_rounds": 3,
+    "extra_rounds_per_level": 1,
+    "commander": {
+      "value": 8,
+      "heal": 8
+    },
+    "unit": {
+      "value": 3,
+      "heal": 4
     }
   }
 }

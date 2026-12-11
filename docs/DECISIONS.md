@@ -123,3 +123,15 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Only TERA gets a roster creator for now. Kaiju customization (choose lineage first, then mutations) needs its art and Andre's lineage decisions.
 - Custom rosters and maps are ordinary saves, not Legacy archives: they carry no earned power.
 - Custom maps use the standard battle's rules, rosters and stats and replace only the map. The checker places starting units automatically, adds water-node docks, and requires a land path from each HQ to a neutral node. Painted single mountain hexes get a note, following Andre's "no one-hex mountains" direction; the standard map's 6-hex massif stays when copied unless painted over.
+## Cities and Devour (v0.7.0, 2026-12-11)
+- Andre picked "Crown plus Kaiju Devour": a city center is captured like a node, worth one Crown and income; Kaiju can devour city blocks for Biomass, leaving ruins.
+- Provisional choices: city is a radius-3 hex (37 hexes) because a hex grid has no 36-hex symmetric shape; city_income 4; devour gives 5 Biomass (existing devour_district_income), costs one action, Kaiju commanders only (existing devour_by), adjacent or same hex, once per block; devoured ground costs 2 to cross, gives no cover, does not block sight; no effect yet on the city's income when its blocks are eaten (GAME_DESIGN mentions destroying future district value; left for later).
+- Node and HQ art: an unclaimed node shows a dimmed TERA facility (no neutral art on the sheet).
+
+## Decaying remains (v0.8.0, 2026-12-11)
+- Creator rule (Andre): destroyed units leave a body that decays every turn and can only be harvested from the 3rd turn; both sides can use it for biomass or research; Kaiju eat carcasses for health, mechs repair from scrap.
+- Provisional interpretation: "turn" = a full round (both players), so a body is usable on the 3rd round after it fell. Extra round per Mk tier stands in for "depending on the level" until Kaiju stages exist.
+- Provisional numbers (data/prototype_rules.json "remains"): commander bodies give 8 resource or heal 8, other units 3 / 4. Harvest gives the harvester's own resource (Biomass or EP); research is not a separate currency in baseline, so EP stands in for "research".
+- Any unit, of either side, can harvest. Feeding is faction-locked: Kaiju from carcasses, TERA from wrecks. A TERA medic unit is a later addition.
+- Waiting on creator confirmation of the numbers.
+
