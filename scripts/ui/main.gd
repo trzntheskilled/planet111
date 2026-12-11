@@ -117,7 +117,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  prototype v0.7.0 (cities, UI kit v1, terrain v2, draft unit art)"
+	studio.text = "Planet 111 Studio  ·  prototype v0.7.1 (cities, droids, UI kit v1, terrain v2, draft unit art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)

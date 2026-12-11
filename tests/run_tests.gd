@@ -25,7 +25,7 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
-		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
+		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_basic_droids", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
 		"test_water_dock_production_and_movement", "test_dock_is_not_a_capture_location",
 		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
 		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
@@ -995,6 +995,27 @@ func test_city_ai_soak() -> void:
 			devoured += 1
 	print("    city soak: turn %d, over %s, devoured %d blocks, city owner %d" % [g.turn, str(g.is_over()), devoured, g.node_by_id("city_center").owner])
 	check(g.turn > 4, "AI soak ran on the city map")
+
+
+## Andre (2026-12-11): Basic Droids are common TERA grunts, built at every node except Water.
+func test_basic_droids() -> void:
+	var r: Rules = Rules.load_default()
+	for el in ["earth", "fire", "wind", "energy", "void"]:
+		var ids: Array = r.catalog_for(el, "tera").map(func(e) -> String: return str(e["id"]))
+		check("tera_droid_a" in ids and "tera_droid_b" in ids and "tera_droid_c" in ids, "droids buildable at %s nodes" % el)
+	var wids: Array = r.catalog_for("water", "tera").map(func(e) -> String: return str(e["id"]))
+	check(not ("tera_droid_a" in wids), "no droids at Water nodes")
+	check("tera_earth_1" in r.catalog_for("earth", "tera").map(func(e) -> String: return str(e["id"])), "Armored Walker stays")
+	check(not ("tera_droid_a" in r.catalog_for("earth", "kaiju").map(func(e) -> String: return str(e["id"]))), "droids are TERA only")
+	var g := fresh()
+	var n = g.node_by_id("earth_tera_start")
+	var res: int = g.players[0].resource
+	var rr: Dictionary = g.cmd_recruit(n.id, "tera_droid_a")
+	check(rr["ok"], "recruit a Scout Droid: " + str(rr.get("error", "")))
+	var d = g.unit_at(n.cell)
+	check(d != null and d.def_id == "tera_droid_a" and d.hp == 10 and d.move == 4 and g.players[0].resource == res - 3, "Scout Droid stats and cost")
+	var st: Dictionary = r.support_stats("tera_droid_b")
+	check(int(st["range"]) == 2 and int(r.support_stats("tera_droid_c")["armor"]) == 3, "Line Droid range 1-2, Bulwark armor 3")
 
 
 func test_twin_shores_conventions() -> void:

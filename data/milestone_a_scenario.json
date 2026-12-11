@@ -635,6 +635,45 @@
       "asset": "assets/units/neptune_sub.png",
       "role": "Heavy warship with anti-air. Placeholder.",
       "source": "placeholder"
+    },
+    "tera_droid_a": {
+      "hp": 10,
+      "attack": 3,
+      "armor": 0,
+      "move": 4,
+      "range": 1,
+      "asset": "assets/units/droid_a.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Fast pilotless scout droid (Frame A, light)."
+    },
+    "tera_droid_b": {
+      "hp": 14,
+      "attack": 4,
+      "armor": 1,
+      "move": 3,
+      "range": 2,
+      "asset": "assets/units/droid_b.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Pilotless line droid (Frame B, balanced). Range 1-2."
+    },
+    "tera_droid_c": {
+      "hp": 20,
+      "attack": 5,
+      "armor": 3,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/droid_c.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Slow pilotless bulwark droid (Frame C, heavy)."
     }
   },
   "element_colors": {

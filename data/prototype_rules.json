@@ -248,6 +248,27 @@
           "cost": 8,
           "requires_research": "tera_earth_advanced",
           "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
         }
       ]
     },
@@ -281,6 +302,27 @@
           "name": "Heavy Artillery",
           "cost": 8,
           "requires_research": "tera_fire_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
           "layer": "surface"
         }
       ]
@@ -316,6 +358,27 @@
           "cost": 8,
           "requires_research": "tera_wind_advanced",
           "layer": "air"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
         }
       ]
     },
@@ -384,6 +447,27 @@
           "cost": 8,
           "requires_research": "tera_energy_advanced",
           "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
         }
       ]
     },
@@ -417,6 +501,27 @@
           "name": "Dimensional Detector",
           "cost": 8,
           "requires_research": "tera_void_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
           "layer": "surface"
         }
       ]
@@ -752,5 +857,6 @@
         }
       ]
     }
-  }
+  },
+  "droid_note": "Andre 2026-12-11: Basic Droids (frames A/B/C) are common pilotless TERA grunt units, buildable at every node except Water, alongside the Armored Walker. Stats from Claude's proposal; names are placeholders."
 }

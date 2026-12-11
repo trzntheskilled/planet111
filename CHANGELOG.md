@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1, 2026-12-11: Basic Droids
+
+### Added
+- Basic Droid line (Andre, 2026-12-11): common pilotless TERA grunts, buildable at every node except Water, alongside the Armored Walker. Scout Droid (A) HP 10 ATK 3 ARM 0 MOV 4 RNG 1, 3 EP; Line Droid (B) HP 14 ATK 4 ARM 1 MOV 3 RNG 1-2, 4 EP; Bulwark Droid (C) HP 20 ATK 5 ARM 3 MOV 2 RNG 1, 6 EP. 2 actions, capture nodes, hit ground units. Names are placeholders. Sprites are the assembled Frame A/B/C art until the art thread's battle sprites arrive.
+- Not yet: Frame A's "sees submarines 2 hexes away" head perk.
+
+### Tests
+- 54 rules tests pass (new: droid rosters per node, recruit and stats). Real-click UI test: 40 of 40.
+
 ## 0.7.0, 2026-12-11: cities, Crowns and Kaiju Devour
 
 ### Added
