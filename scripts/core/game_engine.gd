@@ -154,6 +154,7 @@ func build_reserve(fid: String, preset: Dictionary) -> Dictionary:
 			"id": sid,
 			"name": str(s.get("pilot", s.get("name", sid))),
 			"cls": cls,
+			"frame": str(s.get("frame", "")),
 			"dp": dp,
 			"cost": rules.reserve_cost(fid, cls),
 			"affinity": str(s.get("affinity", "")),
@@ -584,6 +585,9 @@ func _finish_upgrade(u: UnitState) -> String:
 	u.attack += int(new_b.get("attack", 0)) - int(old_b.get("attack", 0))
 	u.armor += int(new_b.get("armor", 0)) - int(old_b.get("armor", 0))
 	u.tier = u.status_target
+	if u.is_commander() and players[u.owner].faction == "tera":
+		var sl: Dictionary = players[u.owner].slot(u.reserve_slot_id)
+		u.asset = rules.mech_asset(str(sl.get("cls", "medium")), u.tier, str(sl.get("frame", "")))
 	u.status = ""
 	u.status_target = -1
 	u.status_ready = -1
@@ -1449,6 +1453,8 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 	var st: Dictionary = rules.commander_stats(p.faction, str(slot["cls"]))
 	var def_id: String = ("tera_" + str(slot["cls"])) if p.faction == "tera" else "kaiju_commander"
 	var asset: String = str(rules.scenario.get("commander_assets", {}).get(p.faction, ""))
+	if p.faction == "tera":
+		asset = rules.mech_asset(str(slot["cls"]), 0, str(slot.get("frame", "")))
 	var u := _new_unit(p.index, "commander", def_id, str(slot["name"]), cell, st, asset)
 	u.reserve_slot_id = str(slot["id"])
 	u.ap = ap

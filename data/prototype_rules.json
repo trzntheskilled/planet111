@@ -955,5 +955,20 @@
         "text": "At the start of your turn, repairs your units standing on intact blocks of this city by 2 HP. Shuts down if the city drops below 3 intact blocks, becomes a Hive or is lost."
       }
     }
+  },
+  "mech_sprites": {
+    "note": "Andre approved 2026-12-11: one whole battle sprite per mech line and Mk tier (art thread mechs_v1). 64x64, faces right, feet anchor (32,61); draw with nearest filter at integer zoom. Chassis picks the default line: light = droid, medium = biomech, heavy = atlas; a roster slot may name its own 'frame' (droid, biomech, angular, atlas).",
+    "path": "assets/units/mechs_v1/%s_mk%d.png",
+    "frame_by_chassis": {
+      "light": "droid",
+      "medium": "biomech",
+      "heavy": "atlas"
+    },
+    "frames": [
+      "droid",
+      "biomech",
+      "angular",
+      "atlas"
+    ]
   }
 }

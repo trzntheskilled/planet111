@@ -336,12 +336,14 @@
           "id": "tera_vanguard",
           "pilot": "Vanguard (placeholder Oni pilot)",
           "chassis": "medium",
+          "frame": "biomech",
           "affinity": "earth"
         },
         {
           "id": "tera_bastion",
           "pilot": "Bastion (placeholder Oni pilot)",
           "chassis": "medium",
+          "frame": "angular",
           "affinity": "fire"
         },
         {
@@ -642,7 +644,7 @@
       "armor": 0,
       "move": 4,
       "range": 1,
-      "asset": "assets/units/droid_a.png",
+      "asset": "assets/units/mechs_v1/droid_mk1.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -655,7 +657,7 @@
       "armor": 1,
       "move": 3,
       "range": 2,
-      "asset": "assets/units/droid_b.png",
+      "asset": "assets/units/mechs_v1/droid_mk1.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -668,7 +670,7 @@
       "armor": 3,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/droid_c.png",
+      "asset": "assets/units/mechs_v1/droid_mk1.png",
       "domain": "land",
       "targets": [
         "surface"

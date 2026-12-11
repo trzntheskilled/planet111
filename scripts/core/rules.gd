@@ -212,6 +212,14 @@ func commander_dp(fid: String, cls: String) -> int:
 	return get_int(["deployment", "kaiju_dp", cls], 99)
 
 
+## Battle sprite for a TERA mech: its line (frame, or the chassis default) at engineering tier (0 = Mk I).
+func mech_asset(cls: String, tier: int, frame: String = "") -> String:
+	var f: String = frame
+	if not (f in get_value(["mech_sprites", "frames"], [])):
+		f = str(get_value(["mech_sprites", "frame_by_chassis", cls], "biomech"))
+	return str(get_value(["mech_sprites", "path"], "assets/units/mechs_v1/%s_mk%d.png")) % [f, clampi(tier, 0, 2) + 1]
+
+
 func reserve_cost(fid: String, cls: String) -> int:
 	var key: String = cls
 	if fid == "tera" and cls == "medium":

@@ -66,7 +66,13 @@ func _draw() -> void:
 	draw_rect(r, Color("#14151c"))
 	for t in _layers:
 		draw_texture_rect(t, r, false)
-	if _sprite != null:
+	if _sprite != null and _sprite.get_width() == 64:
+		# Native 64x64 battle sprite (feet at 32,61): integer zoom only, nearest filter.
+		var z: float = maxf(1.0, floorf(minf(size.x, size.y) / 56.0))
+		draw_set_transform(Vector2(size.x * 0.5, size.y * 0.95), 0.0, Vector2(z, z))
+		draw_texture(_sprite, Vector2(-32, -61))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif _sprite != null:
 		var s: float = minf(size.x, size.y) / 256.0 * 1.25
 		draw_set_transform(Vector2(size.x * 0.5, size.y * 0.95), 0.0, Vector2(s, s))
 		draw_texture(_sprite, Vector2(-128, -240))

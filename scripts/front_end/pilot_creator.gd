@@ -284,7 +284,7 @@ func _refresh_pilot() -> void:
 	var o: Dictionary = PilotRoster.options()
 	portrait.frame_color = S.GOLD
 	portrait.show_look(p.get("look", {}))
-	mech.show_sprite(str(rules.scenario.get("commander_assets", {}).get("tera", "")))
+	mech.show_sprite(rules.mech_asset(str(p.get("chassis", "light")), 0, str(p.get("frame", ""))))
 	if callsign_edit.text != str(p.get("callsign", "")):
 		callsign_edit.text = str(p.get("callsign", ""))
 

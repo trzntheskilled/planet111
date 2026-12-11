@@ -1092,6 +1092,7 @@ func _fill_roster() -> void:
 		h.add_child(por)
 		var asset: String = str(game.rules.scenario.get("commander_assets", {}).get(p.faction, ""))
 		if p.faction == "tera":
+			asset = game.rules.mech_asset(str(slot.get("cls", "")), 0, str(slot.get("frame", "")))
 			por.show_pilot(str(slot["id"]))
 			var mech := PilotPortrait.new()
 			mech.custom_minimum_size = Vector2(56, 60)

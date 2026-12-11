@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0, 2026-12-11: approved mech battle sprites
+
+- Andre approved the art thread's 12 battle sprites (assets/units/mechs_v1): droid (light), biomech and angular (medium), Atlas (heavy), each in Mk I, Mk II and Mk III finish. 64x64, drawn at exact x2 zoom with nearest filtering, feet on the hex.
+- TERA commanders use their roster slot's line (Vanguard biomech, Bastion angular, light pilots droid; otherwise light = droid, medium = biomech, heavy = Atlas). Finishing a Mk upgrade in the hangar swaps to the next Mk sprite, replacing the old brightness glow.
+- Basic Droids A/B/C use the droid Mk I sprite. Roster cards and the Pilot Foundry show the same art.
+
 ## 0.8.4, 2026-12-11: attack twice
 
 - Andre's call: a unit spends its 2 actions as move + attack, or attack twice (max_attacks_per_turn 2). Still one move per turn; retaliation is still once per round.

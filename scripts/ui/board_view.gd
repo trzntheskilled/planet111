@@ -439,14 +439,23 @@ func _draw_unit(u: RefCounted) -> void:
 	var t: Texture2D = tex(u.asset)
 	var dim: bool = u.owner == game.active and u.ap <= 0
 	var mod: Color = Color(0.55, 0.55, 0.6) if dim else Color.WHITE
-	# Mk tiers look more polished until per-tier armor art exists: Mk II brighter, Mk III brightest.
-	if u.tier > 0 and not dim:
+	var native: bool = t != null and t.get_width() == 64
+	if native:
+		height_px = 104.0
+	# Older 256 px art fakes Mk tiers with brightness; native mech sprites have their own Mk art.
+	if u.tier > 0 and not dim and not native:
 		mod = Color(1.0 + 0.12 * u.tier, 1.0 + 0.1 * u.tier, 1.0 + 0.06 * u.tier)
 	if u.layer == "submerged":
 		mod = Color(mod.r * 0.45, mod.g * 0.75, mod.b * 1.0, 0.6)
-	if t != null and u.tier >= 2:
+	if t != null and u.tier >= 2 and not native:
 		draw_arc(feet + Vector2(0, -height_px * 0.5), height_px * 0.55, 0, TAU, 32, Color(1.0, 0.85, 0.4, 0.35), 3.0)
-	if t != null:
+	if native:
+		# Approved 64x64 mech sprites: integer zoom x2, feet anchor (32,61), facing the enemy.
+		var flip2: float = -1.0 if u.owner == 1 else 1.0
+		draw_set_transform(feet, 0.0, Vector2(flip2 * 2.0, 2.0))
+		draw_texture(t, Vector2(-32, -61), mod)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif t != null:
 		var s: float = height_px / 256.0
 		var flip: float = -1.0 if u.owner == 1 else 1.0
 		draw_set_transform(feet, 0.0, Vector2(flip * s, s))

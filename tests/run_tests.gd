@@ -25,7 +25,7 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
-		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_basic_droids", "test_remains_decay_and_harvest", "test_remains_feed_heals", "test_city_garrison_income", "test_city_rebuild", "test_city_upgrades", "test_city_hive", "test_city_fortress", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
+		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_basic_droids", "test_remains_decay_and_harvest", "test_remains_feed_heals", "test_city_garrison_income", "test_city_rebuild", "test_city_upgrades", "test_city_hive", "test_city_fortress", "test_mech_sprites", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
 		"test_water_dock_production_and_movement", "test_dock_is_not_a_capture_location",
 		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
 		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
@@ -1485,3 +1485,18 @@ func test_city_fortress() -> void:
 	check(tc.hp == tc.max_hp - 4, "an offline Fortress repairs nothing")
 	g.terrain[blocks[1]] = "building"
 	check(g.fortress_active(city) and city.fortress, "rebuilding brings it back online without a second purchase")
+
+
+## Andre approved the mechs_v1 battle sprites (2026-12-11): line by frame/chassis, art by Mk tier.
+func test_mech_sprites() -> void:
+	var g := fresh()
+	var tc = first(g, 0, "commander")
+	check(tc.asset == "assets/units/mechs_v1/biomech_mk1.png", "Vanguard (medium, biomech frame) uses the biomech Mk I sprite")
+	check(g.rules.mech_asset("light", 0) == "assets/units/mechs_v1/droid_mk1.png" and g.rules.mech_asset("heavy", 2) == "assets/units/mechs_v1/atlas_mk3.png" and g.rules.mech_asset("medium", 1, "angular") == "assets/units/mechs_v1/angular_mk2.png", "chassis defaults and frame override")
+	for f in ["droid", "biomech", "angular", "atlas"]:
+		for m in 3:
+			check(ResourceLoader.exists("res://" + g.rules.mech_asset("medium", m, f)), "sprite exists: %s Mk %d" % [f, m + 1])
+	tc.status = "upgrading"
+	tc.status_target = 1
+	g._finish_upgrade(tc)
+	check(tc.tier == 1 and tc.asset == "assets/units/mechs_v1/biomech_mk2.png", "finishing the Mk II upgrade swaps to the Mk II sprite")
