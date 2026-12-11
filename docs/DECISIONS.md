@@ -108,3 +108,9 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Pieces are pixelized on cut (1/4 downscale, x2 nearest) to sit with the chunky locked sprite style; frames are nine-slice StyleBoxTextures (scripts/ui/ui_kit.gd holds margins).
 - Dropped: the sheet's red Kaiju silhouette icon (too close to a famous film monster; original claw-slash icon used instead) and the unit card with a baked HP bar.
 - Still default-styled (next pass): popup tab buttons, X close button, RECRUIT/DEPLOY button, handoff and menu screens; MK/STAGE badges on the map.
+
+## Seamless terrain v2 (v0.6.0, 2026-12-11)
+- Andre's direction (in ChatGPT, 2026-12-11): no one-hex mountains; mountains are giant 6-hex formations with a ghostly hex grid over them; cities will be 36-hex districts with room to manoeuvre; premium continuous look. Andre approved ChatGPT's seamless terrain sheet ("Approve, add it to the game").
+- The sheet's footprint diagram showed 4 hexes for the mountain; the game uses 6 as Andre asked: a triangle of 1 / 2 / 3 hexes at offset (4,5) / (4,6),(5,6) / (3,7),(4,7),(5,7) on the standard map. Provisional placement chosen to avoid nodes, HQs and start cells.
+- The mountain has no name yet (naming is a creative call for Andre). Map id: mountain_massif_1.
+- Forest grove set piece is cut but not placed: no map has a 7-hex forest yet, and adding one changes movement balance.

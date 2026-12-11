@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.6.0, 2026-12-11: seamless terrain v2 and the giant mountain
+
+### Added
+- Andre-approved seamless terrain (ChatGPT sheet at docs/art_reference/terrain_v2_seamless.png, cut by tools/cut_terrain_v2.py into assets/terrain/v2): plains, forest floor, hills, desert, shallow water, ocean, volcanic, hive, urban ground. No tile borders; hexes are drawn slightly oversize so neighbours blend.
+- Ghost hex grid drawn over the whole map, including over set pieces.
+- Multi-hex set pieces (map "set_pieces" in scenario data): one painting stretched over its hex footprint. The standard map now has one 6-hex mountain massif (bottom middle) in place of three lone one-hex mountains; the other two lone mountains became hills. Forest grove art (7 hexes) is cut and ready for maps that have a grove.
+
+### Changed
+- Standard map terrain: see above. Line-of-sight test now uses the massif.
+
+### Tests
+- 50 rules tests pass (new: set pieces only cover their terrain, every mountain hex belongs to a massif, no node on the mountain). Real-click UI test: 40 of 40.
+
 ## 0.5.0, 2026-12-11: approved UI Component Kit v1 in the HUD
 
 ### Added

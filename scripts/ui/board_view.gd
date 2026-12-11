@@ -154,19 +154,26 @@ func _draw() -> void:
 	var cells: Array = game.terrain.keys()
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 
-	# Terrain
+	# Terrain: seamless ground hexes (drawn 2 px oversize so neighbours blend without seams)
 	for c in cells:
 		var center: Vector2 = cell_center(c)
 		var td: Dictionary = game.rules.terrain_def(game.terrain_at(c))
 		var t: Texture2D = tex(str(td.get("asset", "")))
 		if t != null:
 			var tint: Color = Color(str(td.get("tint", "#ffffff")))
-			draw_texture_rect(t, Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h)), false, tint)
+			var gs: Vector2 = Vector2(w, h) + Vector2(2, 2)
+			draw_texture_rect(t, Rect2(center - gs * 0.5, gs), false, tint)
 			if game.terrain_at(c) == "building":
 				draw_rect(Rect2(center + Vector2(-12, -16), Vector2(24, 26)), Color(0.75, 0.72, 0.85))
 				draw_rect(Rect2(center + Vector2(-12, -16), Vector2(24, 26)), Color(0.2, 0.2, 0.3), false, 2.0)
 		else:
 			draw_colored_polygon(Hex.corners(center, HEX_SIZE - 1.0), Color(0.3, 0.4, 0.3))
+
+	# Multi-hex set pieces (the giant mountain, forest groves), then the ghost grid over everything.
+	for sp in set_pieces():
+		_draw_set_piece(sp)
+	for c in cells:
+		_hex_outline(c, GHOST_GRID, 1.0, HEX_SIZE)
 
 	# Movement / attack overlays
 	for c in reach.keys():
@@ -376,6 +383,33 @@ func _draw_unit(u: RefCounted) -> void:
 		draw_string(_font, top + Vector2(4, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tcol)
 	if u.id == selected_uid:
 		_hex_outline(u.cell, Color(1, 1, 0.3), 3.0, HEX_SIZE - 2.0)
+
+
+const GHOST_GRID: Color = Color(0.78, 0.92, 1.0, 0.16)
+
+
+## Set pieces from the scenario map: big paintings that cover several hexes.
+func set_pieces() -> Array:
+	return game.rules.scenario.get("map", {}).get("set_pieces", [])
+
+
+## A set piece is scaled to its footprint's width (one hex = HEX_SIZE * sqrt3) and stands on its lowest hexes.
+func _draw_set_piece(sp: Dictionary) -> void:
+	var t: Texture2D = tex(str(sp.get("asset", "")))
+	var cs: Array = sp.get("cells", [])
+	if t == null or cs.is_empty():
+		return
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for v in cs:
+		var p: Vector2 = cell_center(Hex.offset_to_axial(int(v[0]), int(v[1])))
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var hw: float = HEX_SIZE * Hex.SQRT3
+	var width: float = hi.x - lo.x + hw * 1.04
+	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var bottom: float = hi.y + HEX_SIZE
+	draw_texture_rect(t, Rect2(Vector2((lo.x + hi.x) * 0.5 - width * 0.5, bottom - height), Vector2(width, height)), false)
 
 
 func _hex_fill(c: Vector2i, color: Color) -> void:

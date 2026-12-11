@@ -36,75 +36,73 @@
     "plains": {
       "ground_cost": 1,
       "cover_key": null,
-      "asset": "assets/terrain/plains.png"
+      "asset": "assets/terrain/v2/plains.png"
     },
     "forest": {
       "ground_cost": 2,
       "cover_key": "forest_cover",
-      "asset": "assets/terrain/forest.png"
+      "asset": "assets/terrain/v2/forest_floor.png"
     },
     "hills": {
       "ground_cost": 2,
       "cover_key": null,
-      "asset": "assets/terrain/desert.png",
-      "tint": "#c8b48a",
-      "note": "Draft: uses desert art with a tint until hill art exists."
+      "asset": "assets/terrain/v2/hills.png",
+      "note": "Seamless terrain v2 (approved 2026-12-11)."
     },
     "rubble": {
       "ground_cost": 2,
       "cover_key": null,
-      "asset": "assets/terrain/volcanic.png",
-      "tint": "#9a9a9a",
+      "asset": "assets/terrain/v2/urban_ground.png",
+      "tint": "#8a8580",
       "note": "Destroyed buildings or districts. Draft art."
     },
     "urban": {
       "ground_cost": 1,
       "cover_key": "urban_cover",
-      "asset": "assets/terrain/urban.png",
+      "asset": "assets/terrain/v2/urban_ground.png",
       "note": "City district streets: standable."
     },
     "building": {
       "ground_cost": 0,
       "blocks_los": true,
       "cover_key": null,
-      "asset": "assets/terrain/urban.png",
-      "tint": "#d8d0ff",
+      "asset": "assets/terrain/v2/urban_ground.png",
       "note": "Intact building footprint: blocks ground movement and line of sight."
     },
     "desert": {
       "ground_cost": 1,
       "cover_key": null,
-      "asset": "assets/terrain/desert.png"
+      "asset": "assets/terrain/v2/desert.png"
     },
     "volcanic": {
       "ground_cost": 1,
       "cover_key": null,
-      "asset": "assets/terrain/volcanic.png"
+      "asset": "assets/terrain/v2/volcanic.png"
     },
     "hive": {
       "ground_cost": 1,
       "cover_key": null,
-      "asset": "assets/terrain/hive.png"
+      "asset": "assets/terrain/v2/hive.png"
     },
     "mountain": {
       "ground_cost": 0,
       "blocks_los": true,
       "cover_key": null,
-      "asset": "assets/terrain/mountain.png"
+      "asset": "assets/terrain/v2/hills.png",
+      "tint": "#b8b4c0"
     },
     "shallow": {
       "ground_cost": 0,
       "water": "shallow",
       "cover_key": null,
-      "asset": "assets/terrain/ocean.png",
-      "tint": "#9fe0ff",
+      "asset": "assets/terrain/v2/shallow.png",
       "note": "Shallow water: aquatic and amphibious units."
     },
     "ocean": {
       "ground_cost": 0,
       "water": "deep",
       "cover_key": null,
-      "asset": "assets/terrain/ocean.png",
+      "asset": "assets/terrain/v2/ocean.png",
       "note": "Deep water: aquatic units, amphibious only with swim_deep."
     }
   },
@@ -127,12 +125,12 @@
     "rows": [
       "wwwwwwwwwwww",
       "ws..u...f...",
-      "s.f...m..u..",
+      "s.f...l..u..",
       "...f..v..d..",
       "..d..v..f...",
-      "..u..m...f.w",
-      "...f...u..ww",
-      "...m..f..www"
+      "..u.ml...f.w",
+      "...fmm.u..ww",
+      "...mmmf..www"
     ],
     "hq": [
       {
@@ -284,6 +282,40 @@
           9,
           2
         ]
+      }
+    ],
+    "set_pieces": [
+      {
+        "id": "mountain_massif_1",
+        "asset": "assets/terrain/v2/setpiece_mountain.png",
+        "terrain": "mountain",
+        "cells": [
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        "note": "Andre 2026-12-11: no one-hex mountains; one giant 6-hex massif with the ghost grid over it. Replaced the three single mountains (the other two became hills)."
       }
     ]
   },

@@ -25,7 +25,7 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
-		"test_terrain_costs", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
+		"test_terrain_costs", "test_set_pieces_match_terrain", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
 		"test_water_dock_production_and_movement", "test_dock_is_not_a_capture_location",
 		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
 		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
@@ -673,24 +673,25 @@ func test_line_of_sight() -> void:
 	var g := fresh()
 	var tc = first(g, 0, "commander")
 	var ks = first(g, 1, "scout")
-	# Mountain at offset (6,2). Line from (5,2) to (7,2) passes through it.
-	check(g.terrain_at(ax(6, 2)) == "mountain", "fixture: mountain")
-	tc.cell = ax(5, 2)
-	ks.cell = ax(7, 2)
+	# The 6-hex massif covers offset (4,6) and (5,6). A line from (3,6) to (6,6) crosses it.
+	check(g.terrain_at(ax(4, 6)) == "mountain" and g.terrain_at(ax(5, 6)) == "mountain", "fixture: mountain")
+	tc.cell = ax(3, 6)
+	ks.cell = ax(6, 6)
 	tc.ap = 2
+	tc.attack_range = 3
 	check(not g.has_line_of_sight(tc.cell, ks.cell), "mountain blocks the line")
 	check(g.target_error(tc, ks).begins_with("No line of sight"), "direct fire blocked by the mountain")
-	ks.cell = ax(5, 3)
+	ks.cell = ax(2, 6)
 	check(Hex.distance(tc.cell, ks.cell) == 1 and g.has_line_of_sight(tc.cell, ks.cell), "adjacent hexes always see each other")
 	check(Hex.line(ax(0, 0), ax(0, 0)).size() == 1, "line to self")
 	check(Hex.line(ax(1, 1), ax(4, 1)).size() == 4, "line length = distance + 1")
 	var art := UnitState.new()
 	art.indirect = true
 	art.owner = 0
-	art.cell = ax(5, 2)
+	art.cell = ax(3, 6)
 	art.attack_range = 3
 	art.targets.assign(["surface"])
-	ks.cell = ax(7, 2)
+	ks.cell = ax(6, 6)
 	check(g.target_error(art, ks) == "", "indirect fire ignores the mountain")
 
 
@@ -887,6 +888,23 @@ func test_retaliation_refresh_both_orders() -> void:
 
 
 ## Twin Shores uses the project-wide odd-r offset convention ([col,row], odd rows shifted right).
+## Andre (2026-12-11): mountains are one giant multi-hex massif, never a lone one-hex peak.
+func test_set_pieces_match_terrain() -> void:
+	var g := fresh()
+	var covered: Dictionary = {}
+	for sp in g.rules.scenario.get("map", {}).get("set_pieces", []):
+		check(ResourceLoader.exists("res://" + str(sp["asset"])), "set piece art exists: " + str(sp["id"]))
+		for v in sp["cells"]:
+			var a: Vector2i = Hex.offset_to_axial(int(v[0]), int(v[1]))
+			check(g.in_bounds(a) and g.terrain_at(a) == str(sp["terrain"]), "set piece %s covers only %s hexes" % [sp["id"], sp["terrain"]])
+			covered[a] = true
+	for c in g.terrain.keys():
+		if g.terrain_at(c) == "mountain":
+			check(covered.has(c), "every mountain hex belongs to a multi-hex massif")
+	for n in g.nodes:
+		check(g.terrain_at(n.cell) != "mountain", "no node sits on the mountain")
+
+
 func test_twin_shores_conventions() -> void:
 	var g := GameEngine.new()
 	check(g.new_match(Rules.load_scenario_id("twin_shores"))["ok"], "loads")

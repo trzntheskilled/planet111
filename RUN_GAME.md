@@ -45,6 +45,9 @@ Pick a mode:
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
 
+### New in v0.6.0: seamless terrain
+The battlefield is one continuous landscape now, with a faint hex grid over it, and the standard map has a giant 6-hex snow mountain in the south (impassable, blocks line of sight).
+
 ### New in v0.5.0: the approved UI kit
 The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, icon tiles for MOVE / ATTACK / SKILL / RADAR / SUPPORT (they glow on hover, go grey when locked), gold END TURN, gold-trim panels, tick/cross CONFIRM and CANCEL. Hover any action tile for a tip.
 
