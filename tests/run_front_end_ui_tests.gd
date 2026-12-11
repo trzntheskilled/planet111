@@ -154,9 +154,11 @@ func _init() -> void:
 	var hair_row: Node = rows[rows.size() - 1]
 	await click((hair_row.get_child(3) as Button).get_global_rect().get_center())
 	check(str(pc.roster["pilots"][0]["look"]["hair"]) != hair_before, "hair arrow changes the portrait layer")
-	var head_before: String = str(pc.roster["pilots"][0]["mech"]["head"])
-	await click((pc.mech_box.get_child(0).get_child(3) as Button).get_global_rect().get_center())
-	check(str(pc.roster["pilots"][0]["mech"]["head"]) != head_before, "head arrow swaps the mech head")
+	var chassis_before: String = str(pc.roster["pilots"][0]["chassis"])
+	await click((pc.details_box.get_child(4).get_child(3) as Button).get_global_rect().get_center())
+	check(str(pc.roster["pilots"][0]["chassis"]) != chassis_before, "chassis arrow changes the chassis class")
+	await click((pc.details_box.get_child(4).get_child(1) as Button).get_global_rect().get_center())
+	check(str(pc.roster["pilots"][0]["chassis"]) == chassis_before, "and back")
 	# Make pilot 2 the starter.
 	await press(pc, "Bastion")
 	await press(pc, "Start on the field")

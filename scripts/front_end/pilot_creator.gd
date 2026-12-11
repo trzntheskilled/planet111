@@ -1,8 +1,9 @@
 extends Control
 ## PILOT FOUNDRY: make your own TERA roster of human Oni pilots and their mechs.
 ## Each pilot has a callsign, an Oni classification (lore only for now), a Mark of the Oni
-## attribute, a human portrait built from the Foundry kit layers, a mech assembled from five
-## interchangeable parts, a chassis class (sets DP and stats) and a deployment node type.
+## attribute, a human portrait built from the Foundry kit layers, a chassis class (sets DP and
+## stats) and a deployment node type. Mech looks are not picked here: battlefield mechs are whole
+## hand-drawn sprites per mech line, and paint / Mk finish / mounts belong to the future Hangar.
 ## The roster must fit the DP cap; exactly one pilot starts on the field, the rest wait in reserve.
 
 signal closed
@@ -10,7 +11,6 @@ signal closed
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
-const MechView = preload("res://scripts/front_end/mech_view.gd")
 const S = preload("res://scripts/front_end/fe_style.gd")
 
 var rules: Rules
@@ -24,9 +24,8 @@ var roster_list: VBoxContainer
 var add_btn: Button
 var remove_btn: Button
 var portrait: PilotPortrait
-var mech: MechView
+var mech: PilotPortrait
 var look_box: VBoxContainer
-var mech_box: VBoxContainer
 var callsign_edit: LineEdit
 var details_box: VBoxContainer
 var status_label: RichTextLabel
@@ -131,14 +130,15 @@ func _ready() -> void:
 	portrait = PilotPortrait.new()
 	portrait.custom_minimum_size = Vector2(160, 160)
 	pics.add_child(portrait)
-	mech = MechView.new()
-	mech.custom_minimum_size = Vector2(200, 170)
+	mech = PilotPortrait.new()
+	mech.custom_minimum_size = Vector2(170, 160)
+	mech.frame_color = Color("#3a3d4a")
 	pics.add_child(mech)
 	var two := HBoxContainer.new()
 	two.add_theme_constant_override("separation", 16)
 	mv.add_child(two)
 	var lcol := VBoxContainer.new()
-	lcol.add_child(S.heading("PILOT LOOK", 16))
+	lcol.add_child(S.heading("PILOT LOOK (human Oni)", 16))
 	look_box = VBoxContainer.new()
 	lcol.add_child(look_box)
 	var rl := S.plate_button("Random look", 0, 36)
@@ -149,15 +149,9 @@ func _ready() -> void:
 	lcol.add_child(rl)
 	two.add_child(lcol)
 	var rcol := VBoxContainer.new()
-	rcol.add_child(S.heading("MECH PARTS", 16))
-	mech_box = VBoxContainer.new()
-	rcol.add_child(mech_box)
-	var rm := S.plate_button("Random mech", 0, 36)
-	rm.pressed.connect(func() -> void:
-		var fresh: Dictionary = PilotRoster.new_pilot(rng)
-		_pilot()["mech"] = fresh["mech"]
-		_refresh_all())
-	rcol.add_child(rm)
+	rcol.add_child(S.heading("MECH", 16))
+	rcol.add_child(S.label("Your pilot's TERA TEK mech uses the battlefield sprite for now. Mech lines, paint, Mk finish and weapon mounts arrive with the Hangar screen. Chassis (right) sets size class, stats and DP.", 13, S.TEXT_DIM, true))
+	rcol.custom_minimum_size = Vector2(240, 0)
 	two.add_child(rcol)
 
 	# Right: details
@@ -290,7 +284,7 @@ func _refresh_pilot() -> void:
 	var o: Dictionary = PilotRoster.options()
 	portrait.frame_color = S.GOLD
 	portrait.show_look(p.get("look", {}))
-	mech.set_mech(p.get("mech", {}), str(p.get("chassis", "medium")))
+	mech.show_sprite(str(rules.scenario.get("commander_assets", {}).get("tera", "")))
 	if callsign_edit.text != str(p.get("callsign", "")):
 		callsign_edit.text = str(p.get("callsign", ""))
 
@@ -303,20 +297,6 @@ func _refresh_pilot() -> void:
 		look_box.add_child(S.stepper(part.capitalize(), "Style %s" % cur.to_upper(), func(step: int) -> void:
 			p["look"][part] = _cycle(choices, str(p["look"].get(part, choices[0])), step)
 			_refresh_pilot(), 78.0, 78.0))
-
-	for c in mech_box.get_children():
-		c.queue_free()
-	var frames: Array = []
-	var frame_names: Dictionary = {}
-	for f in o.get("mech_frames", []):
-		frames.append(str(f["id"]))
-		frame_names[str(f["id"])] = str(f["name"])
-	for slot in ["head", "chest", "arm_l", "arm_r", "legs"]:
-		var cur2: String = str(p["mech"].get(slot, "a"))
-		var sname: String = str(o.get("mech_slot_names", {}).get(slot, slot))
-		mech_box.add_child(S.stepper(sname, str(frame_names.get(cur2, cur2)), func(step: int) -> void:
-			p["mech"][slot] = _cycle(frames, str(p["mech"].get(slot, "a")), step)
-			_refresh_pilot(), 72.0, 112.0))
 
 	for c in details_box.get_children():
 		c.queue_free()

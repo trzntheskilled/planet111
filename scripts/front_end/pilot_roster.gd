@@ -23,17 +23,13 @@ static func options() -> Dictionary:
 	return _options
 
 
-## A fresh pilot with a random look and mech, using rng so tests can be repeatable.
+## A fresh pilot with a random look, using rng so tests can be repeatable.
 static func new_pilot(rng: RandomNumberGenerator, callsign: String = "") -> Dictionary:
 	var o: Dictionary = options()
 	var look: Dictionary = {}
 	for layer in o.get("portrait_layers", []):
 		var choices: Array = layer[1]
 		look[str(layer[0])] = choices[rng.randi() % choices.size()]
-	var frames: Array = o.get("mech_frames", [])
-	var mech: Dictionary = {}
-	for slot in o.get("mech_slots_draw_order", []):
-		mech[str(slot)] = str(frames[rng.randi() % frames.size()]["id"])
 	var classes: Array = o.get("oni_classes", [])
 	var attrs: Array = o.get("attributes", ["earth"])
 	var attr: String = str(attrs[rng.randi() % attrs.size()])
@@ -45,7 +41,6 @@ static func new_pilot(rng: RandomNumberGenerator, callsign: String = "") -> Dict
 		"affinity": attr if attr in o.get("deploy_affinities", []) else "earth",
 		"chassis": "light",
 		"look": look,
-		"mech": mech,
 	}
 
 

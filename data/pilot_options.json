@@ -6,32 +6,108 @@
   "callsign_max_length": 16,
   "default_roster_name": "My Squad",
   "oni_classes": [
-    { "id": "young_soul", "name": "Young Soul", "note": "Latent or subtle abilities." },
-    { "id": "xp",         "name": "XP",         "note": "Strong bursts of power, possible instability." },
-    { "id": "archer",     "name": "Archer",     "note": "Consistent, reliable output." },
-    { "id": "broken_m",   "name": "Broken M (Magician)", "note": "Individual, powerful abilities that need training." },
-    { "id": "full_oni",   "name": "Full Oni",   "note": "Rare. Great output with recharge costs." }
+    {
+      "id": "young_soul",
+      "name": "Young Soul",
+      "note": "Latent or subtle abilities."
+    },
+    {
+      "id": "xp",
+      "name": "XP",
+      "note": "Strong bursts of power, possible instability."
+    },
+    {
+      "id": "archer",
+      "name": "Archer",
+      "note": "Consistent, reliable output."
+    },
+    {
+      "id": "broken_m",
+      "name": "Broken M (Magician)",
+      "note": "Individual, powerful abilities that need training."
+    },
+    {
+      "id": "full_oni",
+      "name": "Full Oni",
+      "note": "Rare. Great output with recharge costs."
+    }
   ],
   "class_effects_enabled": false,
-  "attributes": ["fire", "earth", "wind", "water"],
+  "attributes": [
+    "fire",
+    "earth",
+    "wind",
+    "water"
+  ],
   "attribute_note": "Mark of the Oni attribute (lore). Kept separate from the deployment node on purpose (CANON: do not equate pilot element to production node automatically).",
-  "deploy_affinities": ["earth", "fire", "wind", "water"],
-  "chassis": ["light", "medium", "heavy"],
+  "deploy_affinities": [
+    "earth",
+    "fire",
+    "wind",
+    "water"
+  ],
+  "chassis": [
+    "light",
+    "medium",
+    "heavy"
+  ],
   "portrait_layers": [
-    ["background", ["a", "b", "c", "d"]],
-    ["clothing",   ["a", "b", "c", "d"]],
-    ["face",       ["a", "b", "c", "d"]],
-    ["eyes",       ["a", "b", "c", "d"]],
-    ["brows",      ["a", "b", "c", "d"]],
-    ["hair",       ["a", "b", "c", "d", "e", "f"]]
+    [
+      "background",
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    ],
+    [
+      "clothing",
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    ],
+    [
+      "face",
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    ],
+    [
+      "eyes",
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    ],
+    [
+      "brows",
+      [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    ],
+    [
+      "hair",
+      [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ]
+    ]
   ],
-  "mech_frames": [
-    { "id": "a", "name": "Frame A" },
-    { "id": "b", "name": "Frame B" },
-    { "id": "c", "name": "Frame C" },
-    { "id": "d", "name": "Frame D (Atlas)" }
-  ],
-  "mech_slots_draw_order": ["arm_l", "legs", "chest", "head", "arm_r"],
-  "mech_slot_names": { "head": "Head", "chest": "Chest", "arm_l": "Left arm", "arm_r": "Right arm", "legs": "Legs" },
-  "chassis_draw_scale": { "light": 0.88, "medium": 1.0, "heavy": 1.15 }
+  "mech_note": "Mech looks are not chosen here. Battlefield mechs are whole hand-drawn sprites per mech line (decided 2026-12-11); paint, Mk finish and weapon mounts come with the Hangar screen."
 }

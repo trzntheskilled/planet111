@@ -68,7 +68,6 @@ func test_default_roster_matches_four_horsemen() -> void:
 		check(not str(p["callsign"]).contains("placeholder"), "callsign cleaned")
 		for layer in ["background", "clothing", "face", "eyes", "brows", "hair"]:
 			check(p["look"].has(layer), "look has " + layer)
-		check(p["mech"].size() == 5, "mech has five parts")
 
 
 func test_roster_validation() -> void:
@@ -156,8 +155,7 @@ func test_portrait_lookup() -> void:
 	check(PilotRoster.look_for("tera_vanguard").is_empty(), "unknown id -> no custom look")
 	for layer in a["look"].keys():
 		check(ResourceLoader.exists("res://assets/pilots/%s_%s.png" % [layer, a["look"][layer]]), "portrait layer file exists: %s" % layer)
-	for slot in a["mech"].keys():
-		check(ResourceLoader.exists("res://assets/mechs/frame_%s_%s.png" % [a["mech"][slot], slot]), "mech part file exists: %s" % slot)
+	check(not a.has("mech"), "no auto-cut mech parts stored on pilots (superseded art)")
 	PilotRoster.clear_saved()
 
 
