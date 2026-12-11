@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.3, 2026-12-11: approved fire bird, Stages II and III
+
+- Ashwing's Stage II and III now use the approved bird rig bases (kaiju_v2: 128 px and 160 px true-pixel cells, feet at y=125 / 157), drawn 1:1 like Stage I so all three stages share one pixel density: 96, 128 and 160 px tall against a 128 px mech. Stage III is a placeholder until the art thread's redraw (the tail fan is cut at the left edge). All four elements are imported for all three stages (scenario kaiju_lines.ashwing.element_variants).
+
 ## 0.10.2, 2026-12-11: approved fire bird, Stage I
 
 - Ashwing Stage I now uses the approved bird rig base from the art thread (assets/units/kaiju_v2/ashwing_s1_fire.png, 96x96 true pixels, feet y=93), drawn at whole-pixel scale like the mechs. The water, wind and earth Stage I bases are imported too, ready to become element variants once they are named. Stages II and III keep their placeholders until their bases are drawn.

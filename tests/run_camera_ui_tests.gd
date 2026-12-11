@@ -134,8 +134,9 @@ func _init() -> void:
 	check(main.board_holder.get_global_rect().grow(-20).has_point(screen_pos(main, far)) or bs.x <= main.board_holder.size.x, "picking a far hex scrolls it into view")
 
 	# Ashwing gets bigger with each stage, and Stage III outgrows a mech.
-	var sizes: Array = g.rules.kaiju_line("ashwing").get("stage_draw_px", [])
-	check(sizes.size() == 3 and int(sizes[0]) < int(sizes[1]) and int(sizes[1]) < int(sizes[2]), "Ashwing stage sizes grow: %s" % str(sizes))
-	check(int(sizes[2]) * 0.68 > 128.0 * 0.9, "Stage III stands taller than a mech (128 px canvas)")
+	var nat: Array = g.rules.kaiju_line("ashwing").get("stage_native", [])
+	var sizes: Array = nat.map(func(n: Dictionary) -> int: return int(n["size"]) * int(n.get("scale", 1)))
+	check(sizes.size() == 3 and sizes[0] < sizes[1] and sizes[1] < sizes[2], "Ashwing stage sizes grow: %s" % str(sizes))
+	check(sizes[2] > 128, "Stage III is bigger than a mech (128 px)")
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

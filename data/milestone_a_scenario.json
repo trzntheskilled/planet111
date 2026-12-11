@@ -733,14 +733,14 @@
       "faction_name": "Ashwing Brood",
       "stage_assets": [
         "assets/units/kaiju_v2/ashwing_s1_fire.png",
-        "assets/units/ashwing/ashwing_stage_2.png",
-        "assets/units/ashwing/ashwing_stage_3.png"
+        "assets/units/kaiju_v2/ashwing_s2_fire.png",
+        "assets/units/kaiju_v2/ashwing_s3_fire.png"
       ],
       "fireproof": true,
       "scorch": true,
       "rekindle": true,
       "text": "Phoenix line of the Ashwing Brood. Its strikes leave the ground burning, and the first time it falls it collapses into an Ash Egg that can hatch again.",
-      "art_note": "Stage I = approved bird rig base (art thread, kaiju_v2, 96x96 true pixels, feet y=93), drawn at integer scale. Stages II-III are placeholders cut from the Foundry kit sheet (tools/cut_ashwing_v0.py) until their bases are drawn.",
+      "art_note": "All three stages are the approved bird rig bases from the art thread (kaiju_v2 true pixels: 96 / 128 / 160 px cells, drawn 1:1 so the pixel density matches across stages). Stage III art is a placeholder pending a redraw (tail fan cut at the left edge).",
       "stage_draw_px": [
         104,
         150,
@@ -756,14 +756,44 @@
           ],
           "scale": 1
         },
-        null,
-        null
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
       ],
-      "element_variants_stage_1": {
-        "fire": "assets/units/kaiju_v2/ashwing_s1_fire.png",
-        "water": "assets/units/kaiju_v2/ashwing_s1_water.png",
-        "wind": "assets/units/kaiju_v2/ashwing_s1_wind.png",
-        "earth": "assets/units/kaiju_v2/ashwing_s1_earth.png"
+      "element_variants": {
+        "fire": [
+          "assets/units/kaiju_v2/ashwing_s1_fire.png",
+          "assets/units/kaiju_v2/ashwing_s2_fire.png",
+          "assets/units/kaiju_v2/ashwing_s3_fire.png"
+        ],
+        "water": [
+          "assets/units/kaiju_v2/ashwing_s1_water.png",
+          "assets/units/kaiju_v2/ashwing_s2_water.png",
+          "assets/units/kaiju_v2/ashwing_s3_water.png"
+        ],
+        "wind": [
+          "assets/units/kaiju_v2/ashwing_s1_wind.png",
+          "assets/units/kaiju_v2/ashwing_s2_wind.png",
+          "assets/units/kaiju_v2/ashwing_s3_wind.png"
+        ],
+        "earth": [
+          "assets/units/kaiju_v2/ashwing_s1_earth.png",
+          "assets/units/kaiju_v2/ashwing_s2_earth.png",
+          "assets/units/kaiju_v2/ashwing_s3_earth.png"
+        ]
       }
     }
   }

@@ -1321,7 +1321,7 @@ func test_upgrade_canon_and_ai() -> void:
 		for u in g2.units.values():
 			check(u.tier <= 2 and (u.status == "" or u.kind == "commander"), "only commanders upgrade, tier in range")
 			# Kaiju tiers are evolution stages (v0.10.0): only commanders, and the sprite follows the stage.
-			check(g2.players[u.owner].faction == "tera" or u.tier == 0 or (u.is_commander() and u.asset.contains("stage_%d" % (u.tier + 1))), "Kaiju tiers are commander evolution stages only")
+			check(g2.players[u.owner].faction == "tera" or u.tier == 0 or (u.is_commander() and u.asset == g2.rules.kaiju_asset(u.line, u.tier)), "Kaiju tiers are commander evolution stages only")
 		for pl in g2.players:
 			check(pl.resource >= 0, "no negative balance")
 
