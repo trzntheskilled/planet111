@@ -54,7 +54,7 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Recruitment only at owned nodes; HQ never recruits.
 
 ## Design-team proposals, implemented as provisional (data-driven)
-- Four B1 supports with the handoff's experimental numbers: Skyscout (Kaiju Wind, air, 1 action, talons hit air only, lands to capture, 3 Biomass), Shoalfin (Kaiju Water, aquatic, 3 Biomass), A-7 Kestrel (Absalon Industries VTOL, 2 actions, range 1-2, 4 EP), P-4 Breakwater (Absalon patrol boat, 2 actions, anti-air, 4 EP). Manufacturer assignment is "proposed" in the handoff.
+- Four B1 supports with the handoff's experimental numbers: Skyscout (Kaiju Wind, air, 1 action, talons hit air only, lands to capture, 3 Biomass), Shoalfin (Kaiju Water, aquatic, 3 Biomass), A-7 Kestrel (Absalom Industries VTOL, 2 actions, range 1-2, 4 EP), P-4 Breakwater (Absalom patrol boat, 2 actions, anti-air, 4 EP). Manufacturer assignment is "proposed" in the handoff.
 - Landing/take-off each cost 1 action and switch slots in the same hex. Take-off cancels a capture; damage does not.
 - Retaliation: a surviving defender that can legally hit back (layer, range, visibility, line of sight) retaliates once per round with normal damage, no chains, costs no actions. Siege units (Heavy Artillery, Bombardment Beast) never retaliate. New recruits start with one reaction.
 - Line of sight for direct fire: mountains and intact buildings strictly between attacker and target block it. Indirect weapons (the siege units) ignore it.
@@ -67,7 +67,7 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Research tree from v0.2.0 stays. ChatGPT's Milestone B order is B1 air & sea, B2 research + TERA upgrades, B3 one Kaiju evolution line, B4 save & resume.
 
 ## Decided by the creator in ChatGPT, for upcoming slices
-- Fire first: Ashwing Brood (phoenix line, Cinderling -> Ashwing -> stage III title unresolved) and Absalon Industries' F-01 Kiln mech. Absalon Industries is the founding TERA TEK manufacturer.
+- Fire first: Ashwing Brood (phoenix line, Cinderling -> Ashwing -> stage III title unresolved) and Absalom Industries' F-01 Kiln mech. Absalom Industries is the founding TERA TEK manufacturer.
 - Knights' influence created the Hollow Earth species; Zamba later forced them into Kaiju war forms. Zamba never has a Kaiju form.
 
 ## B2 (v0.3.0): TERA upgrades, provisional values from the design team's acceptance checklist
@@ -80,7 +80,7 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Interruption: destroyed in the hangar = gone for good, no refund, its reserve slot is marked destroyed. Cancelling is not possible in B2 (`upgrade_cancel_refund` false). Losing the HQ ends the match anyway.
 - Stats per tier (on top of chassis stats): Mk II +4 HP/+1 ATK/+1 ARM, Mk III +8/+2/+2 total. Max HP and current HP both rise by the difference: damage taken is preserved (remaining health does go up).
 - Identity: same unit, pilot and reserve slot; DP unchanged. Only commanders can be upgraded; Kaiju are refused ("they evolve instead").
-- Open: which roster mech is the Absalon F-01 Kiln, and whether its upgrades should have their own names or art per tier.
+- Open: which roster mech is the Absalom F-01 Kiln, and whether its upgrades should have their own names or art per tier.
 
 ## Battle UI v1 (v0.3.1), from Andre's request and ChatGPT's KAIJU_NOIDS_Battle_UI_Handoff_v1.md
 - Andre asked for a node recruit dropdown, a unit action popup and HP numbers with red/green floating numbers, with UniWar/XCOM as feel references only. Layout and art are original.
@@ -94,7 +94,17 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 
 ## Open creator questions
 - Stage III Ashwing title ("Pyre Crown" on the art sheet vs "Ashwing Ascendant" in the factions draft).
-- Absalon vs Absalom spelling, Leslie/Lezly naming.
+- Leslie/Lezly naming. (Spelling DECIDED 2026-12-11 by Andre: ABSALOM Industries.)
 - Whether to allow the adjacent spawn fallback.
 - Whether to defer submerged combat.
 - Sprites for the four B1 units exist only in the ChatGPT library; until they are saved to `assets/units/b1/`, the game uses the old draft sprites as stand-ins.
+
+## Lore calls from Andre (2026-12-11)
+- Spelling is ABSALOM Industries (from the Biblical Absalom). All game text/data updated.
+- The four Wyrm mech lines (basic droid A/B/C, Atlas D, lean biomech E, angular F) are unstable WARTIME PROTOTYPES of the Great Surface War: roughly 3x the size of earlier TERA tech (built to apprehend/destroy superpowered Oni), Oni-piloted, unproven in battle. Wyrm-as-heart stays Nadim's canon breakthrough; the lines are different experiments, so new mech designs can be added later as further prototypes.
+
+## UI Component Kit v1 in the HUD (v0.5.0, 2026-12-11)
+- Andre approved ChatGPT's Step 1 UI Component Kit ("Approve, add it to the game"). Master sheet kept at docs/art_reference/ui_component_kit_v1.png.
+- Pieces are pixelized on cut (1/4 downscale, x2 nearest) to sit with the chunky locked sprite style; frames are nine-slice StyleBoxTextures (scripts/ui/ui_kit.gd holds margins).
+- Dropped: the sheet's red Kaiju silhouette icon (too close to a famous film monster; original claw-slash icon used instead) and the unit card with a baked HP bar.
+- Still default-styled (next pass): popup tab buttons, X close button, RECRUIT/DEPLOY button, handoff and menu screens; MK/STAGE badges on the map.

@@ -516,7 +516,7 @@
       ],
       "asset": "assets/units/b1/kestrel.png",
       "fallback_asset": "assets/units/hornet.png",
-      "role": "Absalon Industries VTOL air patrol (model assignment proposed). Conventional pilot. Cannot land or capture in B1.",
+      "role": "Absalom Industries VTOL air patrol (model assignment proposed). Conventional pilot. Cannot land or capture in B1.",
       "source": "B1 handoff sheet, experimental"
     },
     "tera_water_1": {
@@ -535,7 +535,7 @@
       ],
       "asset": "assets/units/b1/breakwater.png",
       "fallback_asset": "assets/units/neptune_sub.png",
-      "role": "Absalon Industries patrol boat (model assignment proposed). Anti-air escort. Captures Water nodes from their dock.",
+      "role": "Absalom Industries patrol boat (model assignment proposed). Anti-air escort. Captures Water nodes from their dock.",
       "source": "B1 handoff sheet, experimental"
     },
     "kaiju_wind_2": {

@@ -2,7 +2,7 @@
 
 Planet 111 Studio. A 2D turn-based tactical hex strategy game made in Godot 4.
 
-**Status:** Milestone B2 playable prototype (draft art): TERA mech upgrades in the HQ hangar, air and sea, Wind and Water units, terrain costs, retaliation, research, Twin Shores test map.
+**Status:** v0.5.0 playable prototype: Milestone B1-B2 rules (air and sea, research, TERA mech upgrades in the HQ hangar, Twin Shores map), pilot HUD, and the approved UI Component Kit v1. Unit art is still draft.
 
 **Engine:** Godot 4.7 (tested with 4.7.2 stable, standard edition, GL Compatibility renderer).
 

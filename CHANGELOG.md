@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0, 2026-12-11: approved UI Component Kit v1 in the HUD
+
+### Added
+- ChatGPT's UI Component Kit v1 (approved by Andre 2026-12-11) cut into 39 pixelized pieces in assets/ui/kit_v1 (master sheet: docs/art_reference/ui_component_kit_v1.png, cutter: tools/cut_ui_kit.py).
+- Command bar uses the kit's cyan/gold frame with the gold wing emblem, cyan plates for Turn, Crowns, Research, Log, Menu, a gear plate for EP (TERA) or hex-cluster plate for Biomass (Kaiju), and the gold END TURN button with a glow on hover.
+- Action bar uses the kit icon tiles (move, attack, skill, radar, support): normal, glowing when hovered or switched on, grey when locked. Names stay under the tiles; tooltips explain each.
+- Gold-trim panels for the pilot card, objectives, log and every popup; kit rows (glowing when picked) for recruit rows and roster cards; minimap frame with compass; tick/cross tiles for CONFIRM/CANCEL; crown, node and player icons in the legend and Crowns counter.
+- All text, numbers and HP stay live; nothing is baked into the art.
+
+### Not used from the sheet
+- The red Kaiju silhouette icon (too close to a famous film monster); replaced by an original three-claw-slash icon.
+- The unit card with a baked HP bar (HP must stay live numbers).
+
+### Tests
+- 49 rules tests pass. Real-click UI test: 40 of 40 (kit pieces check added).
+
 ## 0.4.0, 2026-12-11: pilot HUD (toward Andre's "Tokyo Blockade" mockup)
 
 ### Added

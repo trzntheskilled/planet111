@@ -9,6 +9,7 @@ const BoardView = preload("res://scripts/ui/board_view.gd")
 const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
 const Minimap = preload("res://scripts/ui/minimap.gd")
 const SimpleAI = preload("res://scripts/ai/simple_ai.gd")
+const UiKit = preload("res://scripts/ui/ui_kit.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -19,7 +20,7 @@ const ROW_BG: Color = Color("#262836")
 const TEXT: Color = Color("#f2f6fa")
 const TEXT_DIM: Color = Color("#b6c4d2")
 const TOP_H: float = 64.0
-const BOTTOM_H: float = 164.0     # pilot card + action bar, squad roster, legend + minimap
+const BOTTOM_H: float = 190.0     # pilot card + action bar, squad roster, legend + minimap
 const POPUP_W: float = 360.0
 
 var game: GameEngine = null
@@ -116,7 +117,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  prototype v0.4.0 (draft art)"
+	studio.text = "Planet 111 Studio  ·  prototype v0.5.0 (UI kit v1, draft unit art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)
@@ -195,7 +196,7 @@ func _build_battle() -> void:
 	board_holder.anchor_right = 1.0
 	board_holder.anchor_bottom = 1.0
 	board_holder.offset_top = TOP_H
-	board_holder.offset_bottom = -BOTTOM_H - 40
+	board_holder.offset_bottom = -BOTTOM_H - 50
 	board_holder.mouse_filter = Control.MOUSE_FILTER_STOP
 	board_holder.clip_contents = true
 	board_holder.gui_input.connect(_on_board_gui_input)
@@ -219,7 +220,7 @@ func _build_battle() -> void:
 	log_panel.offset_top = TOP_H + 6
 	log_panel.offset_bottom = -BOTTOM_H - 6
 	log_panel.offset_right = -6
-	log_panel.add_theme_stylebox_override("panel", _box(PANEL_BG, Color("#3a3d4a"), 2, 2, 2, 2))
+	log_panel.add_theme_stylebox_override("panel", UiKit.box("panel_gold"))
 	log_panel.visible = false
 	battle_root.add_child(log_panel)
 	var lv := VBoxContainer.new()
@@ -241,7 +242,7 @@ func _build_battle() -> void:
 	popup.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
 			_close_popup())
-	popup.add_theme_stylebox_override("panel", _box(PANEL_BG, ACCENT, 2, 2, 2, 2))
+	popup.add_theme_stylebox_override("panel", UiKit.box("panel_gold"))
 	battle_root.add_child(popup)
 	popup_vbox = VBoxContainer.new()
 	popup_vbox.add_theme_constant_override("separation", 6)
@@ -250,7 +251,7 @@ func _build_battle() -> void:
 	popup_vbox.add_child(hrow)
 	info_label = _rich(0)
 	info_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	info_label.custom_minimum_size = Vector2(POPUP_W - 80, 0)
+	info_label.custom_minimum_size = Vector2(POPUP_W - 100, 0)
 	hrow.add_child(info_label)
 	var xb := Button.new()
 	xb.text = "X"
@@ -273,7 +274,8 @@ func _build_top_bar() -> void:
 	var top := PanelContainer.new()
 	top.anchor_right = 1.0
 	top.offset_bottom = TOP_H
-	top.add_theme_stylebox_override("panel", _box(PANEL_BG, ACCENT, 0, 0, 0, 2))
+	top.add_theme_stylebox_override("panel", UiKit.box("topbar"))
+	top.clip_contents = true
 	battle_root.add_child(top)
 	var trow := HBoxContainer.new()
 	trow.add_theme_constant_override("separation", 8)
@@ -286,8 +288,12 @@ func _build_top_bar() -> void:
 	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	logo.text = "[font_size=21][color=#e0b030][b]KAIJU NOIDS[/b][/color][/font_size]\n[font_size=10][color=#b6c4d2]THE GREAT SURFACE WAR[/color][/font_size]"
 	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	logo.visible = false   # the kit's gold emblem now marks the bar; the title lives in the menu
 	trow.add_child(logo)
 	header_label = _rich(0)
+	header_label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	header_label.clip_contents = true
+	header_label.custom_minimum_size = Vector2(120, 0)
 	header_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(header_label)
@@ -296,16 +302,17 @@ func _build_top_bar() -> void:
 	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	turn_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	turn_label.add_theme_font_size_override("font_size", 20)
-	turn_label.add_theme_stylebox_override("normal", _box(Color("#14151c"), CYAN, 2, 2, 2, 2))
+	turn_label.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
 	turn_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(turn_label)
 	resource_label = _rich(0)
-	resource_label.custom_minimum_size = Vector2(150, 0)
+	resource_label.custom_minimum_size = Vector2(168, 0)
 	resource_label.size_flags_horizontal = Control.SIZE_FILL
 	resource_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(resource_label)
 	stats_label = _rich(0)
-	stats_label.custom_minimum_size = Vector2(170, 0)
+	stats_label.custom_minimum_size = Vector2(180, 0)
+	stats_label.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
 	stats_label.size_flags_horizontal = Control.SIZE_FILL
 	stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(stats_label)
@@ -326,9 +333,17 @@ func _build_top_bar() -> void:
 	trow.add_child(mb)
 	end_turn_btn = _bar_button("END TURN  >>", 150)
 	end_turn_btn.add_theme_font_size_override("font_size", 18)
-	end_turn_btn.add_theme_color_override("font_color", ACCENT)
-	end_turn_btn.add_theme_stylebox_override("normal", _box(Color("#2a2418"), ACCENT, 2, 2, 2, 2))
-	end_turn_btn.add_theme_stylebox_override("hover", _box(Color("#3a3020"), ACCENT, 2, 2, 2, 2))
+	end_turn_btn.custom_minimum_size = Vector2(164, 46)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		end_turn_btn.add_theme_color_override(c, Color("#1a1306"))
+	end_turn_btn.add_theme_color_override("font_disabled_color", Color("#5a4a20"))
+	end_turn_btn.add_theme_stylebox_override("normal", UiKit.box("btn_gold"))
+	end_turn_btn.add_theme_stylebox_override("focus", UiKit.box("btn_gold"))
+	end_turn_btn.add_theme_stylebox_override("hover", UiKit.box("btn_gold_hover"))
+	end_turn_btn.add_theme_stylebox_override("pressed", UiKit.box("btn_gold_hover"))
+	var etd := UiKit.box("btn_gold")
+	etd.modulate_color = Color(0.45, 0.45, 0.5)
+	end_turn_btn.add_theme_stylebox_override("disabled", etd)
 	end_turn_btn.pressed.connect(_on_end_turn)
 	trow.add_child(end_turn_btn)
 
@@ -339,7 +354,7 @@ func _build_hint_bar() -> void:
 	hb.anchor_top = 1.0
 	hb.anchor_right = 1.0
 	hb.anchor_bottom = 1.0
-	hb.offset_top = -BOTTOM_H - 40
+	hb.offset_top = -BOTTOM_H - 50
 	hb.offset_bottom = -BOTTOM_H
 	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hb.add_theme_stylebox_override("panel", _box(Color(0.08, 0.08, 0.11, 0.78), Color(0, 0, 0, 0), 0, 0, 0, 0))
@@ -354,13 +369,10 @@ func _build_hint_bar() -> void:
 	toast_label.clip_text = true
 	toast_label.add_theme_font_size_override("font_size", 15)
 	brow.add_child(toast_label)
-	confirm_btn = _bar_button("CONFIRM", 130)
-	confirm_btn.custom_minimum_size = Vector2(130, 34)
-	confirm_btn.add_theme_color_override("font_color", Color("#ff6b78"))
+	confirm_btn = _kit_button("btn_confirm", "Confirm the attack")
 	confirm_btn.pressed.connect(_confirm_attack)
 	brow.add_child(confirm_btn)
-	cancel_btn = _bar_button("CANCEL", 100)
-	cancel_btn.custom_minimum_size = Vector2(100, 34)
+	cancel_btn = _kit_button("btn_cancel", "Cancel the attack")
 	cancel_btn.pressed.connect(func() -> void:
 		pending_attack = []
 		_refresh())
@@ -372,7 +384,9 @@ func _build_objectives() -> void:
 	var op := PanelContainer.new()
 	op.position = Vector2(8, TOP_H + 8)
 	op.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	op.add_theme_stylebox_override("panel", _box(Color(0.11, 0.11, 0.15, 0.88), Color("#3a3d4a"), 1, 1, 1, 1))
+	var osb := UiKit.box("panel_gold")
+	osb.modulate_color = Color(1, 1, 1, 0.92)
+	op.add_theme_stylebox_override("panel", osb)
 	battle_root.add_child(op)
 	objectives_label = _rich(0)
 	objectives_label.custom_minimum_size = Vector2(200, 0)
@@ -399,9 +413,17 @@ func _build_bottom_hud() -> void:
 	left.custom_minimum_size = Vector2(430, 0)
 	left.add_theme_constant_override("separation", 4)
 	row.add_child(left)
+	var card_panel := PanelContainer.new()
+	var csb := UiKit.box("panel_gold")
+	csb.content_margin_top = 8
+	csb.content_margin_bottom = 6
+	csb.content_margin_left = 10
+	csb.content_margin_right = 10
+	card_panel.add_theme_stylebox_override("panel", csb)
+	left.add_child(card_panel)
 	var card := HBoxContainer.new()
 	card.add_theme_constant_override("separation", 8)
-	left.add_child(card)
+	card_panel.add_child(card)
 	card_portrait = PilotPortrait.new()
 	card_portrait.custom_minimum_size = Vector2(84, 84)
 	card.add_child(card_portrait)
@@ -420,14 +442,23 @@ func _build_bottom_hud() -> void:
 	bar.add_theme_constant_override("separation", 6)
 	left.add_child(bar)
 	for id in ["move", "attack", "skill", "radar", "support"]:
+		# Kit icon tiles: normal, glowing (hover / active) and grey (locked). The name sits under the tile.
 		var b := Button.new()
 		b.text = id.to_upper()
-		b.custom_minimum_size = Vector2(80, 56)
-		b.add_theme_font_size_override("font_size", 15)
-		b.add_theme_stylebox_override("normal", _box(ROW_BG, Color("#3a3d4a"), 2, 2, 2, 2))
-		b.add_theme_stylebox_override("pressed", _box(ROW_BG, CYAN, 2, 2, 2, 2))
-		b.add_theme_stylebox_override("hover", _box(Color("#2e3140"), CYAN, 2, 2, 2, 2))
-		b.add_theme_stylebox_override("disabled", _box(Color("#1a1b22"), Color("#2a2c36"), 2, 2, 2, 2))
+		b.tooltip_text = ACTION_TIPS[id]
+		b.custom_minimum_size = Vector2(80, 76)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.add_theme_constant_override("h_separation", 0)
+		b.add_theme_font_size_override("font_size", 11)
+		for st in ["normal", "pressed", "hover", "disabled", "focus", "hover_pressed"]:
+			b.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		b.add_theme_color_override("font_disabled_color", Color("#5a6070"))
+		b.add_theme_color_override("font_hover_color", CYAN)
+		b.add_theme_color_override("font_pressed_color", CYAN)
+		b.icon = UiKit.icon(id, "normal")
+		b.mouse_entered.connect(_paint_action.bind(id, true))
+		b.mouse_exited.connect(_paint_action.bind(id, false))
 		b.pressed.connect(_on_action.bind(id))
 		bar.add_child(b)
 		action_btns[id] = b
@@ -444,19 +475,61 @@ func _build_bottom_hud() -> void:
 
 	# Legend and minimap.
 	var legend := RichTextLabel.new()
+	var k := "res://assets/ui/kit_v1/"
 	legend.bbcode_enabled = true
 	legend.fit_content = true
 	legend.scroll_active = false
 	legend.custom_minimum_size = Vector2(112, 0)
 	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	legend.add_theme_font_size_override("normal_font_size", 12)
-	legend.text = "[color=#3fb8e0]■[/color] Player 1\n[color=#e0465a]■[/color] Player 2\n[color=#9aa0a8]●[/color] Neutral node\n[color=#e0b030]◯[/color] Focus\n[color=#5fe0ff]⬡[/color] Move range\n[color=#ff6b78]⬡[/color] Attack / threat"
+	legend.custom_minimum_size = Vector2(124, 0)
+	legend.text = "[img=16x16]%slegend_tera.png[/img] [color=#3fb8e0]Player 1[/color]\n[img=16x16]%slegend_kaiju.png[/img] [color=#e0465a]Player 2[/color]\n[img=16x16]%snode_hex.png[/img] Node\n[img=18x15]%scrown.png[/img] Crown\n[color=#5fe0ff]⬡[/color] Move  [color=#ff6b78]⬡[/color] Attack" % [k, k, k, k]
 	row.add_child(legend)
+	var mframe := PanelContainer.new()
+	mframe.add_theme_stylebox_override("panel", UiKit.box("minimap_frame"))
+	mframe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(mframe)
 	minimap = Minimap.new()
-	minimap.custom_minimum_size = Vector2(180, 140)
-	minimap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	minimap.custom_minimum_size = Vector2(176, 116)
 	minimap.cell_picked.connect(_on_cell_clicked)
-	row.add_child(minimap)
+	mframe.add_child(minimap)
+
+
+const ACTION_TIPS: Dictionary = {
+	"move": "MOVE: show where the selected unit can go.",
+	"attack": "ATTACK: show targets in range. Click a red hex, then CONFIRM.",
+	"skill": "SKILL: commander powers (coming later).",
+	"radar": "RADAR: show every hex the enemy can strike next turn.",
+	"support": "SUPPORT: land or take off, upgrade in the hangar, wait, info.",
+}
+
+
+## Swap an action button's kit tile: grey when locked, glowing when hovered or switched on.
+func _paint_action(id: String, hovered: bool) -> void:
+	var b: Button = action_btns.get(id)
+	if b == null:
+		return
+	var state: String = "normal"
+	if b.disabled:
+		state = "disabled"
+	elif hovered or (b.toggle_mode and b.button_pressed):
+		state = "hover"
+	b.icon = UiKit.icon(id, state)
+
+
+## An icon-only kit button (CONFIRM / CANCEL tiles); the tile carries the tick or cross.
+func _kit_button(piece: String, tip: String) -> Button:
+	var b := Button.new()
+	b.tooltip_text = tip
+	b.custom_minimum_size = Vector2(80, 46)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_stylebox_override("normal", UiKit.box(piece))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var hov := UiKit.box(piece)
+	hov.modulate_color = Color(1.3, 1.3, 1.3)
+	b.add_theme_stylebox_override("hover", hov)
+	b.add_theme_stylebox_override("pressed", hov)
+	return b
 
 
 func _rich(min_h: int) -> RichTextLabel:
@@ -491,6 +564,19 @@ func _bar_button(text: String, w: float) -> Button:
 	b.custom_minimum_size = Vector2(w, 52)
 	b.add_theme_font_size_override("font_size", 17)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.custom_minimum_size = Vector2(w + 6, 44)
+	b.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	var hov := UiKit.box("plate_cyan")
+	hov.modulate_color = Color(1.35, 1.35, 1.35)
+	b.add_theme_stylebox_override("hover", hov)
+	var prs := UiKit.box("plate_cyan")
+	prs.modulate_color = Color(0.7, 1.5, 1.6)
+	b.add_theme_stylebox_override("pressed", prs)
+	b.add_theme_color_override("font_pressed_color", CYAN)
+	var dis := UiKit.box("plate_cyan")
+	dis.modulate_color = Color(0.5, 0.5, 0.55)
+	b.add_theme_stylebox_override("disabled", dis)
 	return b
 
 
@@ -842,6 +928,7 @@ func _refresh() -> void:
 	var col: String = "#3fb8e0" if game.active == 0 else "#e0465a"
 	header_label.text = "[font_size=17][b]%s[/b][/font_size]\n[color=%s]%s - %s[/color]%s" % [str(game.rules.scenario.get("operation", game.rules.scenario.get("title", "Battle"))), col, p.label, str(fac.get("name", "")), "  (computer)" if p.is_ai else ""]
 	turn_label.text = "Turn %d" % game.turn
+	resource_label.add_theme_stylebox_override("normal", UiKit.box("plate_gear" if p.faction == "tera" else "plate_biomass"))
 	resource_label.text = "[font_size=18][b]%s[/b] [color=#e0b030]%d[/color][/font_size]\n[font_size=12](+%d next turn)[/font_size]" % [game.resource_label(game.active), p.resource, game.income_for(game.active)]
 	var owned_n: int = 0
 	var total_n: int = 0
@@ -855,7 +942,7 @@ func _refresh() -> void:
 		if sl["state"] == "active":
 			dp_field += int(sl["dp"])
 	# Crowns = nodes plus cities you hold (Andre, 2026-12-11). No map has cities yet, so it counts nodes.
-	stats_label.text = "[font_size=14][color=#e0b030]♛[/color] Crowns [b]%d / %d[/b]\nDeployment [b]%d / %d DP[/b][/font_size]" % [owned_n, total_n, dp_field, game.rules.get_int(["deployment", "cap_dp"], 6)]
+	stats_label.text = "[font_size=14][img=18x15]res://assets/ui/kit_v1/crown.png[/img] Crowns [b]%d / %d[/b]\nDeployment [b]%d / %d DP[/b][/font_size]" % [owned_n, total_n, dp_field, game.rules.get_int(["deployment", "cap_dp"], 6)]
 	end_turn_btn.disabled = ai_running or game.is_over()
 	research_btn.disabled = ai_running or game.is_over()
 	confirm_btn.visible = pending_attack.size() == 2
@@ -920,6 +1007,8 @@ func _fill_card() -> void:
 		action_btns[id].disabled = not mine
 	action_btns["radar"].disabled = ai_running
 	action_btns["radar"].set_pressed_no_signal(show_radar)
+	for id in action_btns.keys():
+		_paint_action(id, action_btns[id].is_hovered())
 	if u == null:
 		card_portrait.clear_view()
 		card_mech.clear_view()
@@ -962,6 +1051,8 @@ func _fill_card() -> void:
 		action_btns["attack"].disabled = game.attack_targets(u).is_empty()
 		action_btns["skill"].disabled = true
 		action_btns["skill"].tooltip_text = "No skills yet."
+	for id in action_btns.keys():
+		_paint_action(id, action_btns[id].is_hovered())
 
 
 ## One card per commander on the viewer's roster: on the field, in reserve, or lost.
@@ -981,11 +1072,14 @@ func _fill_roster() -> void:
 		b.custom_minimum_size = Vector2(124, 138)
 		b.name = "roster_%s" % str(slot["id"])
 		var picked: bool = unit != null and unit.id == board.selected_uid
-		b.add_theme_stylebox_override("normal", _box(ROW_BG, CYAN if picked else Color("#3a3d4a"), 2, 2, 2, 2))
-		b.add_theme_stylebox_override("hover", _box(Color("#2e3140"), CYAN, 2, 2, 2, 2))
+		b.add_theme_stylebox_override("normal", UiKit.box("row_selected" if picked else "row"))
+		b.add_theme_stylebox_override("hover", UiKit.box("row_selected"))
+		b.add_theme_stylebox_override("pressed", UiKit.box("row_selected"))
+		b.add_theme_stylebox_override("disabled", UiKit.box("row_selected" if picked else "row"))
+		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		var v := VBoxContainer.new()
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.position = Vector2(6, 4)
+		v.position = Vector2(12, 10)
 		v.add_theme_constant_override("separation", 2)
 		b.add_child(v)
 		var h := HBoxContainer.new()
@@ -1060,8 +1154,6 @@ func _fill_info() -> void:
 	popup.visible = false
 	if ai_running or game.is_over():
 		return
-	var faction_col: Color = ACCENT if game.players[game.active].faction == "tera" else KAIJU_RED
-	popup.add_theme_stylebox_override("panel", _box(PANEL_BG, faction_col, 2, 2, 2, 2))
 	if show_research:
 		_fill_research()
 		_place_popup.call_deferred(Vector2i(-99, -99))
@@ -1096,7 +1188,7 @@ func _place_popup(cell: Vector2i) -> void:
 	var area: Rect2 = board_holder.get_global_rect().grow(-8)
 	var w: float = POPUP_W if cell != Vector2i(-99, -99) else 560.0
 	# Give text its final width first, so wrapped labels report their real height.
-	info_label.custom_minimum_size = Vector2(w - 80, 0)
+	info_label.custom_minimum_size = Vector2(w - 100, 0)
 	popup.size = Vector2(w, 0)
 	var content_h: float = popup.get_combined_minimum_size().y + actions_box.get_combined_minimum_size().y
 	var h: float = clampf(content_h, 120.0, minf(560.0, area.size.y))
@@ -1116,7 +1208,7 @@ func _place_popup(cell: Vector2i) -> void:
 		# Dock it to the far side of the battlefield from the clicked hex, level with it, so the
 		# blue/red hexes around the unit stay visible and clickable.
 		var gp: Vector2 = board.get_global_transform_with_canvas() * board.cell_center(cell)
-		pos.x = area.end.x - w if gp.x < area.get_center().x else area.position.x
+		pos.x = area.end.x - popup.size.x if gp.x < area.get_center().x else area.position.x
 		pos.y = clampf(gp.y - h * 0.4, area.position.y, area.end.y - h)
 	popup.global_position = pos
 
@@ -1237,13 +1329,16 @@ func _row_button(text: String, asset: String, picked: bool, ok: bool, cb: Callab
 	b.toggle_mode = true
 	b.button_pressed = picked
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 72)
+	b.custom_minimum_size = Vector2(0, 78)
 	b.add_theme_font_size_override("font_size", 14)
 	b.add_theme_color_override("font_color", TEXT if ok else TEXT_DIM)
 	b.add_theme_color_override("font_pressed_color", CYAN)
-	var sb := _box(ROW_BG, CYAN if picked else Color("#3a3d4a"), 1, 1, 1, 1)
+	var sb := UiKit.box("row_selected" if picked else "row")
 	b.add_theme_stylebox_override("normal", sb)
 	b.add_theme_stylebox_override("pressed", sb)
+	b.add_theme_stylebox_override("hover", UiKit.box("row_selected"))
+	b.add_theme_stylebox_override("hover_pressed", UiKit.box("row_selected"))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if asset != "" and ResourceLoader.exists("res://" + asset):
 		b.icon = load("res://" + asset)
 		b.expand_icon = false

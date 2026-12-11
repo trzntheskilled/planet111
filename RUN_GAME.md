@@ -45,6 +45,9 @@ Pick a mode:
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
 
+### New in v0.5.0: the approved UI kit
+The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, icon tiles for MOVE / ATTACK / SKILL / RADAR / SUPPORT (they glow on hover, go grey when locked), gold END TURN, gold-trim panels, tick/cross CONFIRM and CANCEL. Hover any action tile for a tip.
+
 ### New in v0.4.0: the pilot HUD
 
 - The bottom of the screen shows your **pilot card** (portrait, mech, HP) and the **action bar**: MOVE, ATTACK, SKILL (coming later), RADAR (shows where enemies can hit), SUPPORT (land/take off, upgrade, wait).

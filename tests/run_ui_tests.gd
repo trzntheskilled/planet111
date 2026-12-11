@@ -98,6 +98,7 @@ func _init() -> void:
 		return
 	await process_frame
 	check(main.card_label.text.contains("PILOT") and not main.action_btns["move"].disabled and main.action_btns["skill"].disabled, "selecting a mech fills the pilot card and the action bar (MOVE on, SKILL locked)")
+	check(main.action_btns["move"].icon != null and main.action_btns["move"].icon.resource_path.ends_with("icon_move_normal.png") and main.action_btns["skill"].icon.resource_path.ends_with("icon_skill_disabled.png") and main.end_turn_btn.get_theme_stylebox("normal") is StyleBoxTexture, "HUD uses the approved UI kit pieces (icon tiles, gold END TURN)")
 	var dest: Vector2i = main.board.reach.keys()[0]
 	for c in main.board.reach.keys():
 		if not main.popup.get_global_rect().has_point(main.get_viewport().get_canvas_transform().affine_inverse() * (root.get_final_transform() * screen_pos(main, c))) and not main.popup.get_global_rect().has_point(screen_pos(main, c)):
