@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.8, 2026-12-11: pilot UI
+
+- Creator: better UI design for the pilots.
+- **Battle pilot card** is now a dossier: role, callsign, one identity line (affinity, chassis, Mk tier), a segmented HP bar (green / amber / red) with numbers, and stat chips (ATK, ARM, MOV, ACT). Nothing is cut off any more.
+- **Pilot Foundry** is an XCOM-style dresser: the portrait is twice as big (128 px kit layers at exactly 2x), the mech shows at exactly 2x, and every look part (background, clothing, face, eyes, brows, hair) is a row of clickable thumbnails showing your pilot with that option, the current one framed in gold. The starting pilot is marked with a play arrow and roster names trim cleanly.
+
 ## 0.10.7, 2026-12-11: research skill tree
 
 - Creator: the research tab looked too simple and needed a real skill tree. Research now opens a full skill tree over the battlefield: one column per branch (Earth, Fire, Wind, Water, plus Engineering and City for TERA), tiers top to bottom, circuit lines from each tech to what it unlocks (gold once the parent is researched). Each tech card shows its state: RESEARCHED (gold), READY (cyan), too costly (cost in red) or LOCKED (grey). Click a card to read it in the detail panel (cost, needs, leads to, reason it is blocked), then press RESEARCH. Close with X or the Research button. Rules are unchanged (scripts/ui/research_tree.gd is view only).

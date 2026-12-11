@@ -142,7 +142,7 @@ func _init() -> void:
 	check(pc.roster["pilots"].size() == 4 and not pc.save_btn.disabled, "Remove brings it back to a saveable 6 DP")
 
 	# Rename the first pilot by clicking the callsign box and typing.
-	await press(pc, "START:")
+	await press(pc, "▶")
 	check(pc.sel == 0, "clicking a roster row selects that pilot")
 	await click(pc.callsign_edit.get_global_rect().get_center())
 	await key(KEY_A, true)
@@ -152,8 +152,14 @@ func _init() -> void:
 	var hair_before: String = str(pc.roster["pilots"][0]["look"]["hair"])
 	var rows: Array = pc.look_box.get_children()
 	var hair_row: Node = rows[rows.size() - 1]
-	await click((hair_row.get_child(3) as Button).get_global_rect().get_center())
-	check(str(pc.roster["pilots"][0]["look"]["hair"]) != hair_before, "hair arrow changes the portrait layer")
+	var pick: Button = null
+	for sw in hair_row.get_children():
+		if not str(sw.name).ends_with("_" + hair_before):
+			pick = sw
+			break
+	var pick_name: String = str(pick.name)
+	await click(pick.get_global_rect().get_center())
+	check(str(pc.roster["pilots"][0]["look"]["hair"]) != hair_before and pick_name.ends_with("_" + str(pc.roster["pilots"][0]["look"]["hair"])), "clicking a hair swatch changes the portrait layer")
 	var chassis_before: String = str(pc.roster["pilots"][0]["chassis"])
 	await click((chassis_row(pc).get_child(3) as Button).get_global_rect().get_center())
 	check(str(pc.roster["pilots"][0]["chassis"]) != chassis_before, "chassis arrow changes the chassis class")

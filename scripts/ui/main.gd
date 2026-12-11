@@ -71,6 +71,8 @@ var log_btn: Button
 var log_panel: PanelContainer
 var popup: PanelContainer
 var research_tree: ResearchTree
+var card_hp: Control
+var card_chips: RichTextLabel
 var popup_scroll: ScrollContainer
 var popup_vbox: VBoxContainer
 var confirm_btn: Button
@@ -440,13 +442,27 @@ func _build_bottom_hud() -> void:
 	card_portrait = PilotPortrait.new()
 	card_portrait.custom_minimum_size = Vector2(84, 84)
 	card.add_child(card_portrait)
+	# Dossier column: role, name and one line of identity, then the HP bar and stat chips.
+	var mid := VBoxContainer.new()
+	mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mid.add_theme_constant_override("separation", 3)
+	card.add_child(mid)
 	card_label = _rich(0)
 	card_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card_label.custom_minimum_size = Vector2(0, 84)
-	card_label.fit_content = false
+	card_label.custom_minimum_size = Vector2(0, 0)
+	card_label.fit_content = true
 	card_label.scroll_active = false
-	card_label.add_theme_font_size_override("normal_font_size", 13)
-	card.add_child(card_label)
+	card_label.add_theme_font_size_override("normal_font_size", 12)
+	mid.add_child(card_label)
+	card_hp = HpBar.new()
+	card_hp.custom_minimum_size = Vector2(0, 14)
+	mid.add_child(card_hp)
+	card_chips = _rich(0)
+	card_chips.fit_content = true
+	card_chips.scroll_active = false
+	card_chips.autowrap_mode = TextServer.AUTOWRAP_OFF
+	card_chips.add_theme_font_size_override("normal_font_size", 12)
+	mid.add_child(card_chips)
 	card_mech = PilotPortrait.new()
 	card_mech.custom_minimum_size = Vector2(76, 84)
 	card_mech.frame_color = Color("#3a3d4a")
@@ -1170,6 +1186,8 @@ func _fill_card() -> void:
 		_paint_action(id, action_btns[id].is_hovered())
 	card_portrait.visible = u != null
 	card_mech.visible = u != null and u.is_commander() and game.players[u.owner].faction == "tera"
+	card_hp.visible = u != null
+	card_chips.visible = u != null
 	if u == null:
 		card_portrait.clear_view()
 		card_mech.clear_view()
@@ -1193,15 +1211,14 @@ func _fill_card() -> void:
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_pilot(u.reserve_slot_id)
 		card_mech.show_sprite(u.asset)
-		s += "[font_size=11][color=#b6c4d2]PILOT[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
-		s += "Oni pilot, %s affinity  //  %s\n" % [str(slot.get("affinity", "")).capitalize(), str(game.rules.faction(p.faction).get("short", "TERA"))]
-		s += "%s chassis mech  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
+		s += "[font_size=10][color=#b6c4d2]PILOT[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
+		s += "%s affinity  //  %s chassis  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("affinity", "")).capitalize(), str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
 	elif u.is_commander():
 		var slot2: Dictionary = p.slot(u.reserve_slot_id)
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_sprite(u.asset)
 		card_mech.clear_view()
-		s += "[font_size=11][color=#b6c4d2]KAIJU COMMANDER[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
+		s += "[font_size=10][color=#b6c4d2]KAIJU COMMANDER[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
 		s += "%s size, %s affinity  [color=#e0284a][b]%s[/b][/color]\n" % [str(slot2.get("cls", "")).capitalize(), str(slot2.get("affinity", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
 		var ln: Dictionary = game.rules.kaiju_line(u.line)
 		if not ln.is_empty():
@@ -1210,20 +1227,23 @@ func _fill_card() -> void:
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_sprite(u.asset)
 		card_mech.clear_view()
-		s += "[font_size=11][color=#b6c4d2]ASH EGG[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % u.display_name.to_upper()
+		s += "[font_size=10][color=#b6c4d2]ASH EGG[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % u.display_name.to_upper()
 		s += "[color=#ff8a3d]Hatches in %d of its side's turns unless destroyed. Cannot act.[/color]\n" % game.egg_turns_left(u)
 	else:
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_sprite(u.asset)
 		card_mech.clear_view()
-		s += "[font_size=11][color=#b6c4d2]%s[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % ["SCOUT" if u.kind == "scout" else "SUPPORT UNIT", u.display_name.to_upper()]
+		s += "[font_size=10][color=#b6c4d2]%s[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % ["SCOUT" if u.kind == "scout" else "SUPPORT UNIT", u.display_name.to_upper()]
 		s += "%s layer, %s\n" % [_layer_name(u.layer).capitalize(), p.label]
-	s += "[color=#62e6a2][b]HP %d / %d[/b][/color]   ATK %d  ARM %d  MOV %d  ACT %d/%d" % [u.hp, u.max_hp, u.attack, u.armor, u.move, u.ap if u.owner == game.active else u.actions, u.actions]
+	(card_hp as HpBar).set_hp(u.hp, u.max_hp)
+	var chip := func(k: String, val: String) -> String:
+		return "[bgcolor=#1b2130][color=#7d8696] %s [/color][color=#eef3f8][b]%s [/b][/color][/bgcolor]" % [k, val]
+	card_chips.text = "  ".join([chip.call("ATK", str(u.attack)), chip.call("ARM", str(u.armor)), chip.call("MOV", str(u.move)), chip.call("ACT", "%d/%d" % [u.ap if u.owner == game.active else u.actions, u.actions])])
 	if u.status == "upgrading":
-		s += "\n[color=#e0b030]%s[/color]" % _busy_text(u, false)
+		s += "[color=#e0b030]%s[/color]\n" % _busy_text(u, false)
 	if game.is_burning_for(u.cell, u.owner) and not u.fireproof and u.layer == "surface":
-		s += "\n[color=#ff8a3d]STANDING IN FIRE: %d burn damage at the start of its turn.[/color]" % game.rules.get_int(["fire", "scorch", "damage"], 2)
-	card_label.text = s
+		s += "[color=#ff8a3d]IN FIRE: %d burn damage next turn.[/color]\n" % game.rules.get_int(["fire", "scorch", "damage"], 2)
+	card_label.text = s.strip_edges()
 	if mine:
 		action_btns["move"].disabled = not game.can_move(u)
 		action_btns["attack"].disabled = game.attack_targets(u).is_empty()

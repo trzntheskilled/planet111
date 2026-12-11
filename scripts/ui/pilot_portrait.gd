@@ -11,6 +11,8 @@ const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 var _layers: Array[Texture2D] = []
 var _sprite: Texture2D = null
 var frame_color: Color = Color("#e0b030")
+## When set, only this part of the 128x128 portrait is shown (Pilot Foundry swatches zoom on a part).
+var src_rect: Rect2 = Rect2()
 
 
 func _ready() -> void:
@@ -65,7 +67,10 @@ func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
 	draw_rect(r, Color("#14151c"))
 	for t in _layers:
-		draw_texture_rect(t, r, false)
+		if src_rect.size != Vector2.ZERO:
+			draw_texture_rect_region(t, r, src_rect)
+		else:
+			draw_texture_rect(t, r, false)
 	if _sprite != null and _sprite.get_width() == 64:
 		# Native 64x64 battle sprite (feet at 32,61): integer zoom only, nearest filter.
 		var z: float = maxf(1.0, floorf(minf(size.x, size.y) / 56.0))

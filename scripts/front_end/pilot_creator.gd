@@ -92,7 +92,7 @@ func _ready() -> void:
 	lv.add_theme_constant_override("separation", 6)
 	lp.add_child(lv)
 	lv.add_child(S.heading("ROSTER", 18))
-	lv.add_child(S.label("START = the pilot on the field when the battle begins.\nThe others wait in reserve until you pay to deploy them.", 12, S.TEXT_DIM, true))
+	lv.add_child(S.label("▶ = the pilot on the field when the battle begins.\nThe others wait in reserve until you pay to deploy them.", 12, S.TEXT_DIM, true))
 	roster_list = VBoxContainer.new()
 	roster_list.add_theme_constant_override("separation", 4)
 	lv.add_child(roster_list)
@@ -123,36 +123,43 @@ func _ready() -> void:
 	mv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mv.add_theme_constant_override("separation", 6)
 	ms.add_child(mv)
-	var pics := HBoxContainer.new()
-	pics.alignment = BoxContainer.ALIGNMENT_CENTER
-	pics.add_theme_constant_override("separation", 18)
-	mv.add_child(pics)
-	portrait = PilotPortrait.new()
-	portrait.custom_minimum_size = Vector2(160, 160)
-	pics.add_child(portrait)
-	mech = PilotPortrait.new()
-	mech.custom_minimum_size = Vector2(170, 160)
-	mech.frame_color = Color("#3a3d4a")
-	pics.add_child(mech)
+	# XCOM-style dresser: big portrait and mech on the left, a swatch row per look part on the right.
 	var two := HBoxContainer.new()
-	two.add_theme_constant_override("separation", 16)
+	two.add_theme_constant_override("separation", 18)
 	mv.add_child(two)
 	var lcol := VBoxContainer.new()
-	lcol.add_child(S.heading("PILOT LOOK (human Oni)", 16))
+	lcol.add_theme_constant_override("separation", 8)
+	two.add_child(lcol)
+	portrait = PilotPortrait.new()
+	portrait.custom_minimum_size = Vector2(256, 256)   # 128 px kit layers at exactly 2x
+	lcol.add_child(portrait)
+	var mrow := HBoxContainer.new()
+	mrow.add_theme_constant_override("separation", 8)
+	lcol.add_child(mrow)
+	mech = PilotPortrait.new()
+	mech.custom_minimum_size = Vector2(128, 128)       # 64 px battle sprite at exactly 2x
+	mech.frame_color = Color("#3a3d4a")
+	mrow.add_child(mech)
+	var mnote := VBoxContainer.new()
+	mnote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mnote.custom_minimum_size = Vector2(120, 0)
+	mnote.add_child(S.heading("MECH", 15))
+	mnote.add_child(S.label("Battlefield sprite for now. Paint, Mk finish and mounts come with the Hangar. Chassis sets size, stats and DP.", 11, S.TEXT_DIM, true))
+	mrow.add_child(mnote)
+	var rcol := VBoxContainer.new()
+	rcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rcol.add_theme_constant_override("separation", 4)
+	two.add_child(rcol)
+	rcol.add_child(S.heading("PILOT LOOK (human Oni)", 16))
 	look_box = VBoxContainer.new()
-	lcol.add_child(look_box)
+	look_box.add_theme_constant_override("separation", 2)
+	rcol.add_child(look_box)
 	var rl := S.plate_button("Random look", 0, 36)
 	rl.pressed.connect(func() -> void:
 		var fresh: Dictionary = PilotRoster.new_pilot(rng)
 		_pilot()["look"] = fresh["look"]
 		_refresh_all())
-	lcol.add_child(rl)
-	two.add_child(lcol)
-	var rcol := VBoxContainer.new()
-	rcol.add_child(S.heading("MECH", 16))
-	rcol.add_child(S.label("Your pilot's TERA TEK mech uses the battlefield sprite for now. Mech lines, paint, Mk finish and weapon mounts arrive with the Hangar screen. Chassis (right) sets size class, stats and DP.", 13, S.TEXT_DIM, true))
-	rcol.custom_minimum_size = Vector2(240, 0)
-	two.add_child(rcol)
+	rcol.add_child(rl)
 
 	# Right: details
 	var rp := S.gold_panel()
@@ -263,10 +270,12 @@ func _refresh_list() -> void:
 	var ps: Array = roster.get("pilots", [])
 	for i in ps.size():
 		var p: Dictionary = ps[i]
-		var star: String = "START: " if str(p["id"]) == str(roster.get("active", "")) else ""
+		var star: String = "▶ " if str(p["id"]) == str(roster.get("active", "")) else ""
 		var dp: int = rules.commander_dp("tera", str(p.get("chassis", "")))
 		var cs: String = str(p.get("callsign", "")) if str(p.get("callsign", "")).strip_edges() != "" else "(no callsign)"
 		var b := S.row_button("%s%s · %s · %d DP" % [star, cs, str(p.get("chassis", "")).capitalize(), dp], i == sel)
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.clip_text = true
 		b.add_theme_font_size_override("font_size", 13)
 		var idx: int = i
 		b.pressed.connect(func() -> void:
@@ -294,9 +303,8 @@ func _refresh_pilot() -> void:
 		var part: String = str(layer[0])
 		var choices: Array = layer[1]
 		var cur: String = str(p["look"].get(part, choices[0]))
-		look_box.add_child(S.stepper(part.capitalize(), "Style %s" % cur.to_upper(), func(step: int) -> void:
-			p["look"][part] = _cycle(choices, str(p["look"].get(part, choices[0])), step)
-			_refresh_pilot(), 78.0, 78.0))
+		look_box.add_child(S.label(part.to_upper(), 11, S.TEXT_DIM))
+		look_box.add_child(_swatch_row(p, part, choices, cur))
 
 	for c in details_box.get_children():
 		c.queue_free()
@@ -337,6 +345,51 @@ func _refresh_pilot() -> void:
 			roster["active"] = p["id"]
 			_refresh_all())
 		details_box.add_child(start_btn)
+
+
+## Which part of the 128 px portrait each swatch zooms on (whole background at half size).
+const SWATCH_SRC: Dictionary = {
+	"background": Rect2(0, 0, 96, 96), "clothing": Rect2(40, 80, 48, 48), "face": Rect2(40, 34, 48, 48),
+	"eyes": Rect2(40, 26, 48, 48), "brows": Rect2(40, 26, 48, 48), "hair": Rect2(40, 12, 48, 48),
+}
+
+
+## One clickable thumbnail per choice: the current look with that option swapped in.
+func _swatch_row(p: Dictionary, part: String, choices: Array, cur: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	for ch in choices:
+		var c: String = str(ch)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(52, 52)
+		b.tooltip_text = "%s style %s" % [part.capitalize(), c.to_upper()]
+		b.name = "%s_%s" % [part, c]
+		var on: bool = c == cur
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#0d0f16")
+		sb.border_color = S.GOLD if on else Color("#2a3040")
+		sb.set_border_width_all(3 if on else 2)
+		var sh: StyleBoxFlat = sb.duplicate()
+		sh.border_color = S.GOLD if on else Color("#5fe0ff")
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("focus", sb)
+		b.add_theme_stylebox_override("hover", sh)
+		b.add_theme_stylebox_override("pressed", sh)
+		var pv := PilotPortrait.new()
+		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pv.position = Vector2(2, 2)
+		pv.size = Vector2(48, 48)
+		pv.frame_color = Color(0, 0, 0, 0)
+		pv.src_rect = SWATCH_SRC.get(part, Rect2(40, 26, 48, 48))
+		var look: Dictionary = (p["look"] as Dictionary).duplicate()
+		look[part] = c
+		pv.show_look(look)
+		b.add_child(pv)
+		b.pressed.connect(func() -> void:
+			p["look"][part] = c
+			_refresh_pilot())
+		row.add_child(b)
+	return row
 
 
 func _refresh_status() -> void:
