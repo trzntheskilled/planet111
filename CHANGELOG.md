@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.2, 2026-12-11: rebuilding costs DP
+
+- Andre's call: rebuilding a devoured city block costs Deployment Points, not EP (1 DP per block, provisional). Spent DP is gone for the battle, so each rebuild leaves less room to deploy reserve commanders. The top bar's Deployment counter includes DP spent on rebuilding.
+
 ## 0.8.1, 2026-12-11: city rebuild, walls, turrets and the Kaiju Hive
 
 ### Added (Andre's city mechanic, provisional numbers)

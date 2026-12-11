@@ -46,9 +46,9 @@ func take_turn(g: RefCounted) -> Array[String]:
 					ev.append_array(g.cmd_devour(u.id, c)["events"])
 					break
 		if g.units.has(u.id) and u.ap > 0:
-			# TERA rebuild a devoured block of a city they hold, keeping some EP in reserve.
+			# TERA rebuild a devoured block of a city they hold, keeping some DP for reserve commanders.
 			for c in g.rebuild_targets(u):
-				if g.rebuild_error(u, c) == "" and g.players[pi].resource >= g.rules.get_int(["cities", "rebuild_cost"], 6) + 4:
+				if g.rebuild_error(u, c) == "" and g.dp_free(pi) >= g.rules.get_int(["cities", "rebuild_cost_dp"], 1) + 2:
 					ev.append_array(g.cmd_rebuild(u.id, c)["events"])
 					break
 		if g.units.has(u.id) and u.can_land and u.layer == "air":
