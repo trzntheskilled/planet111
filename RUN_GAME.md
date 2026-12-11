@@ -45,6 +45,9 @@ Pick a mode:
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
 
+### New in v0.8.0: decaying remains
+Destroyed units now leave a carcass (Kaiju) or wreck (TERA) that rots a little each round. The tag on it counts the rounds left; at READY (3rd round) any unit next to it can open SUPPORT and Harvest it for Biomass or EP, or feed on it: Kaiju heal on carcasses, mechs repair from scrap. Either side can take it, so fight over the bodies.
+
 ### New in v0.7.0: cities
 On the main menu, click the map button until it says City Siege. Capture the city center (stand on it until your next turn) for a Crown and +4 a turn. Playing Kaiju, move your commander next to a city block, open SUPPORT and pick Devour for +5 Biomass.
 

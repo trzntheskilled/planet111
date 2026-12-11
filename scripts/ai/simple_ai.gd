@@ -30,6 +30,16 @@ func take_turn(g: RefCounted) -> Array[String]:
 		if g.units.has(u.id):
 			ev.append_array(_try_attack(g, u))
 		if g.units.has(u.id) and u.ap > 0:
+			# Ripe remains next to it: heal if hurt, otherwise harvest them.
+			for r in g.remains_near(u):
+				var rid: int = int(r["id"])
+				if u.hp * 2 < u.max_hp and g.feed_error(u.id, rid) == "":
+					ev.append_array(g.cmd_feed(u.id, rid)["events"])
+					break
+				if g.harvest_error(u.id, rid) == "":
+					ev.append_array(g.cmd_harvest(u.id, rid)["events"])
+					break
+		if g.units.has(u.id) and u.ap > 0:
 			# A Kaiju commander with an action left feeds on a city block next to it.
 			for c in g.devour_targets(u):
 				if g.devour_error(u, c) == "":

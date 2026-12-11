@@ -174,6 +174,8 @@ func _draw() -> void:
 	# City blocks (intact, ruined, devoured), back to front, then node buildings and HQs.
 	for c in cells:
 		_draw_block(c)
+	for r in game.remains:
+		_draw_remains(r)
 	for n in game.nodes:
 		_draw_structure(n)
 
@@ -317,6 +319,25 @@ func _draw_structure(n: RefCounted) -> void:
 	var bottom: float = center.y + HEX_SIZE * 0.62
 	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
 	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, bottom - height), Vector2(width, height)), false, tint)
+
+
+## A fallen unit's body, decaying by stage; a small tag counts the rounds until it is ripe.
+func _draw_remains(r: Dictionary) -> void:
+	var stage: int = game.remains_stage(r)
+	var t: Texture2D = tex("assets/remains/%s_%d.png" % [str(r["kind"]), stage])
+	if t == null:
+		return
+	var center: Vector2 = cell_center(r["cell"])
+	var width: float = HEX_SIZE * Hex.SQRT3 * (1.15 if bool(r["big"]) else 0.75)
+	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var tint: Color = Color(1, 1, 1) if stage != 1 else Color(0.85, 0.8, 0.78)
+	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, center.y + HEX_SIZE * 0.55 - height), Vector2(width, height)), false, tint)
+	var tag: String = "READY" if stage == 2 else str(game.remains_rounds_left(r))
+	var col: Color = Color("#62e6a2") if stage == 2 else Color("#d8c8a8")
+	var tw: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var tp: Vector2 = center + Vector2(HEX_SIZE * 0.3, HEX_SIZE * 0.62)
+	draw_rect(Rect2(tp - Vector2(3, 10), Vector2(tw + 6, 13)), Color(0.05, 0.06, 0.1, 0.85))
+	draw_string(_font, tp, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
 
 
 const BLOCK_ART: Dictionary = {"building": "intact", "rubble": "ruined", "devoured": "devoured"}

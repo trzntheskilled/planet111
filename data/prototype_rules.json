@@ -858,5 +858,18 @@
       ]
     }
   },
-  "droid_note": "Andre 2026-12-11: Basic Droids (frames A/B/C) are common pilotless TERA grunt units, buildable at every node except Water, alongside the Armored Walker. Stats from Claude's proposal; names are placeholders."
+  "droid_note": "Andre 2026-12-11: Basic Droids (frames A/B/C) are common pilotless TERA grunt units, buildable at every node except Water, alongside the Armored Walker. Stats from Claude's proposal; names are placeholders.",
+  "remains": {
+    "note": "Andre 2026-12-11: destroyed units leave decaying bodies; usable only once ripe; either side harvests for its resource, Kaiju heal on carcasses, TERA repair from wrecks. Numbers provisional.",
+    "ripe_rounds": 3,
+    "extra_rounds_per_level": 1,
+    "commander": {
+      "value": 8,
+      "heal": 8
+    },
+    "unit": {
+      "value": 3,
+      "heal": 4
+    }
+  }
 }

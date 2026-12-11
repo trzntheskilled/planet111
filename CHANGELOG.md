@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0, 2026-12-11: decaying remains
+
+### Added
+- Andre's decaying remains (2026-12-11): a destroyed unit no longer vanishes. A Kaiju leaves a carcass, a TERA unit leaves a wreck, on the hex where it fell. Each round it decays a stage (fresh, rotting, then skeleton or stripped frame) and a tag on the map counts down the rounds.
+- It can only be used from the 3rd round after death (provisional: 3 rounds, +1 per Mk tier). Either side can use it, so a body becomes a contested objective.
+- From SUPPORT, a unit next to or on a ripe body can Harvest it (Kaiju side gets Biomass, TERA side gets EP; commander bodies 8, other units 3) or feed on it: Kaiju heal from carcasses, TERA units repair from wreck scrap (commander bodies heal 8, others 4). Each costs one action and uses up the body.
+- Click an empty body hex to see what it is and how many rounds are left. The AI uses bodies too (heals when below half health, otherwise harvests).
+- Remains art cut from ChatGPT's Combat FX & Remains kit (tools/cut_remains_v1.py into assets/remains).
+- Not yet: a dedicated TERA medic unit. For now any TERA unit can repair from scrap.
+
+### Tests
+- New rules tests: decay stages, no use before ripe (failed commands change nothing), harvest income for either side, Kaiju feed / TERA repair. Real-click UI test: 40 of 40.
+
 ## 0.7.1, 2026-12-11: Basic Droids
 
 ### Added
