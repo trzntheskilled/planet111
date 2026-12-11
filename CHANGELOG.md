@@ -1,5 +1,22 @@
 # Changelog
 
+## Front end 1, 2026-12-11: new main menu, Pilot Foundry, Map Builder
+
+Built on top of 0.6.1. Version number to be set when merged with the Milestone B line.
+
+### Added
+- **New main menu** (scripts/front_end/menu_screen.gd): kit-styled Pass & Play and vs-computer buttons, map picker (built-in maps plus your saved maps), a live preview of the chosen map, your TERA roster with portraits, How to Play, and the ways into the two new tools.
+- **Pilot Foundry** (CREATE PILOTS): build a TERA roster of up to 6 human Oni pilots. Each has a callsign, an Oni classification from CANON (Young Soul, XP, Archer, Broken M, Full Oni; lore only, no stat effect yet), a Mark of the Oni attribute, a portrait from the Foundry kit layers (background, clothing, face, eyes, brows, hair), a mech assembled from five interchangeable parts (Frames A-D), a chassis class (sets DP, stats and deploy cost) and a deployment node type. Exactly one pilot starts on the field; the roster must fit the 6 DP cap (checked by the battle engine's own formation rule). Saved rosters replace the Four Horsemen in every new battle and the battle HUD shows each pilot's chosen face.
+- **Map Builder** (MAP BUILDER): paint 12 terrain types (drag to paint), place Earth/Fire/Wind/Water nodes with an owner, place both HQs, erase with right click, undo with Ctrl+Z, sizes 12x8, 16x10 and 20x12, start blank or from the standard map. A live checker explains what to fix, places each side's starting commander and scout next to its HQ, gives every Water node a dock, and makes sure each side can walk to a neutral node. Save, load, delete (two clicks) and play your maps straight from the builder or from the main menu.
+- Frame D (Atlas) mech parts copied from the Foundry kit into assets/mechs.
+- data/pilot_options.json: classifications, attributes, portrait and mech choices, editable.
+- Saves go to Godot's per-user folder (user://pilots, user://maps), written to a temp file first and renamed into place.
+
+### Tests
+- New tests/run_front_end_tests.gd (headless): 100 checks for rosters, map checks, saving and playing custom maps.
+- New tests/run_front_end_ui_tests.gd (real clicks in a window): 33 checks covering the menu, Pilot Foundry and Map Builder end to end, including starting a battle with the saved roster and on a built map.
+- Existing suites still pass: 4,150 rules checks and 40 UI checks.
+
 ## 0.6.1, 2026-12-11: node buildings and HQs
 
 ### Added

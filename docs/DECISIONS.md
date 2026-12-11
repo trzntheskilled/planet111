@@ -114,3 +114,12 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - The sheet's footprint diagram showed 4 hexes for the mountain; the game uses 6 as Andre asked: a triangle of 1 / 2 / 3 hexes at offset (4,5) / (4,6),(5,6) / (3,7),(4,7),(5,7) on the standard map. Provisional placement chosen to avoid nodes, HQs and start cells.
 - The mountain has no name yet (naming is a creative call for Andre). Map id: mountain_massif_1.
 - Forest grove set piece is cut but not placed: no map has a 7-hex forest yet, and adding one changes movement balance.
+
+## Front end: menu, Pilot Foundry, Map Builder (2026-12-11)
+- The creative director asked for a game menu UI, "create your pilots" and a map builder UI. Pilot/mech customization was Milestone D and the map editor Milestone C in IMPLEMENTATION.md; built now on that direct request, kept small and data-driven.
+- Oni classification is chosen per pilot but has no gameplay effect: CANON says class effects are proposals, not canon. `class_effects_enabled` is false in data/pilot_options.json.
+- Pilot attribute (Mark of the Oni element, lore) and deployment node (gameplay affinity) are separate fields on purpose: CANON says not to equate pilot element with production node automatically.
+- Mech parts are cosmetic (CUSTOMIZATION_SPEC: cosmetic changes must not alter stats). Chassis class alone sets stats and DP. Frames E and F are left out until their rough cuts are cleaned. The battle map still draws the old TERA sprite; showing the assembled mech on the map needs board drawing changes (next step).
+- Only TERA gets a roster creator for now. Kaiju customization (choose lineage first, then mutations) needs its art and Andre's lineage decisions.
+- Custom rosters and maps are ordinary saves, not Legacy archives: they carry no earned power.
+- Custom maps use the standard battle's rules, rosters and stats and replace only the map. The checker places starting units automatically, adds water-node docks, and requires a land path from each HQ to a neutral node. Painted single mountain hexes get a note, following Andre's "no one-hex mountains" direction; the standard map's 6-hex massif stays when copied unless painted over.

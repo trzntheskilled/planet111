@@ -19,7 +19,8 @@ scenes/main.tscn       Main scene
 scripts/core/          Rules engine, hex math, data loader
 scripts/model/         Unit, node and player data
 scripts/ai/            Simple computer opponent
-scripts/ui/            Menu, battle screen, board drawing
+scripts/ui/            Battle screen, HUD, board drawing
+scripts/front_end/     Main menu, Pilot Foundry, Map Builder, saves
 data/                  Editable JSON rules and scenario
 assets/                Draft pixel art from the development kit
 tests/run_tests.gd     Headless rule tests

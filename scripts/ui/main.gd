@@ -10,6 +10,11 @@ const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
 const Minimap = preload("res://scripts/ui/minimap.gd")
 const SimpleAI = preload("res://scripts/ai/simple_ai.gd")
 const UiKit = preload("res://scripts/ui/ui_kit.gd")
+const MenuScreen = preload("res://scripts/front_end/menu_screen.gd")
+const PilotCreator = preload("res://scripts/front_end/pilot_creator.gd")
+const MapBuilder = preload("res://scripts/front_end/map_builder.gd")
+const CustomMaps = preload("res://scripts/front_end/custom_maps.gd")
+const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -40,6 +45,8 @@ var show_support: bool = false     # SUPPORT action: popup with land/take off, u
 var show_radar: bool = false       # RADAR action: enemy threat overlay
 
 var menu_root: Control
+var pilot_creator: PilotCreator
+var map_builder: MapBuilder
 var battle_root: Control
 var board_holder: Control
 var board: BoardView
@@ -96,68 +103,42 @@ func _ready() -> void:
 
 # ------------------------------------------------------------------ building the screens
 
+## Front end: main menu, Pilot Foundry and Map Builder live in scripts/front_end/.
 func _build_menu() -> void:
-	menu_root = CenterContainer.new()
-	menu_root.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(menu_root)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	menu_root.add_child(v)
-
-	var title := Label.new()
-	title.text = "KAIJU NOIDS"
-	title.add_theme_font_size_override("font_size", 56)
-	title.add_theme_color_override("font_color", ACCENT)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(title)
-	var sub := Label.new()
-	sub.text = "THE GREAT SURFACE WAR"
-	sub.add_theme_font_size_override("font_size", 24)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(sub)
-	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  prototype v0.6.1 (UI kit v1, terrain v2, node buildings, draft unit art)"
-	studio.modulate = Color(1, 1, 1, 0.6)
-	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(studio)
-
-	var art := HBoxContainer.new()
-	art.alignment = BoxContainer.ALIGNMENT_CENTER
-	art.add_theme_constant_override("separation", 40)
-	for path in ["res://assets/units/atlas.png", "res://assets/units/ignarok_stage_1.png"]:
-		var tr := TextureRect.new()
-		if ResourceLoader.exists(path):
-			tr.texture = load(path)
-		tr.custom_minimum_size = Vector2(170, 170)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		art.add_child(tr)
-	var vs := Label.new()
-	vs.text = "VS"
-	vs.add_theme_font_size_override("font_size", 32)
-	vs.add_theme_color_override("font_color", ACCENT)
-	art.add_child(vs)
-	art.move_child(vs, 1)
-	v.add_child(art)
-
-	scenario_btn = _menu_button("", _cycle_scenario)
-	v.add_child(scenario_btn)
+	var menu := MenuScreen.new()
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(menu)
+	menu_root = menu
+	scenario_btn = menu.map_button
+	menu.play_pressed.connect(_start)
+	menu.map_cycle_pressed.connect(_cycle_scenario)
+	menu.pilots_pressed.connect(func() -> void:
+		menu_root.visible = false
+		pilot_creator.open())
+	menu.builder_pressed.connect(func() -> void:
+		menu_root.visible = false
+		map_builder.open())
+	pilot_creator = PilotCreator.new()
+	pilot_creator.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pilot_creator.visible = false
+	add_child(pilot_creator)
+	pilot_creator.closed.connect(_show_menu)
+	map_builder = MapBuilder.new()
+	map_builder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	map_builder.visible = false
+	add_child(map_builder)
+	map_builder.closed.connect(_show_menu)
+	map_builder.play_requested.connect(func(id: String, play_mode: String) -> void:
+		scenario_id = id
+		map_builder.visible = false
+		_start(play_mode))
 	_update_scenario_btn()
-	v.add_child(_menu_button("Pass & Play  (2 players, one device)", func() -> void: _start("hotseat")))
-	v.add_child(_menu_button("Play TERA vs computer Kaiju", func() -> void: _start("ai_kaiju")))
-	v.add_child(_menu_button("Play Kaiju vs computer TERA", func() -> void: _start("ai_tera")))
-	v.add_child(_menu_button("Quit", func() -> void: get_tree().quit()))
-	var note := Label.new()
-	note.text = "Local play only. No online features."
-	note.modulate = Color(1, 1, 1, 0.5)
-	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(note)
 
 
 func _scenario_list() -> Array:
-	return Rules.load_default().get_value(["scenarios"], [{"id": "standard", "name": "Standard battle"}])
+	var list: Array = Rules.load_default().get_value(["scenarios"], [{"id": "standard", "name": "Standard battle"}]).duplicate()
+	list.append_array(CustomMaps.list_saved())
+	return list
 
 
 func _cycle_scenario() -> void:
@@ -171,9 +152,15 @@ func _cycle_scenario() -> void:
 
 
 func _update_scenario_btn() -> void:
-	for sc in _scenario_list():
+	var list: Array = _scenario_list()
+	var nm: String = ""
+	for sc in list:
 		if str(sc["id"]) == scenario_id:
-			scenario_btn.text = "Map: %s   (click to change)" % str(sc["name"])
+			nm = str(sc["name"])
+	if nm == "":
+		scenario_id = str(list[0]["id"])
+		nm = str(list[0]["name"])
+	(menu_root as MenuScreen).refresh(scenario_id, nm)
 
 
 func _menu_button(text: String, cb: Callable) -> Button:
@@ -629,6 +616,9 @@ func _build_gameover() -> void:
 func _show_menu() -> void:
 	ai_running = false
 	game = null
+	pilot_creator.visible = false
+	map_builder.visible = false
+	_update_scenario_btn()
 	menu_root.visible = true
 	battle_root.visible = false
 	handoff.visible = false
@@ -643,7 +633,12 @@ func _start(p_mode: String) -> void:
 	elif mode == "ai_tera":
 		ai_players = [0]
 	game = GameEngine.new()
-	var r: Dictionary = game.new_match(Rules.load_scenario_id(scenario_id), ai_players)
+	var match_rules: Rules = CustomMaps.rules_for(scenario_id)
+	if match_rules == null:
+		_toast("That custom map has a problem. Open it in the Map Builder. Playing the standard map instead.")
+		scenario_id = "standard"
+		match_rules = CustomMaps.rules_for(scenario_id)
+	var r: Dictionary = game.new_match(match_rules, ai_players, PilotRoster.battle_presets(match_rules))
 	if not r["ok"]:
 		push_error(r["error"])
 		_toast("Could not start: " + str(r["error"]))

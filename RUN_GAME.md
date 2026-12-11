@@ -45,6 +45,12 @@ Pick a mode:
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
 
+### New: main menu, Pilot Foundry and Map Builder
+
+- **CREATE PILOTS** opens the Pilot Foundry. Pick a pilot on the left, change their look and mech parts with the arrows in the middle, and set callsign, Oni class, chassis and deployment node on the right. The DP counter at the top must stay at 6 or less. Choose which pilot starts on the field, then press **SAVE ROSTER**. Every new battle now uses your pilots, and the battle screen shows their faces.
+- **MAP BUILDER** lets you make your own battlefield. Pick a tool on the right (terrain, a node, an HQ or the eraser), then click or drag on the map. Right click removes a node or HQ, Ctrl+Z undoes. The line under the map tells you what is missing. When it says "Map is ready to play", press **SAVE MAP**, then **Play it**. Saved maps also appear when you click the **Map** button in the main menu.
+- Your rosters and maps are saved on your computer in Godot's user folder (on Windows: `%APPDATA%\Godot\app_userdata\KAIJU NOIDS...`), not in the game folder, so updating the game keeps them.
+
 ### New in v0.6.0: seamless terrain
 The battlefield is one continuous landscape now, with a faint hex grid over it, and the standard map has a giant 6-hex snow mountain in the south (impassable, blocks line of sight).
 
@@ -111,6 +117,13 @@ godot --headless --path . -s res://tests/run_tests.gd
 
 On Windows, use the `Godot_v4.7.2-stable_win64_console.exe` that came in the same zip, so the results print in the window.
 The last line says how many checks passed and failed.
+
+The pilot and map tools have their own tests:
+
+```
+godot --headless --path . -s res://tests/run_front_end_tests.gd
+godot --path . -s res://tests/run_front_end_ui_tests.gd
+```
 
 There is also a test that clicks through the real screen with the mouse (menu, handoff screen, selecting and moving a unit, recruiting, End Turn, the Research panel, building a flier at a Wind node, and switching between two units on one hex). It needs a window, so run it **without** `--headless`. A game window opens for a few seconds and closes by itself:
 

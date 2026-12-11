@@ -1,11 +1,12 @@
 extends Control
 ## A human Oni pilot portrait built from the Foundry kit layers (assets/pilots, rig pilot_front_v1).
-## Draw order: background, clothing, face, eyes, brows, hair. Until the pilot creator exists,
-## each pilot gets a fixed look picked from their roster id, so it never changes between turns.
+## Draw order: background, clothing, face, eyes, brows, hair. Pilots made in the pilot creator
+## show the look the player picked; other pilots get a fixed look picked from their roster id.
 ## Non-pilot units (Kaiju, droids, support) show their own sprite instead.
 
 const LAYERS: Array = [["background", 4], ["clothing", 4], ["face", 4], ["eyes", 4], ["brows", 4], ["hair", 6]]
 const LETTERS: String = "abcdef"
+const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 
 var _layers: Array[Texture2D] = []
 var _sprite: Texture2D = null
@@ -18,6 +19,11 @@ func _ready() -> void:
 
 ## Pick a stable look for a pilot from any id string.
 func show_pilot(pilot_id: String) -> void:
+	# Pilots made in the pilot creator keep the face the player chose.
+	var custom: Dictionary = PilotRoster.look_for(pilot_id)
+	if not custom.is_empty():
+		show_look(custom)
+		return
 	_sprite = null
 	_layers.clear()
 	var h: int = abs(pilot_id.hash())
@@ -26,6 +32,18 @@ func show_pilot(pilot_id: String) -> void:
 		var count: int = LAYERS[i][1]
 		var pick: int = (h >> (i * 3)) % count
 		var path: String = "res://assets/pilots/%s_%s.png" % [part, LETTERS[pick]]
+		if ResourceLoader.exists(path):
+			_layers.append(load(path))
+	queue_redraw()
+
+
+## Show an exact look: { "background": "a", "clothing": "c", "face": "b", ... }.
+func show_look(look: Dictionary) -> void:
+	_sprite = null
+	_layers.clear()
+	for entry in LAYERS:
+		var part: String = entry[0]
+		var path: String = "res://assets/pilots/%s_%s.png" % [part, str(look.get(part, "a"))]
 		if ResourceLoader.exists(path):
 			_layers.append(load(path))
 	queue_redraw()
