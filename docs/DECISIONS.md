@@ -67,7 +67,7 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Research tree from v0.2.0 stays. ChatGPT's Milestone B order is B1 air & sea, B2 research + TERA upgrades, B3 one Kaiju evolution line, B4 save & resume.
 
 ## Decided by the creator in ChatGPT, for upcoming slices
-- Fire first: Ashwing Brood (phoenix line, Cinderling -> Ashwing -> stage III title unresolved) and Absalom Industries' F-01 Kiln mech. Absalom Industries is the founding TERA TEK manufacturer.
+- Fire first: Ashwing Brood (phoenix line; one name, Ashwing, at every stage: Ashwing stage I / II / III. "Cinderling" retired by Andre 2026-12-11) and Absalom Industries' F-01 Kiln mech. Absalom Industries is the founding TERA TEK manufacturer.
 - Knights' influence created the Hollow Earth species; Zamba later forced them into Kaiju war forms. Zamba never has a Kaiju form.
 
 ## B2 (v0.3.0): TERA upgrades, provisional values from the design team's acceptance checklist
@@ -148,4 +148,5 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Andre: Kaiju earn from city blocks only by devouring them for Biomass, and gain buffs in Hives. No garrison income for Kaiju.
 - Andre: the Ashwing keeps the name "Ashwing" through all of its evolution stages (no separate stage III title).
 - Andre (v0.9.2): Hives heal Kaiju units inside them (2 HP per Kaiju turn, provisional) in addition to +2 damage; Fortress keeps repairing TERA units.
+- Andre (2026-12-11): every Kaiju has ONE name at every evolution stage (shown as "<Name>, Stage I/II/III"). Stage forms never get separate names; "Cinderling" is retired.
 
