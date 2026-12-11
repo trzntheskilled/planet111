@@ -63,7 +63,7 @@ func _init() -> void:
 	await process_frame
 	var g = main.game
 	var fit: float = main._fit_scale()
-	check(absf(main.board.scale.x - fit * 1.6) < 0.01, "battles open zoomed in: hexes 1.6x the whole-map size (%.2f vs fit %.2f)" % [main.board.scale.x, fit])
+	check(absf(main.board.scale.x - fit * 2.4) < 0.01, "battles open zoomed in: 2.4x the whole-map size (%.2f vs fit %.2f)" % [main.board.scale.x, fit])
 	var shown: Vector2 = main.board.pixel_size() * main.board.scale.x
 	check(shown.x > main.board_holder.size.x or shown.y > main.board_holder.size.y, "the zoomed map is bigger than the screen, so it scrolls")
 
@@ -86,13 +86,13 @@ func _init() -> void:
 	await _button(MOUSE_BUTTON_WHEEL_UP, true, mid)
 	await _button(MOUSE_BUTTON_WHEEL_UP, true, mid)
 	check(main.board.scale.x > s0, "mouse wheel up zooms in")
-	for i in 20:
-		await _button(MOUSE_BUTTON_WHEEL_UP, true, mid)
-	check(absf(main.board_zoom - 2.6) < 0.001, "zoom stops at the maximum (2.6x)")
 	for i in 30:
+		await _button(MOUSE_BUTTON_WHEEL_UP, true, mid)
+	check(absf(main.board_zoom - 4.0) < 0.001, "zoom stops at the maximum (4x)")
+	for i in 45:
 		await _button(MOUSE_BUTTON_WHEEL_DOWN, true, mid)
 	check(absf(main.board.scale.x - main._fit_scale()) < 0.01, "zoom stops at the whole-map view")
-	main.board_zoom = 1.6
+	main.board_zoom = 2.4
 	main._layout_board()
 
 	# Left-drag scrolls the map and is not a click.

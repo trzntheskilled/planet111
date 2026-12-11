@@ -959,7 +959,7 @@ func _zoom_limits() -> Vector2:
 	var hi: float = 2.6
 	if r != null:
 		lo = float(r.get_value(["ui", "board_zoom_min"], 1.0))
-		hi = float(r.get_value(["ui", "board_zoom_max"], 2.6))
+		hi = float(r.get_value(["ui", "board_zoom_max"], 4.0))
 	return Vector2(lo, hi)
 
 
@@ -973,7 +973,7 @@ func _layout_board() -> void:
 	if board == null:
 		return
 	if board_zoom < 0.0:
-		board_zoom = float(game.rules.get_value(["ui", "board_zoom"], 1.6)) if game != null else 1.6
+		board_zoom = float(game.rules.get_value(["ui", "board_zoom"], 2.4)) if game != null else 2.4
 	var lim: Vector2 = _zoom_limits()
 	board_zoom = clampf(board_zoom, lim.x, lim.y)
 	var avail: Vector2 = board_holder.size

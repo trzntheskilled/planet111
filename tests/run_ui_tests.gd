@@ -82,6 +82,12 @@ func _init() -> void:
 	await click(main.handoff_btn.get_global_rect().get_center())
 	check(not main.handoff.visible, "handoff button dismisses the screen")
 	await process_frame
+	# This suite clicks hexes anywhere on the map, so it plays in the whole-map view
+	# (zoom and scrolling have their own suite: run_camera_ui_tests.gd).
+	main.board_zoom = 1.0
+	main.board_pan = Vector2.ZERO
+	main._layout_board()
+	await process_frame
 
 	if main.game == null:
 		print("\n%d UI checks passed, %d failed." % [passed, failed + 1])

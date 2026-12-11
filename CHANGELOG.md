@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.4, 2026-12-11: bigger hexes for the bigger birds
+
+- Creator: with the new bird sizes the hexes must be bigger. Hexes are now 56 px (were 37), about 1.5x bigger next to the units. The default camera zoom rose to 2.4 (max 4) so units keep their size on screen. A Stage I bird or a mech now fills about one hex, and Stage III spans about one and a half. Scroll or zoom out (mouse wheel, Home) to see more of the map.
+
 ## 0.10.3, 2026-12-11: approved fire bird, Stages II and III
 
 - Ashwing's Stage II and III now use the approved bird rig bases (kaiju_v2: 128 px and 160 px true-pixel cells, feet at y=125 / 157), drawn 1:1 like Stage I so all three stages share one pixel density: 96, 128 and 160 px tall against a 128 px mech. Stage III is a placeholder until the art thread's redraw (the tail fan is cut at the left edge). All four elements are imported for all three stages (scenario kaiju_lines.ashwing.element_variants).

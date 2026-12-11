@@ -999,9 +999,9 @@
     }
   },
   "ui": {
-    "board_zoom": 1.6,
+    "board_zoom": 2.4,
     "board_zoom_min": 1.0,
-    "board_zoom_max": 2.6,
-    "note": "Battlefield camera, v0.10.1 (creator: bigger hexes). Zoom is a multiple of the size at which the whole map fits the screen. Mouse wheel / + - zoom, left-drag or middle-drag / WASD / arrows scroll, Home shows the whole map."
+    "board_zoom_max": 4.0,
+    "note": "Battlefield camera. Zoom is a multiple of the size at which the whole map fits the screen. v0.10.4: hexes are 56 px (were 37), so the default zoom rose from 1.6 to 2.4 to keep units the same size on screen while the hexes grow about 1.5x. Mouse wheel / + - zoom, left-drag or middle-drag / WASD / arrows scroll, Home shows the whole map."
   }
 }

@@ -5,7 +5,7 @@ signal cell_clicked(cell: Vector2i)
 
 const Hex = preload("res://scripts/core/hex.gd")
 
-const HEX_SIZE: float = 37.0
+const HEX_SIZE: float = 56.0   # v0.10.4: bigger hexes (creator); was 37. Unit sprites keep their own pixel sizes.
 const OWNER_COLORS: Array[Color] = [Color("#3fb8e0"), Color("#e0465a")]
 const NEUTRAL: Color = Color("#9aa0a8")
 
