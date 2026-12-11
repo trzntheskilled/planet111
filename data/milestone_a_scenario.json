@@ -740,7 +740,7 @@
       "scorch": true,
       "rekindle": true,
       "text": "Phoenix line of the Ashwing Brood. Its strikes leave the ground burning, and the first time it falls it collapses into an Ash Egg that can hatch again.",
-      "art_note": "All three stages are the approved bird rig bases from the art thread (kaiju_v2 true pixels: 96 / 128 / 160 px cells, drawn 1:1 so the pixel density matches across stages). Stage III art is a placeholder pending a redraw (tail fan cut at the left edge).",
+      "art_note": "All three stages are the approved bird rig bases from the art thread (kaiju_v2 true pixels: 96 / 128 / 160 px cells, drawn 1:1 so the pixel density matches across stages). Stage III is the final redraw with the full tail fan.",
       "stage_draw_px": [
         104,
         150,

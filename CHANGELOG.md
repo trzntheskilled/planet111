@@ -3,6 +3,7 @@
 ## 0.10.4, 2026-12-11: bigger hexes for the bigger birds
 
 - Creator: with the new bird sizes the hexes must be bigger. Hexes are now 56 px (were 37), about 1.5x bigger next to the units. The default camera zoom rose to 2.4 (max 4) so units keep their size on screen. A Stage I bird or a mech now fills about one hex, and Stage III spans about one and a half. Scroll or zoom out (mouse wheel, Home) to see more of the map.
+- Stage III birds replaced with the art thread's final redraw (full tail fan).
 
 ## 0.10.3, 2026-12-11: approved fire bird, Stages II and III
 
