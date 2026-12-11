@@ -117,7 +117,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  prototype v0.6.1 (UI kit v1, terrain v2, node buildings, draft unit art)"
+	studio.text = "Planet 111 Studio  ·  prototype v0.7.0 (cities, UI kit v1, terrain v2, draft unit art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)
@@ -1170,7 +1170,7 @@ func _fill_info() -> void:
 		info_label.text = _unit_header(sel)
 		_fill_unit_actions(sel)
 		shown = true
-	if n != null and n.owner == game.active and not n.is_hq and human:
+	if n != null and n.owner == game.active and not n.is_hq and n.element != "city" and human:
 		if not shown:
 			info_label.text = _node_header(n)
 		else:
@@ -1238,6 +1238,12 @@ func _unit_header(u) -> String:
 func _fill_unit_actions(sel) -> void:
 	_add_flight_buttons(sel)
 	_add_upgrade_button(sel)
+	var devourer: bool = game.players[sel.owner].faction == "kaiju" and sel.is_commander()
+	for c in (game.devour_targets(sel) if devourer else []):
+		var cell: Vector2i = c
+		var off: Vector2i = Hex.axial_to_offset(cell)
+		_action_button("Devour city block (%d, %d): +%d %s" % [off.x, off.y, game.rules.get_int(["economy", "devour_district_income"], 5), game.resource_label(sel.owner)], game.devour_error(sel, cell), func() -> void:
+			_do(game.cmd_devour(sel.id, cell)))
 	_action_button("Wait (end this unit's actions)", "" if sel.ap > 0 else "No actions left.", func() -> void:
 		_do(game.cmd_wait(sel.id)))
 	_action_button("Hide info" if show_details else "Info", "", func() -> void:
@@ -1427,6 +1433,17 @@ func _node_text(n) -> String:
 			s += "[color=#ff6a6a]Enemy unit is capturing it![/color]\n"
 		return s
 	var owner: String = "Neutral" if n.owner < 0 else game.players[n.owner].label
+	if n.element == "city":
+		var sc: String = "[b]City center[/b]   owner: %s\n" % owner
+		sc += "Worth one Crown. Pays %d %s at the start of its owner's turn. Produces no units.\n" % [game.rules.get_int(["economy", "city_income"], 4), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
+		if game.is_contested(n):
+			sc += "[color=#ff6a6a]Contested: no income.[/color]\n"
+		if n.pending_player >= 0:
+			sc += "[color=#f2c14e]%s is capturing (completes at their next turn if the unit stays).[/color]\n" % game.players[n.pending_player].label
+		elif n.owner != game.active:
+			sc += "Move a unit here and hold it until your next turn to capture.\n"
+		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass.[/color]\n"
+		return sc
 	var s2: String = "[b]%s node[/b]   owner: %s\n" % [n.element.capitalize(), owner]
 	s2 += "Pays %d %s at the start of its owner's turn.\n" % [game.rules.get_int(["economy", "node_income"], 3), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
 	if game.is_contested(n):

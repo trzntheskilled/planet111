@@ -45,6 +45,9 @@ Pick a mode:
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
 
+### New in v0.7.0: cities
+On the main menu, click the map button until it says City Siege. Capture the city center (stand on it until your next turn) for a Crown and +4 a turn. Playing Kaiju, move your commander next to a city block, open SUPPORT and pick Devour for +5 Biomass.
+
 ### New in v0.6.0: seamless terrain
 The battlefield is one continuous landscape now, with a faint hex grid over it, and the standard map has a giant 6-hex snow mountain in the south (impassable, blocks line of sight).
 

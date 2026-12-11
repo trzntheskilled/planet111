@@ -29,6 +29,12 @@ func take_turn(g: RefCounted) -> Array[String]:
 				ev.append_array(r["events"])
 		if g.units.has(u.id):
 			ev.append_array(_try_attack(g, u))
+		if g.units.has(u.id) and u.ap > 0:
+			# A Kaiju commander with an action left feeds on a city block next to it.
+			for c in g.devour_targets(u):
+				if g.devour_error(u, c) == "":
+					ev.append_array(g.cmd_devour(u.id, c)["events"])
+					break
 		if g.units.has(u.id) and u.can_land and u.layer == "air":
 			# Flyers that can land do so on a node they do not own, to capture it.
 			var n = g.node_at(u.cell)

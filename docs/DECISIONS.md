@@ -114,3 +114,8 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - The sheet's footprint diagram showed 4 hexes for the mountain; the game uses 6 as Andre asked: a triangle of 1 / 2 / 3 hexes at offset (4,5) / (4,6),(5,6) / (3,7),(4,7),(5,7) on the standard map. Provisional placement chosen to avoid nodes, HQs and start cells.
 - The mountain has no name yet (naming is a creative call for Andre). Map id: mountain_massif_1.
 - Forest grove set piece is cut but not placed: no map has a 7-hex forest yet, and adding one changes movement balance.
+
+## Cities and Devour (v0.7.0, 2026-12-11)
+- Andre picked "Crown plus Kaiju Devour": a city center is captured like a node, worth one Crown and income; Kaiju can devour city blocks for Biomass, leaving ruins.
+- Provisional choices: city is a radius-3 hex (37 hexes) because a hex grid has no 36-hex symmetric shape; city_income 4; devour gives 5 Biomass (existing devour_district_income), costs one action, Kaiju commanders only (existing devour_by), adjacent or same hex, once per block; devoured ground costs 2 to cross, gives no cover, does not block sight; no effect yet on the city's income when its blocks are eaten (GAME_DESIGN mentions destroying future district value; left for later).
+- Node and HQ art: an unclaimed node shows a dimmed TERA facility (no neutral art on the sheet).

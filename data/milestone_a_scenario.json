@@ -104,6 +104,13 @@
       "cover_key": null,
       "asset": "assets/terrain/v2/ocean.png",
       "note": "Deep water: aquatic units, amphibious only with swim_deep."
+    },
+    "devoured": {
+      "ground_cost": 2,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/urban_ground.png",
+      "tint": "#a07080",
+      "note": "A city block a Kaiju devoured: crystal growth over rubble. Passable, slow, no cover."
     }
   },
   "map": {

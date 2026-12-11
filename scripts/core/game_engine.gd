@@ -94,6 +94,15 @@ func new_match(p_rules: Rules, ai_players: Array = [], presets: Dictionary = {})
 		n2.owner = int(nd.get("owner", -1))
 		nodes.append(n2)
 
+	# Cities: a capturable city center (element "city") inside its district of streets and blocks.
+	for cd in map.get("cities", []):
+		var cn := NodeState.new()
+		cn.id = str(cd["id"])
+		cn.cell = _cell(cd["center"])
+		cn.element = "city"
+		cn.owner = int(cd.get("owner", -1))
+		nodes.append(cn)
+
 	# Scenario grants: exactly one active commander and one scout per side. Not recruitment.
 	for su in map.get("starting_units", []):
 		var pi: int = int(su["player"])
@@ -413,6 +422,8 @@ func income_for(pi: int) -> int:
 			continue
 		if n.is_hq:
 			total += rules.get_int(["economy", "hq_income"], 0)
+		elif n.element == "city":
+			total += rules.get_int(["economy", "city_income"], 4)
 		else:
 			total += per + research_income_bonus(pi, n.element)
 	return total
@@ -697,6 +708,52 @@ func cmd_move(uid: int, dest: Vector2i) -> Dictionary:
 
 
 ## Wait: the unit gives up the rest of its actions this turn. Nothing else changes.
+## Kaiju commanders can devour an intact city block next to them (or under them): the block
+## becomes "devoured" ground for good and the side gains Biomass once (Andre, 2026-12-11).
+func devour_targets(u: UnitState) -> Array:
+	var out: Array = []
+	if u == null:
+		return out
+	for c in terrain.keys():
+		if terrain[c] == "building" and Hex.distance(u.cell, c) <= 1:
+			out.append(c)
+	return out
+
+
+func devour_error(u: UnitState, cell: Vector2i) -> String:
+	if is_over():
+		return "The battle is over."
+	if u == null:
+		return "No such unit."
+	if u.owner != active:
+		return "That unit belongs to the other side."
+	var by: String = str(rules.get_value(["economy", "devour_by"], "kaiju_commanders"))
+	if players[u.owner].faction != "kaiju" or (by == "kaiju_commanders" and not u.is_commander()):
+		return "Only Kaiju commanders can devour city blocks."
+	if u.status != "":
+		return "This unit is busy."
+	if terrain_at(cell) != "building":
+		return "There is no intact city block there."
+	if Hex.distance(u.cell, cell) > 1:
+		return "The block must be next to the Kaiju."
+	if u.ap <= 0:
+		return "This unit has no actions left."
+	return ""
+
+
+func cmd_devour(uid: int, cell: Vector2i) -> Dictionary:
+	var u: UnitState = get_unit(uid)
+	var err: String = devour_error(u, cell)
+	if err != "":
+		return _fail(err)
+	var gain: int = rules.get_int(["economy", "devour_district_income"], 5)
+	terrain[cell] = "devoured"
+	players[u.owner].resource += gain
+	u.ap -= 1
+	var ev: String = _log("%s devours a city block: +%d %s." % [u.display_name, gain, resource_label(u.owner)])
+	return {"ok": true, "error": "", "events": [ev]}
+
+
 func cmd_wait(uid: int) -> Dictionary:
 	if is_over():
 		return _fail("The battle is over.")
@@ -1081,6 +1138,8 @@ func _remove_unit(u: UnitState) -> void:
 func _node_name(n: NodeState) -> String:
 	if n.is_hq:
 		return "%s HQ" % str(rules.faction(players[n.home_player].faction).get("short", ""))
+	if n.element == "city":
+		return "city center (%s)" % n.id
 	return "%s node (%s)" % [n.element.capitalize(), n.id]
 
 
@@ -1110,6 +1169,9 @@ func snapshot() -> String:
 		parts.append("p%d r%d o%d i%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, str(p.reserve), str(p.research)])
 	for n in nodes:
 		parts.append("n%s o%d pp%d pu%d u%d" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn])
+	var tk: Array = terrain.keys()
+	tk.sort()
+	parts.append(str(tk.map(func(c: Vector2i) -> String: return str(terrain[c]))))
 	var ids: Array = units.keys()
 	ids.sort()
 	for k in ids:

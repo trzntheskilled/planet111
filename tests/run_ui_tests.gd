@@ -68,7 +68,10 @@ func _init() -> void:
 	var before: String = main.scenario_btn.text
 	await click(main.scenario_btn.get_global_rect().get_center())
 	check(main.scenario_id == "twin_shores" and main.scenario_btn.text != before, "map button switches to Twin Shores")
-	await click(main.scenario_btn.get_global_rect().get_center())
+	for i in 4:
+		if main.scenario_id == "standard":
+			break
+		await click(main.scenario_btn.get_global_rect().get_center())
 	check(main.scenario_id == "standard", "map button cycles back to the standard battle")
 	await click(hotseat_btn.get_global_rect().get_center())
 	check(main.game != null and main.handoff.visible, "menu click starts Pass & Play and shows the handoff screen")

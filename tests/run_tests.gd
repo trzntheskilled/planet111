@@ -25,7 +25,7 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
-		"test_terrain_costs", "test_set_pieces_match_terrain", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
+		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
 		"test_water_dock_production_and_movement", "test_dock_is_not_a_capture_location",
 		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
 		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
@@ -903,6 +903,98 @@ func test_set_pieces_match_terrain() -> void:
 			check(covered.has(c), "every mountain hex belongs to a multi-hex massif")
 	for n in g.nodes:
 		check(g.terrain_at(n.cell) != "mountain", "no node sits on the mountain")
+
+
+func fresh_city() -> GameEngine:
+	var g := GameEngine.new()
+	var r: Dictionary = g.new_match(Rules.load_scenario_id("city_siege"), [])
+	check(r["ok"], "city map loads: " + str(r.get("error", "")))
+	return g
+
+
+## Andre (2026-12-11): a city center is captured like a node, counts as a Crown and pays income.
+func test_city_capture_crown_income() -> void:
+	var g := fresh_city()
+	var city = g.node_by_id("city_center")
+	check(city != null and city.element == "city" and city.owner == -1, "city center exists, neutral")
+	var blocks: int = 0
+	var district: int = 0
+	for c in g.terrain.keys():
+		if Hex.distance(c, city.cell) <= 3:
+			district += 1
+			if g.terrain_at(c) == "building":
+				blocks += 1
+	check(district == 37 and blocks >= 8, "city district is a 37-hex hex with intact blocks")
+	check(g.recruit_error("city_center", "tera_earth_1") != "", "a city produces no units")
+	var tc = first(g, 0, "commander")
+	var before: int = g.income_for(0)
+	city.owner = 0
+	check(g.income_for(0) == before + g.rules.get_int(["economy", "city_income"], 4), "an owned city pays city income")
+	check(g.rules.get_value(["scenarios"], []).any(func(x) -> bool: return str(x["id"]) == "city_siege"), "City Siege is listed")
+	var gs := fresh()
+	check(gs.node_by_id("city_center") == null, "standard map has no city")
+	tc.cell = tc.cell
+
+
+## Kaiju commanders devour an adjacent intact block once: +Biomass, block becomes devoured ground.
+func test_devour_city_block() -> void:
+	var g := fresh_city()
+	var kc = first(g, 1, "commander")
+	var ks = first(g, 1, "scout")
+	var tc = first(g, 0, "commander")
+	var block: Vector2i = Vector2i(-99, -99)
+	for c in g.terrain.keys():
+		if g.terrain_at(c) == "building":
+			block = c
+			break
+	var stand: Vector2i = block
+	for d in Hex.DIRECTIONS:
+		var nb: Vector2i = block + d
+		if g.in_bounds(nb) and g.terrain_at(nb) == "urban" and g.unit_at(nb) == null:
+			stand = nb
+			break
+	check(stand != block, "fixture: street next to a block")
+	g.cmd_end_turn()   # Kaiju's turn
+	kc.cell = stand
+	kc.ap = 2
+	ks.cell = stand + Vector2i(40, 40)
+	var snap: String = g.snapshot()
+	tc.ap = 2
+	check(g.devour_error(ks, block) != "", "a scout cannot devour")
+	check(not g.cmd_devour(ks.id, block)["ok"] and g.snapshot() == snap, "failed devour changes nothing")
+	var far: Vector2i = Vector2i(-99, -99)
+	for c in g.terrain.keys():
+		if g.terrain_at(c) == "building" and Hex.distance(c, stand) > 1:
+			far = c
+	check(not g.cmd_devour(kc.id, far)["ok"] and g.snapshot() == snap, "a far block cannot be devoured")
+	var res: int = g.players[1].resource
+	var r: Dictionary = g.cmd_devour(kc.id, block)
+	check(r["ok"], "Kaiju commander devours the block: " + str(r.get("error", "")))
+	check(g.terrain_at(block) == "devoured" and g.players[1].resource == res + g.rules.get_int(["economy", "devour_district_income"], 5) and kc.ap == 1, "block becomes devoured ground, Biomass gained, one action spent")
+	check(not g.cmd_devour(kc.id, block)["ok"], "a block can only be devoured once")
+	check(g.rules.terrain_def("devoured").get("ground_cost", 0) == 2 and not g.rules.blocks_los("devoured"), "devoured ground is passable and open")
+	g.cmd_end_turn()
+	check(g.devour_error(tc, block) != "", "TERA cannot devour")
+
+
+func test_city_ai_soak() -> void:
+	var g := GameEngine.new()
+	g.new_match(Rules.load_scenario_id("city_siege"), [0, 1])
+	var ai := SimpleAI.new()
+	var devoured: int = 0
+	for i in 120:
+		if g.is_over():
+			break
+		ai.take_turn(g)
+		for p in g.players:
+			check(p.resource >= 0, "no negative balance on the city map")
+		for u in g.units.values():
+			check(g.rules.can_enter(u.domain, g.terrain_at(u.cell)), "units only on legal terrain (city map)")
+	for c in g.terrain.keys():
+		if g.terrain_at(c) == "devoured":
+			devoured += 1
+	print("    city soak: turn %d, over %s, devoured %d blocks, city owner %d" % [g.turn, str(g.is_over()), devoured, g.node_by_id("city_center").owner])
+	check(g.turn > 4, "AI soak ran on the city map")
 
 
 func test_twin_shores_conventions() -> void:

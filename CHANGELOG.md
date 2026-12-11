@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.7.0, 2026-12-11: cities, Crowns and Kaiju Devour
+
+### Added
+- City Siege test map (pick it with the map button on the main menu): an 18x11 battlefield with a 37-hex city in the middle (radius-3 hex, the closest hex shape to Andre's 36), streets you can move through and intact blocks that block movement and sight.
+- City center: captured like a node (stand on it until your next turn). Worth one Crown, pays city_income (4, provisional), produces no units. Crowns now count nodes plus cities as Andre defined.
+- Kaiju Devour (Andre's pick, 2026-12-11): a Kaiju commander next to an intact block can devour it from SUPPORT for +5 Biomass (devour_district_income) and one action. The block becomes devoured ground (crystal growth over rubble: passable, slow, no cover) for the rest of the battle. The AI Kaiju does it too.
+- City art from ChatGPT's City & Infrastructure kit and the Crown city node (tools/cut_city_v1.py into assets/city): four block styles, each with intact, ruined and devoured looks.
+
+### Fixed
+- Twin Shores no longer inherits the standard map's mountain art.
+
+### Tests
+- 53 rules tests pass (new: city capture, Crown and income; devour rules and atomic failures; AI soak on the city map). Real-click UI test: 40 of 40.
+
 ## 0.6.1, 2026-12-11: node buildings and HQs
 
 ### Added
