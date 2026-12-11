@@ -13,6 +13,9 @@ var pending_unit: int = -1      # unit that must still be standing here at that 
 var production_used_turn: int = -1
 var dock: Vector2i = Vector2i(-999, -999)   # Water nodes: the water hex where boats launch
 var adaptive: bool = false
+var city_radius: int = 0        # Cities only: hexes from the center that belong to the district
+var walls: bool = false         # Cities only: TERA city upgrade (Andre, 2026-12-11)
+var turrets: bool = false       # Cities only: TERA city upgrade, needs walls
 
 
 func has_dock() -> bool:

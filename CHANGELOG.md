@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.1, 2026-12-11: city rebuild, walls, turrets and the Kaiju Hive
+
+### Added (Andre's city mechanic, provisional numbers)
+- Units can now stand on intact city blocks (move cost 2, urban cover, still block line of sight). A TERA unit standing on an intact block earns +1 EP a turn. Devoured blocks earn nothing.
+- Rebuild: a TERA unit next to a devoured block of a city TERA holds can rebuild it from SUPPORT for 6 EP and one action.
+- City upgrades (TERA, Polytopia-style): research Urban Fortification (5 EP), then click your city center to build City Walls (8 EP: TERA units inside the city get +2 cover, gold wall line on the map). Research City Defense Grid (8 EP) to build Defense Turrets (10 EP, needs walls): at the start of your turn they hit every enemy inside the city for 3.
+- Kaiju Hive: devour every block of a city and it becomes a Hive (red tint). Kaiju attacking from inside a Hive deal +2 damage, TERA earn nothing from it and cannot fortify it until they rebuild a block.
+- The AI rebuilds and fortifies cities it holds.
+
 ## Front end 1, 2026-12-11: new main menu, Pilot Foundry, Map Builder
 
 Built on top of 0.8.0. Version number to be set when merged with the Milestone B line.

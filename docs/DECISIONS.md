@@ -135,3 +135,8 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Any unit, of either side, can harvest. Feeding is faction-locked: Kaiju from carcasses, TERA from wrecks. A TERA medic unit is a later addition.
 - Waiting on creator confirmation of the numbers.
 
+## City rebuild, upgrades and Hive (v0.8.1, 2026-12-11)
+- Creator rule (Andre): units on intact city blocks earn currency; destroyed blocks earn nothing; TERA spend credits to rebuild and research to upgrade cities (walls, fortress, turrets); a fully devoured city becomes a Hive where monsters get buffs (+2 damage when fighting in it).
+- This supersedes the B1 rule that intact buildings block ground units: blocks now cost 2 to enter and give urban cover.
+- Provisional: "DP credits" read as EP, since DP is the roster deployment budget, not a spendable currency. Garrison income is TERA-only (Kaiju profit from Devour instead). Rebuild needs the city center held. "Fortress" not built yet; walls and turrets stand in. Numbers: block income 1, rebuild 6, walls 8 (+2 cover), turrets 10 (3 damage), research 5 / 8, Hive +2 attack.
+

@@ -781,6 +781,30 @@
           "allows_upgrade_tier": 2
         },
         "text": "Lets your HQ hangar install Mk III upgrades on mechs that are already Mk II."
+      },
+      {
+        "id": "tera_city_walls",
+        "faction": "tera",
+        "element": "city",
+        "tier": "city",
+        "name": "Urban Fortification",
+        "cost": 5,
+        "requires": [],
+        "effect": {},
+        "text": "Lets you build City Walls at cities you hold."
+      },
+      {
+        "id": "tera_city_turrets",
+        "faction": "tera",
+        "element": "city",
+        "tier": "city",
+        "name": "City Defense Grid",
+        "cost": 8,
+        "requires": [
+          "tera_city_walls"
+        ],
+        "effect": {},
+        "text": "Lets you build Defense Turrets at walled cities you hold."
       }
     ]
   },
@@ -870,6 +894,41 @@
     "unit": {
       "value": 3,
       "heal": 4
+    }
+  },
+  "cities": {
+    "note": "Andre 2026-12-11 (provisional numbers): TERA units standing on intact city blocks earn block_income each turn; devoured blocks earn nothing. TERA holding the city center can rebuild a devoured block next to a unit for rebuild_cost EP (1 action). City upgrades are researched once, then built per city at the city center: walls give TERA units inside the district +walls_cover cover; turrets (need walls) hit every enemy unit inside the district for turret_damage at the start of the owner's turn. A city with every block devoured becomes a Kaiju Hive: Kaiju attacking from inside it deal +hive_attack_bonus damage, TERA earn nothing from it and cannot fortify it until a block is rebuilt.",
+    "block_income": 1,
+    "block_income_factions": [
+      "tera"
+    ],
+    "rebuild_cost": 6,
+    "rebuild_factions": [
+      "tera"
+    ],
+    "upgrade_factions": [
+      "tera"
+    ],
+    "walls_cover": 2,
+    "turret_damage": 3,
+    "hive_attack_bonus": 2,
+    "upgrades": {
+      "walls": {
+        "name": "City Walls",
+        "research": "tera_city_walls",
+        "cost": 8,
+        "requires_built": [],
+        "text": "TERA units inside this city get +2 cover."
+      },
+      "turrets": {
+        "name": "Defense Turrets",
+        "research": "tera_city_turrets",
+        "cost": 10,
+        "requires_built": [
+          "walls"
+        ],
+        "text": "At the start of your turn, hits every enemy unit inside this city for 3."
+      }
     }
   }
 }

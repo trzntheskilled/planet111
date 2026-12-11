@@ -104,6 +104,7 @@ func new_match(p_rules: Rules, ai_players: Array = [], presets: Dictionary = {})
 		cn.id = str(cd["id"])
 		cn.cell = _cell(cd["center"])
 		cn.element = "city"
+		cn.city_radius = int(cd.get("radius", 3))
 		cn.owner = int(cd.get("owner", -1))
 		nodes.append(cn)
 
@@ -415,7 +416,14 @@ func has_line_of_sight(a: Vector2i, b: Vector2i) -> bool:
 
 func damage_preview(att: UnitState, def: UnitState) -> int:
 	var cover: int = rules.terrain_cover(terrain_at(def.cell)) if def.layer == "surface" else 0
-	return maxi(rules.get_int(["combat", "minimum_damage"], 1), att.attack - def.armor - cover)
+	var dc: NodeState = city_at(def.cell)
+	if dc != null and dc.walls and dc.owner == def.owner and not is_hive(dc):
+		cover += rules.get_int(["cities", "walls_cover"], 2)
+	var bonus: int = 0
+	var ac: NodeState = city_at(att.cell)
+	if ac != null and is_hive(ac) and players[att.owner].faction == "kaiju":
+		bonus = rules.get_int(["cities", "hive_attack_bonus"], 2)
+	return maxi(rules.get_int(["combat", "minimum_damage"], 1), att.attack + bonus - def.armor - cover)
 
 
 func income_for(pi: int) -> int:
@@ -427,10 +435,10 @@ func income_for(pi: int) -> int:
 		if n.is_hq:
 			total += rules.get_int(["economy", "hq_income"], 0)
 		elif n.element == "city":
-			total += rules.get_int(["economy", "city_income"], 4)
+			total += city_income(n, pi)
 		else:
 			total += per + research_income_bonus(pi, n.element)
-	return total
+	return total + garrison_income(pi)
 
 
 ## Extra income per owned node of this element from research.
@@ -756,6 +764,188 @@ func cmd_devour(uid: int, cell: Vector2i) -> Dictionary:
 	u.ap -= 1
 	var ev: String = _log("%s devours a city block: +%d %s." % [u.display_name, gain, resource_label(u.owner)])
 	return {"ok": true, "error": "", "events": [ev]}
+
+
+# ------------------------------------------------------------------ cities: garrison, rebuild, upgrades, Hive
+# Andre (2026-12-11): units standing on intact city blocks earn currency; devoured blocks earn
+# nothing; TERA can pay to rebuild blocks and research city upgrades (walls, turrets);
+# a city whose blocks are all devoured becomes a Kaiju Hive (+2 damage when fighting in it).
+
+func city_nodes() -> Array:
+	return nodes.filter(func(n: NodeState) -> bool: return n.element == "city")
+
+
+## The city whose district holds this hex, or null.
+func city_at(cell: Vector2i) -> NodeState:
+	for n in nodes:
+		if n.element == "city" and Hex.distance(n.cell, cell) <= n.city_radius:
+			return n
+	return null
+
+
+## {"intact": n, "devoured": n} blocks in this city's district.
+func city_blocks(n: NodeState) -> Dictionary:
+	var out := {"intact": 0, "devoured": 0}
+	for c in terrain.keys():
+		if Hex.distance(n.cell, c) > n.city_radius:
+			continue
+		if terrain[c] == "building":
+			out["intact"] += 1
+		elif terrain[c] == "devoured":
+			out["devoured"] += 1
+	return out
+
+
+## A city with every block devoured is a Kaiju Hive.
+func is_hive(n: NodeState) -> bool:
+	if n == null or n.element != "city":
+		return false
+	var b: Dictionary = city_blocks(n)
+	return b["intact"] == 0 and b["devoured"] > 0
+
+
+## The city center's own income: nothing to TERA from a Hive, full income otherwise.
+func city_income(n: NodeState, pi: int) -> int:
+	if is_hive(n) and players[pi].faction != "kaiju":
+		return 0
+	return rules.get_int(["economy", "city_income"], 4)
+
+
+## Income from this side's units standing on intact city blocks.
+func garrison_income(pi: int) -> int:
+	var facs: Array = rules.get_value(["cities", "block_income_factions"], ["tera"])
+	if not (players[pi].faction in facs):
+		return 0
+	var per: int = rules.get_int(["cities", "block_income"], 1)
+	var count: int = 0
+	for u in units_of(pi):
+		if u.layer == "surface" and terrain_at(u.cell) == "building":
+			count += 1
+	return count * per
+
+
+func rebuild_targets(u: UnitState) -> Array:
+	var out: Array = []
+	if u == null:
+		return out
+	for c in terrain.keys():
+		if terrain[c] == "devoured" and Hex.distance(u.cell, c) <= 1 and city_at(c) != null:
+			out.append(c)
+	return out
+
+
+func rebuild_error(u: UnitState, cell: Vector2i) -> String:
+	if is_over():
+		return "The battle is over."
+	if u == null:
+		return "No such unit."
+	if u.owner != active:
+		return "That unit belongs to the other side."
+	if not (players[u.owner].faction in rules.get_value(["cities", "rebuild_factions"], ["tera"])):
+		return "Only TERA can rebuild city blocks."
+	if u.status != "":
+		return "This unit is busy."
+	if terrain_at(cell) != "devoured" or city_at(cell) == null:
+		return "There is no destroyed city block there."
+	if Hex.distance(u.cell, cell) > 1:
+		return "The block must be next to the unit."
+	if city_at(cell).owner != u.owner:
+		return "Hold this city's center to rebuild it."
+	var cost: int = rules.get_int(["cities", "rebuild_cost"], 6)
+	if players[u.owner].resource < cost:
+		return "Not enough %s (need %d, have %d)." % [resource_label(u.owner), cost, players[u.owner].resource]
+	if u.ap <= 0:
+		return "This unit has no actions left."
+	return ""
+
+
+func cmd_rebuild(uid: int, cell: Vector2i) -> Dictionary:
+	var u: UnitState = get_unit(uid)
+	var err: String = rebuild_error(u, cell)
+	if err != "":
+		return _fail(err)
+	var cost: int = rules.get_int(["cities", "rebuild_cost"], 6)
+	players[u.owner].resource -= cost
+	terrain[cell] = "building"
+	u.ap -= 1
+	return {"ok": true, "error": "", "events": [_log("%s rebuilt a city block for %d %s." % [u.display_name, cost, resource_label(u.owner)])]}
+
+
+func city_upgrade_def(kind: String) -> Dictionary:
+	return rules.get_value(["cities", "upgrades", kind], {})
+
+
+func city_upgrade_error(node_id: String, kind: String) -> String:
+	if is_over():
+		return "The battle is over."
+	var n: NodeState = null
+	for x in nodes:
+		if x.id == node_id and x.element == "city":
+			n = x
+	if n == null:
+		return "No such city."
+	var d: Dictionary = city_upgrade_def(kind)
+	if d.is_empty():
+		return "No such city upgrade."
+	var p: PlayerState = players[active]
+	if not (p.faction in rules.get_value(["cities", "upgrade_factions"], ["tera"])):
+		return "Only TERA can fortify cities."
+	if n.owner != active:
+		return "You must hold the city center."
+	if is_contested(n):
+		return "The city is contested."
+	if is_hive(n):
+		return "This city is a Hive. Rebuild a block first."
+	if (kind == "walls" and n.walls) or (kind == "turrets" and n.turrets):
+		return "Already built."
+	for req in d.get("requires_built", []):
+		if not ((str(req) == "walls" and n.walls) or (str(req) == "turrets" and n.turrets)):
+			return "Build %s first." % str(req)
+	var tid: String = str(d.get("research", ""))
+	if tid != "" and not (tid in p.research):
+		return "Research %s first." % str(rules.tech(tid).get("name", tid))
+	var cost: int = int(d.get("cost", 999))
+	if p.resource < cost:
+		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, p.resource]
+	return ""
+
+
+func cmd_city_upgrade(node_id: String, kind: String) -> Dictionary:
+	var err: String = city_upgrade_error(node_id, kind)
+	if err != "":
+		return _fail(err)
+	var n: NodeState = null
+	for x in nodes:
+		if x.id == node_id:
+			n = x
+	var d: Dictionary = city_upgrade_def(kind)
+	players[active].resource -= int(d["cost"])
+	if kind == "walls":
+		n.walls = true
+	else:
+		n.turrets = true
+	return {"ok": true, "error": "", "events": [_log("%s built %s in the city for %d %s." % [players[active].label, str(d.get("name", kind)), int(d["cost"]), resource_label(active)])]}
+
+
+## At the start of a city owner's turn, its turrets hit every enemy unit inside the district.
+func _fire_city_turrets() -> Array[String]:
+	var ev: Array[String] = []
+	var dmg: int = rules.get_int(["cities", "turret_damage"], 3)
+	for n in city_nodes():
+		if not n.turrets or n.owner != active or is_contested(n) or is_hive(n):
+			continue
+		for u in units.values().duplicate():
+			if u.owner == active or Hex.distance(n.cell, u.cell) > n.city_radius:
+				continue
+			u.hp -= dmg
+			ev.append(_log("City turrets hit %s for %d damage." % [u.display_name, dmg]))
+			if u.hp <= 0:
+				_remove_unit(u)
+				ev.append(_log("%s was destroyed." % u.display_name))
+				ev.append_array(_check_defeat_all())
+				if is_over():
+					return ev
+	return ev
 
 
 func cmd_wait(uid: int) -> Dictionary:
@@ -1123,6 +1313,11 @@ func _start_turn() -> Array[String]:
 		var inc: int = _pay_income(p)
 		ev.append(_log("%s gained %d %s from nodes." % [p.label, inc, resource_label(active)]))
 
+	# 2b. City turrets fire at enemies inside the district.
+	ev.append_array(_fire_city_turrets())
+	if is_over():
+		return ev
+
 	# 3. Refresh this side's units.
 	var reactions: int = rules.get_int(["combat", "reactions_per_round"], 1)
 	for u in units_of(active):
@@ -1302,7 +1497,7 @@ func snapshot() -> String:
 	for p in players:
 		parts.append("p%d r%d o%d i%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, str(p.reserve), str(p.research)])
 	for n in nodes:
-		parts.append("n%s o%d pp%d pu%d u%d" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn])
+		parts.append("n%s o%d pp%d pu%d u%d w%s t%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets])
 	parts.append(str(remains))
 	var tk: Array = terrain.keys()
 	tk.sort()
