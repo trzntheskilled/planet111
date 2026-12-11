@@ -3,8 +3,11 @@ extends Control
 ## All rules live in scripts/core/game_engine.gd; this file only shows state and sends commands.
 
 const Rules = preload("res://scripts/core/rules.gd")
+const Hex = preload("res://scripts/core/hex.gd")
 const GameEngine = preload("res://scripts/core/game_engine.gd")
 const BoardView = preload("res://scripts/ui/board_view.gd")
+const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
+const Minimap = preload("res://scripts/ui/minimap.gd")
 const SimpleAI = preload("res://scripts/ai/simple_ai.gd")
 
 const BG: Color = Color("#14151c")
@@ -16,7 +19,7 @@ const ROW_BG: Color = Color("#262836")
 const TEXT: Color = Color("#f2f6fa")
 const TEXT_DIM: Color = Color("#b6c4d2")
 const TOP_H: float = 64.0
-const BOTTOM_H: float = 72.0
+const BOTTOM_H: float = 164.0     # pilot card + action bar, squad roster, legend + minimap
 const POPUP_W: float = 360.0
 
 var game: GameEngine = null
@@ -32,6 +35,8 @@ var recruit_tab: String = "units"  # node popup tab: "units" or "commanders"
 var recruit_pick: String = ""      # catalog id or reserve slot id highlighted in the node popup
 var show_details: bool = false     # unit popup "Info" toggle
 var toast_msg: String = ""
+var show_support: bool = false     # SUPPORT action: popup with land/take off, upgrade, wait, info
+var show_radar: bool = false       # RADAR action: enemy threat overlay
 
 var menu_root: Control
 var battle_root: Control
@@ -52,6 +57,15 @@ var popup_scroll: ScrollContainer
 var popup_vbox: VBoxContainer
 var confirm_btn: Button
 var cancel_btn: Button
+var turn_label: Label
+var stats_label: RichTextLabel
+var objectives_label: RichTextLabel
+var card_portrait: PilotPortrait
+var card_mech: PilotPortrait
+var card_label: RichTextLabel
+var action_btns: Dictionary = {}   # "move"/"attack"/"skill"/"radar"/"support" -> Button
+var roster_box: HBoxContainer
+var minimap: Minimap
 var handoff: Control
 var handoff_label: Label
 var handoff_btn: Button
@@ -102,7 +116,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  Milestone B2 prototype v0.3.1 (draft art)"
+	studio.text = "Planet 111 Studio  ·  prototype v0.4.0 (draft art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)
@@ -176,12 +190,12 @@ func _build_battle() -> void:
 	battle_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(battle_root)
 
-	# The battlefield fills the space between a slim top bar and a slim bottom bar.
+	# The battlefield fills the space between the command bar (top) and the pilot HUD (bottom).
 	board_holder = Control.new()
 	board_holder.anchor_right = 1.0
 	board_holder.anchor_bottom = 1.0
 	board_holder.offset_top = TOP_H
-	board_holder.offset_bottom = -BOTTOM_H
+	board_holder.offset_bottom = -BOTTOM_H - 40
 	board_holder.mouse_filter = Control.MOUSE_FILTER_STOP
 	board_holder.clip_contents = true
 	board_holder.gui_input.connect(_on_board_gui_input)
@@ -191,72 +205,12 @@ func _build_battle() -> void:
 	board.cell_clicked.connect(_on_cell_clicked)
 	board_holder.resized.connect(_layout_board)
 
-	# ---- top bar: who is playing, turn, resources, Research, Restart, Menu
-	var top := PanelContainer.new()
-	top.anchor_right = 1.0
-	top.offset_bottom = TOP_H
-	top.add_theme_stylebox_override("panel", _box(PANEL_BG, Color("#3a3d4a"), 0, 0, 0, 2))
-	battle_root.add_child(top)
-	var trow := HBoxContainer.new()
-	trow.add_theme_constant_override("separation", 10)
-	top.add_child(trow)
-	header_label = _rich(0)
-	header_label.custom_minimum_size = Vector2(380, 0)
-	header_label.size_flags_horizontal = Control.SIZE_FILL
-	trow.add_child(header_label)
-	resource_label = _rich(0)
-	resource_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	trow.add_child(resource_label)
-	research_btn = _bar_button("Research", 120)
-	research_btn.toggle_mode = true
-	research_btn.toggled.connect(func(on: bool) -> void:
-		show_research = on
-		_refresh())
-	trow.add_child(research_btn)
-	var rb := _bar_button("Restart", 100)
-	rb.pressed.connect(func() -> void: _start(mode))
-	trow.add_child(rb)
-	var mb := _bar_button("Menu", 90)
-	mb.pressed.connect(_show_menu)
-	trow.add_child(mb)
+	_build_top_bar()
+	_build_hint_bar()
+	_build_objectives()
+	_build_bottom_hud()
 
-	# ---- bottom bar: Log, hints/messages, CONFIRM/CANCEL while targeting, END TURN
-	var bottom := PanelContainer.new()
-	bottom.anchor_top = 1.0
-	bottom.anchor_right = 1.0
-	bottom.anchor_bottom = 1.0
-	bottom.offset_top = -BOTTOM_H
-	bottom.add_theme_stylebox_override("panel", _box(PANEL_BG, Color("#3a3d4a"), 0, 2, 0, 0))
-	battle_root.add_child(bottom)
-	var brow := HBoxContainer.new()
-	brow.add_theme_constant_override("separation", 10)
-	bottom.add_child(brow)
-	log_btn = _bar_button("Log & Roster", 140)
-	log_btn.toggle_mode = true
-	log_btn.toggled.connect(func(on: bool) -> void:
-		log_panel.visible = on)
-	brow.add_child(log_btn)
-	toast_label = Label.new()
-	toast_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	toast_label.add_theme_font_size_override("font_size", 16)
-	brow.add_child(toast_label)
-	confirm_btn = _bar_button("CONFIRM", 140)
-	confirm_btn.add_theme_color_override("font_color", Color("#ff6b78"))
-	confirm_btn.pressed.connect(_confirm_attack)
-	brow.add_child(confirm_btn)
-	cancel_btn = _bar_button("CANCEL", 110)
-	cancel_btn.pressed.connect(func() -> void:
-		pending_attack = []
-		_refresh())
-	brow.add_child(cancel_btn)
-	end_turn_btn = _bar_button("END TURN", 160)
-	end_turn_btn.add_theme_font_size_override("font_size", 20)
-	end_turn_btn.pressed.connect(_on_end_turn)
-	brow.add_child(end_turn_btn)
-
-	# ---- Log & Roster overlay (right side, opened from the bottom bar)
+	# ---- Log & Roster overlay (right side, opened from the top bar)
 	log_panel = PanelContainer.new()
 	log_panel.anchor_left = 1.0
 	log_panel.anchor_right = 1.0
@@ -280,7 +234,7 @@ func _build_battle() -> void:
 	log_label.add_theme_font_size_override("normal_font_size", 13)
 	lv.add_child(log_label)
 
-	# ---- the context popup: unit actions, node recruiting, enemy info, research
+	# ---- the context popup: node recruiting, SUPPORT actions, research
 	popup = PanelContainer.new()
 	popup.mouse_filter = Control.MOUSE_FILTER_STOP
 	popup.visible = false
@@ -312,6 +266,197 @@ func _build_battle() -> void:
 	actions_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	actions_box.add_theme_constant_override("separation", 5)
 	popup_scroll.add_child(actions_box)
+
+
+## Command bar: game logo, operation and player, turn, resources, map control, deployment, buttons.
+func _build_top_bar() -> void:
+	var top := PanelContainer.new()
+	top.anchor_right = 1.0
+	top.offset_bottom = TOP_H
+	top.add_theme_stylebox_override("panel", _box(PANEL_BG, ACCENT, 0, 0, 0, 2))
+	battle_root.add_child(top)
+	var trow := HBoxContainer.new()
+	trow.add_theme_constant_override("separation", 8)
+	top.add_child(trow)
+	var logo := RichTextLabel.new()
+	logo.bbcode_enabled = true
+	logo.fit_content = true
+	logo.scroll_active = false
+	logo.custom_minimum_size = Vector2(132, 0)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logo.text = "[font_size=21][color=#e0b030][b]KAIJU NOIDS[/b][/color][/font_size]\n[font_size=10][color=#b6c4d2]THE GREAT SURFACE WAR[/color][/font_size]"
+	logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(logo)
+	header_label = _rich(0)
+	header_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(header_label)
+	turn_label = Label.new()
+	turn_label.custom_minimum_size = Vector2(96, 44)
+	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	turn_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	turn_label.add_theme_font_size_override("font_size", 20)
+	turn_label.add_theme_stylebox_override("normal", _box(Color("#14151c"), CYAN, 2, 2, 2, 2))
+	turn_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(turn_label)
+	resource_label = _rich(0)
+	resource_label.custom_minimum_size = Vector2(150, 0)
+	resource_label.size_flags_horizontal = Control.SIZE_FILL
+	resource_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(resource_label)
+	stats_label = _rich(0)
+	stats_label.custom_minimum_size = Vector2(170, 0)
+	stats_label.size_flags_horizontal = Control.SIZE_FILL
+	stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	trow.add_child(stats_label)
+	research_btn = _bar_button("Research", 100)
+	research_btn.toggle_mode = true
+	research_btn.toggled.connect(func(on: bool) -> void:
+		show_research = on
+		show_support = false
+		_refresh())
+	trow.add_child(research_btn)
+	log_btn = _bar_button("Log", 64)
+	log_btn.toggle_mode = true
+	log_btn.toggled.connect(func(on: bool) -> void:
+		log_panel.visible = on)
+	trow.add_child(log_btn)
+	var mb := _bar_button("Menu", 70)
+	mb.pressed.connect(_show_menu)
+	trow.add_child(mb)
+	end_turn_btn = _bar_button("END TURN  >>", 150)
+	end_turn_btn.add_theme_font_size_override("font_size", 18)
+	end_turn_btn.add_theme_color_override("font_color", ACCENT)
+	end_turn_btn.add_theme_stylebox_override("normal", _box(Color("#2a2418"), ACCENT, 2, 2, 2, 2))
+	end_turn_btn.add_theme_stylebox_override("hover", _box(Color("#3a3020"), ACCENT, 2, 2, 2, 2))
+	end_turn_btn.pressed.connect(_on_end_turn)
+	trow.add_child(end_turn_btn)
+
+
+## A thin strip along the bottom of the battlefield: hints, errors, and CONFIRM/CANCEL for attacks.
+func _build_hint_bar() -> void:
+	var hb := PanelContainer.new()
+	hb.anchor_top = 1.0
+	hb.anchor_right = 1.0
+	hb.anchor_bottom = 1.0
+	hb.offset_top = -BOTTOM_H - 40
+	hb.offset_bottom = -BOTTOM_H
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_theme_stylebox_override("panel", _box(Color(0.08, 0.08, 0.11, 0.78), Color(0, 0, 0, 0), 0, 0, 0, 0))
+	battle_root.add_child(hb)
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 10)
+	brow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hb.add_child(brow)
+	toast_label = Label.new()
+	toast_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	toast_label.clip_text = true
+	toast_label.add_theme_font_size_override("font_size", 15)
+	brow.add_child(toast_label)
+	confirm_btn = _bar_button("CONFIRM", 130)
+	confirm_btn.custom_minimum_size = Vector2(130, 34)
+	confirm_btn.add_theme_color_override("font_color", Color("#ff6b78"))
+	confirm_btn.pressed.connect(_confirm_attack)
+	brow.add_child(confirm_btn)
+	cancel_btn = _bar_button("CANCEL", 100)
+	cancel_btn.custom_minimum_size = Vector2(100, 34)
+	cancel_btn.pressed.connect(func() -> void:
+		pending_attack = []
+		_refresh())
+	brow.add_child(cancel_btn)
+
+
+## Objectives (top left of the battlefield), ticked live from the match state.
+func _build_objectives() -> void:
+	var op := PanelContainer.new()
+	op.position = Vector2(8, TOP_H + 8)
+	op.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	op.add_theme_stylebox_override("panel", _box(Color(0.11, 0.11, 0.15, 0.88), Color("#3a3d4a"), 1, 1, 1, 1))
+	battle_root.add_child(op)
+	objectives_label = _rich(0)
+	objectives_label.custom_minimum_size = Vector2(200, 0)
+	objectives_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	objectives_label.add_theme_font_size_override("normal_font_size", 13)
+	op.add_child(objectives_label)
+
+
+## Bottom HUD: pilot card + action bar (left), squad roster (middle), legend + minimap (right).
+func _build_bottom_hud() -> void:
+	var bottom := PanelContainer.new()
+	bottom.anchor_top = 1.0
+	bottom.anchor_right = 1.0
+	bottom.anchor_bottom = 1.0
+	bottom.offset_top = -BOTTOM_H
+	bottom.add_theme_stylebox_override("panel", _box(PANEL_BG, ACCENT, 0, 2, 0, 0))
+	battle_root.add_child(bottom)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	bottom.add_child(row)
+
+	# Pilot card and action bar.
+	var left := VBoxContainer.new()
+	left.custom_minimum_size = Vector2(430, 0)
+	left.add_theme_constant_override("separation", 4)
+	row.add_child(left)
+	var card := HBoxContainer.new()
+	card.add_theme_constant_override("separation", 8)
+	left.add_child(card)
+	card_portrait = PilotPortrait.new()
+	card_portrait.custom_minimum_size = Vector2(84, 84)
+	card.add_child(card_portrait)
+	card_label = _rich(0)
+	card_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card_label.custom_minimum_size = Vector2(0, 84)
+	card_label.fit_content = false
+	card_label.scroll_active = false
+	card_label.add_theme_font_size_override("normal_font_size", 13)
+	card.add_child(card_label)
+	card_mech = PilotPortrait.new()
+	card_mech.custom_minimum_size = Vector2(76, 84)
+	card_mech.frame_color = Color("#3a3d4a")
+	card.add_child(card_mech)
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 6)
+	left.add_child(bar)
+	for id in ["move", "attack", "skill", "radar", "support"]:
+		var b := Button.new()
+		b.text = id.to_upper()
+		b.custom_minimum_size = Vector2(80, 56)
+		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_stylebox_override("normal", _box(ROW_BG, Color("#3a3d4a"), 2, 2, 2, 2))
+		b.add_theme_stylebox_override("pressed", _box(ROW_BG, CYAN, 2, 2, 2, 2))
+		b.add_theme_stylebox_override("hover", _box(Color("#2e3140"), CYAN, 2, 2, 2, 2))
+		b.add_theme_stylebox_override("disabled", _box(Color("#1a1b22"), Color("#2a2c36"), 2, 2, 2, 2))
+		b.pressed.connect(_on_action.bind(id))
+		bar.add_child(b)
+		action_btns[id] = b
+	action_btns["radar"].toggle_mode = true
+
+	# Squad roster strip.
+	var rs := ScrollContainer.new()
+	rs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rs.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	row.add_child(rs)
+	roster_box = HBoxContainer.new()
+	roster_box.add_theme_constant_override("separation", 6)
+	rs.add_child(roster_box)
+
+	# Legend and minimap.
+	var legend := RichTextLabel.new()
+	legend.bbcode_enabled = true
+	legend.fit_content = true
+	legend.scroll_active = false
+	legend.custom_minimum_size = Vector2(112, 0)
+	legend.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	legend.add_theme_font_size_override("normal_font_size", 12)
+	legend.text = "[color=#3fb8e0]■[/color] Player 1\n[color=#e0465a]■[/color] Player 2\n[color=#9aa0a8]●[/color] Neutral node\n[color=#e0b030]◯[/color] Focus\n[color=#5fe0ff]⬡[/color] Move range\n[color=#ff6b78]⬡[/color] Attack / threat"
+	row.add_child(legend)
+	minimap = Minimap.new()
+	minimap.custom_minimum_size = Vector2(180, 140)
+	minimap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	minimap.cell_picked.connect(_on_cell_clicked)
+	row.add_child(minimap)
 
 
 func _rich(min_h: int) -> RichTextLabel:
@@ -526,6 +671,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _close_popup() -> void:
 	pending_attack = []
+	show_support = false
 	show_research = false
 	research_btn.set_pressed_no_signal(false)
 	_clear_selection()
@@ -564,6 +710,7 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	if cell != board.focus_cell:
 		recruit_pick = ""
 		show_details = false
+		show_support = false
 	board.focus_cell = cell
 	# Several of your units can share a hex on different layers (air, surface, submerged).
 	# Clicking the same hex again cycles through them.
@@ -669,6 +816,17 @@ func _refresh() -> void:
 	target_uid = {}
 	board.viewer = viewer()
 	board.sync_hp()
+	board.threat = {}
+	if show_radar and not ai_running:
+		for e in game.units.values():
+			if e.owner == game.active or not game.is_visible_to(e, viewer()):
+				continue
+			var from: Array = game.reachable(e).keys()
+			from.append(e.cell)
+			for c0 in from:
+				for c in game.terrain.keys():
+					if Hex.distance(c0, c) <= e.attack_range:
+						board.threat[c] = true
 	if sel != null and sel.owner == game.active and not ai_running:
 		if game.can_move(sel):
 			board.reach = game.reachable(sel)
@@ -682,8 +840,22 @@ func _refresh() -> void:
 	var p = game.players[game.active]
 	var fac: Dictionary = game.rules.faction(p.faction)
 	var col: String = "#3fb8e0" if game.active == 0 else "#e0465a"
-	header_label.text = "[font_size=19][color=%s][b]%s - %s[/b][/color][/font_size]\nTurn %d%s" % [col, p.label, str(fac.get("name", "")), game.turn, "  (computer)" if p.is_ai else ""]
-	resource_label.text = "[font_size=19][b]%s:[/b] [color=#e0b030]%d[/color][/font_size]\n(+%d next turn from nodes)" % [game.resource_label(game.active), p.resource, game.income_for(game.active)]
+	header_label.text = "[font_size=17][b]%s[/b][/font_size]\n[color=%s]%s - %s[/color]%s" % [str(game.rules.scenario.get("operation", game.rules.scenario.get("title", "Battle"))), col, p.label, str(fac.get("name", "")), "  (computer)" if p.is_ai else ""]
+	turn_label.text = "Turn %d" % game.turn
+	resource_label.text = "[font_size=18][b]%s[/b] [color=#e0b030]%d[/color][/font_size]\n[font_size=12](+%d next turn)[/font_size]" % [game.resource_label(game.active), p.resource, game.income_for(game.active)]
+	var owned_n: int = 0
+	var total_n: int = 0
+	for nd in game.nodes:
+		if not nd.is_hq:
+			total_n += 1
+			if nd.owner == game.active:
+				owned_n += 1
+	var dp_field: int = 0
+	for sl in p.reserve:
+		if sl["state"] == "active":
+			dp_field += int(sl["dp"])
+	# Crowns = nodes plus cities you hold (Andre, 2026-12-11). No map has cities yet, so it counts nodes.
+	stats_label.text = "[font_size=14][color=#e0b030]♛[/color] Crowns [b]%d / %d[/b]\nDeployment [b]%d / %d DP[/b][/font_size]" % [owned_n, total_n, dp_field, game.rules.get_int(["deployment", "cap_dp"], 6)]
 	end_turn_btn.disabled = ai_running or game.is_over()
 	research_btn.disabled = ai_running or game.is_over()
 	confirm_btn.visible = pending_attack.size() == 2
@@ -691,10 +863,195 @@ func _refresh() -> void:
 	_update_hint()
 
 	_fill_info()
+	_fill_card()
+	_fill_roster()
+	_fill_objectives()
+	minimap.game = game
+	minimap.viewer = viewer()
+	minimap.focus = board.focus_cell
+	minimap.queue_redraw()
 	_fill_reserve()
 	var all_lines: Array[String] = game.log_for(viewer())
 	var lines: Array = all_lines.slice(maxi(0, all_lines.size() - 40))
 	log_label.text = "[color=#9aa7c7]" + "\n".join(lines) + "[/color]"
+
+
+func _on_action(id: String) -> void:
+	if game == null or ai_running or game.is_over():
+		return
+	var sel = game.get_unit(board.selected_uid)
+	match id:
+		"move":
+			_toast("Click a blue hex to move there.")
+		"attack":
+			var ts: Array = game.attack_targets(sel) if sel != null else []
+			if ts.size() == 1:
+				pending_attack = [sel.id, ts[0].id]
+				_refresh()
+			else:
+				_toast("Click a red hex to choose the target.")
+		"skill":
+			_toast("No skills yet.")
+		"radar":
+			show_radar = action_btns["radar"].button_pressed
+			_refresh()
+		"support":
+			show_support = not show_support
+			show_research = false
+			research_btn.set_pressed_no_signal(false)
+			_refresh()
+
+
+func _strip_placeholder(name: String) -> String:
+	var i: int = name.find(" (")
+	return name.substr(0, i) if i > 0 else name
+
+
+## The pilot card shows the selected unit; otherwise whatever visible unit or node is focused.
+func _fill_card() -> void:
+	var u = game.get_unit(board.selected_uid)
+	if u == null and game.in_bounds(board.focus_cell):
+		for x in game.units_at(board.focus_cell):
+			if game.is_visible_to(x, viewer()):
+				u = x
+				break
+	var mine: bool = u != null and u.owner == game.active and not game.players[game.active].is_ai and not ai_running
+	for id in action_btns.keys():
+		action_btns[id].disabled = not mine
+	action_btns["radar"].disabled = ai_running
+	action_btns["radar"].set_pressed_no_signal(show_radar)
+	if u == null:
+		card_portrait.clear_view()
+		card_mech.clear_view()
+		var n = game.node_at(board.focus_cell) if game.in_bounds(board.focus_cell) else null
+		if n != null:
+			card_label.text = _node_text(n).strip_edges()
+		else:
+			card_label.text = "[color=#b6c4d2]Select one of your units to command it.\nYour nodes recruit new units; your HQ upgrades mechs.[/color]"
+		return
+	var p = game.players[u.owner]
+	var col: String = "#3fb8e0" if u.owner == 0 else "#e0465a"
+	var s: String = ""
+	if u.is_commander() and p.faction == "tera":
+		var slot: Dictionary = p.slot(u.reserve_slot_id)
+		card_portrait.frame_color = Color(col)
+		card_portrait.show_pilot(u.reserve_slot_id)
+		card_mech.show_sprite(u.asset)
+		s += "[font_size=11][color=#b6c4d2]PILOT[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
+		s += "Oni pilot, %s affinity  //  %s\n" % [str(slot.get("affinity", "")).capitalize(), str(game.rules.faction(p.faction).get("short", "TERA"))]
+		s += "%s chassis mech  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier).to_upper()]
+	elif u.is_commander():
+		var slot2: Dictionary = p.slot(u.reserve_slot_id)
+		card_portrait.frame_color = Color(col)
+		card_portrait.show_sprite(u.asset)
+		card_mech.clear_view()
+		s += "[font_size=11][color=#b6c4d2]KAIJU COMMANDER[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
+		s += "%s size, %s affinity  [color=#e0284a][b]STAGE I[/b][/color]\n" % [str(slot2.get("cls", "")).capitalize(), str(slot2.get("affinity", "")).capitalize()]
+	else:
+		card_portrait.frame_color = Color(col)
+		card_portrait.show_sprite(u.asset)
+		card_mech.clear_view()
+		s += "[font_size=11][color=#b6c4d2]%s[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % ["SCOUT" if u.kind == "scout" else "SUPPORT UNIT", u.display_name.to_upper()]
+		s += "%s layer, %s\n" % [_layer_name(u.layer).capitalize(), p.label]
+	s += "[color=#62e6a2][b]HP %d / %d[/b][/color]   ATK %d  ARM %d  MOV %d  ACT %d/%d" % [u.hp, u.max_hp, u.attack, u.armor, u.move, u.ap if u.owner == game.active else u.actions, u.actions]
+	if u.status == "upgrading":
+		s += "\n[color=#e0b030]IN THE HANGAR: installing %s, back in %d of its side's turns.[/color]" % [game.tier_name(u.status_target), game.upgrade_turns_left(u)]
+	card_label.text = s
+	if mine:
+		action_btns["move"].disabled = not game.can_move(u)
+		action_btns["attack"].disabled = game.attack_targets(u).is_empty()
+		action_btns["skill"].disabled = true
+		action_btns["skill"].tooltip_text = "No skills yet."
+
+
+## One card per commander on the viewer's roster: on the field, in reserve, or lost.
+func _fill_roster() -> void:
+	for ch in roster_box.get_children():
+		ch.queue_free()
+	var pi: int = viewer()
+	var p = game.players[pi]
+	var i: int = 0
+	for slot in p.reserve:
+		i += 1
+		var unit = null
+		for u in game.units_of(pi):
+			if u.is_commander() and u.reserve_slot_id == str(slot["id"]):
+				unit = u
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(124, 138)
+		b.name = "roster_%s" % str(slot["id"])
+		var picked: bool = unit != null and unit.id == board.selected_uid
+		b.add_theme_stylebox_override("normal", _box(ROW_BG, CYAN if picked else Color("#3a3d4a"), 2, 2, 2, 2))
+		b.add_theme_stylebox_override("hover", _box(Color("#2e3140"), CYAN, 2, 2, 2, 2))
+		var v := VBoxContainer.new()
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.position = Vector2(6, 4)
+		v.add_theme_constant_override("separation", 2)
+		b.add_child(v)
+		var h := HBoxContainer.new()
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_child(h)
+		var por := PilotPortrait.new()
+		por.custom_minimum_size = Vector2(60, 60)
+		por.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_child(por)
+		var asset: String = str(game.rules.scenario.get("commander_assets", {}).get(p.faction, ""))
+		if p.faction == "tera":
+			por.show_pilot(str(slot["id"]))
+			var mech := PilotPortrait.new()
+			mech.custom_minimum_size = Vector2(56, 60)
+			mech.frame_color = Color("#3a3d4a")
+			mech.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mech.show_sprite(unit.asset if unit != null else asset)
+			h.add_child(mech)
+		else:
+			por.show_sprite(unit.asset if unit != null else asset)
+		var l := Label.new()
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("font_size", 13)
+		var state: String = str(slot["state"])
+		var line2: String
+		if unit != null:
+			line2 = "HP %d / %d" % [unit.hp, unit.max_hp]
+			l.add_theme_color_override("font_color", Color("#62e6a2"))
+		elif state == "destroyed":
+			line2 = "LOST"
+			l.add_theme_color_override("font_color", Color("#ff6b78"))
+		else:
+			line2 = "RESERVE  %d %s" % [int(slot["cost"]), game.resource_label(pi)]
+			l.add_theme_color_override("font_color", TEXT_DIM)
+		l.text = "%d  %s\n%s" % [i, _strip_placeholder(str(slot["name"])), line2]
+		v.add_child(l)
+		var uid: int = unit.id if unit != null else -1
+		b.disabled = unit == null or pi != game.active or ai_running
+		b.pressed.connect(func() -> void:
+			if uid >= 0 and game.get_unit(uid) != null:
+				board.selected_uid = uid
+				board.focus_cell = game.get_unit(uid).cell
+				show_support = false
+				_refresh())
+		roster_box.add_child(b)
+
+
+func _fill_objectives() -> void:
+	var pi: int = game.active
+	var owned: int = 0
+	var total: int = 0
+	for n in game.nodes:
+		if n.is_hq:
+			continue
+		total += 1
+		if n.owner == pi:
+			owned += 1
+	var need: int = int(ceil(total / 2.0))
+	var alive: int = game.commanders_on_map(pi)
+	var lost: int = 0
+	for sl in game.players[pi].reserve:
+		if sl["state"] == "destroyed":
+			lost += 1
+	var box := func(done: bool) -> String: return "[color=#62e6a2]☑[/color]" if done else "[color=#b6c4d2]☐[/color]"
+	objectives_label.text = "[b]OBJECTIVES[/b]\n%s Capture the enemy HQ\n%s Secure %d nodes (%d / %d)\n%s Keep all commanders operational (%d lost)" % [
+		box.call(false), box.call(owned >= need), need, owned, need, box.call(lost == 0), lost]
 
 
 func _fill_info() -> void:
@@ -717,38 +1074,21 @@ func _fill_info() -> void:
 	var n = game.node_at(cell)
 	var shown: bool = false
 	info_label.text = ""
-	if sel != null and sel.owner == game.active and human:
+	if show_support and sel != null and sel.owner == game.active and human:
 		info_label.text = _unit_header(sel)
 		_fill_unit_actions(sel)
 		shown = true
-	else:
-		# Read-only info for whatever the viewer can see here (enemy units never show hidden details).
-		var txt: String = ""
-		for u in game.units_at(cell):
-			if game.is_visible_to(u, viewer()):
-				txt += _unit_text(u) + "\n"
-		if txt != "":
-			info_label.text = txt.strip_edges()
-			shown = true
-	if n != null:
-		if n.owner == game.active and not n.is_hq and human:
-			if not shown:
-				info_label.text = _node_header(n)
-			else:
-				_section(_node_header(n))
-			_fill_node_recruit(n)
-			shown = true
-		elif not shown:
-			info_label.text = _node_text(n).strip_edges()
-			shown = true
+	if n != null and n.owner == game.active and not n.is_hq and human:
+		if not shown:
+			info_label.text = _node_header(n)
 		else:
-			_section(_node_text(n))
+			_section(_node_header(n))
+		_fill_node_recruit(n)
+		shown = true
 	if shown:
 		_place_popup.call_deferred(cell)
 
 
-## Puts the popup at the battlefield edge away from the clicked hex, inside the battlefield,
-## never covering the hex itself. A cell of (-99,-99) centers it (Research).
 func _place_popup(cell: Vector2i) -> void:
 	if not popup.visible and actions_box.get_child_count() == 0 and info_label.text == "":
 		return
@@ -801,39 +1141,9 @@ func _unit_header(u) -> String:
 	return s.strip_edges()
 
 
-## The unit action list: Move, Attack, Land/Take off, Upgrade, Wait, Info. Actions a unit can never do
-## are left out; ones it cannot do right now stay visible and say why.
+## SUPPORT menu: the actions that are not on the action bar. Land/Take off, Upgrade, Wait, Info.
+## Actions a unit can never do are left out; ones it cannot do right now stay visible and say why.
 func _fill_unit_actions(sel) -> void:
-	var move_err: String = ""
-	if sel.status == "upgrading":
-		move_err = "In the hangar."
-	elif sel.moves_made >= sel.max_moves:
-		move_err = "Already moved this turn."
-	elif sel.ap <= 0:
-		move_err = "No actions left."
-	_action_button("Move  (blue hexes)", move_err, func() -> void:
-		_toast("Click a blue hex to move there."))
-	var ts: Array = game.attack_targets(sel)
-	if ts.is_empty():
-		var atk_err: String = "No enemy in range."
-		if sel.status == "upgrading":
-			atk_err = "In the hangar."
-		elif sel.attacks_made >= sel.max_attacks:
-			atk_err = "Already attacked."
-		elif sel.ap <= 0:
-			atk_err = "No actions left."
-		_action_button("Attack", atk_err, func() -> void: pass)
-	for t in ts:
-		var tid: int = t.id
-		var dmg: int = game.damage_preview(sel, t)
-		var back: String = ""
-		if t.hp - dmg > 0 and game.can_retaliate(t, sel):
-			back = ", hits back -%d" % game.damage_preview(t, sel)
-		elif t.hp - dmg <= 0:
-			back = ", destroys it"
-		_action_button("Attack %s (%s): -%d%s" % [t.display_name, t.layer, dmg, back], "", func() -> void:
-			pending_attack = [sel.id, tid]
-			_refresh())
 	_add_flight_buttons(sel)
 	_add_upgrade_button(sel)
 	_action_button("Wait (end this unit's actions)", "" if sel.ap > 0 else "No actions left.", func() -> void:

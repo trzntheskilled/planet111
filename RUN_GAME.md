@@ -45,6 +45,13 @@ Pick a mode:
 
 Losing one commander does **not** lose the game if you still have reserves you can deploy.
 
+### New in v0.4.0: the pilot HUD
+
+- The bottom of the screen shows your **pilot card** (portrait, mech, HP) and the **action bar**: MOVE, ATTACK, SKILL (coming later), RADAR (shows where enemies can hit), SUPPORT (land/take off, upgrade, wait).
+- The **squad roster** in the middle shows every commander: click one on the field to select it.
+- The top bar shows the turn, your EP or Biomass, **Crowns** (nodes and cities you hold) and Deployment. **END TURN** is top right.
+- Objectives are top left; the minimap and legend are bottom right.
+
 ### New in v0.3.1: the battle screen
 
 - **Click your unit**: its action menu opens at the edge of the map. Blue hexes are moves, red hexes are attacks.

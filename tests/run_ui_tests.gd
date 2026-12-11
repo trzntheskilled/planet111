@@ -97,7 +97,7 @@ func _init() -> void:
 		quit(1)
 		return
 	await process_frame
-	check(main.popup.visible and _find_button(main.actions_box, "Move") != null and _find_button(main.actions_box, "Wait") != null, "selecting a unit opens its action popup (Move, Wait...)")
+	check(main.card_label.text.contains("PILOT") and not main.action_btns["move"].disabled and main.action_btns["skill"].disabled, "selecting a mech fills the pilot card and the action bar (MOVE on, SKILL locked)")
 	var dest: Vector2i = main.board.reach.keys()[0]
 	for c in main.board.reach.keys():
 		if not main.popup.get_global_rect().has_point(main.get_viewport().get_canvas_transform().affine_inverse() * (root.get_final_transform() * screen_pos(main, c))) and not main.popup.get_global_rect().has_point(screen_pos(main, c)):
@@ -212,6 +212,8 @@ func _init() -> void:
 		await click(screen_pos(main, target.cell))
 		if main.board.selected_uid != flier.id:
 			await click(screen_pos(main, target.cell))
+		await click(main.action_btns["support"].get_global_rect().get_center())
+		await process_frame
 		var lbtn: Button = _find_button(main.actions_box, "Land here")
 		check(lbtn != null and not lbtn.disabled, "selected Skyscout shows an enabled Land button")
 		if lbtn != null:
@@ -244,6 +246,8 @@ func _init() -> void:
 	await process_frame
 	await click(screen_pos(main, hq.cell))
 	await process_frame
+	await click(main.action_btns["support"].get_global_rect().get_center())
+	await process_frame
 	var ubtn: Button = _find_button(main.actions_box, "Upgrade to Mk II")
 	check(ubtn != null and ubtn.disabled, "Upgrade button shows but is disabled before research")
 	check(g.cmd_research("tera_engineering_mk2")["ok"], "research Mk II Engineering")
@@ -256,7 +260,10 @@ func _init() -> void:
 		await click(ubtn.get_global_rect().get_center())
 		await process_frame
 	check(tc.status == "upgrading" and g.players[0].resource == 40 - 6 - 10, "clicking Upgrade sends the mech into the hangar and charges 10 EP")
-	check(main.info_label.text.contains("IN THE HANGAR"), "panel shows the hangar status")
+	check(main.card_label.text.contains("IN THE HANGAR"), "pilot card shows the hangar status")
+	var roster_cards: int = main.roster_box.get_child_count()
+	check(roster_cards == g.players[0].reserve.size(), "squad roster shows one card per commander")
+	check(main.stats_label.text.contains("Crowns"), "top bar shows Crowns")
 
 	# Attacks need CONFIRM; damage shows as a floating red number; HP is a number, not a bar.
 	var ts = null
@@ -296,6 +303,12 @@ func _init() -> void:
 			if str(f["text"]).begins_with("-"):
 				red = true
 		check(red, "a red floating damage number appears")
+		await click(main.action_btns["radar"].get_global_rect().get_center())
+		await process_frame
+		check(main.show_radar and not main.board.threat.is_empty(), "RADAR shows the enemy threat zone")
+		await click(main.action_btns["radar"].get_global_rect().get_center())
+		await process_frame
+		check(not main.show_radar and main.board.threat.is_empty(), "RADAR toggles off")
 
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0, 2026-12-11: pilot HUD (toward Andre's "Tokyo Blockade" mockup)
+
+### Added
+- Pilot card (bottom left): human Oni pilot portrait built from the Foundry pilot kit layers, name, affinity, chassis, Mk tier badge, mech picture, HP and stats as numbers. Kaiju commanders show their sprite and a STAGE badge; other units show their sprite.
+- Action bar: MOVE, ATTACK, SKILL (locked until skills exist), RADAR (toggles the enemy threat zone), SUPPORT (Land/Take off, Upgrade, Wait, Info).
+- Squad roster strip: one card per commander with portrait, mech, HP or reserve cost or LOST; click a card to select that commander.
+- Command bar: logo, battle name and player, Turn box, resource, Crowns (nodes plus cities held; no map has cities yet), Deployment DP, Research, Log, Menu and a gold END TURN.
+- Objectives panel (top left), ticked live: capture the enemy HQ, secure half the nodes, keep all commanders operational.
+- Legend and a clickable minimap (bottom right).
+- Map: MK / STAGE badges over commanders, dotted path preview to the hovered blue hex, RADAR threat outlines.
+- Mk II mechs draw brighter and Mk III with a gold glow until per-tier armor art exists.
+- Pilot portrait and mech part layers (Foundry kit v0.1) added under assets/pilots and assets/mechs.
+
+### Tests
+- 49 rules tests pass. Real-click UI test: 39 of 39 (pilot card, action bar, SUPPORT menu, roster, Crowns, RADAR on/off added).
+
+
 ## 0.3.1, 2026-12-10: new battle UI (popups instead of the side panel)
 
 ### Changed

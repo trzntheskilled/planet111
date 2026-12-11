@@ -13,6 +13,7 @@ var game: RefCounted = null
 var selected_uid: int = -1
 var focus_cell: Vector2i = Vector2i(-99, -99)
 var hover_cell: Vector2i = Vector2i(-99, -99)
+var threat: Dictionary = {}    # RADAR overlay: cells enemies could hit next turn
 var reach: Dictionary = {}
 var targets: Dictionary = {}   # cell -> damage preview
 var input_enabled: bool = true
@@ -202,6 +203,39 @@ func _draw() -> void:
 	for u in us:
 		_draw_unit(u)
 
+	# RADAR: enemy threat zone outline
+	for c in threat.keys():
+		_hex_outline(c, Color(1.0, 0.42, 0.47, 0.55), 2.0, HEX_SIZE - 5.0)
+
+	# Dotted path preview from the selected unit to the hovered blue hex.
+	var sel = game.get_unit(selected_uid)
+	if sel != null and reach.has(hover_cell):
+		var path: Array[Vector2i] = [hover_cell]
+		var cur: Vector2i = hover_cell
+		for guard in 32:
+			var best: Vector2i = cur
+			var best_cost: int = int(reach.get(cur, 0))
+			for nb in Hex.neighbors(cur):
+				if nb == sel.cell:
+					best = nb
+					best_cost = -1
+					break
+				if reach.has(nb) and int(reach[nb]) < best_cost:
+					best = nb
+					best_cost = int(reach[nb])
+			if best == cur:
+				break
+			path.push_front(best)
+			cur = best
+			if cur == sel.cell:
+				break
+		for i in range(path.size() - 1):
+			var a: Vector2 = cell_center(path[i])
+			var b: Vector2 = cell_center(path[i + 1])
+			for k in 4:
+				draw_circle(a.lerp(b, (k + 0.5) / 4.0), 2.6, Color("#e8faff"))
+		_hex_outline(hover_cell, Color("#5fe0ff"), 3.0, HEX_SIZE - 4.0)
+
 	# Damage previews on targets
 	for c in targets.keys():
 		var p: Vector2 = cell_center(c) + Vector2(-14, -HEX_SIZE * 0.55)
@@ -287,8 +321,13 @@ func _draw_unit(u: RefCounted) -> void:
 	var t: Texture2D = tex(u.asset)
 	var dim: bool = u.owner == game.active and u.ap <= 0
 	var mod: Color = Color(0.55, 0.55, 0.6) if dim else Color.WHITE
+	# Mk tiers look more polished until per-tier armor art exists: Mk II brighter, Mk III brightest.
+	if u.tier > 0 and not dim:
+		mod = Color(1.0 + 0.12 * u.tier, 1.0 + 0.1 * u.tier, 1.0 + 0.06 * u.tier)
 	if u.layer == "submerged":
 		mod = Color(mod.r * 0.45, mod.g * 0.75, mod.b * 1.0, 0.6)
+	if t != null and u.tier >= 2:
+		draw_arc(feet + Vector2(0, -height_px * 0.5), height_px * 0.55, 0, TAU, 32, Color(1.0, 0.85, 0.4, 0.35), 3.0)
 	if t != null:
 		var s: float = height_px / 256.0
 		var flip: float = -1.0 if u.owner == 1 else 1.0
@@ -324,9 +363,17 @@ func _draw_unit(u: RefCounted) -> void:
 		var tag: String = "AIR" if u.layer == "air" else "SUB"
 		draw_string(_font, bp + Vector2(bw + 2, 6), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.85, 0.95, 1.0))
 	if u.status == "upgrading":
-		draw_string(_font, bp + Vector2(-8, 18), "HANGAR %d" % game.upgrade_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.76, 0.3))
-	elif u.tier > 0:
-		draw_string(_font, bp + Vector2(bw + 2, 6), "MK" + "I".repeat(u.tier + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.95, 0.76, 0.3))
+		draw_string(_font, bp + Vector2(-8, 34), "HANGAR %d" % game.upgrade_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.76, 0.3))
+	if u.is_commander():
+		# Mechs show their engineering tier (never a stage); Kaiju show their evolution stage.
+		var tera: bool = game.players[u.owner].faction == "tera"
+		var tag: String = ("MK " + "I".repeat(u.tier + 1)) if tera else "STAGE I"
+		var tcol: Color = Color("#e0b030") if tera else Color("#e0284a")
+		var tw2: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var top: Vector2 = feet + Vector2(-tw2 * 0.5 - 4, -height_px - 6)
+		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), Color(0.07, 0.07, 0.1, 0.9))
+		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), tcol, false, 1.5)
+		draw_string(_font, top + Vector2(4, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tcol)
 	if u.id == selected_uid:
 		_hex_outline(u.cell, Color(1, 1, 0.3), 3.0, HEX_SIZE - 2.0)
 

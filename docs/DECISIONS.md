@@ -87,6 +87,11 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Built per ChatGPT's spec: top 64px and bottom 72px bars replace the sidebar; popups 360px wide; touch targets at least 48px; pick-then-confirm for purchases and attacks; Wait and Info actions; HP number badges; floating numbers 1 s, rising 32 px, 180 ms stagger, up to 3 stacked.
 - Deviations: colors follow Andre's locked style sheet instead of ChatGPT's blue-teal palette (HP green and damage red kept from the spec). Popups dock to the far edge of the battlefield instead of below the node, because a 520px popup rarely fits below a hex at 720p and would cover the move hexes. A hex with your unit and your node shows the unit actions and the recruit menu in one popup; shared air/surface hexes still cycle by clicking again (ChatGPT's layer chooser is not built yet). Move is not confirmed (one click on a blue hex), only attacks and purchases are.
 
+## Pilot HUD v1 (v0.4.0), from Andre's "Tokyo Blockade: Human Oni Command" mockup
+- Andre decided (2026-12-11): Crowns = number of nodes plus cities you hold (a counter, not money; EP and Biomass stay the currencies). Mechs show Mk I/II/III, never STAGE; Kaiju show STAGE. Each Mk tier should look more polished: Mk I prototype, Mk II upgraded, Mk III shiny and futuristic (art requested from the art thread; tint/glow stand-in for now).
+- Not copied from the mockup: the "KAJINOID" mech label, the isometric city art (future art pass), the kanji callsigns (not invented). Pilot portraits are picked from the kit by roster id until the pilot creator exists.
+- SKILL is locked; SUPPORT holds Land/Take off, Upgrade, Wait, Info; RADAR shows where visible enemies could hit next turn. Objectives other than HQ capture are informational.
+
 ## Open creator questions
 - Stage III Ashwing title ("Pyre Crown" on the art sheet vs "Ashwing Ascendant" in the factions draft).
 - Absalon vs Absalom spelling, Leslie/Lezly naming.
