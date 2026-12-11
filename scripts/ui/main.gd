@@ -70,6 +70,7 @@ var research_btn: Button
 var log_btn: Button
 var log_panel: PanelContainer
 var popup: PanelContainer
+var research_tree: ResearchTree
 var popup_scroll: ScrollContainer
 var popup_vbox: VBoxContainer
 var confirm_btn: Button
@@ -231,7 +232,23 @@ func _build_battle() -> void:
 	log_label.add_theme_font_size_override("normal_font_size", 13)
 	lv.add_child(log_label)
 
-	# ---- the context popup: node recruiting, SUPPORT actions, research
+	# ---- Research skill tree: covers the battlefield while open (top bar and HUD stay usable)
+	research_tree = ResearchTree.new()
+	research_tree.anchor_right = 1.0
+	research_tree.anchor_bottom = 1.0
+	research_tree.offset_left = 6
+	research_tree.offset_right = -6
+	research_tree.offset_top = TOP_H + 4
+	research_tree.offset_bottom = -BOTTOM_H - 4
+	research_tree.visible = false
+	research_tree.research_requested.connect(func(tid: String) -> void: _do(game.cmd_research(tid)))
+	research_tree.closed.connect(func() -> void:
+		show_research = false
+		research_btn.set_pressed_no_signal(false)
+		_refresh())
+	battle_root.add_child(research_tree)
+
+	# ---- the context popup: node recruiting, SUPPORT actions
 	popup = PanelContainer.new()
 	popup.mouse_filter = Control.MOUSE_FILTER_STOP
 	popup.visible = false
@@ -700,6 +717,7 @@ func _after_turn_change() -> void:
 	log_btn.set_pressed_no_signal(false)
 	log_panel.visible = false
 	popup.visible = false
+	research_tree.visible = false
 	_set_drawer(false)
 	board.floaters.clear()
 	if game.is_over():
@@ -1367,13 +1385,14 @@ func _fill_info() -> void:
 	for ch in actions_box.get_children():
 		ch.queue_free()
 	popup.visible = false
+	research_tree.visible = false
 	if ai_running or game.is_over():
 		_set_drawer(false)
 		return
 	if show_research:
 		_set_drawer(false)
-		_fill_research()
-		_place_popup.call_deferred(Vector2i(-99, -99))
+		research_tree.visible = true
+		research_tree.open_for(game)
 		return
 	var cell: Vector2i = board.focus_cell
 	if not game.in_bounds(cell):
@@ -1800,37 +1819,6 @@ func _action_button(text: String, err: String, cb: Callable) -> void:
 func _do(r: Dictionary) -> void:
 	_apply(r)
 	_refresh()
-
-
-func _fill_research() -> void:
-	var p = game.players[game.active]
-	var res: String = game.resource_label(game.active)
-	info_label.text = "[b]Research[/b]  (paid with %s, you have [color=#f2c14e]%d[/color])\nBasic research boosts income from nodes of that element. Advanced research unlocks the second unit at those nodes. Research is kept even if you lose the node.%s" % [res, p.resource, "\nEngineering research lets your HQ hangar install mech upgrades. It upgrades nothing by itself: each mech still pays and spends a turn in the hangar." if p.faction == "tera" else ""]
-	var last_elem: String = ""
-	for t in game.rules.techs_for(p.faction):
-		var tid: String = str(t["id"])
-		var elem: String = str(t.get("element", ""))
-		if elem != last_elem:
-			var h := Label.new()
-			h.text = elem.capitalize()
-			h.add_theme_color_override("font_color", Color(str(game.rules.scenario.get("element_colors", {}).get(elem, "#ffffff"))))
-			actions_box.add_child(h)
-			last_elem = elem
-		if tid in p.research:
-			var done := Label.new()
-			done.text = "   ✓ %s (%s): %s" % [str(t["name"]), str(t["tier"]), str(t.get("text", ""))]
-			done.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			done.add_theme_color_override("font_color", Color(0.45, 1.0, 0.55))
-			actions_box.add_child(done)
-			continue
-		_action_button("%s (%s)  -  %d %s" % [str(t["name"]), str(t["tier"]), int(t["cost"]), res], game.research_error(tid),
-			func() -> void: _do(game.cmd_research(tid)))
-		var l := Label.new()
-		l.text = "   " + str(t.get("text", ""))
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.add_theme_font_size_override("font_size", 12)
-		l.add_theme_color_override("font_color", Color(0.7, 0.78, 0.9))
-		actions_box.add_child(l)
 
 
 func _fill_reserve() -> void:

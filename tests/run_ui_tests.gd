@@ -162,17 +162,25 @@ func _init() -> void:
 	g.players[1].resource = 40
 	await click(main.research_btn.get_global_rect().get_center())
 	await process_frame
-	var rbtn: Button = _find_button(main.actions_box, "Thermal Riding")
-	check(rbtn != null and not rbtn.disabled, "Research panel lists Kaiju Wind basic research")
+	check(main.research_tree.visible, "Research opens the skill tree")
+	var rbtn: Button = main.research_tree.buttons.get("kaiju_wind_basic")
+	check(rbtn != null and rbtn.text == "Thermal Riding", "skill tree shows Kaiju Wind basic research")
+	var adv: Button = main.research_tree.buttons.get("kaiju_wind_advanced")
+	if adv != null:
+		await click(adv.get_global_rect().get_center())
+		await process_frame
+	check(main.research_tree.selected == "kaiju_wind_advanced" and main.research_tree.buy_btn.disabled, "a locked tech can be inspected but not bought")
 	if rbtn != null:
-		await _scroll_into_view(rbtn)
 		await click(rbtn.get_global_rect().get_center())
 		await process_frame
-	check("kaiju_wind_basic" in g.players[1].research, "clicking a research button researches it")
+	check(main.research_tree.selected == "kaiju_wind_basic" and not main.research_tree.buy_btn.disabled and g.players[1].research.is_empty(), "clicking a tech selects it without buying")
+	await click(main.research_tree.buy_btn.get_global_rect().get_center())
+	await process_frame
+	check("kaiju_wind_basic" in g.players[1].research, "RESEARCH button researches the picked tech")
 	check(g.players[1].resource == 36, "research cost paid once")
 	await click(main.research_btn.get_global_rect().get_center())
 	await process_frame
-	check(not main.show_research, "Research button toggles the panel off")
+	check(not main.show_research and not main.research_tree.visible, "Research button toggles the tree off")
 
 	var wind = g.node_by_id("wind_southeast")
 	wind.owner = 1

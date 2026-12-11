@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.7, 2026-12-11: research skill tree
+
+- Creator: the research tab looked too simple and needed a real skill tree. Research now opens a full skill tree over the battlefield: one column per branch (Earth, Fire, Wind, Water, plus Engineering and City for TERA), tiers top to bottom, circuit lines from each tech to what it unlocks (gold once the parent is researched). Each tech card shows its state: RESEARCHED (gold), READY (cyan), too costly (cost in red) or LOCKED (grey). Click a card to read it in the detail panel (cost, needs, leads to, reason it is blocked), then press RESEARCH. Close with X or the Research button. Rules are unchanged (scripts/ui/research_tree.gd is view only).
+
 ## 0.10.6, 2026-12-11: recruit drawer and cleaner squad cards
 
 - Creator: the node drop-down got in the way of the field. The node and unit command panel is now a drawer docked to the right edge. While it is open the battlefield narrows to the space left of it, so the panel never covers a hex, and the clicked hex is scrolled into view.
