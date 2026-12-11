@@ -376,7 +376,9 @@ func test_combat_damage_and_range() -> void:
 	var dmg: int = g.damage_preview(c, es)
 	check(g.cmd_attack(c.id, es.id)["ok"], "attack in range works")
 	check(es.hp == hp0 - dmg, "damage applied once")
-	check(not g.can_attack(c), "only one attack per turn")
+	check(g.can_attack(c) and c.ap == 1, "Andre 2026-12-11: a unit may attack twice with its 2 actions")
+	es.hp = 99
+	check(g.cmd_attack(c.id, es.id)["ok"] and not g.can_attack(c), "second attack uses the last action; no third")
 	var tiny := UnitState.new()
 	tiny.armor = 99
 	check(g.damage_preview(c, tiny) == 1, "minimum damage 1")

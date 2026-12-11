@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.4, 2026-12-11: attack twice
+
+- Andre's call: a unit spends its 2 actions as move + attack, or attack twice (max_attacks_per_turn 2). Still one move per turn; retaliation is still once per round.
+
 ## 0.8.3, 2026-12-11: Fortress Repair Network
 
 - City Fortress, as proposed by ChatGPT's Game Design Bible (pending Andre's approval): research Fortress Engineering (10 EP, after City Defense Grid), then build it at your city center for 12 EP. It needs Walls, Turrets and at least 3 intact blocks, and can't be built on a Hive.

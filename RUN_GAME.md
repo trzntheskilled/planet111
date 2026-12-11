@@ -31,7 +31,7 @@ Pick a mode:
 ## 5. How a turn works
 
 - **Click one of your units.** Blue hexes show where it can move. Red hexes show enemies it can hit, with the damage it would do.
-- **Click a blue hex to move, or a red hex to attack.** Each unit gets 2 action points: one move and one attack per turn, in either order.
+- **Click a blue hex to move, or a red hex to attack.** Each unit gets 2 actions per turn: move and attack (either order), or attack twice. A unit moves at most once.
 - **Capture nodes.** The coloured circles on the map are elemental nodes (E = Earth, F = Fire, Wi = Wind, Wa = Water). Move any unit onto one and keep it there until your next turn. A little flag shows a capture in progress. If the unit leaves or dies first, the capture is cancelled.
 - **Income.** At the start of your turn every node you own (and no enemy is standing on) pays 3 resources: **EP** for TERA, **Biomass** for Kaiju. You get no income on your very first turn.
 - **Recruit.** Click a node you own. The right-hand panel lists what that node can build. New units appear *on that node* and can act on your next turn. Each node can produce one unit per turn. The HQ cannot recruit.

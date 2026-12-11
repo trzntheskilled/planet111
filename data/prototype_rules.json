@@ -64,7 +64,7 @@
   "combat": {
     "ap": 2,
     "max_moves_per_turn": 1,
-    "max_attacks_per_turn": 1,
+    "max_attacks_per_turn": 2,
     "minimum_damage": 1,
     "forest_cover": 1,
     "urban_cover": 1,
@@ -72,7 +72,7 @@
     "retaliation": true,
     "reactions_per_round": 1,
     "line_of_sight": true,
-    "note": "B1 proposals (provisional): a surviving defender that can legally hit its attacker retaliates once per round with normal damage, no chains; siege units (retaliates=false) never retaliate. Direct fire needs line of sight: mountains and intact buildings between the two hexes block it. Indirect weapons ignore terrain. One initiated attack per own turn."
+    "note": "B1 proposals (provisional): a surviving defender that can legally hit its attacker retaliates once per round with normal damage, no chains; siege units (retaliates=false) never retaliate. Direct fire needs line of sight: mountains and intact buildings between the two hexes block it. Indirect weapons ignore terrain. Andre 2026-12-11: a unit spends its 2 actions as move + attack or attack twice (max_attacks_per_turn 2); still one move per turn."
   },
   "map": {
     "width": 12,

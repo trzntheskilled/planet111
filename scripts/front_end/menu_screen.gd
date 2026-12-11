@@ -159,7 +159,7 @@ func _build_howto() -> void:
 	t.custom_minimum_size = Vector2(720, 0)
 	t.text = """[b]Goal:[/b] capture the enemy HQ (stand on it until your next turn), or destroy every enemy commander when they have none left in reserve.
 
-[b]Your turn:[/b] click a unit, then a blue hex to move or a red hex to attack. Each unit gets one move and one attack per turn.
+[b]Your turn:[/b] click a unit, then a blue hex to move or a red hex to attack. Each unit gets 2 actions: move and attack, or attack twice.
 
 [b]Nodes:[/b] the coloured hexes are elemental nodes. Move onto one and hold it until your next turn to capture it. Each node you own pays EP (TERA) or Biomass (Kaiju) at the start of your turn.
 
