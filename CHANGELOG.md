@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.2, 2026-12-11: approved fire bird, Stage I
+
+- Ashwing Stage I now uses the approved bird rig base from the art thread (assets/units/kaiju_v2/ashwing_s1_fire.png, 96x96 true pixels, feet y=93), drawn at whole-pixel scale like the mechs. The water, wind and earth Stage I bases are imported too, ready to become element variants once they are named. Stages II and III keep their placeholders until their bases are drawn.
+
 ## 0.10.1, 2026-12-11: bigger hexes and bigger Kaiju
 
 - Creator: bigger hexes so the map detail pops, and Kaiju that grow past the mechs.

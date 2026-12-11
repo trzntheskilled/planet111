@@ -73,7 +73,11 @@ func test_ashwing_is_the_fire_commander() -> void:
 	var a := ashwing(g)
 	check(a != null and a.display_name == "Ashwing", "the Kaiju starts with Ashwing: " + (a.display_name if a else "none"))
 	check(a.line == "ashwing" and a.fireproof and a.scorch, "Ashwing is fireproof and scorches")
-	check(a.asset == "assets/units/ashwing/ashwing_stage_1.png", "Stage I sprite")
+	check(a.asset == "assets/units/kaiju_v2/ashwing_s1_fire.png", "Stage I sprite is the approved fire bird base")
+	var nat: Array = g.rules.kaiju_line("ashwing").get("stage_native", [])
+	check(nat.size() > 0 and int(nat[0]["size"]) == 96 and int(nat[0]["feet"][1]) == 93, "Stage I is drawn as 96 px true pixels, feet at y=93")
+	for e in ["fire", "water", "wind", "earth"]:
+		check(ResourceLoader.exists("res://assets/units/kaiju_v2/ashwing_s1_%s.png" % e), "%s bird base imported" % e)
 	check(ResourceLoader.exists("res://" + a.asset), "sprite imported")
 	for i in 3:
 		check(ResourceLoader.exists("res://" + g.rules.kaiju_asset("ashwing", i)), "stage %d sprite exists" % (i + 1))

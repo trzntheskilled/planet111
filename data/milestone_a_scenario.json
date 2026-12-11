@@ -732,7 +732,7 @@
       "element": "fire",
       "faction_name": "Ashwing Brood",
       "stage_assets": [
-        "assets/units/ashwing/ashwing_stage_1.png",
+        "assets/units/kaiju_v2/ashwing_s1_fire.png",
         "assets/units/ashwing/ashwing_stage_2.png",
         "assets/units/ashwing/ashwing_stage_3.png"
       ],
@@ -740,13 +740,31 @@
       "scorch": true,
       "rekindle": true,
       "text": "Phoenix line of the Ashwing Brood. Its strikes leave the ground burning, and the first time it falls it collapses into an Ash Egg that can hatch again.",
-      "art_note": "Placeholder sprites cut from the Foundry kit Ashwing sheet (tools/cut_ashwing_v0.py) until the art thread delivers stage I-III battle sprites.",
+      "art_note": "Stage I = approved bird rig base (art thread, kaiju_v2, 96x96 true pixels, feet y=93), drawn at integer scale. Stages II-III are placeholders cut from the Foundry kit sheet (tools/cut_ashwing_v0.py) until their bases are drawn.",
       "stage_draw_px": [
         104,
         150,
         200
       ],
-      "size_note": "Creator 2026-12-11: Stage I at the v0.10.0 on-map size; Stage II bigger; Stage III a big monster that out-sizes a mech. stage_draw_px = on-board size of the 256 px sprite canvas at zoom 1 (a mech is drawn 128 px tall)."
+      "size_note": "Creator 2026-12-11: Stage I at the v0.10.0 on-map size; Stage II bigger; Stage III a big monster that out-sizes a mech. stage_draw_px = on-board size of the 256 px sprite canvas at zoom 1 (a mech is drawn 128 px tall).",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        null,
+        null
+      ],
+      "element_variants_stage_1": {
+        "fire": "assets/units/kaiju_v2/ashwing_s1_fire.png",
+        "water": "assets/units/kaiju_v2/ashwing_s1_water.png",
+        "wind": "assets/units/kaiju_v2/ashwing_s1_wind.png",
+        "earth": "assets/units/kaiju_v2/ashwing_s1_earth.png"
+      }
     }
   }
 }

@@ -472,7 +472,20 @@ func _draw_unit(u: RefCounted) -> void:
 		mod = Color(mod.r * 0.45, mod.g * 0.75, mod.b * 1.0, 0.6)
 	if t != null and u.tier >= 2 and not native and not line_art:
 		draw_arc(feet + Vector2(0, -height_px * 0.5), height_px * 0.55, 0, TAU, 32, Color(1.0, 0.85, 0.4, 0.35), 3.0)
-	if native:
+	var kn: Dictionary = {}
+	if line_art:
+		var natives: Array = game.rules.kaiju_line(u.line).get("stage_native", [])
+		if u.tier < natives.size() and natives[u.tier] is Dictionary:
+			kn = natives[u.tier]
+	if not kn.is_empty() and t != null:
+		# Approved true-pixel Kaiju art: integer zoom, feet anchored on the hex, facing the enemy.
+		var ks: float = float(kn.get("scale", 1))
+		var kf: Array = kn.get("feet", [48, 93])
+		var flip3: float = -1.0 if u.owner == 1 else 1.0
+		draw_set_transform(feet, 0.0, Vector2(flip3 * ks, ks))
+		draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif native:
 		# Approved 64x64 mech sprites: integer zoom x2, feet anchor (32,61), facing the enemy.
 		var flip2: float = -1.0 if u.owner == 1 else 1.0
 		draw_set_transform(feet, 0.0, Vector2(flip2 * 2.0, 2.0))
@@ -524,6 +537,8 @@ func _draw_unit(u: RefCounted) -> void:
 		var tcol: Color = Color("#e0b030") if tera else Color("#e0284a")
 		var tw2: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var art_h: float = height_px * (0.68 if line_art else 1.0)   # wide bird art is shorter than its canvas
+		if not kn.is_empty():
+			art_h = float(kn.get("feet", [48, 93])[1]) * float(kn.get("scale", 1)) * 0.85
 		var top: Vector2 = feet + Vector2(-tw2 * 0.5 - 4, -art_h - 6)
 		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), Color(0.07, 0.07, 0.1, 0.9))
 		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), tcol, false, 1.5)
