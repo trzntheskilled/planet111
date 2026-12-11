@@ -97,6 +97,11 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.10.1: bigger hexes
+
+- Battles open zoomed in. **Mouse wheel** (or + and -) zooms, **drag** the map (or WASD / arrow keys) to scroll, **Home** shows the whole map.
+- Ashwing grows on the map with each stage; at Stage III it towers over a mech.
+
 ### New in 0.10.0: the Fire Kaiju (Ashwing Brood)
 
 - The Kaiju side's first commander is now **Ashwing**, a fire bird.
@@ -136,6 +141,7 @@ The pilot and map tools, and the Fire Kaiju, have their own tests:
 godot --headless --path . -s res://tests/run_front_end_tests.gd
 godot --headless --path . -s res://tests/run_fire_tests.gd
 godot --path . -s res://tests/run_front_end_ui_tests.gd
+godot --path . -s res://tests/run_camera_ui_tests.gd
 ```
 
 There is also a test that clicks through the real screen with the mouse (menu, handoff screen, selecting and moving a unit, recruiting, End Turn, the Research panel, building a flier at a Wind node, and switching between two units on one hex). It needs a window, so run it **without** `--headless`. A game window opens for a few seconds and closes by itself:

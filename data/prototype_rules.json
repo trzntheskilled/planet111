@@ -997,5 +997,11 @@
       "egg_asset": "assets/units/ashwing/ash_egg.png",
       "note": "A commander of a line with rekindle does not die the first time: it collapses into an Ash Egg on the same hex (holds its slot, cannot act, cannot capture). If the egg survives until the start of its owner's hatch_own_turns-th turn after, the commander hatches there with hp_fraction of max HP, one stage lower (never below Stage I), and can act. Destroying the egg kills the commander for good and leaves a carcass."
     }
+  },
+  "ui": {
+    "board_zoom": 1.6,
+    "board_zoom_min": 1.0,
+    "board_zoom_max": 2.6,
+    "note": "Battlefield camera, v0.10.1 (creator: bigger hexes). Zoom is a multiple of the size at which the whole map fits the screen. Mouse wheel / + - zoom, left-drag or middle-drag / WASD / arrows scroll, Home shows the whole map."
   }
 }

@@ -49,6 +49,14 @@ var pilot_creator: PilotCreator
 var map_builder: MapBuilder
 var battle_root: Control
 var board_holder: Control
+# Battlefield camera (v0.10.1): zoom is a multiple of "whole map fits"; pan is an offset in pixels.
+var board_zoom: float = -1.0       # -1 = use the data default (ui.board_zoom)
+var board_pan: Vector2 = Vector2.ZERO
+var _drag_from: Vector2 = Vector2.ZERO
+var _drag_pan0: Vector2 = Vector2.ZERO
+var _dragging: bool = false
+var _press_down: bool = false
+var _last_follow: Vector2i = Vector2i(-99, -99)
 var board: BoardView
 var header_label: RichTextLabel
 var resource_label: RichTextLabel
@@ -478,7 +486,9 @@ func _build_bottom_hud() -> void:
 	row.add_child(mframe)
 	minimap = Minimap.new()
 	minimap.custom_minimum_size = Vector2(176, 116)
-	minimap.cell_picked.connect(_on_cell_clicked)
+	minimap.cell_picked.connect(func(c: Vector2i) -> void:
+		_follow_cell(c, true)
+		_on_cell_clicked(c))
 	mframe.add_child(minimap)
 
 
@@ -653,6 +663,8 @@ func _start(p_mode: String) -> void:
 	toast_msg = ""
 	board.selected_uid = -1
 	board.focus_cell = Vector2i(-99, -99)
+	board_zoom = -1.0   # new battle: data default zoom, centered
+	board_pan = Vector2.ZERO
 	menu_root.visible = false
 	battle_root.visible = true
 	gameover.visible = false
@@ -688,6 +700,11 @@ func _after_turn_change() -> void:
 	if game.is_over():
 		_show_gameover()
 		return
+	# Bring the side's commander into view at the start of its turn.
+	for u in game.units_of(game.active):
+		if u.is_commander() and not game.players[game.active].is_ai:
+			_follow_cell(u.cell)
+			break
 	if game.players[game.active].is_ai:
 		_run_ai()
 	elif mode == "hotseat":
@@ -748,6 +765,23 @@ func _on_end_turn() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE and game != null:
 		_close_popup()
+	if event is InputEventKey and event.pressed and game != null and battle_root.visible and not handoff.visible:
+		# Camera keys: WASD / arrows scroll, + and - zoom, Home shows the whole map.
+		var step: Vector2 = Vector2.ZERO
+		match event.keycode:
+			KEY_A, KEY_LEFT: step = Vector2(80, 0)
+			KEY_D, KEY_RIGHT: step = Vector2(-80, 0)
+			KEY_W, KEY_UP: step = Vector2(0, 80)
+			KEY_S, KEY_DOWN: step = Vector2(0, -80)
+			KEY_EQUAL, KEY_KP_ADD: _zoom_board(1.15, board_holder.size * 0.5)
+			KEY_MINUS, KEY_KP_SUBTRACT: _zoom_board(1.0 / 1.15, board_holder.size * 0.5)
+			KEY_HOME:
+				board_zoom = _zoom_limits().x
+				board_pan = Vector2.ZERO
+				_layout_board()
+		if step != Vector2.ZERO:
+			board_pan += step
+			_layout_board()
 
 
 func _close_popup() -> void:
@@ -762,6 +796,48 @@ func _close_popup() -> void:
 func _on_board_gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_RIGHT:
 		_close_popup()
+		return
+	# Camera: mouse wheel zooms, middle-drag or a left-drag on the map scrolls it.
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+		_zoom_board(1.12 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12, ev.position)
+		board_holder.accept_event()
+		return
+	if ev is InputEventMouseButton and ev.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_MIDDLE]:
+		if ev.pressed:
+			_press_down = true
+			_dragging = ev.button_index == MOUSE_BUTTON_MIDDLE
+			_drag_from = ev.position
+			_drag_pan0 = board_pan
+			if ev.button_index == MOUSE_BUTTON_MIDDLE:
+				return
+		else:
+			var was_drag: bool = _dragging
+			_press_down = false
+			_dragging = false
+			if was_drag:
+				return
+			if ev.button_index == MOUSE_BUTTON_LEFT:
+				# A click is a press and release without a drag: select / move / attack on release.
+				var click := InputEventMouseButton.new()
+				click.button_index = MOUSE_BUTTON_LEFT
+				click.pressed = true
+				click.position = ev.position
+				board.handle_input(click)
+			return
+		return
+	if ev is InputEventMouseMotion and _press_down:
+		if not _dragging and ev.position.distance_to(_drag_from) > 12.0:
+			_dragging = true
+		if _dragging:
+			board_pan = _drag_pan0 + (ev.position - _drag_from)
+			_layout_board()
+			return
+	if ev is InputEventScreenDrag:
+		board_pan += ev.relative
+		_layout_board()
+		return
+	if ev is InputEventMagnifyGesture:
+		_zoom_board(ev.factor, ev.position)
 		return
 	board.handle_input(ev)
 
@@ -877,15 +953,70 @@ func _update_hint() -> void:
 
 # ------------------------------------------------------------------ drawing the panel
 
+func _zoom_limits() -> Vector2:
+	var r = game.rules if game != null else null
+	var lo: float = 1.0
+	var hi: float = 2.6
+	if r != null:
+		lo = float(r.get_value(["ui", "board_zoom_min"], 1.0))
+		hi = float(r.get_value(["ui", "board_zoom_max"], 2.6))
+	return Vector2(lo, hi)
+
+
+func _fit_scale() -> float:
+	var avail: Vector2 = board_holder.size
+	var bs: Vector2 = board.pixel_size()
+	return maxf(minf(avail.x / bs.x, avail.y / bs.y), 0.3)
+
+
 func _layout_board() -> void:
 	if board == null:
 		return
+	if board_zoom < 0.0:
+		board_zoom = float(game.rules.get_value(["ui", "board_zoom"], 1.6)) if game != null else 1.6
+	var lim: Vector2 = _zoom_limits()
+	board_zoom = clampf(board_zoom, lim.x, lim.y)
 	var avail: Vector2 = board_holder.size
 	var bs: Vector2 = board.pixel_size()
-	var s: float = minf(avail.x / bs.x, avail.y / bs.y)
-	s = maxf(s, 0.3)
+	var s: float = _fit_scale() * board_zoom
 	board.scale = Vector2(s, s)
-	board.position = (avail - bs * s) * 0.5
+	var shown: Vector2 = bs * s
+	var pos: Vector2 = (avail - shown) * 0.5 + board_pan
+	# Keep the map on screen: when it is bigger than the view it can scroll edge to edge, never past.
+	for i in 2:
+		if shown[i] <= avail[i]:
+			pos[i] = (avail[i] - shown[i]) * 0.5
+		else:
+			pos[i] = clampf(pos[i], avail[i] - shown[i], 0.0)
+	board_pan = pos - (avail - shown) * 0.5
+	board.position = pos
+
+
+## Zoom the battlefield by factor, keeping the map point under `at` (board_holder space) in place.
+func _zoom_board(factor: float, at: Vector2) -> void:
+	var lim: Vector2 = _zoom_limits()
+	var old_s: float = board.scale.x
+	var local: Vector2 = (at - board.position) / old_s
+	board_zoom = clampf(board_zoom * factor, lim.x, lim.y)
+	var new_s: float = _fit_scale() * board_zoom
+	var avail: Vector2 = board_holder.size
+	var shown: Vector2 = board.pixel_size() * new_s
+	board_pan = (at - local * new_s) - (avail - shown) * 0.5
+	_layout_board()
+	board.queue_redraw()
+
+
+## Scroll so a cell is in view (used when a unit is picked from the roster, minimap or by the AI).
+func _follow_cell(cell: Vector2i, force: bool = false) -> void:
+	if board == null or game == null or not game.in_bounds(cell):
+		return
+	var avail: Vector2 = board_holder.size
+	var p: Vector2 = board.position + board.cell_center(cell) * board.scale.x
+	var inset: Vector2 = Vector2(90, 80)
+	if not force and p.x > inset.x and p.y > inset.y and p.x < avail.x - inset.x and p.y < avail.y - inset.y:
+		return
+	board_pan += avail * 0.5 - p
+	_layout_board()
 
 
 func _refresh() -> void:
@@ -1140,6 +1271,7 @@ func _fill_roster() -> void:
 			if uid >= 0 and game.get_unit(uid) != null:
 				board.selected_uid = uid
 				board.focus_cell = game.get_unit(uid).cell
+				_follow_cell(board.focus_cell)
 				show_support = false
 				_refresh())
 		roster_box.add_child(b)

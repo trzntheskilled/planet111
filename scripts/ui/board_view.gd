@@ -453,7 +453,9 @@ func _draw_unit(u: RefCounted) -> void:
 
 	var height_px: float = 82.0 if u.is_commander() else 60.0
 	if u.line != "" and u.is_commander():
-		height_px = 128.0   # wide-winged Kaiju line art: stage size is drawn into the sprite itself
+		# Kaiju line art grows with its stage (scenario kaiju_lines.<line>.stage_draw_px).
+		var sizes: Array = game.rules.kaiju_line(u.line).get("stage_draw_px", [128])
+		height_px = float(sizes[clampi(u.tier, 0, sizes.size() - 1)])
 	if u.layer == "air":
 		height_px = 46.0
 	var t: Texture2D = tex(u.asset)
@@ -463,11 +465,12 @@ func _draw_unit(u: RefCounted) -> void:
 	if native:
 		height_px = 104.0
 	# Older 256 px art fakes Mk tiers with brightness; native mech sprites have their own Mk art.
-	if u.tier > 0 and not dim and not native:
+	var line_art: bool = u.line != "" and u.is_commander()
+	if u.tier > 0 and not dim and not native and not line_art:
 		mod = Color(1.0 + 0.12 * u.tier, 1.0 + 0.1 * u.tier, 1.0 + 0.06 * u.tier)
 	if u.layer == "submerged":
 		mod = Color(mod.r * 0.45, mod.g * 0.75, mod.b * 1.0, 0.6)
-	if t != null and u.tier >= 2 and not native:
+	if t != null and u.tier >= 2 and not native and not line_art:
 		draw_arc(feet + Vector2(0, -height_px * 0.5), height_px * 0.55, 0, TAU, 32, Color(1.0, 0.85, 0.4, 0.35), 3.0)
 	if native:
 		# Approved 64x64 mech sprites: integer zoom x2, feet anchor (32,61), facing the enemy.
@@ -520,7 +523,8 @@ func _draw_unit(u: RefCounted) -> void:
 		var tag: String = ("MK " + "I".repeat(u.tier + 1)) if tera else "STAGE " + "I".repeat(u.tier + 1)
 		var tcol: Color = Color("#e0b030") if tera else Color("#e0284a")
 		var tw2: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
-		var top: Vector2 = feet + Vector2(-tw2 * 0.5 - 4, -height_px - 6)
+		var art_h: float = height_px * (0.68 if line_art else 1.0)   # wide bird art is shorter than its canvas
+		var top: Vector2 = feet + Vector2(-tw2 * 0.5 - 4, -art_h - 6)
 		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), Color(0.07, 0.07, 0.1, 0.9))
 		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), tcol, false, 1.5)
 		draw_string(_font, top + Vector2(4, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tcol)

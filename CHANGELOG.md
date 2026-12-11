@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1, 2026-12-11: bigger hexes and bigger Kaiju
+
+- Creator: bigger hexes so the map detail pops, and Kaiju that grow past the mechs.
+- **Battlefield camera.** Battles open zoomed in (hexes 1.6x the whole-map size, data: ui.board_zoom). Mouse wheel or + / - zooms (1.0x to 2.6x), left-drag or middle-drag scrolls, WASD / arrows scroll, Home shows the whole map. A click is a press and release without a drag. The map never scrolls past its edges. Your commander is brought into view at the start of your turn, and roster cards and the minimap scroll to what you pick.
+- **Ashwing sizes per stage** (scenario kaiju_lines.ashwing.stage_draw_px = 104 / 150 / 200): Stage I keeps the 0.10.0 on-map size, Stage II is bigger, Stage III towers over a mech. Placeholder art was recut so each stage fills its canvas.
+- New test suite tests/run_camera_ui_tests.gd (real mouse wheel, drag and clicks).
+
 ## 0.10.0, 2026-12-11: Fire Kaiju, the Ashwing Brood
 
 - **Ashwing** is now the Kaiju's fire commander (it replaces "Brood Titan A"). It is the fire version of the bird rig. Placeholder battle sprites come from the Foundry kit Ashwing sheet (tools/cut_ashwing_v0.py) until the art thread draws stage I-III battle art.

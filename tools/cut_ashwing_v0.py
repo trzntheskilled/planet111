@@ -53,9 +53,10 @@ def place(fig, width, hot=0.0):
 
 main = sheet.crop((50, 120, 1050, 770))     # large 3/4 view, shadow excluded
 chick = sheet.crop((860, 815, 1070, 965))   # small fledgling
-place(chick, 120).save(f"{OUT}/ashwing_stage_1.png")
-place(main, 205).save(f"{OUT}/ashwing_stage_2.png")
-place(main, 252, hot=0.35).save(f"{OUT}/ashwing_stage_3.png")
+# Every stage fills the canvas width; the board sets each stage's on-map size (stage_draw_px).
+place(chick, 250).save(f"{OUT}/ashwing_stage_1.png")
+place(main, 250).save(f"{OUT}/ashwing_stage_2.png")
+place(main, 250, hot=0.35).save(f"{OUT}/ashwing_stage_3.png")
 print("ok")
 
 

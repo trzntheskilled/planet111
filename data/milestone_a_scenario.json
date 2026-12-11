@@ -740,7 +740,13 @@
       "scorch": true,
       "rekindle": true,
       "text": "Phoenix line of the Ashwing Brood. Its strikes leave the ground burning, and the first time it falls it collapses into an Ash Egg that can hatch again.",
-      "art_note": "Placeholder sprites cut from the Foundry kit Ashwing sheet (tools/cut_ashwing_v0.py) until the art thread delivers stage I-III battle sprites."
+      "art_note": "Placeholder sprites cut from the Foundry kit Ashwing sheet (tools/cut_ashwing_v0.py) until the art thread delivers stage I-III battle sprites.",
+      "stage_draw_px": [
+        104,
+        150,
+        200
+      ],
+      "size_note": "Creator 2026-12-11: Stage I at the v0.10.0 on-map size; Stage II bigger; Stage III a big monster that out-sizes a mech. stage_draw_px = on-board size of the 256 px sprite canvas at zoom 1 (a mech is drawn 128 px tall)."
     }
   }
 }
