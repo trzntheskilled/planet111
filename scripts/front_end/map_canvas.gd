@@ -131,10 +131,10 @@ func _draw() -> void:
 				draw_texture_rect(tex, Rect2(center - Vector2(w, h) * 0.5, Vector2(w, h)), false, tint)
 			else:
 				draw_colored_polygon(Hex.corners(center, hs - 1.0), Color(0.3, 0.4, 0.3))
-			if t == "mountain" or t == "building":
-				# Mark hexes that block ground movement so they read clearly while editing.
+			if not rules.is_water(t) and not rules.can_enter("ground", t):
+				# Mark land hexes that block ground movement (asks the rules, so it follows the engine).
 				draw_colored_polygon(Hex.corners(center, hs * 0.42), Color(0.1, 0.1, 0.12, 0.55))
-				var s: String = "M" if t == "mountain" else "B"
+				var s: String = "M" if t == "mountain" else "X"
 				draw_string(_font, center + Vector2(-hs * 0.18, hs * 0.18), s, HORIZONTAL_ALIGNMENT_LEFT, -1, int(hs * 0.5), Color(1, 1, 1, 0.7))
 			var pts: PackedVector2Array = Hex.corners(center, hs - 0.5)
 			pts.append(pts[0])

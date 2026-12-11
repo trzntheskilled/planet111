@@ -155,9 +155,9 @@ func _init() -> void:
 	await click((hair_row.get_child(3) as Button).get_global_rect().get_center())
 	check(str(pc.roster["pilots"][0]["look"]["hair"]) != hair_before, "hair arrow changes the portrait layer")
 	var chassis_before: String = str(pc.roster["pilots"][0]["chassis"])
-	await click((pc.details_box.get_child(4).get_child(3) as Button).get_global_rect().get_center())
+	await click((chassis_row(pc).get_child(3) as Button).get_global_rect().get_center())
 	check(str(pc.roster["pilots"][0]["chassis"]) != chassis_before, "chassis arrow changes the chassis class")
-	await click((pc.details_box.get_child(4).get_child(1) as Button).get_global_rect().get_center())
+	await click((chassis_row(pc).get_child(1) as Button).get_global_rect().get_center())
 	check(str(pc.roster["pilots"][0]["chassis"]) == chassis_before, "and back")
 	# Make pilot 2 the starter.
 	await press(pc, "Bastion")
@@ -239,3 +239,10 @@ func _init() -> void:
 	CustomMaps.delete("custom:test_arena")
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
+
+
+func chassis_row(pc: Node) -> Node:
+	for c in pc.details_box.get_children():
+		if c is HBoxContainer and c.get_child_count() > 3 and c.get_child(0) is Label and (c.get_child(0) as Label).text == "Chassis" and not c.is_queued_for_deletion():
+			return c
+	return null

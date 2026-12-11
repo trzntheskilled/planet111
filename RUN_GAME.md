@@ -47,7 +47,7 @@ Losing one commander does **not** lose the game if you still have reserves you c
 
 ### New: main menu, Pilot Foundry and Map Builder
 
-- **CREATE PILOTS** opens the Pilot Foundry. Pick a pilot on the left, change their look and mech parts with the arrows in the middle, and set callsign, Oni class, chassis and deployment node on the right. The DP counter at the top must stay at 6 or less. Choose which pilot starts on the field, then press **SAVE ROSTER**. Every new battle now uses your pilots, and the battle screen shows their faces.
+- **CREATE PILOTS** opens the Pilot Foundry. Pick a pilot on the left, change their look with the arrows in the middle, and set callsign, Oni class, chassis and deployment node on the right. The DP counter at the top must stay at 6 or less. Choose which pilot starts on the field, then press **SAVE ROSTER**. Every new battle now uses your pilots, and the battle screen shows their faces.
 - **MAP BUILDER** lets you make your own battlefield. Pick a tool on the right (terrain, a node, an HQ or the eraser), then click or drag on the map. Right click removes a node or HQ, Ctrl+Z undoes. The line under the map tells you what is missing. When it says "Map is ready to play", press **SAVE MAP**, then **Play it**. Saved maps also appear when you click the **Map** button in the main menu.
 - Your rosters and maps are saved on your computer in Godot's user folder (on Windows: `%APPDATA%\Godot\app_userdata\KAIJU NOIDS...`), not in the game folder, so updating the game keeps them.
 ### New in v0.8.0: decaying remains
