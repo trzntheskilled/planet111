@@ -25,6 +25,7 @@ const ROW_BG: Color = Color("#262836")
 const TEXT: Color = Color("#f2f6fa")
 const TEXT_DIM: Color = Color("#b6c4d2")
 const TOP_H: float = 64.0
+const ROSTER_W: float = 112.0     # squad roster card width: four cards fit beside the pilot card
 const BOTTOM_H: float = 190.0     # pilot card + action bar, squad roster, legend + minimap
 const POPUP_W: float = 360.0
 
@@ -665,6 +666,9 @@ func _start(p_mode: String) -> void:
 	board.focus_cell = Vector2i(-99, -99)
 	board_zoom = -1.0   # new battle: data default zoom, centered
 	board_pan = Vector2.ZERO
+	drawer_open = false
+	drawer_w = 0.0
+	board_holder.offset_right = 0.0
 	menu_root.visible = false
 	battle_root.visible = true
 	gameover.visible = false
@@ -696,6 +700,7 @@ func _after_turn_change() -> void:
 	log_btn.set_pressed_no_signal(false)
 	log_panel.visible = false
 	popup.visible = false
+	_set_drawer(false)
 	board.floaters.clear()
 	if game.is_over():
 		_show_gameover()
@@ -1145,6 +1150,8 @@ func _fill_card() -> void:
 	action_btns["radar"].set_pressed_no_signal(show_radar)
 	for id in action_btns.keys():
 		_paint_action(id, action_btns[id].is_hovered())
+	card_portrait.visible = u != null
+	card_mech.visible = u != null and u.is_commander() and game.players[u.owner].faction == "tera"
 	if u == null:
 		card_portrait.clear_view()
 		card_mech.clear_view()
@@ -1222,7 +1229,8 @@ func _fill_roster() -> void:
 			if (u.is_commander() or u.is_egg()) and u.reserve_slot_id == str(slot["id"]):
 				unit = u
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(124, 138)
+		b.custom_minimum_size = Vector2(ROSTER_W, 138)
+		b.clip_contents = true
 		b.name = "roster_%s" % str(slot["id"])
 		var picked: bool = unit != null and unit.id == board.selected_uid
 		b.add_theme_stylebox_override("normal", UiKit.box("row_selected" if picked else "row"))
@@ -1230,51 +1238,78 @@ func _fill_roster() -> void:
 		b.add_theme_stylebox_override("pressed", UiKit.box("row_selected"))
 		b.add_theme_stylebox_override("disabled", UiKit.box("row_selected" if picked else "row"))
 		b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		# Card layout: portrait strip (pilot + mech, or the Kaiju), name, status line, HP bar.
+		var m := MarginContainer.new()
+		m.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		m.set_anchors_preset(Control.PRESET_FULL_RECT)
+		for side in ["left", "right"]:
+			m.add_theme_constant_override("margin_" + side, 9)
+		m.add_theme_constant_override("margin_top", 9)
+		m.add_theme_constant_override("margin_bottom", 8)
+		b.add_child(m)
 		var v := VBoxContainer.new()
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.position = Vector2(12, 10)
-		v.add_theme_constant_override("separation", 2)
-		b.add_child(v)
+		v.add_theme_constant_override("separation", 3)
+		m.add_child(v)
 		var h := HBoxContainer.new()
 		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		h.add_theme_constant_override("separation", 2)
 		v.add_child(h)
 		var por := PilotPortrait.new()
-		por.custom_minimum_size = Vector2(60, 60)
+		por.custom_minimum_size = Vector2(56, 60)
+		por.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		por.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		por.clip_contents = true
 		h.add_child(por)
 		var asset: String = str(game.rules.scenario.get("commander_assets", {}).get(p.faction, ""))
 		if p.faction == "kaiju" and not game.rules.kaiju_line(str(slot.get("line", ""))).is_empty():
 			asset = game.rules.kaiju_asset(str(slot["line"]), 0)
 		if p.faction == "tera":
 			asset = game.rules.mech_asset(str(slot.get("cls", "")), 0, str(slot.get("frame", "")))
+			por.custom_minimum_size = Vector2(60, 60)
+			por.size_flags_horizontal = Control.SIZE_FILL
 			por.show_pilot(str(slot["id"]))
 			var mech := PilotPortrait.new()
-			mech.custom_minimum_size = Vector2(56, 60)
+			mech.custom_minimum_size = Vector2(0, 60)
+			mech.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			mech.frame_color = Color("#3a3d4a")
 			mech.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			mech.clip_contents = true
 			mech.show_sprite(unit.asset if unit != null else asset)
 			h.add_child(mech)
 		else:
 			por.show_sprite(unit.asset if unit != null else asset)
+		var nm := Label.new()
+		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		nm.add_theme_font_size_override("font_size", 13)
+		nm.add_theme_color_override("font_color", Color("#e8eef5"))
+		nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		nm.clip_text = true
+		nm.text = "%d  %s" % [i, _strip_placeholder(str(slot["name"])).to_upper()]
+		v.add_child(nm)
 		var l := Label.new()
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_font_size_override("font_size", 13)
+		l.add_theme_font_size_override("font_size", 11)
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.clip_text = true
 		var state: String = str(slot["state"])
-		var line2: String
+		var frac: float = -1.0
 		if unit != null and unit.is_egg():
-			line2 = "ASH EGG  hatch %d" % game.egg_turns_left(unit)
+			l.text = "ASH EGG, hatch %d" % game.egg_turns_left(unit)
 			l.add_theme_color_override("font_color", Color("#ff8a3d"))
 		elif unit != null:
-			line2 = "HP %d / %d" % [unit.hp, unit.max_hp]
+			l.text = "HP %d / %d" % [unit.hp, unit.max_hp]
 			l.add_theme_color_override("font_color", Color("#62e6a2"))
+			frac = float(unit.hp) / maxf(1.0, float(unit.max_hp))
 		elif state == "destroyed":
-			line2 = "LOST"
+			l.text = "LOST"
 			l.add_theme_color_override("font_color", Color("#ff6b78"))
 		else:
-			line2 = "RESERVE  %d %s" % [int(slot["cost"]), game.resource_label(pi)]
+			l.text = "RESERVE  %d %s" % [int(slot["cost"]), game.resource_label(pi)]
 			l.add_theme_color_override("font_color", TEXT_DIM)
-		l.text = "%d  %s\n%s" % [i, _strip_placeholder(str(slot["name"])), line2]
 		v.add_child(l)
+		var bar := _hp_bar(frac)
+		v.add_child(bar)
 		var uid: int = unit.id if unit != null else -1
 		b.disabled = unit == null or pi != game.active or ai_running
 		b.pressed.connect(func() -> void:
@@ -1285,6 +1320,26 @@ func _fill_roster() -> void:
 				show_support = false
 				_refresh())
 		roster_box.add_child(b)
+
+
+## A thin HP bar for roster cards: green, amber under half, red under a quarter; empty track when
+## the commander is not on the map (frac < 0).
+func _hp_bar(frac: float) -> Control:
+	var track := Panel.new()
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.custom_minimum_size = Vector2(0, 6)
+	track.add_theme_stylebox_override("panel", _box(Color("#0b0c12"), Color("#2a3040"), 1, 1, 1, 1))
+	if frac >= 0.0:
+		var fill := ColorRect.new()
+		fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fill.color = Color("#62e6a2") if frac > 0.5 else (Color("#e0b030") if frac > 0.25 else Color("#ff6b78"))
+		fill.anchor_bottom = 1.0
+		fill.anchor_right = clampf(frac, 0.0, 1.0)
+		fill.offset_left = 1
+		fill.offset_top = 1
+		fill.offset_bottom = -1
+		track.add_child(fill)
+	return track
 
 
 func _fill_objectives() -> void:
@@ -1313,13 +1368,16 @@ func _fill_info() -> void:
 		ch.queue_free()
 	popup.visible = false
 	if ai_running or game.is_over():
+		_set_drawer(false)
 		return
 	if show_research:
+		_set_drawer(false)
 		_fill_research()
 		_place_popup.call_deferred(Vector2i(-99, -99))
 		return
 	var cell: Vector2i = board.focus_cell
 	if not game.in_bounds(cell):
+		_set_drawer(false)
 		return
 	var human: bool = not game.players[game.active].is_ai
 	var sel = game.get_unit(board.selected_uid)
@@ -1347,14 +1405,38 @@ func _fill_info() -> void:
 		shown = true
 	if shown:
 		_place_popup.call_deferred(cell)
+	else:
+		_set_drawer(false)
+
+
+## The node / unit command panel is a drawer docked to the right edge of the battlefield. While it
+## is open the battlefield shrinks to the space left of it, so the panel never covers a hex.
+var drawer_open: bool = false
+var drawer_w: float = 0.0
+
+
+func _set_drawer(open: bool, width: float = POPUP_W) -> void:
+	if board_holder == null:
+		return
+	var dw: float = width + 8.0 if open else 0.0
+	if dw == drawer_w:
+		return
+	drawer_open = open
+	# Keep the map where it is on screen while the view narrows or widens.
+	board_pan.x += (dw - drawer_w) * 0.5
+	drawer_w = dw
+	board_holder.offset_right = -dw
+	_layout_board()
 
 
 func _place_popup(cell: Vector2i) -> void:
 	if not popup.visible and actions_box.get_child_count() == 0 and info_label.text == "":
 		return
 	popup.visible = true
+	var docked: bool = cell != Vector2i(-99, -99)
+	_set_drawer(docked)
 	var area: Rect2 = board_holder.get_global_rect().grow(-8)
-	var w: float = POPUP_W if cell != Vector2i(-99, -99) else 560.0
+	var w: float = POPUP_W if docked else 560.0
 	# Give text its final width first, so wrapped labels report their real height.
 	info_label.custom_minimum_size = Vector2(w - 100, 0)
 	popup.size = Vector2(w, 0)
@@ -1370,14 +1452,18 @@ func _place_popup(cell: Vector2i) -> void:
 		popup.size = Vector2(w, h)
 	popup_scroll.custom_minimum_size = Vector2(0, 0)
 	var pos: Vector2
-	if cell == Vector2i(-99, -99):
+	if not docked:
 		pos = area.get_center() - popup.size * 0.5
 	else:
-		# Dock it to the far side of the battlefield from the clicked hex, level with it, so the
+		# Drawer: right of the (now narrower) battlefield, full battlefield height, so the
 		# blue/red hexes around the unit stay visible and clickable.
-		var gp: Vector2 = board.get_global_transform_with_canvas() * board.cell_center(cell)
-		pos.x = area.end.x - popup.size.x if gp.x < area.get_center().x else area.position.x
-		pos.y = clampf(gp.y - h * 0.4, area.position.y, area.end.y - h)
+		# Some rows are wider than POPUP_W: the drawer takes the panel's real width.
+		_set_drawer(true, maxf(w, popup.get_combined_minimum_size().x))
+		var full: Rect2 = board_holder.get_global_rect()
+		h = full.size.y - 8.0
+		popup.size = Vector2(drawer_w - 8.0, h)
+		pos = Vector2(full.end.x + 4.0, full.position.y + 4.0)
+		_follow_cell(cell)
 	popup.global_position = pos
 
 

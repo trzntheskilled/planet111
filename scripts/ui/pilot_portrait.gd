@@ -73,8 +73,13 @@ func _draw() -> void:
 		draw_texture(_sprite, Vector2(-32, -61))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif _sprite != null:
-		var s: float = minf(size.x, size.y) / 256.0 * 1.25
-		draw_set_transform(Vector2(size.x * 0.5, size.y * 0.95), 0.0, Vector2(s, s))
-		draw_texture(_sprite, Vector2(-128, -240))
+		# Bigger art (Kaiju 96-160 px cells, legacy 256 px sheets): fit the box, but only at a crisp
+		# scale (whole numbers, or 1/2, 1/4) so pixels never blur. Feet sit near the bottom edge.
+		var tw: float = float(_sprite.get_width())
+		var th: float = float(_sprite.get_height())
+		var fit: float = minf(size.x, size.y) / maxf(tw, th) * (1.25 if tw >= 256.0 else 1.0)
+		var s: float = floorf(fit) if fit >= 1.0 else (0.5 if fit >= 0.5 else 0.25)
+		draw_set_transform(Vector2(size.x * 0.5, size.y * 0.97), 0.0, Vector2(s, s))
+		draw_texture(_sprite, Vector2(-tw * 0.5, -th * (0.94 if tw >= 256.0 else 0.98)))
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	draw_rect(r, frame_color, false, 2.0)

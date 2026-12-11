@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.6, 2026-12-11: recruit drawer and cleaner squad cards
+
+- Creator: the node drop-down got in the way of the field. The node and unit command panel is now a drawer docked to the right edge. While it is open the battlefield narrows to the space left of it, so the panel never covers a hex, and the clicked hex is scrolled into view.
+- Creator: the unit profiles at the bottom were off. Squad roster cards were rebuilt: all four fit, names and status trim cleanly instead of being cut, and each card has an HP bar (green, amber under half, red under a quarter). The pilot card hides its empty portrait frames when nothing is selected. Portraits draw Kaiju art at crisp whole or half scales.
+
 ## 0.10.5, 2026-12-11: crisp pixels
 
 - Creator: hexes and units looked blurry. Cause: the camera zoomed by fractions (2.4x) and the window stretched by fractions, so every pixel was smeared across 2 or 3 screen pixels unevenly.
