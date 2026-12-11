@@ -366,6 +366,12 @@ func _draw_city_district(n: RefCounted) -> void:
 			near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mid) < b.distance_to(mid))
 			draw_line(near[0], near[1], Color(0.05, 0.05, 0.08, 0.9), 7.0)
 			draw_line(near[0], near[1], Color("#f2c14e"), 3.0)
+	if n.fortress:
+		var fc: Vector2 = cell_center(n.cell) + Vector2(HEX_SIZE * 0.55, -HEX_SIZE * 0.55)
+		var on: bool = game.fortress_active(n)
+		draw_circle(fc, 9.0, Color(0.05, 0.05, 0.08, 0.95))
+		draw_rect(Rect2(fc - Vector2(2, 6), Vector2(4, 12)), Color("#62e6a2") if on else Color("#666a70"))
+		draw_rect(Rect2(fc - Vector2(6, 2), Vector2(12, 4)), Color("#62e6a2") if on else Color("#666a70"))
 	if n.turrets:
 		for d in Hex.DIRECTIONS:
 			var tc: Vector2 = cell_center(n.cell + d * n.city_radius)

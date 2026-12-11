@@ -187,7 +187,7 @@ func _engineering(g: RefCounted, pi: int) -> Array[String]:
 		return ev
 	# Fortify cities it holds: walls, then turrets.
 	for n in g.city_nodes():
-		for kind in ["walls", "turrets"]:
+		for kind in ["walls", "turrets", "fortress"]:
 			if g.city_upgrade_error(n.id, kind) == "" and p.resource >= int(g.city_upgrade_def(kind).get("cost", 999)) + 4:
 				ev.append_array(g.cmd_city_upgrade(n.id, kind)["events"])
 				return ev

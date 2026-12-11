@@ -140,4 +140,6 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - This supersedes the B1 rule that intact buildings block ground units: blocks now cost 2 to enter and give urban cover.
 - Provisional: "DP credits" read as EP, since DP is the roster deployment budget, not a spendable currency. Garrison income is TERA-only (Kaiju profit from Devour instead). Rebuild needs the city center held. "Fortress" not built yet; walls and turrets stand in. Numbers: block income 1, rebuild 6, walls 8 (+2 cover), turrets 10 (3 damage), research 5 / 8, Hive +2 attack.
 - Update (v0.8.2): Andre chose DP for rebuilding. Rebuild costs 1 DP (prov.) from the DP not used by fielded commanders; spent DP stays spent for the battle and counts against deploying reserve commanders.
+- Fortress (v0.8.3): built from ChatGPT's Bible proposal "Fortress Repair Network" (research 10 EP, build 12 EP, needs walls + turrets + 3 intact blocks, heals 2 HP to the owner's surface units on intact blocks at turn start, offline while lost/contested/Hive/under 3 blocks). Pending Andre's approval.
+- ChatGPT flagged spec gaps (not bugs): can two actions be two attacks; when "once per round" retaliation resets; remains ripening count; what Devour does to an occupied block.
 

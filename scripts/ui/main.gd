@@ -1275,7 +1275,7 @@ func _fill_unit_actions(sel) -> void:
 
 ## City center popup for TERA: build researched city upgrades.
 func _fill_city_upgrades(n) -> void:
-	for kind in ["walls", "turrets"]:
+	for kind in ["walls", "turrets", "fortress"]:
 		var k: String = kind
 		var d: Dictionary = game.city_upgrade_def(k)
 		_action_button("Build %s: %d %s. %s" % [str(d.get("name", k)), int(d.get("cost", 0)), game.resource_label(game.active), str(d.get("text", ""))], game.city_upgrade_error(n.id, k), func() -> void:
@@ -1478,6 +1478,8 @@ func _node_text(n) -> String:
 			sc += "[color=#ff5ab0][b]KAIJU HIVE.[/b] Every block is devoured. Kaiju fighting inside deal +%d damage. TERA earn nothing here until they rebuild a block.[/color]\n" % game.rules.get_int(["cities", "hive_attack_bonus"], 2)
 		else:
 			sc += "Blocks: %d intact, %d devoured. TERA units standing on an intact block earn +%d EP a turn.\n" % [bl["intact"], bl["devoured"], game.rules.get_int(["cities", "block_income"], 1)]
+		if n.fortress:
+			sc += "[color=#62e6a2]Fortress Repair Network: %s[/color]\n" % ("repairs your units on intact blocks by %d HP each turn." % int(game.city_upgrade_def("fortress").get("heal", 2)) if game.fortress_active(n) else "offline (needs the center held, no Hive, %d+ intact blocks)." % int(game.city_upgrade_def("fortress").get("min_intact_blocks", 3)))
 		if n.walls or n.turrets:
 			sc += "[color=#f2c14e]Fortified:%s%s[/color]\n" % [" City Walls (+%d cover for TERA inside)" % game.rules.get_int(["cities", "walls_cover"], 2) if n.walls else "", ", Defense Turrets (%d damage to every enemy inside each turn)" % game.rules.get_int(["cities", "turret_damage"], 3) if n.turrets else ""]
 		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass. Devour every block and the city becomes a Hive.[/color]\n"

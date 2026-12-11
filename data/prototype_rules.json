@@ -805,6 +805,19 @@
         ],
         "effect": {},
         "text": "Lets you build Defense Turrets at walled cities you hold."
+      },
+      {
+        "id": "tera_city_fortress",
+        "faction": "tera",
+        "element": "city",
+        "tier": "city",
+        "name": "Fortress Engineering",
+        "cost": 10,
+        "requires": [
+          "tera_city_turrets"
+        ],
+        "effect": {},
+        "text": "Lets you build a Fortress Repair Network at fortified cities you hold."
       }
     ]
   },
@@ -897,7 +910,7 @@
     }
   },
   "cities": {
-    "note": "Andre 2026-12-11 (provisional numbers): TERA units standing on intact city blocks earn block_income each turn; devoured blocks earn nothing. TERA holding the city center can rebuild a devoured block next to a unit for rebuild_cost_dp Deployment Points (Andre 2026-12-11: DP, not EP; spent DP is gone for the battle, leaving less room to deploy reserve commanders; 1 action). City upgrades are researched once, then built per city at the city center: walls give TERA units inside the district +walls_cover cover; turrets (need walls) hit every enemy unit inside the district for turret_damage at the start of the owner's turn. A city with every block devoured becomes a Kaiju Hive: Kaiju attacking from inside it deal +hive_attack_bonus damage, TERA earn nothing from it and cannot fortify it until a block is rebuilt.",
+    "note": "Andre 2026-12-11 (provisional numbers): TERA units standing on intact city blocks earn block_income each turn; devoured blocks earn nothing. TERA holding the city center can rebuild a devoured block next to a unit for rebuild_cost_dp Deployment Points (Andre 2026-12-11: DP, not EP; spent DP is gone for the battle, leaving less room to deploy reserve commanders; 1 action). City upgrades are researched once, then built per city at the city center: walls give TERA units inside the district +walls_cover cover; turrets (need walls) hit every enemy unit inside the district for turret_damage at the start of the owner's turn. A city with every block devoured becomes a Kaiju Hive: Kaiju attacking from inside it deal +hive_attack_bonus damage, TERA earn nothing from it and cannot fortify it until a block is rebuilt. Fortress (ChatGPT proposal, pending Andre's approval): research Fortress Engineering, build per city (needs walls, turrets, 3+ intact blocks, not a Hive); each owner turn start, after turrets, heals the owner's surface units on intact blocks of that city by heal, capped at max HP; suspended while the center is lost or contested, the city is a Hive, or fewer than min_intact_blocks remain; resumes without rebuying.",
     "block_income": 1,
     "block_income_factions": [
       "tera"
@@ -928,6 +941,18 @@
           "walls"
         ],
         "text": "At the start of your turn, hits every enemy unit inside this city for 3."
+      },
+      "fortress": {
+        "name": "Fortress Repair Network",
+        "research": "tera_city_fortress",
+        "cost": 12,
+        "requires_built": [
+          "walls",
+          "turrets"
+        ],
+        "min_intact_blocks": 3,
+        "heal": 2,
+        "text": "At the start of your turn, repairs your units standing on intact blocks of this city by 2 HP. Shuts down if the city drops below 3 intact blocks, becomes a Hive or is lost."
       }
     }
   }

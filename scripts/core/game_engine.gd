@@ -902,11 +902,14 @@ func city_upgrade_error(node_id: String, kind: String) -> String:
 		return "The city is contested."
 	if is_hive(n):
 		return "This city is a Hive. Rebuild a block first."
-	if (kind == "walls" and n.walls) or (kind == "turrets" and n.turrets):
+	if city_has(n, kind):
 		return "Already built."
 	for req in d.get("requires_built", []):
-		if not ((str(req) == "walls" and n.walls) or (str(req) == "turrets" and n.turrets)):
-			return "Build %s first." % str(req)
+		if not city_has(n, str(req)):
+			return "Build %s first." % str(city_upgrade_def(str(req)).get("name", req))
+	var min_blocks: int = int(d.get("min_intact_blocks", 0))
+	if city_blocks(n)["intact"] < min_blocks:
+		return "Needs at least %d intact blocks." % min_blocks
 	var tid: String = str(d.get("research", ""))
 	if tid != "" and not (tid in p.research):
 		return "Research %s first." % str(rules.tech(tid).get("name", tid))
@@ -926,11 +929,49 @@ func cmd_city_upgrade(node_id: String, kind: String) -> Dictionary:
 			n = x
 	var d: Dictionary = city_upgrade_def(kind)
 	players[active].resource -= int(d["cost"])
-	if kind == "walls":
-		n.walls = true
-	else:
-		n.turrets = true
+	match kind:
+		"walls":
+			n.walls = true
+		"turrets":
+			n.turrets = true
+		"fortress":
+			n.fortress = true
 	return {"ok": true, "error": "", "events": [_log("%s built %s in the city for %d %s." % [players[active].label, str(d.get("name", kind)), int(d["cost"]), resource_label(active)])]}
+
+
+func city_has(n: NodeState, kind: String) -> bool:
+	match kind:
+		"walls":
+			return n.walls
+		"turrets":
+			return n.turrets
+		"fortress":
+			return n.fortress
+	return false
+
+
+## Fortress Repair Network is working: owner holds the center uncontested, not a Hive, enough intact blocks.
+func fortress_active(n: NodeState) -> bool:
+	return n.fortress and n.owner >= 0 and not is_contested(n) and not is_hive(n) \
+		and city_blocks(n)["intact"] >= int(city_upgrade_def("fortress").get("min_intact_blocks", 3))
+
+
+## At the start of the owner's turn (after turrets), the Fortress heals the owner's surface units
+## standing on intact blocks of that city. Capped at max HP. (ChatGPT proposal, 2026-12-11.)
+func _fortress_repairs() -> Array[String]:
+	var ev: Array[String] = []
+	var heal: int = int(city_upgrade_def("fortress").get("heal", 2))
+	for n in city_nodes():
+		if n.owner != active or not fortress_active(n):
+			continue
+		for u in units_of(active):
+			if u.layer != "surface" or terrain_at(u.cell) != "building" or Hex.distance(n.cell, u.cell) > n.city_radius:
+				continue
+			var amt: int = mini(heal, u.max_hp - u.hp)
+			if amt > 0:
+				u.hp += amt
+				ev.append(_log("Fortress repairs %s for %d HP." % [u.display_name, amt]))
+	return ev
 
 
 ## At the start of a city owner's turn, its turrets hit every enemy unit inside the district.
@@ -1323,6 +1364,7 @@ func _start_turn() -> Array[String]:
 	ev.append_array(_fire_city_turrets())
 	if is_over():
 		return ev
+	ev.append_array(_fortress_repairs())
 
 	# 3. Refresh this side's units.
 	var reactions: int = rules.get_int(["combat", "reactions_per_round"], 1)
@@ -1503,7 +1545,7 @@ func snapshot() -> String:
 	for p in players:
 		parts.append("p%d r%d o%d i%d d%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, p.dp_spent, str(p.reserve), str(p.research)])
 	for n in nodes:
-		parts.append("n%s o%d pp%d pu%d u%d w%s t%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets])
+		parts.append("n%s o%d pp%d pu%d u%d w%s t%s f%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets, n.fortress])
 	parts.append(str(remains))
 	var tk: Array = terrain.keys()
 	tk.sort()

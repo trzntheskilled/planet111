@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.3, 2026-12-11: Fortress Repair Network
+
+- City Fortress, as proposed by ChatGPT's Game Design Bible (pending Andre's approval): research Fortress Engineering (10 EP, after City Defense Grid), then build it at your city center for 12 EP. It needs Walls, Turrets and at least 3 intact blocks, and can't be built on a Hive.
+- At the start of your turn, after the turrets fire, it repairs each of your units standing on an intact block of that city by 2 HP, up to full health.
+- It goes offline while the center is lost or contested, the city is a Hive, or fewer than 3 intact blocks remain. Rebuilding blocks brings it back without paying again. A green cross by the city center shows it (grey when offline).
+- The Game Design Bible in ChatGPT is now updated to v0.8.2 with every mechanic so far.
+
 ## 0.8.2, 2026-12-11: rebuilding costs DP
 
 - Andre's call: rebuilding a devoured city block costs Deployment Points, not EP (1 DP per block, provisional). Spent DP is gone for the battle, so each rebuild leaves less room to deploy reserve commanders. The top bar's Deployment counter includes DP spent on rebuilding.

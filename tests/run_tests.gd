@@ -25,7 +25,7 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
-		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_basic_droids", "test_remains_decay_and_harvest", "test_remains_feed_heals", "test_city_garrison_income", "test_city_rebuild", "test_city_upgrades", "test_city_hive", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
+		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_basic_droids", "test_remains_decay_and_harvest", "test_remains_feed_heals", "test_city_garrison_income", "test_city_rebuild", "test_city_upgrades", "test_city_hive", "test_city_fortress", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
 		"test_water_dock_production_and_movement", "test_dock_is_not_a_capture_location",
 		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
 		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
@@ -1447,3 +1447,39 @@ func test_city_hive() -> void:
 	check(g.income_for(0) == inc_before - g.rules.get_int(["economy", "city_income"], 4), "TERA earn nothing from a Hive")
 	g.terrain[blocks[0]] = "building"
 	check(not g.is_hive(city), "rebuilding one block ends the Hive")
+
+
+## Fortress Repair Network (ChatGPT proposal 2026-12-11, pending Andre's approval).
+func test_city_fortress() -> void:
+	var g := fresh_city()
+	var city = g.node_by_id("city_center")
+	city.owner = 0
+	g.players[0].resource = 99
+	check(g.city_upgrade_error("city_center", "fortress") != "", "fortress needs research, walls and turrets")
+	for tid in ["tera_city_walls", "tera_city_turrets", "tera_city_fortress"]:
+		check(g.cmd_research(tid)["ok"], "research " + tid)
+	var snap: String = g.snapshot()
+	check(not g.cmd_city_upgrade("city_center", "fortress")["ok"] and g.snapshot() == snap, "fortress needs walls and turrets built first")
+	check(g.cmd_city_upgrade("city_center", "walls")["ok"] and g.cmd_city_upgrade("city_center", "turrets")["ok"], "walls and turrets")
+	var res: int = g.players[0].resource
+	check(g.cmd_city_upgrade("city_center", "fortress")["ok"] and city.fortress and g.players[0].resource == res - 12, "build the Fortress for 12 EP")
+	var tc = first(g, 0, "commander")
+	var blocks: Array = _city_blocks(g)
+	tc.cell = blocks[0]
+	tc.hp = tc.max_hp - 5
+	g.cmd_end_turn()
+	g.cmd_end_turn()
+	check(tc.hp == tc.max_hp - 3, "fortress repairs a unit on an intact block by 2 at turn start")
+	tc.hp = tc.max_hp - 1
+	g.cmd_end_turn()
+	g.cmd_end_turn()
+	check(tc.hp == tc.max_hp, "repairs never exceed max HP")
+	for i in range(1, blocks.size() - 1):
+		g.terrain[blocks[i]] = "devoured"
+	check(not g.fortress_active(city), "fewer than 3 intact blocks shuts the Fortress down")
+	tc.hp = tc.max_hp - 4
+	g.cmd_end_turn()
+	g.cmd_end_turn()
+	check(tc.hp == tc.max_hp - 4, "an offline Fortress repairs nothing")
+	g.terrain[blocks[1]] = "building"
+	check(g.fortress_active(city) and city.fortress, "rebuilding brings it back online without a second purchase")
