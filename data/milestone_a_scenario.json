@@ -63,11 +63,11 @@
       "note": "City district streets: standable."
     },
     "building": {
-      "ground_cost": 0,
+      "ground_cost": 2,
       "blocks_los": true,
-      "cover_key": null,
+      "cover_key": "urban_cover",
       "asset": "assets/terrain/v2/urban_ground.png",
-      "note": "Intact building footprint: blocks ground movement and line of sight."
+      "note": "Intact city block (Andre 2026-12-11): units can stand on it (move cost 2, urban cover), it blocks line of sight, and TERA units on it earn city block income."
     },
     "desert": {
       "ground_cost": 1,

@@ -25,7 +25,7 @@ func _init() -> void:
 		"test_reserve_deploy", "test_reserve_rejections", "test_combat_damage_and_range",
 		"test_death_clears_occupancy_and_commander_loss_not_defeat", "test_defeat_without_commanders",
 		"test_hq_capture_wins", "test_restart_resets", "test_ai_plays_legally", "test_canon_flags",
-		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_basic_droids", "test_remains_decay_and_harvest", "test_remains_feed_heals", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
+		"test_terrain_costs", "test_set_pieces_match_terrain", "test_city_capture_crown_income", "test_devour_city_block", "test_city_ai_soak", "test_basic_droids", "test_remains_decay_and_harvest", "test_remains_feed_heals", "test_city_garrison_income", "test_city_rebuild", "test_city_upgrades", "test_city_hive", "test_pass_through_and_no_opposing_stack", "test_wind_air_production",
 		"test_water_dock_production_and_movement", "test_dock_is_not_a_capture_location",
 		"test_skyscout_land_capture_and_takeoff", "test_layer_targeting", "test_line_of_sight",
 		"test_retaliation", "test_submerged_switch", "test_air_does_not_capture_or_contest",
@@ -482,7 +482,7 @@ func test_terrain_costs() -> void:
 	var r: Rules = Rules.load_default()
 	check(r.move_cost("land", "plains") == 1, "open ground costs 1")
 	check(r.move_cost("land", "forest") == 2 and r.move_cost("land", "hills") == 2 and r.move_cost("land", "rubble") == 2, "forest/hills/rubble cost 2")
-	check(r.move_cost("land", "mountain") == 0 and r.move_cost("land", "building") == 0, "mountains and intact buildings block ground units")
+	check(r.move_cost("land", "mountain") == 0 and r.move_cost("land", "building") == 2, "mountains block ground units; intact city blocks cost 2 (Andre 2026-12-11: units can stand on them)")
 	check(r.move_cost("land", "shallow") == 0 and r.move_cost("land", "ocean") == 0, "ground units cannot enter water")
 	check(r.move_cost("air", "mountain") == 1 and r.move_cost("air", "ocean") == 1 and r.move_cost("air", "forest") == 1, "flight costs 1 everywhere")
 	check(r.move_cost("aquatic", "shallow") == 1 and r.move_cost("aquatic", "ocean") == 1 and r.move_cost("aquatic", "plains") == 0, "aquatic: water only")
@@ -1332,3 +1332,101 @@ func test_wait_command() -> void:
 	check(not g.can_move(sc) and not g.can_attack(sc), "a waiting unit cannot act")
 	cycle_to(g, 0)
 	check(sc.ap == sc.actions, "actions come back next turn")
+
+
+func _city_blocks(g: GameEngine) -> Array:
+	var out: Array = []
+	for c in g.terrain.keys():
+		if g.terrain_at(c) == "building":
+			out.append(c)
+	return out
+
+
+## Andre (2026-12-11): TERA units standing on intact city blocks earn currency.
+func test_city_garrison_income() -> void:
+	var g := fresh_city()
+	var tc = first(g, 0, "commander")
+	var kc = first(g, 1, "commander")
+	var base_t: int = g.income_for(0)
+	var base_k: int = g.income_for(1)
+	var blocks: Array = _city_blocks(g)
+	tc.cell = blocks[0]
+	kc.cell = blocks[1]
+	check(g.income_for(0) == base_t + g.rules.get_int(["cities", "block_income"], 1), "TERA unit on an intact block earns block income")
+	check(g.income_for(1) == base_k, "Kaiju earn nothing from standing on blocks")
+	g.terrain[blocks[0]] = "devoured"
+	check(g.income_for(0) == base_t, "a devoured block earns nothing")
+
+
+func test_city_rebuild() -> void:
+	var g := fresh_city()
+	var tc = first(g, 0, "commander")
+	var city = g.node_by_id("city_center")
+	var blocks: Array = _city_blocks(g)
+	var b: Vector2i = blocks[0]
+	g.terrain[b] = "devoured"
+	tc.cell = b + Hex.DIRECTIONS[0]
+	tc.ap = 2
+	g.players[0].resource = 20
+	var snap: String = g.snapshot()
+	check(not g.cmd_rebuild(tc.id, b)["ok"] and g.snapshot() == snap, "cannot rebuild without holding the city center")
+	city.owner = 0
+	snap = g.snapshot()
+	check(not g.cmd_rebuild(tc.id, blocks[1])["ok"] and g.snapshot() == snap, "cannot rebuild an intact block")
+	check(g.rebuild_targets(tc).has(b), "the devoured block next to the unit is a rebuild target")
+	check(g.cmd_rebuild(tc.id, b)["ok"] and g.terrain_at(b) == "building" and g.players[0].resource == 20 - g.rules.get_int(["cities", "rebuild_cost"], 6) and tc.ap == 1, "rebuild restores the block, costs EP and one action")
+	g.cmd_end_turn()
+	var kc = first(g, 1, "commander")
+	g.terrain[blocks[2]] = "devoured"
+	kc.cell = blocks[2] + Hex.DIRECTIONS[0]
+	kc.ap = 2
+	g.players[1].resource = 20
+	check(g.rebuild_error(kc, blocks[2]) != "", "Kaiju cannot rebuild")
+
+
+func test_city_upgrades() -> void:
+	var g := fresh_city()
+	var city = g.node_by_id("city_center")
+	city.owner = 0
+	g.players[0].resource = 50
+	var snap: String = g.snapshot()
+	check(not g.cmd_city_upgrade("city_center", "walls")["ok"] and g.snapshot() == snap, "walls need research first")
+	check(g.cmd_research("tera_city_walls")["ok"], "research Urban Fortification")
+	check(not g.cmd_city_upgrade("city_center", "turrets")["ok"], "turrets need their research and walls")
+	var tc = first(g, 0, "commander")
+	var kc = first(g, 1, "commander")
+	var blocks: Array = _city_blocks(g)
+	tc.cell = blocks[0]
+	kc.cell = blocks[0] + Hex.DIRECTIONS[0]
+	if g.terrain_at(kc.cell) == "building":
+		g.terrain[kc.cell] = "urban"
+	var before: int = g.damage_preview(kc, tc)
+	check(g.cmd_city_upgrade("city_center", "walls")["ok"] and city.walls, "build City Walls")
+	check(g.damage_preview(kc, tc) == maxi(1, before - g.rules.get_int(["cities", "walls_cover"], 2)), "walls give TERA units in the city extra cover")
+	check(g.cmd_research("tera_city_turrets")["ok"] and g.cmd_city_upgrade("city_center", "turrets")["ok"] and city.turrets, "research and build Defense Turrets")
+	var hp: int = kc.hp
+	g.cmd_end_turn()
+	g.cmd_end_turn()   # back to TERA: turrets fire
+	check(kc.hp == hp - g.rules.get_int(["cities", "turret_damage"], 3), "turrets hit the Kaiju inside the city at the start of TERA's turn")
+	g.cmd_end_turn()
+	check(g.city_upgrade_error("city_center", "walls") != "", "Kaiju cannot fortify a city")
+
+
+func test_city_hive() -> void:
+	var g := fresh_city()
+	var city = g.node_by_id("city_center")
+	var tc = first(g, 0, "commander")
+	var kc = first(g, 1, "commander")
+	city.owner = 0
+	var blocks: Array = _city_blocks(g)
+	kc.cell = city.cell + Hex.DIRECTIONS[0]
+	tc.cell = city.cell + Hex.DIRECTIONS[1]
+	var before: int = g.damage_preview(kc, tc)
+	var inc_before: int = g.income_for(0)
+	for c in blocks:
+		g.terrain[c] = "devoured"
+	check(g.is_hive(city), "a city with every block devoured is a Hive")
+	check(g.damage_preview(kc, tc) == before + g.rules.get_int(["cities", "hive_attack_bonus"], 2), "Kaiju fighting inside a Hive deal +2 damage")
+	check(g.income_for(0) == inc_before - g.rules.get_int(["economy", "city_income"], 4), "TERA earn nothing from a Hive")
+	g.terrain[blocks[0]] = "building"
+	check(not g.is_hive(city), "rebuilding one block ends the Hive")

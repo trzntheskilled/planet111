@@ -117,7 +117,7 @@ func _build_menu() -> void:
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(sub)
 	var studio := Label.new()
-	studio.text = "Planet 111 Studio  ·  prototype v0.8.0 (decaying remains, cities, droids, UI kit v1, terrain v2, draft unit art)"
+	studio.text = "Planet 111 Studio  ·  prototype v0.8.1 (city rebuild, walls, turrets, Hive, decaying remains, cities, droids, UI kit v1, terrain v2, draft unit art)"
 	studio.modulate = Color(1, 1, 1, 0.6)
 	studio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(studio)
@@ -1176,6 +1176,14 @@ func _fill_info() -> void:
 		info_label.text = _unit_header(sel)
 		_fill_unit_actions(sel)
 		shown = true
+	if n != null and n.owner == game.active and n.element == "city" and human \
+			and game.players[game.active].faction in game.rules.get_value(["cities", "upgrade_factions"], ["tera"]):
+		if not shown:
+			info_label.text = _node_text(n)
+		else:
+			_section(_node_text(n))
+		_fill_city_upgrades(n)
+		shown = true
 	if n != null and n.owner == game.active and not n.is_hq and n.element != "city" and human:
 		if not shown:
 			info_label.text = _node_header(n)
@@ -1258,11 +1266,25 @@ func _fill_unit_actions(sel) -> void:
 		var off: Vector2i = Hex.axial_to_offset(cell)
 		_action_button("Devour city block (%d, %d): +%d %s" % [off.x, off.y, game.rules.get_int(["economy", "devour_district_income"], 5), game.resource_label(sel.owner)], game.devour_error(sel, cell), func() -> void:
 			_do(game.cmd_devour(sel.id, cell)))
+	for c in game.rebuild_targets(sel):
+		var rcell: Vector2i = c
+		var roff: Vector2i = Hex.axial_to_offset(rcell)
+		_action_button("Rebuild city block (%d, %d): -%d %s" % [roff.x, roff.y, game.rules.get_int(["cities", "rebuild_cost"], 6), game.resource_label(sel.owner)], game.rebuild_error(sel, rcell), func() -> void:
+			_do(game.cmd_rebuild(sel.id, rcell)))
 	_action_button("Wait (end this unit's actions)", "" if sel.ap > 0 else "No actions left.", func() -> void:
 		_do(game.cmd_wait(sel.id)))
 	_action_button("Hide info" if show_details else "Info", "", func() -> void:
 		show_details = not show_details
 		_refresh())
+
+
+## City center popup for TERA: build researched city upgrades.
+func _fill_city_upgrades(n) -> void:
+	for kind in ["walls", "turrets"]:
+		var k: String = kind
+		var d: Dictionary = game.city_upgrade_def(k)
+		_action_button("Build %s: %d %s. %s" % [str(d.get("name", k)), int(d.get("cost", 0)), game.resource_label(game.active), str(d.get("text", ""))], game.city_upgrade_error(n.id, k), func() -> void:
+			_do(game.cmd_city_upgrade(n.id, k)))
 
 
 func _node_header(n) -> String:
@@ -1456,7 +1478,15 @@ func _node_text(n) -> String:
 			sc += "[color=#f2c14e]%s is capturing (completes at their next turn if the unit stays).[/color]\n" % game.players[n.pending_player].label
 		elif n.owner != game.active:
 			sc += "Move a unit here and hold it until your next turn to capture.\n"
-		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass.[/color]\n"
+		var bl: Dictionary = game.city_blocks(n)
+		if game.is_hive(n):
+			sc += "[color=#ff5ab0][b]KAIJU HIVE.[/b] Every block is devoured. Kaiju fighting inside deal +%d damage. TERA earn nothing here until they rebuild a block.[/color]\n" % game.rules.get_int(["cities", "hive_attack_bonus"], 2)
+		else:
+			sc += "Blocks: %d intact, %d devoured. TERA units standing on an intact block earn +%d EP a turn.\n" % [bl["intact"], bl["devoured"], game.rules.get_int(["cities", "block_income"], 1)]
+		if n.walls or n.turrets:
+			sc += "[color=#f2c14e]Fortified:%s%s[/color]\n" % [" City Walls (+%d cover for TERA inside)" % game.rules.get_int(["cities", "walls_cover"], 2) if n.walls else "", ", Defense Turrets (%d damage to every enemy inside each turn)" % game.rules.get_int(["cities", "turret_damage"], 3) if n.turrets else ""]
+		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass. Devour every block and the city becomes a Hive.[/color]\n"
+		sc += "TERA holding the center can rebuild devoured blocks (%d EP) and research walls and turrets.\n" % game.rules.get_int(["cities", "rebuild_cost"], 6)
 		return sc
 	var s2: String = "[b]%s node[/b]   owner: %s\n" % [n.element.capitalize(), owner]
 	s2 += "Pays %d %s at the start of its owner's turn.\n" % [game.rules.get_int(["economy", "node_income"], 3), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]

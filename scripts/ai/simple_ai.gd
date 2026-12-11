@@ -45,6 +45,12 @@ func take_turn(g: RefCounted) -> Array[String]:
 				if g.devour_error(u, c) == "":
 					ev.append_array(g.cmd_devour(u.id, c)["events"])
 					break
+		if g.units.has(u.id) and u.ap > 0:
+			# TERA rebuild a devoured block of a city they hold, keeping some EP in reserve.
+			for c in g.rebuild_targets(u):
+				if g.rebuild_error(u, c) == "" and g.players[pi].resource >= g.rules.get_int(["cities", "rebuild_cost"], 6) + 4:
+					ev.append_array(g.cmd_rebuild(u.id, c)["events"])
+					break
 		if g.units.has(u.id) and u.can_land and u.layer == "air":
 			# Flyers that can land do so on a node they do not own, to capture it.
 			var n = g.node_at(u.cell)
@@ -177,7 +183,15 @@ func _hunt_move(g: RefCounted, u: RefCounted) -> Vector2i:
 func _engineering(g: RefCounted, pi: int) -> Array[String]:
 	var p = g.players[pi]
 	var ev: Array[String] = []
-	if p.faction != "tera" or p.own_turns < 5:
+	if p.faction != "tera":
+		return ev
+	# Fortify cities it holds: walls, then turrets.
+	for n in g.city_nodes():
+		for kind in ["walls", "turrets"]:
+			if g.city_upgrade_error(n.id, kind) == "" and p.resource >= int(g.city_upgrade_def(kind).get("cost", 999)) + 4:
+				ev.append_array(g.cmd_city_upgrade(n.id, kind)["events"])
+				return ev
+	if p.own_turns < 5:
 		return ev
 	for t in g.rules.techs_for(p.faction):
 		var tid: String = str(t["id"])

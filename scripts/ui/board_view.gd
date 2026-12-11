@@ -171,6 +171,10 @@ func _draw() -> void:
 		_draw_set_piece(sp)
 	for c in cells:
 		_hex_outline(c, GHOST_GRID, 1.0, HEX_SIZE)
+	# City districts: Hive tint, walls along the edge (Andre, 2026-12-11).
+	for n in game.nodes:
+		if n.element == "city":
+			_draw_city_district(n)
 	# City blocks (intact, ruined, devoured), back to front, then node buildings and HQs.
 	for c in cells:
 		_draw_block(c)
@@ -338,6 +342,37 @@ func _draw_remains(r: Dictionary) -> void:
 	var tp: Vector2 = center + Vector2(HEX_SIZE * 0.3, HEX_SIZE * 0.62)
 	draw_rect(Rect2(tp - Vector2(3, 10), Vector2(tw + 6, 13)), Color(0.05, 0.06, 0.1, 0.85))
 	draw_string(_font, tp, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
+
+
+## Hive tint over a fully devoured city; walls drawn along the district's outer edge.
+func _draw_city_district(n: RefCounted) -> void:
+	var cells: Array = []
+	for c in game.terrain.keys():
+		if Hex.distance(n.cell, c) <= n.city_radius:
+			cells.append(c)
+	if game.is_hive(n):
+		for c in cells:
+			_hex_fill(c, Color(0.62, 0.1, 0.35, 0.22))
+	if not n.walls:
+		return
+	for c in cells:
+		var pts: PackedVector2Array = Hex.corners(cell_center(c), HEX_SIZE)
+		for d in Hex.DIRECTIONS:
+			var nb: Vector2i = c + d
+			if Hex.distance(n.cell, nb) <= n.city_radius:
+				continue
+			var mid: Vector2 = (cell_center(c) + cell_center(nb)) * 0.5
+			var near: Array = Array(pts)
+			near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mid) < b.distance_to(mid))
+			draw_line(near[0], near[1], Color(0.05, 0.05, 0.08, 0.9), 7.0)
+			draw_line(near[0], near[1], Color("#f2c14e"), 3.0)
+	if n.turrets:
+		for d in Hex.DIRECTIONS:
+			var tc: Vector2 = cell_center(n.cell + d * n.city_radius)
+			draw_circle(tc, 9.0, Color(0.05, 0.05, 0.08, 0.95))
+			draw_circle(tc, 6.5, Color("#5a6270"))
+			draw_line(tc, tc + (tc - cell_center(n.cell)).normalized() * 13.0, Color("#f2c14e"), 3.0)
+			draw_circle(tc, 2.5, Color("#5ee0ff"))
 
 
 const BLOCK_ART: Dictionary = {"building": "intact", "rubble": "ruined", "devoured": "devoured"}
