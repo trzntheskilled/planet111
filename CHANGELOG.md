@@ -1,0 +1,316 @@
+# Changelog
+
+## 0.10.8, 2026-12-11: pilot UI
+
+- Creator: better UI design for the pilots.
+- **Battle pilot card** is now a dossier: role, callsign, one identity line (affinity, chassis, Mk tier), a segmented HP bar (green / amber / red) with numbers, and stat chips (ATK, ARM, MOV, ACT). Nothing is cut off any more.
+- **Pilot Foundry** is an XCOM-style dresser: the portrait is twice as big (128 px kit layers at exactly 2x), the mech shows at exactly 2x, and every look part (background, clothing, face, eyes, brows, hair) is a row of clickable thumbnails showing your pilot with that option, the current one framed in gold. The starting pilot is marked with a play arrow and roster names trim cleanly.
+
+## 0.10.7, 2026-12-11: research skill tree
+
+- Creator: the research tab looked too simple and needed a real skill tree. Research now opens a full skill tree over the battlefield: one column per branch (Earth, Fire, Wind, Water, plus Engineering and City for TERA), tiers top to bottom, circuit lines from each tech to what it unlocks (gold once the parent is researched). Each tech card shows its state: RESEARCHED (gold), READY (cyan), too costly (cost in red) or LOCKED (grey). Click a card to read it in the detail panel (cost, needs, leads to, reason it is blocked), then press RESEARCH. Close with X or the Research button. Rules are unchanged (scripts/ui/research_tree.gd is view only).
+
+## 0.10.6, 2026-12-11: recruit drawer and cleaner squad cards
+
+- Creator: the node drop-down got in the way of the field. The node and unit command panel is now a drawer docked to the right edge. While it is open the battlefield narrows to the space left of it, so the panel never covers a hex, and the clicked hex is scrolled into view.
+- Creator: the unit profiles at the bottom were off. Squad roster cards were rebuilt: all four fit, names and status trim cleanly instead of being cut, and each card has an HP bar (green, amber under half, red under a quarter). The pilot card hides its empty portrait frames when nothing is selected. Portraits draw Kaiju art at crisp whole or half scales.
+
+## 0.10.5, 2026-12-11: crisp pixels
+
+- Creator: hexes and units looked blurry. Cause: the camera zoomed by fractions (2.4x) and the window stretched by fractions, so every pixel was smeared across 2 or 3 screen pixels unevenly.
+- **Whole-pixel drawing everywhere.** Hexes are now exactly the size of the 128x148 terrain tiles (HEX_SIZE 73.9), so terrain draws 1:1. Camera zoom steps only through whole levels (data: ui.zoom_levels 0.5 / 1 / 2, default 1). The window stretches by whole multiples (stretch scale_mode integer). Board position and unit feet snap to whole pixels. Structures, remains, city blocks and set pieces snap to whole or half sizes.
+- **Unit sizes.** Mechs draw at 2x (128 px cell). Basic droids now draw at 1x, so they are smaller than the bigger mechs (stopgap until the art thread draws dedicated droid sprites). Ashwing Stage I / II / III draw 1:1 at 96 / 128 / 160 px, the approved sizes.
+- Mouse wheel zooms one level at a time; Home shows the whole map (0.5x).
+
+## 0.10.4, 2026-12-11: bigger hexes for the bigger birds
+
+- Creator: with the new bird sizes the hexes must be bigger. Hexes are now 56 px (were 37), about 1.5x bigger next to the units. The default camera zoom rose to 2.4 (max 4) so units keep their size on screen. A Stage I bird or a mech now fills about one hex, and Stage III spans about one and a half. Scroll or zoom out (mouse wheel, Home) to see more of the map.
+- Stage III birds replaced with the art thread's final redraw (full tail fan).
+
+## 0.10.3, 2026-12-11: approved fire bird, Stages II and III
+
+- Ashwing's Stage II and III now use the approved bird rig bases (kaiju_v2: 128 px and 160 px true-pixel cells, feet at y=125 / 157), drawn 1:1 like Stage I so all three stages share one pixel density: 96, 128 and 160 px tall against a 128 px mech. Stage III is a placeholder until the art thread's redraw (the tail fan is cut at the left edge). All four elements are imported for all three stages (scenario kaiju_lines.ashwing.element_variants).
+
+## 0.10.2, 2026-12-11: approved fire bird, Stage I
+
+- Ashwing Stage I now uses the approved bird rig base from the art thread (assets/units/kaiju_v2/ashwing_s1_fire.png, 96x96 true pixels, feet y=93), drawn at whole-pixel scale like the mechs. The water, wind and earth Stage I bases are imported too, ready to become element variants once they are named. Stages II and III keep their placeholders until their bases are drawn.
+
+## 0.10.1, 2026-12-11: bigger hexes and bigger Kaiju
+
+- Creator: bigger hexes so the map detail pops, and Kaiju that grow past the mechs.
+- **Battlefield camera.** Battles open zoomed in (hexes 1.6x the whole-map size, data: ui.board_zoom). Mouse wheel or + / - zooms (1.0x to 2.6x), left-drag or middle-drag scrolls, WASD / arrows scroll, Home shows the whole map. A click is a press and release without a drag. The map never scrolls past its edges. Your commander is brought into view at the start of your turn, and roster cards and the minimap scroll to what you pick.
+- **Ashwing sizes per stage** (scenario kaiju_lines.ashwing.stage_draw_px = 104 / 150 / 200): Stage I keeps the 0.10.0 on-map size, Stage II is bigger, Stage III towers over a mech. Placeholder art was recut so each stage fills its canvas.
+- New test suite tests/run_camera_ui_tests.gd (real mouse wheel, drag and clicks).
+
+## 0.10.0, 2026-12-11: Fire Kaiju, the Ashwing Brood
+
+- **Ashwing** is now the Kaiju's fire commander (it replaces "Brood Titan A"). It is the fire version of the bird rig. Placeholder battle sprites come from the Foundry kit Ashwing sheet (tools/cut_ashwing_v0.py) until the art thread draws stage I-III battle art.
+- **Kaiju evolution** (Stage I -> II -> III): a Kaiju commander on its own HQ nest pays 10 then 16 Biomass (no research) and becomes a cocoon for one of its turns: it cannot move, attack or retaliate, and its armor drops to 0. It bursts out at the start of the turn after, with +16 HP / +2 ATK / +1 ARM (Stage II) or +32 / +4 / +2 (Stage III) over Stage I. Same name at every stage. Sprite grows with the stage. The button is under SUPPORT, like the mech hangar.
+- **Scorch:** Ashwing and the fire units set the hex they attack burning until their side's next turn. An enemy surface unit that is not fireproof takes 2 burn damage when it starts its turn there or walks in. Fire units are fireproof.
+- **Rise from ash:** the first time Ashwing dies it collapses into an Ash Egg (10 HP, armor 0, cannot act or capture) on the same hex. If the egg survives to the start of its side's 2nd turn after, Ashwing hatches there one stage lower (never below Stage I) at half health and can act. Smash the egg and Ashwing is gone for good (big carcass). Once per battle.
+- Fire node units renamed (proposed names, pending the creator): **Emberkin** (range-2 sap spitter, was "Flame Beast") and **Ashbellow** (indirect siege, range 2-3, was "Bombardment Beast"). Both scorch and are fireproof. Stats unchanged; sprites are still the draft crawler.
+- The computer Kaiju now also walks its commander home to evolve when it has the Biomass.
+- New test suite tests/run_fire_tests.gd.
+
+## 0.9.2, 2026-12-11: Hives heal Kaiju
+
+- Andre: Hives now heal too. At the start of the Kaiju turn, every Kaiju unit inside a Hive regains 2 HP (up to full), on top of the +2 damage when fighting there. The Fortress keeps repairing TERA units. Kaiju profit from cities by devouring blocks.
+
+## 0.9.1, 2026-12-11: Fortress approved, with DP switching
+
+- Andre approved the Fortress with one change: a Fortress city pays no resources at all (no city income, no income for units standing on its blocks). In exchange it buffs units: it repairs your units on its intact blocks by 2 HP each turn.
+- Once a Fortress has been built, you can tear it down back into a paying city for 1 DP, and turn it back into a Fortress for 1 DP (no EP), as often as you like. Buttons are on the city center popup.
+- Kaiju still earn from cities only by Devour, and get their buffs in Hives (unchanged).
+- The computer opponent builds walls and turrets but leaves Fortress decisions to players.
+
+## 0.9.0, 2026-12-11: approved mech battle sprites
+
+- Andre approved the art thread's 12 battle sprites (assets/units/mechs_v1): droid (light), biomech and angular (medium), Atlas (heavy), each in Mk I, Mk II and Mk III finish. 64x64, drawn at exact x2 zoom with nearest filtering, feet on the hex.
+- TERA commanders use their roster slot's line (Vanguard biomech, Bastion angular, light pilots droid; otherwise light = droid, medium = biomech, heavy = Atlas). Finishing a Mk upgrade in the hangar swaps to the next Mk sprite, replacing the old brightness glow.
+- Basic Droids A/B/C use the droid Mk I sprite. Roster cards and the Pilot Foundry show the same art.
+
+## 0.8.4, 2026-12-11: attack twice
+
+- Andre's call: a unit spends its 2 actions as move + attack, or attack twice (max_attacks_per_turn 2). Still one move per turn; retaliation is still once per round.
+
+## 0.8.3, 2026-12-11: Fortress Repair Network
+
+- City Fortress, as proposed by ChatGPT's Game Design Bible (pending Andre's approval): research Fortress Engineering (10 EP, after City Defense Grid), then build it at your city center for 12 EP. It needs Walls, Turrets and at least 3 intact blocks, and can't be built on a Hive.
+- At the start of your turn, after the turrets fire, it repairs each of your units standing on an intact block of that city by 2 HP, up to full health.
+- It goes offline while the center is lost or contested, the city is a Hive, or fewer than 3 intact blocks remain. Rebuilding blocks brings it back without paying again. A green cross by the city center shows it (grey when offline).
+- The Game Design Bible in ChatGPT is now updated to v0.8.2 with every mechanic so far.
+
+## 0.8.2, 2026-12-11: rebuilding costs DP
+
+- Andre's call: rebuilding a devoured city block costs Deployment Points, not EP (1 DP per block, provisional). Spent DP is gone for the battle, so each rebuild leaves less room to deploy reserve commanders. The top bar's Deployment counter includes DP spent on rebuilding.
+
+## 0.8.1, 2026-12-11: city rebuild, walls, turrets and the Kaiju Hive
+
+### Added (Andre's city mechanic, provisional numbers)
+- Units can now stand on intact city blocks (move cost 2, urban cover, still block line of sight). A TERA unit standing on an intact block earns +1 EP a turn. Devoured blocks earn nothing.
+- Rebuild: a TERA unit next to a devoured block of a city TERA holds can rebuild it from SUPPORT for 6 EP and one action.
+- City upgrades (TERA, Polytopia-style): research Urban Fortification (5 EP), then click your city center to build City Walls (8 EP: TERA units inside the city get +2 cover, gold wall line on the map). Research City Defense Grid (8 EP) to build Defense Turrets (10 EP, needs walls): at the start of your turn they hit every enemy inside the city for 3.
+- Kaiju Hive: devour every block of a city and it becomes a Hive (red tint). Kaiju attacking from inside a Hive deal +2 damage, TERA earn nothing from it and cannot fortify it until they rebuild a block.
+- The AI rebuilds and fortifies cities it holds.
+
+## Front end 1, 2026-12-11: new main menu, Pilot Foundry, Map Builder
+
+Built on top of 0.8.0. Version number to be set when merged with the Milestone B line.
+
+### Added
+- **New main menu** (scripts/front_end/menu_screen.gd): kit-styled Pass & Play and vs-computer buttons, map picker (built-in maps plus your saved maps), a live preview of the chosen map, your TERA roster with portraits, How to Play, and the ways into the two new tools.
+- **Pilot Foundry** (CREATE PILOTS): build a TERA roster of up to 6 human Oni pilots. Each has a callsign, an Oni classification from CANON (Young Soul, XP, Archer, Broken M, Full Oni; lore only, no stat effect yet), a Mark of the Oni attribute, a portrait from the Foundry kit layers (background, clothing, face, eyes, brows, hair), a chassis class (sets DP, stats and deploy cost) and a deployment node type. Exactly one pilot starts on the field; the roster must fit the 6 DP cap (checked by the battle engine's own formation rule). Saved rosters replace the Four Horsemen in every new battle and the battle HUD shows each pilot's chosen face.
+- **Map Builder** (MAP BUILDER): paint 12 terrain types (drag to paint), place Earth/Fire/Wind/Water nodes with an owner, place both HQs, erase with right click, undo with Ctrl+Z, sizes 12x8, 16x10 and 20x12, start blank or from the standard map. A live checker explains what to fix, places each side's starting commander and scout next to its HQ, gives every Water node a dock, and makes sure each side can walk to a neutral node. Save, load, delete (two clicks) and play your maps straight from the builder or from the main menu.
+- Mechs in the Foundry show the battlefield TERA sprite. Part swapping waits for the Hangar screen, per the 2026-12-11 decision (one whole sprite per mech on the battlefield; parts drawn per size class at native size).
+- data/pilot_options.json: classifications, attributes, portrait and mech choices, editable.
+- Saves go to Godot's per-user folder (user://pilots, user://maps), written to a temp file first and renamed into place.
+
+### Tests
+- New tests/run_front_end_tests.gd (headless): 100 checks for rosters, map checks, saving and playing custom maps.
+- New tests/run_front_end_ui_tests.gd (real clicks in a window): 33 checks covering the menu, Pilot Foundry and Map Builder end to end, including starting a battle with the saved roster and on a built map.
+- Existing suites still pass: 4,150 rules checks and 40 UI checks.
+## 0.8.0, 2026-12-11: decaying remains
+
+### Added
+- Andre's decaying remains (2026-12-11): a destroyed unit no longer vanishes. A Kaiju leaves a carcass, a TERA unit leaves a wreck, on the hex where it fell. Each round it decays a stage (fresh, rotting, then skeleton or stripped frame) and a tag on the map counts down the rounds.
+- It can only be used from the 3rd round after death (provisional: 3 rounds, +1 per Mk tier). Either side can use it, so a body becomes a contested objective.
+- From SUPPORT, a unit next to or on a ripe body can Harvest it (Kaiju side gets Biomass, TERA side gets EP; commander bodies 8, other units 3) or feed on it: Kaiju heal from carcasses, TERA units repair from wreck scrap (commander bodies heal 8, others 4). Each costs one action and uses up the body.
+- Click an empty body hex to see what it is and how many rounds are left. The AI uses bodies too (heals when below half health, otherwise harvests).
+- Remains art cut from ChatGPT's Combat FX & Remains kit (tools/cut_remains_v1.py into assets/remains).
+- Not yet: a dedicated TERA medic unit. For now any TERA unit can repair from scrap.
+
+### Tests
+- New rules tests: decay stages, no use before ripe (failed commands change nothing), harvest income for either side, Kaiju feed / TERA repair. Real-click UI test: 40 of 40.
+
+## 0.7.1, 2026-12-11: Basic Droids
+
+### Added
+- Basic Droid line (Andre, 2026-12-11): common pilotless TERA grunts, buildable at every node except Water, alongside the Armored Walker. Scout Droid (A) HP 10 ATK 3 ARM 0 MOV 4 RNG 1, 3 EP; Line Droid (B) HP 14 ATK 4 ARM 1 MOV 3 RNG 1-2, 4 EP; Bulwark Droid (C) HP 20 ATK 5 ARM 3 MOV 2 RNG 1, 6 EP. 2 actions, capture nodes, hit ground units. Names are placeholders. Sprites are the assembled Frame A/B/C art until the art thread's battle sprites arrive.
+- Not yet: Frame A's "sees submarines 2 hexes away" head perk.
+
+### Tests
+- 54 rules tests pass (new: droid rosters per node, recruit and stats). Real-click UI test: 40 of 40.
+
+## 0.7.0, 2026-12-11: cities, Crowns and Kaiju Devour
+
+### Added
+- City Siege test map (pick it with the map button on the main menu): an 18x11 battlefield with a 37-hex city in the middle (radius-3 hex, the closest hex shape to Andre's 36), streets you can move through and intact blocks that block movement and sight.
+- City center: captured like a node (stand on it until your next turn). Worth one Crown, pays city_income (4, provisional), produces no units. Crowns now count nodes plus cities as Andre defined.
+- Kaiju Devour (Andre's pick, 2026-12-11): a Kaiju commander next to an intact block can devour it from SUPPORT for +5 Biomass (devour_district_income) and one action. The block becomes devoured ground (crystal growth over rubble: passable, slow, no cover) for the rest of the battle. The AI Kaiju does it too.
+- City art from ChatGPT's City & Infrastructure kit and the Crown city node (tools/cut_city_v1.py into assets/city): four block styles, each with intact, ruined and devoured looks.
+
+### Fixed
+- Twin Shores no longer inherits the standard map's mountain art.
+
+### Tests
+- 53 rules tests pass (new: city capture, Crown and income; devour rules and atomic failures; AI soak on the city map). Real-click UI test: 40 of 40.
+
+## 0.6.1, 2026-12-11: node buildings and HQs
+
+### Added
+- Node and HQ buildings from ChatGPT's "Production Nodes, HQ, Hives, Portals" sheet (docs/art_reference/structures_v1.png, cut by tools/cut_structures_v1.py into assets/structures): a TERA facility and a Kaiju growth for each of the six elements, the TERA HQ citadel and the Kaiju hive. A node shows its owner's version; an unclaimed node shows a dimmed TERA facility. Element badge and owner ring stay on top.
+- ChatGPT's other world sheets (environment, city districts, city infrastructure, combat FX and remains) saved under docs/art_reference/world_kit for the next steps.
+
+### Tests
+- 50 rules tests and 40 UI checks pass.
+
+## 0.6.0, 2026-12-11: seamless terrain v2 and the giant mountain
+
+### Added
+- Andre-approved seamless terrain (ChatGPT sheet at docs/art_reference/terrain_v2_seamless.png, cut by tools/cut_terrain_v2.py into assets/terrain/v2): plains, forest floor, hills, desert, shallow water, ocean, volcanic, hive, urban ground. No tile borders; hexes are drawn slightly oversize so neighbours blend.
+- Ghost hex grid drawn over the whole map, including over set pieces.
+- Multi-hex set pieces (map "set_pieces" in scenario data): one painting stretched over its hex footprint. The standard map now has one 6-hex mountain massif (bottom middle) in place of three lone one-hex mountains; the other two lone mountains became hills. Forest grove art (7 hexes) is cut and ready for maps that have a grove.
+
+### Changed
+- Standard map terrain: see above. Line-of-sight test now uses the massif.
+
+### Tests
+- 50 rules tests pass (new: set pieces only cover their terrain, every mountain hex belongs to a massif, no node on the mountain). Real-click UI test: 40 of 40.
+
+## 0.5.0, 2026-12-11: approved UI Component Kit v1 in the HUD
+
+### Added
+- ChatGPT's UI Component Kit v1 (approved by Andre 2026-12-11) cut into 39 pixelized pieces in assets/ui/kit_v1 (master sheet: docs/art_reference/ui_component_kit_v1.png, cutter: tools/cut_ui_kit.py).
+- Command bar uses the kit's cyan/gold frame with the gold wing emblem, cyan plates for Turn, Crowns, Research, Log, Menu, a gear plate for EP (TERA) or hex-cluster plate for Biomass (Kaiju), and the gold END TURN button with a glow on hover.
+- Action bar uses the kit icon tiles (move, attack, skill, radar, support): normal, glowing when hovered or switched on, grey when locked. Names stay under the tiles; tooltips explain each.
+- Gold-trim panels for the pilot card, objectives, log and every popup; kit rows (glowing when picked) for recruit rows and roster cards; minimap frame with compass; tick/cross tiles for CONFIRM/CANCEL; crown, node and player icons in the legend and Crowns counter.
+- All text, numbers and HP stay live; nothing is baked into the art.
+
+### Not used from the sheet
+- The red Kaiju silhouette icon (too close to a famous film monster); replaced by an original three-claw-slash icon.
+- The unit card with a baked HP bar (HP must stay live numbers).
+
+### Tests
+- 49 rules tests pass. Real-click UI test: 40 of 40 (kit pieces check added).
+
+## 0.4.0, 2026-12-11: pilot HUD (toward Andre's "Tokyo Blockade" mockup)
+
+### Added
+- Pilot card (bottom left): human Oni pilot portrait built from the Foundry pilot kit layers, name, affinity, chassis, Mk tier badge, mech picture, HP and stats as numbers. Kaiju commanders show their sprite and a STAGE badge; other units show their sprite.
+- Action bar: MOVE, ATTACK, SKILL (locked until skills exist), RADAR (toggles the enemy threat zone), SUPPORT (Land/Take off, Upgrade, Wait, Info).
+- Squad roster strip: one card per commander with portrait, mech, HP or reserve cost or LOST; click a card to select that commander.
+- Command bar: logo, battle name and player, Turn box, resource, Crowns (nodes plus cities held; no map has cities yet), Deployment DP, Research, Log, Menu and a gold END TURN.
+- Objectives panel (top left), ticked live: capture the enemy HQ, secure half the nodes, keep all commanders operational.
+- Legend and a clickable minimap (bottom right).
+- Map: MK / STAGE badges over commanders, dotted path preview to the hovered blue hex, RADAR threat outlines.
+- Mk II mechs draw brighter and Mk III with a gold glow until per-tier armor art exists.
+- Pilot portrait and mech part layers (Foundry kit v0.1) added under assets/pilots and assets/mechs.
+
+### Tests
+- 49 rules tests pass. Real-click UI test: 39 of 39 (pilot card, action bar, SUPPORT menu, roster, Crowns, RADAR on/off added).
+
+
+## 0.3.1, 2026-12-10: new battle UI (popups instead of the side panel)
+
+### Changed
+- The right-hand side panel is gone. A slim top bar shows the player, turn, resources, Research, Restart and Menu. A slim bottom bar has Log & Roster, hints and messages, CONFIRM/CANCEL while attacking, and END TURN.
+- Clicking your unit opens an action popup at the far edge of the map: Move, Attack (with damage and hit-back preview), Land/Take off, Upgrade, Wait, Info. Unavailable actions stay visible and say why.
+- Clicking your node opens a recruit popup with Units and Commanders tabs. Picking a row only highlights it; the RECRUIT / DEPLOY button buys.
+- Attacks need CONFIRM, so a stray click never starts a fight.
+- Health bars are replaced by HP numbers. Damage floats up as a red "-N", healing and upgrade gains as a green "+N HP".
+- Close a popup with X, Esc or right-click. Popups, previews and numbers are cleared before the Pass & Play handoff.
+- Colors follow the official style sheet Andre locked (docs/art_reference/official_style_sheet_v1.png): near-black panels, hazard gold for TERA, crimson for Kaiju, cyan for information.
+- Upgrade button now spells out the timing (this turn ends, next turn in the hangar, back the turn after) and shows before/after stats. The install timer field is now `tera_install_turns`.
+
+### Added
+- "Wait" command (gives up the unit's remaining actions).
+
+### Tests
+- 49 rules tests pass (4,308 checks). Real-click UI test: 35 of 35, now covering the unit popup, the recruit popup (pick then RECRUIT), closing by X and right-click, and attack preview then CONFIRM with a floating damage number.
+
+
+## 0.3.0 (Milestone B2), 2026-12-10: TERA mech upgrades in the HQ hangar
+
+### Added
+- Engineering tiers for TERA commander mechs: Mk I -> Mk II -> Mk III. Mechs are upgraded, never evolved.
+- Two new TERA research items, "Mk II Engineering" (6 EP) and "Mk III Engineering" (10 EP, needs Mk II). Research unlocks the tier for your whole army but upgrades nothing by itself.
+- "Upgrade to Mk II/III" button on a selected TERA commander. It only works on your own HQ, with an action left, the research done and enough EP (10 for Mk II, 16 for Mk III). Disabled buttons say why.
+- The hangar: the mech pays once, its turn ends, it sits out its next own turn (cannot move, attack, retaliate), and rolls out at the start of the turn after with +4 HP / +1 attack / +1 armor per tier. Max HP and current HP rise by the same amount, so damage taken is kept.
+- Board tags: "HANGAR n" under a mech being upgraded, "MKII"/"MKIII" next to an upgraded mech.
+- The computer TERA buys engineering research after its opening and upgrades a mech that is home with spare EP.
+
+### Tests
+- 48 rules tests pass (4,302 checks with Godot 4.7.2; the count varies with the AI soak length). New: upgrade rejections are atomic, timer and stat changes in both seat orders, destruction in the hangar, canon and AI checks, plus the design team's two B1 regressions (retaliation refresh in both seat orders and recruits; Twin Shores map conventions).
+- Real-click UI test: 25 of 25 pass, now including clicking "Upgrade to Mk II" on the HQ.
+
+
+## 0.2.1 (Milestone B1.1), 2026-12-10: matched to the design team's B1 handoff
+
+### Changed
+- Movement now uses the creator-approved B1 rules: terrain costs (forest/hills/rubble 2, mountains and buildings block), friendly pass-through, no enemy units sharing a hex on any layer, flyers cross anything.
+- No hard cap on support units.
+- Basic Wind/Water units are now the handoff's Skyscout, Shoalfin, A-7 Kestrel and P-4 Breakwater with their experimental stats and costs. Units have their own action counts (Kestrel and Breakwater 2, Skyscout and Shoalfin 1).
+- Water nodes are back on land and launch boats at a dock hex in the water (anchor marker). The harbor terrain is gone.
+- Combat: weapon layer permissions, minimum range, line of sight (mountains and buildings block direct fire), and one retaliation per round with no chains. Siege units never retaliate.
+
+### Added
+- Landing and take-off for the Skyscout (1 action each); landing on a node starts a capture, taking off cancels it.
+- New terrain: shallow water, hills, rubble, intact building.
+- Twin Shores test map, picked with the new "Map:" button on the title screen.
+- Scenario files can build on a base scenario (`"base"` key).
+- `docs/DECISIONS.md` lists what came from the ChatGPT design project and what still needs the creator.
+
+### Tests
+- 41 rules tests pass (2,076 checks with Godot 4.7.2; the count varies with how long the AI soak match runs).
+- Real-click UI test: 20 of 20 pass, now including the Map button and landing a Skyscout by clicking "Land here".
+
+
+## 0.2.0 (Milestone B1), 2026-12-10: air, sea and research
+
+### Added
+- Movement layers: air, surface and submerged. One unit per layer per hex. Movement domains (land, amphibious, naval, submarine, air) decide which terrain a unit may enter. Rules live in `data/prototype_rules.json` under `layers`.
+- Wind production: Fighter / Recon Drone (TERA) and Flying Predator / Aerial Scout (Kaiju) launch into the air layer at an owned Wind node.
+- Water production: Submarine / Warship (TERA) and Sea Serpent / Amphibious Hunter (Kaiju) launch at an owned Water node, which now sits on a new **harbor** terrain on the coast.
+- Detection and targeting: submerged units are hidden unless an enemy detector is within range, are revealed for a turn after attacking, and can only strike targets on water tiles. Each unit lists the layers it can hit; attacks on other layers are rejected by the engine.
+- Research tree (`research.techs` in `data/prototype_rules.json`): basic research per element (+1 income per node of that element), advanced research unlocks the second unit. Paid with EP/Biomass. Kept when nodes are lost.
+- Stats for all eight air/sea units and the four advanced Earth/Fire units in `data/milestone_a_scenario.json`.
+- Map: the north edge is now open sea linking both sides, a second harbor (Kaiju side) and a second Wind node (TERA side).
+- UI: Research panel, richer node recruit menu (stats, role, layer), attack buttons for every valid target, click again to cycle units on a shared hex, air/sub drawing, harbor marker.
+- The battle log hides hidden units from the other side (private log lines).
+- The computer opponent researches, builds air and sea units, and hunts with units that cannot capture.
+
+### Tests
+- 7 new rules tests (harbors, air production, sea production and movement, layer targeting, hidden submarines and detection, fliers do not capture, research). 29 tests pass with Godot 4.7.2.
+- The real-click UI test now also opens Research, buys research, builds a flier at a Wind node and cycles units on one hex: 16 of 16 checks pass.
+
+
+## 0.1.2, 2026-12-10: map clicks fixed
+
+### Fixed
+- Units, nodes and hexes on the map could not be clicked (buttons still worked). The full-screen root Control was catching every mouse click before the map saw it. The map area is now a Control that receives clicks directly, and the root screen ignores the mouse.
+
+### Added
+- `tests/run_ui_tests.gd`: sends real mouse clicks through the window (menu, handoff, select, move, inspect enemy, open node recruit list, End Turn). It failed on the old build and passes now. Checked at 1280x720, 1600x900, 1024x768 and 1920x1080 windows with Godot 4.7.2: 9 of 9 checks pass at each size.
+
+## 0.1.1, 2026-12-10: moved to Godot 4.7
+
+### Changed
+- Project now targets Godot 4.7 (`config/features` 4.7), re-imported with Godot 4.7.2 stable.
+- Asset `.import` files regenerated by 4.7.2, and the per-script `.gd.uid` files that Godot 4.4+ creates are now committed.
+- README and RUN_GAME.md now give Godot 4.7.2 as the tested version.
+
+### Checked with Godot 4.7.2
+- No code changes were needed. The headless test suite passed: 22 tests, 1,683 checks, 0 failed.
+- The rendered UI smoke test (random clicks in all three modes) ran with no script errors.
+
+## Milestone A (0.1.0), 2026-12-10
+
+First playable build of KAIJU NOIDS: THE GREAT SURFACE WAR in Godot 4 with typed GDScript.
+
+### Added
+- Godot 4 project (`project.godot`, `scenes/main.tscn`), 1280x720 landscape, pixel-art friendly filtering.
+- Fixed 12x8 hex battlefield built from `data/milestone_a_scenario.json` using the kit's draft terrain and unit art.
+- Rules engine (`scripts/core/game_engine.gd`) kept separate from the screens. Every action is validated before anything changes.
+- Two HQs, one owned starter Earth node per side, and neutral Fire, Earth, Wind and Water nodes.
+- Node capture: hold a node until your next turn. Leaving or dying cancels the capture. Enemy units contest a node, which stops its income and production.
+- Income once per own turn from owned, uncontested nodes (EP for TERA, Biomass for Kaiju). No income on each side's first turn.
+- Recruitment only at an owned, compatible, vacant, uncontested node. One unit per node per turn, support cap, and no HQ spawning. New units cannot act until their next turn.
+- Earth and Fire basic support units per faction. Wind/Water units are shown locked (Milestone B). Advanced units are shown as requiring research.
+- DP commander rosters. TERA "Four Horsemen" (2 medium + 2 light, 6 DP), Kaiju "Twin Brood" (2 medium, 6 DP). One commander and one scout start on the map. The rest wait in reserve and are paid for at an Earth or matching-affinity node.
+- Combat: 2 AP (one move, one attack), damage = attack - armor - cover (forest/urban), minimum 1, range checks, no friendly fire.
+- Win by holding the enemy HQ for a turn, or when the enemy has no commander and no way to deploy one.
+- Pass & Play with a private handoff screen that hides the board, panel and log between turns.
+- Simple computer opponent that uses the same commands as a human.
+- Restart and main menu buttons.
+- Headless test suite (`tests/run_tests.gd`) covering the Milestone A acceptance list.
+- Kit documents in `docs/`, kit art in `assets/`, provisional decisions in `docs/DECISIONS.md`.

@@ -1,0 +1,794 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_PLAYTEST_VALUES",
+  "id": "milestone_a_fixed_battle",
+  "title": "Milestone A: Fixed Test Battle",
+  "notes": "Everything in this file is editable tuning for playtests. Gameplay numbers that already exist in prototype_rules.json (AP, income, costs, DP, commander stats) are read from there, not duplicated here.",
+  "factions": {
+    "tera": {
+      "name": "TERA TEK Command",
+      "short": "TERA",
+      "resource_key": "engineering_points",
+      "resource_label": "EP",
+      "catalog_key": "tera",
+      "color": "#3fb8e0"
+    },
+    "kaiju": {
+      "name": "Kaiju Brood",
+      "short": "KAIJU",
+      "resource_key": "biomass",
+      "resource_label": "Biomass",
+      "catalog_key": "kaiju",
+      "color": "#e0465a"
+    }
+  },
+  "players": [
+    {
+      "faction": "tera",
+      "label": "Player 1"
+    },
+    {
+      "faction": "kaiju",
+      "label": "Player 2"
+    }
+  ],
+  "terrain": {
+    "plains": {
+      "ground_cost": 1,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/plains.png"
+    },
+    "forest": {
+      "ground_cost": 2,
+      "cover_key": "forest_cover",
+      "asset": "assets/terrain/v2/forest_floor.png"
+    },
+    "hills": {
+      "ground_cost": 2,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/hills.png",
+      "note": "Seamless terrain v2 (approved 2026-12-11)."
+    },
+    "rubble": {
+      "ground_cost": 2,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/urban_ground.png",
+      "tint": "#8a8580",
+      "note": "Destroyed buildings or districts. Draft art."
+    },
+    "urban": {
+      "ground_cost": 1,
+      "cover_key": "urban_cover",
+      "asset": "assets/terrain/v2/urban_ground.png",
+      "note": "City district streets: standable."
+    },
+    "building": {
+      "ground_cost": 2,
+      "blocks_los": true,
+      "cover_key": "urban_cover",
+      "asset": "assets/terrain/v2/urban_ground.png",
+      "note": "Intact city block (Andre 2026-12-11): units can stand on it (move cost 2, urban cover), it blocks line of sight, and TERA units on it earn city block income."
+    },
+    "desert": {
+      "ground_cost": 1,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/desert.png"
+    },
+    "volcanic": {
+      "ground_cost": 1,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/volcanic.png"
+    },
+    "hive": {
+      "ground_cost": 1,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/hive.png"
+    },
+    "mountain": {
+      "ground_cost": 0,
+      "blocks_los": true,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/hills.png",
+      "tint": "#b8b4c0"
+    },
+    "shallow": {
+      "ground_cost": 0,
+      "water": "shallow",
+      "cover_key": null,
+      "asset": "assets/terrain/v2/shallow.png",
+      "note": "Shallow water: aquatic and amphibious units."
+    },
+    "ocean": {
+      "ground_cost": 0,
+      "water": "deep",
+      "cover_key": null,
+      "asset": "assets/terrain/v2/ocean.png",
+      "note": "Deep water: aquatic units, amphibious only with swim_deep."
+    },
+    "devoured": {
+      "ground_cost": 2,
+      "cover_key": null,
+      "asset": "assets/terrain/v2/urban_ground.png",
+      "tint": "#a07080",
+      "note": "A city block a Kaiju devoured: crystal growth over rubble. Passable, slow, no cover."
+    }
+  },
+  "map": {
+    "layout": "odd-r offset rows, pointy-top hexes. Each character is one hex.",
+    "legend": {
+      ".": "plains",
+      "f": "forest",
+      "l": "hills",
+      "r": "rubble",
+      "u": "urban",
+      "b": "building",
+      "d": "desert",
+      "v": "volcanic",
+      "h": "hive",
+      "m": "mountain",
+      "s": "shallow",
+      "w": "ocean"
+    },
+    "rows": [
+      "wwwwwwwwwwww",
+      "ws..u...f...",
+      "s.f...l..u..",
+      "...f..v..d..",
+      "..d..v..f...",
+      "..u.ml...f.w",
+      "...fmm.u..ww",
+      "...mmmf..www"
+    ],
+    "hq": [
+      {
+        "player": 0,
+        "id": "hq_tera",
+        "cell": [
+          1,
+          4
+        ]
+      },
+      {
+        "player": 1,
+        "id": "hq_kaiju",
+        "cell": [
+          10,
+          3
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "earth_tera_start",
+        "element": "earth",
+        "cell": [
+          2,
+          6
+        ],
+        "owner": 0
+      },
+      {
+        "id": "earth_kaiju_start",
+        "element": "earth",
+        "cell": [
+          9,
+          1
+        ],
+        "owner": 1
+      },
+      {
+        "id": "fire_north",
+        "element": "fire",
+        "cell": [
+          5,
+          1
+        ],
+        "owner": -1
+      },
+      {
+        "id": "fire_south",
+        "element": "fire",
+        "cell": [
+          6,
+          6
+        ],
+        "owner": -1
+      },
+      {
+        "id": "earth_west",
+        "element": "earth",
+        "cell": [
+          4,
+          3
+        ],
+        "owner": -1
+      },
+      {
+        "id": "earth_east",
+        "element": "earth",
+        "cell": [
+          7,
+          4
+        ],
+        "owner": -1
+      },
+      {
+        "id": "water_northwest",
+        "element": "water",
+        "cell": [
+          2,
+          1
+        ],
+        "owner": -1,
+        "dock": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "wind_southeast",
+        "element": "wind",
+        "cell": [
+          9,
+          6
+        ],
+        "owner": -1
+      },
+      {
+        "id": "water_northeast",
+        "element": "water",
+        "cell": [
+          10,
+          1
+        ],
+        "owner": -1,
+        "dock": [
+          10,
+          0
+        ]
+      },
+      {
+        "id": "wind_southwest",
+        "element": "wind",
+        "cell": [
+          2,
+          7
+        ],
+        "owner": -1
+      }
+    ],
+    "starting_units": [
+      {
+        "player": 0,
+        "kind": "commander",
+        "cell": [
+          2,
+          4
+        ]
+      },
+      {
+        "player": 0,
+        "kind": "scout",
+        "cell": [
+          2,
+          5
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "commander",
+        "cell": [
+          9,
+          3
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "scout",
+        "cell": [
+          9,
+          2
+        ]
+      }
+    ],
+    "set_pieces": [
+      {
+        "id": "mountain_massif_1",
+        "asset": "assets/terrain/v2/setpiece_mountain.png",
+        "terrain": "mountain",
+        "cells": [
+          [
+            4,
+            5
+          ],
+          [
+            4,
+            6
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        "note": "Andre 2026-12-11: no one-hex mountains; one giant 6-hex massif with the ghost grid over it. Replaced the three single mountains (the other two became hills)."
+      }
+    ]
+  },
+  "presets": {
+    "tera": {
+      "id": "four_horsemen",
+      "name": "Four Horsemen",
+      "active_slot": "tera_vanguard",
+      "slots": [
+        {
+          "id": "tera_vanguard",
+          "pilot": "Vanguard (placeholder Oni pilot)",
+          "chassis": "medium",
+          "frame": "biomech",
+          "affinity": "earth"
+        },
+        {
+          "id": "tera_bastion",
+          "pilot": "Bastion (placeholder Oni pilot)",
+          "chassis": "medium",
+          "frame": "angular",
+          "affinity": "fire"
+        },
+        {
+          "id": "tera_lancer",
+          "pilot": "Lancer (placeholder Oni pilot)",
+          "chassis": "light",
+          "affinity": "wind"
+        },
+        {
+          "id": "tera_warden",
+          "pilot": "Warden (placeholder Oni pilot)",
+          "chassis": "light",
+          "affinity": "water"
+        }
+      ]
+    },
+    "kaiju": {
+      "id": "twin_brood",
+      "name": "Twin Brood",
+      "active_slot": "kaiju_alpha",
+      "slots": [
+        {
+          "id": "kaiju_alpha",
+          "name": "Ashwing",
+          "size": "medium",
+          "affinity": "fire",
+          "line": "ashwing"
+        },
+        {
+          "id": "kaiju_beta",
+          "name": "Brood Titan B (placeholder)",
+          "size": "medium",
+          "affinity": "earth"
+        }
+      ]
+    }
+  },
+  "commander_assets": {
+    "tera": "assets/units/atlas.png",
+    "kaiju": "assets/units/ignarok_stage_1.png"
+  },
+  "scouts": {
+    "tera": {
+      "name": "Recon Scout",
+      "asset": "assets/units/hornet.png"
+    },
+    "kaiju": {
+      "name": "Scout Swarmer",
+      "asset": "assets/units/stinger.png"
+    }
+  },
+  "support_stats": {
+    "tera_earth_1": {
+      "hp": 16,
+      "attack": 4,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/sentinel.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Tough frontline walker."
+    },
+    "tera_fire_1": {
+      "hp": 12,
+      "attack": 5,
+      "armor": 1,
+      "move": 2,
+      "range": 2,
+      "asset": "assets/units/bulldog.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Ranged assault."
+    },
+    "kaiju_earth_1": {
+      "hp": 18,
+      "attack": 4,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/crusher.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Tough frontline beast."
+    },
+    "kaiju_fire_1": {
+      "hp": 12,
+      "attack": 5,
+      "armor": 1,
+      "move": 2,
+      "range": 2,
+      "asset": "assets/units/crawler.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Emberkin: brood runner that spits burning sap. Range 2; the hex it hits burns until your next turn.",
+      "scorch": true,
+      "fireproof": true
+    },
+    "tera_earth_2": {
+      "hp": 18,
+      "attack": 4,
+      "armor": 3,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/sentinel.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Heavily armored. Tunneling arrives in a later milestone."
+    },
+    "kaiju_earth_2": {
+      "hp": 20,
+      "attack": 5,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/crusher.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Armored brute. Burrowing arrives in a later milestone."
+    },
+    "tera_fire_2": {
+      "hp": 10,
+      "attack": 7,
+      "armor": 0,
+      "move": 1,
+      "range": 3,
+      "asset": "assets/units/bulldog.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Long-range siege gun: indirect fire, range 2-3, never retaliates.",
+      "retaliates": false,
+      "los": "indirect",
+      "range_min": 2
+    },
+    "kaiju_fire_2": {
+      "hp": 11,
+      "attack": 7,
+      "armor": 0,
+      "move": 1,
+      "range": 3,
+      "asset": "assets/units/crawler.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Ashbellow: furnace-bellied siege beast that lobs molten slag. Indirect fire, range 2-3, never retaliates; the hex it hits burns until your next turn.",
+      "retaliates": false,
+      "los": "indirect",
+      "range_min": 2,
+      "scorch": true,
+      "fireproof": true
+    },
+    "kaiju_wind_1": {
+      "hp": 6,
+      "attack": 2,
+      "armor": 0,
+      "move": 4,
+      "range": 1,
+      "actions": 1,
+      "max_moves": 1,
+      "domain": "air",
+      "targets": [
+        "air"
+      ],
+      "can_land": true,
+      "landed_move": 2,
+      "asset": "assets/units/b1/skyscout.png",
+      "fallback_asset": "assets/units/stinger.png",
+      "role": "Aerial scout/interceptor. Talons hit air only. Lands (1 action) to capture.",
+      "source": "B1 handoff sheet, experimental"
+    },
+    "kaiju_water_1": {
+      "hp": 8,
+      "attack": 3,
+      "armor": 0,
+      "move": 3,
+      "range": 1,
+      "actions": 1,
+      "max_moves": 1,
+      "domain": "aquatic",
+      "targets": [
+        "surface"
+      ],
+      "asset": "assets/units/b1/shoalfin.png",
+      "fallback_asset": "assets/units/tide_serpent.png",
+      "role": "Water patrol. Hits surface and shore targets. Captures Water nodes from their dock.",
+      "source": "B1 handoff sheet, experimental"
+    },
+    "tera_wind_1": {
+      "hp": 7,
+      "attack": 2,
+      "armor": 0,
+      "move": 4,
+      "range": 2,
+      "range_min": 1,
+      "actions": 2,
+      "max_moves": 2,
+      "domain": "air",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "asset": "assets/units/b1/kestrel.png",
+      "fallback_asset": "assets/units/hornet.png",
+      "role": "Absalom Industries VTOL air patrol (model assignment proposed). Conventional pilot. Cannot land or capture in B1.",
+      "source": "B1 handoff sheet, experimental"
+    },
+    "tera_water_1": {
+      "hp": 10,
+      "attack": 2,
+      "armor": 0,
+      "move": 3,
+      "range": 2,
+      "range_min": 1,
+      "actions": 2,
+      "max_moves": 2,
+      "domain": "aquatic",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "asset": "assets/units/b1/breakwater.png",
+      "fallback_asset": "assets/units/neptune_sub.png",
+      "role": "Absalom Industries patrol boat (model assignment proposed). Anti-air escort. Captures Water nodes from their dock.",
+      "source": "B1 handoff sheet, experimental"
+    },
+    "kaiju_wind_2": {
+      "hp": 13,
+      "attack": 5,
+      "armor": 1,
+      "move": 4,
+      "range": 1,
+      "domain": "air",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "asset": "assets/units/stinger.png",
+      "role": "Mobile harassment from the air (name from the Four Kaiju Factions draft). Cannot land in B1.",
+      "source": "placeholder"
+    },
+    "tera_wind_2": {
+      "hp": 12,
+      "attack": 5,
+      "armor": 1,
+      "move": 4,
+      "range": 1,
+      "domain": "air",
+      "targets": [
+        "air",
+        "surface"
+      ],
+      "asset": "assets/units/hornet.png",
+      "role": "Air superiority fighter. Placeholder.",
+      "source": "placeholder"
+    },
+    "kaiju_water_2": {
+      "hp": 16,
+      "attack": 5,
+      "armor": 1,
+      "move": 2,
+      "range": 1,
+      "domain": "amphibious",
+      "targets": [
+        "surface"
+      ],
+      "asset": "assets/units/tide_serpent.png",
+      "role": "Walks on land and through shallow water. Can capture.",
+      "source": "placeholder"
+    },
+    "tera_water_2": {
+      "hp": 20,
+      "attack": 5,
+      "armor": 2,
+      "move": 3,
+      "range": 2,
+      "domain": "aquatic",
+      "targets": [
+        "surface",
+        "air"
+      ],
+      "asset": "assets/units/neptune_sub.png",
+      "role": "Heavy warship with anti-air. Placeholder.",
+      "source": "placeholder"
+    },
+    "tera_droid_a": {
+      "hp": 10,
+      "attack": 3,
+      "armor": 0,
+      "move": 4,
+      "range": 1,
+      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Fast pilotless scout droid (Frame A, light)."
+    },
+    "tera_droid_b": {
+      "hp": 14,
+      "attack": 4,
+      "armor": 1,
+      "move": 3,
+      "range": 2,
+      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Pilotless line droid (Frame B, balanced). Range 1-2."
+    },
+    "tera_droid_c": {
+      "hp": 20,
+      "attack": 5,
+      "armor": 3,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "domain": "land",
+      "targets": [
+        "surface"
+      ],
+      "role": "Slow pilotless bulwark droid (Frame C, heavy)."
+    }
+  },
+  "element_colors": {
+    "earth": "#a8743a",
+    "fire": "#ff6a2a",
+    "wind": "#bfe8ff",
+    "water": "#2a7bff",
+    "energy": "#ffe14a",
+    "void": "#8a4aff",
+    "hq": "#ffffff",
+    "engineering": "#f2c14e"
+  },
+  "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed.",
+  "deferred_support_stats": {
+    "kaiju_water_sub": {
+      "hp": 16,
+      "attack": 6,
+      "armor": 1,
+      "move": 3,
+      "range": 1,
+      "domain": "submarine",
+      "targets": [
+        "surface",
+        "submerged"
+      ],
+      "detect": 2,
+      "asset": "assets/units/tide_serpent.png",
+      "role": "Hidden under water."
+    },
+    "tera_water_sub": {
+      "hp": 14,
+      "attack": 6,
+      "armor": 1,
+      "move": 3,
+      "range": 1,
+      "domain": "submarine",
+      "targets": [
+        "surface",
+        "submerged"
+      ],
+      "detect": 2,
+      "asset": "assets/units/neptune_sub.png",
+      "role": "Hidden under water."
+    }
+  },
+  "kaiju_lines": {
+    "ashwing": {
+      "name": "Ashwing",
+      "element": "fire",
+      "faction_name": "Ashwing Brood",
+      "stage_assets": [
+        "assets/units/kaiju_v2/ashwing_s1_fire.png",
+        "assets/units/kaiju_v2/ashwing_s2_fire.png",
+        "assets/units/kaiju_v2/ashwing_s3_fire.png"
+      ],
+      "fireproof": true,
+      "scorch": true,
+      "rekindle": true,
+      "text": "Phoenix line of the Ashwing Brood. Its strikes leave the ground burning, and the first time it falls it collapses into an Ash Egg that can hatch again.",
+      "art_note": "All three stages are the approved bird rig bases from the art thread (kaiju_v2 true pixels: 96 / 128 / 160 px cells) drawn at 2x like the mechs (one pixel density for all units): 192 / 256 / 320 px against a 128 px mech.",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
+      ],
+      "element_variants": {
+        "fire": [
+          "assets/units/kaiju_v2/ashwing_s1_fire.png",
+          "assets/units/kaiju_v2/ashwing_s2_fire.png",
+          "assets/units/kaiju_v2/ashwing_s3_fire.png"
+        ],
+        "water": [
+          "assets/units/kaiju_v2/ashwing_s1_water.png",
+          "assets/units/kaiju_v2/ashwing_s2_water.png",
+          "assets/units/kaiju_v2/ashwing_s3_water.png"
+        ],
+        "wind": [
+          "assets/units/kaiju_v2/ashwing_s1_wind.png",
+          "assets/units/kaiju_v2/ashwing_s2_wind.png",
+          "assets/units/kaiju_v2/ashwing_s3_wind.png"
+        ],
+        "earth": [
+          "assets/units/kaiju_v2/ashwing_s1_earth.png",
+          "assets/units/kaiju_v2/ashwing_s2_earth.png",
+          "assets/units/kaiju_v2/ashwing_s3_earth.png"
+        ]
+      }
+    }
+  }
+}

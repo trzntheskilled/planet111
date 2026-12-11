@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "status": "provisional test map",
+  "base": "res://data/milestone_a_scenario.json",
+  "id": "city_siege",
+  "title": "City Siege (test map)",
+  "briefing": "A 37-hex city stands between the two armies. Capture its center for a Crown and income. Kaiju commanders can devour city blocks for Biomass.",
+  "notes": "Andre 2026-12-11: cities are big (about 36 hexes, built as a radius-3 hex of 37), capture the center for a Crown, Kaiju can devour blocks. Layout and numbers provisional.",
+  "map": {
+    "rows": [
+      "ww...............s",
+      ".............f....",
+      "....ff..buubl.....",
+      ".......uubuu......",
+      ".......bbuuuu.....",
+      "......ubuuubul....",
+      "....l..ubuuub.....",
+      ".......bubuu......",
+      "...f..l.buub..f...",
+      "..............f...",
+      "s...............ww"
+    ],
+    "hq": [
+      {
+        "player": 0,
+        "id": "hq_tera",
+        "cell": [
+          1,
+          5
+        ]
+      },
+      {
+        "player": 1,
+        "id": "hq_kaiju",
+        "cell": [
+          16,
+          5
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "earth_tera_start",
+        "element": "earth",
+        "cell": [
+          2,
+          7
+        ],
+        "owner": 0
+      },
+      {
+        "id": "earth_kaiju_start",
+        "element": "earth",
+        "cell": [
+          15,
+          3
+        ],
+        "owner": 1
+      },
+      {
+        "id": "fire_north",
+        "element": "fire",
+        "cell": [
+          5,
+          1
+        ],
+        "owner": -1
+      },
+      {
+        "id": "fire_south",
+        "element": "fire",
+        "cell": [
+          12,
+          9
+        ],
+        "owner": -1
+      },
+      {
+        "id": "wind_west",
+        "element": "wind",
+        "cell": [
+          3,
+          3
+        ],
+        "owner": -1
+      },
+      {
+        "id": "wind_east",
+        "element": "wind",
+        "cell": [
+          14,
+          7
+        ],
+        "owner": -1
+      },
+      {
+        "id": "earth_north",
+        "element": "earth",
+        "cell": [
+          9,
+          0
+        ],
+        "owner": -1
+      },
+      {
+        "id": "earth_south",
+        "element": "earth",
+        "cell": [
+          8,
+          10
+        ],
+        "owner": -1
+      }
+    ],
+    "cities": [
+      {
+        "id": "city_center",
+        "center": [
+          9,
+          5
+        ],
+        "radius": 3,
+        "owner": -1
+      }
+    ],
+    "set_pieces": [],
+    "starting_units": [
+      {
+        "player": 0,
+        "kind": "commander",
+        "cell": [
+          2,
+          5
+        ]
+      },
+      {
+        "player": 0,
+        "kind": "scout",
+        "cell": [
+          2,
+          4
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "commander",
+        "cell": [
+          15,
+          5
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "scout",
+        "cell": [
+          15,
+          6
+        ]
+      }
+    ]
+  }
+}

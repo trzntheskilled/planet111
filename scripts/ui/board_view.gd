@@ -1,0 +1,600 @@
+extends Node2D
+## Draws the hex battlefield. Purely visual: it reads the engine and reports clicks.
+
+signal cell_clicked(cell: Vector2i)
+
+const Hex = preload("res://scripts/core/hex.gd")
+
+## v0.10.5 crisp pixels: one hex is exactly as wide as the 128 x 148 terrain tiles, so terrain draws 1:1.
+## (v0.10.4 used 56, Milestone A 37.) Unit sprites are drawn at whole-number zoom only.
+const HEX_SIZE: float = 73.90083   # 128 / sqrt(3)
+const OWNER_COLORS: Array[Color] = [Color("#3fb8e0"), Color("#e0465a")]
+const NEUTRAL: Color = Color("#9aa0a8")
+
+var game: RefCounted = null
+var selected_uid: int = -1
+var focus_cell: Vector2i = Vector2i(-99, -99)
+var hover_cell: Vector2i = Vector2i(-99, -99)
+var threat: Dictionary = {}    # RADAR overlay: cells enemies could hit next turn
+var reach: Dictionary = {}
+var targets: Dictionary = {}   # cell -> damage preview
+var input_enabled: bool = true
+var viewer: int = 0            # whose eyes the map is drawn through (hidden units stay hidden)
+var _tex: Dictionary = {}
+var _font: Font
+## Floating combat numbers: {pos: Vector2, text: String, color: Color, age: float}
+var floaters: Array[Dictionary] = []
+const FLOAT_TIME: float = 1.0
+var _last_hp: Dictionary = {}     # unit id -> [hp, cell] as last seen by the current viewer
+var _last_viewer: int = -1
+
+
+func _ready() -> void:
+	_font = ThemeDB.fallback_font
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
+## Compares every visible unit's HP with what was last seen and spawns floating numbers:
+## red "-N" for damage (and for a unit that was destroyed), green "+N" for healing or upgrade gains.
+## Only units the viewer can see produce numbers, so hidden units never leak.
+func sync_hp() -> void:
+	if game == null:
+		return
+	if viewer != _last_viewer:
+		# A different player is looking: start fresh, never replay the other side's view.
+		_last_viewer = viewer
+		_last_hp.clear()
+		for u in game.units.values():
+			if game.is_visible_to(u, viewer):
+				_last_hp[u.id] = [u.hp, u.cell]
+		return
+	var now: Dictionary = {}
+	for u in game.units.values():
+		if not game.is_visible_to(u, viewer):
+			continue
+		now[u.id] = [u.hp, u.cell]
+		if _last_hp.has(u.id):
+			var d: int = u.hp - int(_last_hp[u.id][0])
+			if d != 0:
+				add_floater(u.cell, d)
+	for uid in _last_hp.keys():
+		if not now.has(uid) and not game.units.has(uid):
+			add_floater(_last_hp[uid][1], -int(_last_hp[uid][0]))
+	_last_hp = now
+
+
+func add_floater(cell: Vector2i, delta: int) -> void:
+	var same: int = 0
+	for f in floaters:
+		if f["cell"] == cell:
+			same += 1
+	floaters.append({
+		"cell": cell,
+		"pos": cell_center(cell) + Vector2(0, -50 - 22 * (same % 3)),
+		"text": ("+%d HP" % delta) if delta > 0 else ("-%d" % -delta),
+		"color": Color("#62e6a2") if delta > 0 else Color("#ff6b78"),
+		"age": -0.18 * same,   # several numbers on one unit start 180 ms apart
+	})
+	set_process(true)
+	queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if floaters.is_empty():
+		set_process(false)
+		return
+	for f in floaters:
+		f["age"] = float(f["age"]) + delta
+	floaters = floaters.filter(func(f): return float(f["age"]) < FLOAT_TIME)
+	queue_redraw()
+
+
+func margin() -> Vector2:
+	return Vector2(HEX_SIZE * Hex.SQRT3 * 0.5 + 6.0, HEX_SIZE + 6.0)
+
+
+func cell_center(a: Vector2i) -> Vector2:
+	# Shift so offset column 0 of every row lines up with the left edge.
+	return Hex.to_pixel(a, HEX_SIZE) + margin()
+
+
+func pixel_size() -> Vector2:
+	if game == null:
+		return Vector2(900, 520)
+	var w: float = HEX_SIZE * Hex.SQRT3 * (float(game.width) + 0.5) + 12.0
+	var h: float = HEX_SIZE * 1.5 * float(game.height - 1) + HEX_SIZE * 2.0 + 12.0
+	return Vector2(w, h)
+
+
+func cell_at_local(p: Vector2) -> Vector2i:
+	return Hex.from_pixel(p - margin(), HEX_SIZE)
+
+
+func tex(path: String) -> Texture2D:
+	if path == "":
+		return null
+	if not _tex.has(path):
+		var t: Texture2D = null
+		if ResourceLoader.exists("res://" + path):
+			t = load("res://" + path) as Texture2D
+		_tex[path] = t
+	return _tex[path]
+
+
+## Called by the battle screen's board area (a Control) for every mouse event over the map.
+## Input arrives through the GUI system on purpose: full-screen Controls stop mouse clicks
+## before _unhandled_input ever sees them, which made units unclickable in the first build.
+func handle_input(event: InputEvent) -> void:
+	if game == null or not visible or not input_enabled:
+		return
+	if event is InputEventMouseMotion:
+		var c: Vector2i = cell_at_local(get_local_mouse_position_from(event))
+		if c != hover_cell:
+			hover_cell = c
+			queue_redraw()
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var cell: Vector2i = cell_at_local(get_local_mouse_position_from(event))
+		if game.in_bounds(cell):
+			cell_clicked.emit(cell)
+	elif event is InputEventScreenTouch and event.pressed:
+		var tcell: Vector2i = cell_at_local(get_local_mouse_position_from(event))
+		if game.in_bounds(tcell):
+			cell_clicked.emit(tcell)
+
+
+## The event position is in the board area's local space; undo the board's own offset and zoom.
+func get_local_mouse_position_from(event: InputEvent) -> Vector2:
+	var p: Vector2 = event.position
+	return (p - position) / scale
+
+
+func _draw() -> void:
+	if game == null:
+		return
+	var w: float = HEX_SIZE * Hex.SQRT3
+	var h: float = HEX_SIZE * 2.0
+	var cells: Array = game.terrain.keys()
+	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+
+	# Terrain: seamless ground hexes (drawn 2 px oversize so neighbours blend without seams)
+	for c in cells:
+		var center: Vector2 = cell_center(c)
+		var td: Dictionary = game.rules.terrain_def(game.terrain_at(c))
+		var t: Texture2D = tex(str(td.get("asset", "")))
+		if t != null:
+			# Seamless ground tiles at their native size (128 x 148 = one hex), on whole pixels.
+			var tint: Color = Color(str(td.get("tint", "#ffffff")))
+			var gs: Vector2 = t.get_size()
+			draw_texture_rect(t, Rect2((center - gs * 0.5).round(), gs), false, tint)
+		else:
+			draw_colored_polygon(Hex.corners(center, HEX_SIZE - 1.0), Color(0.3, 0.4, 0.3))
+
+	# Multi-hex set pieces (the giant mountain, forest groves), then the ghost grid over everything.
+	for sp in set_pieces():
+		_draw_set_piece(sp)
+	for c in cells:
+		_hex_outline(c, GHOST_GRID, 1.0, HEX_SIZE)
+	# City districts: Hive tint, walls along the edge (Andre, 2026-12-11).
+	for n in game.nodes:
+		if n.element == "city":
+			_draw_city_district(n)
+	# City blocks (intact, ruined, devoured), back to front, then node buildings and HQs.
+	for c in cells:
+		_draw_block(c)
+	for r in game.remains:
+		_draw_remains(r)
+	for n in game.nodes:
+		_draw_structure(n)
+
+	# Movement / attack overlays
+	for c in reach.keys():
+		_hex_fill(c, Color(0.25, 0.85, 1.0, 0.33))
+		_hex_outline(c, Color(0.4, 0.95, 1.0, 0.9), 1.5)
+	for c in targets.keys():
+		_hex_fill(c, Color(1.0, 0.2, 0.25, 0.35))
+		_hex_outline(c, Color(1.0, 0.3, 0.3, 1.0), 2.5)
+	# Burning hexes stay readable on top of the move overlay.
+	for c in game.burning.keys():
+		_draw_fire(c)
+
+	# Nodes and HQs
+	for n in game.nodes:
+		_draw_node(n)
+		if n.has_dock():
+			_draw_dock(n)
+
+	# Focus / hover
+	if game.in_bounds(focus_cell):
+		_hex_outline(focus_cell, Color(1.0, 0.85, 0.2), 3.0)
+	if game.in_bounds(hover_cell) and input_enabled:
+		_hex_outline(hover_cell, Color(1, 1, 1, 0.55), 1.5)
+
+	# Units, back to front
+	var us: Array = []
+	for u in game.units.values():
+		if game.is_visible_to(u, viewer):
+			us.append(u)
+	var lorder: Dictionary = {"submerged": 0, "surface": 1, "air": 2}
+	us.sort_custom(func(a, b) -> bool:
+		var ya: float = cell_center(a.cell).y
+		var yb: float = cell_center(b.cell).y
+		if ya != yb:
+			return ya < yb
+		return int(lorder.get(a.layer, 1)) < int(lorder.get(b.layer, 1)))
+	for u in us:
+		_draw_unit(u)
+
+	# RADAR: enemy threat zone outline
+	for c in threat.keys():
+		_hex_outline(c, Color(1.0, 0.42, 0.47, 0.55), 2.0, HEX_SIZE - 5.0)
+
+	# Dotted path preview from the selected unit to the hovered blue hex.
+	var sel = game.get_unit(selected_uid)
+	if sel != null and reach.has(hover_cell):
+		var path: Array[Vector2i] = [hover_cell]
+		var cur: Vector2i = hover_cell
+		for guard in 32:
+			var best: Vector2i = cur
+			var best_cost: int = int(reach.get(cur, 0))
+			for nb in Hex.neighbors(cur):
+				if nb == sel.cell:
+					best = nb
+					best_cost = -1
+					break
+				if reach.has(nb) and int(reach[nb]) < best_cost:
+					best = nb
+					best_cost = int(reach[nb])
+			if best == cur:
+				break
+			path.push_front(best)
+			cur = best
+			if cur == sel.cell:
+				break
+		for i in range(path.size() - 1):
+			var a: Vector2 = cell_center(path[i])
+			var b: Vector2 = cell_center(path[i + 1])
+			for k in 4:
+				draw_circle(a.lerp(b, (k + 0.5) / 4.0), 2.6, Color("#e8faff"))
+		_hex_outline(hover_cell, Color("#5fe0ff"), 3.0, HEX_SIZE - 4.0)
+
+	# Damage previews on targets
+	for c in targets.keys():
+		var p: Vector2 = cell_center(c) + Vector2(-14, -HEX_SIZE * 0.55)
+		draw_rect(Rect2(p + Vector2(-2, -13), Vector2(34, 16)), Color(0, 0, 0, 0.75))
+		draw_string(_font, p, "-%d" % int(targets[c]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.45, 0.45))
+
+	# Floating combat numbers rise and fade.
+	for f in floaters:
+		if float(f["age"]) < 0.0:
+			continue
+		var k: float = float(f["age"]) / FLOAT_TIME
+		var fp: Vector2 = Vector2(f["pos"]) + Vector2(-14, -32.0 * k)
+		var fc: Color = Color(f["color"])
+		fc.a = 1.0 - k * k
+		draw_string_outline(_font, fp, str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 5, Color(0, 0, 0, fc.a))
+		draw_string(_font, fp, str(f["text"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 26, fc)
+
+
+func _draw_node(n: RefCounted) -> void:
+	var center: Vector2 = cell_center(n.cell)
+	var owner_col: Color = OWNER_COLORS[n.owner] if n.owner >= 0 else NEUTRAL
+	var elem_col: Color = Color(str(game.rules.scenario.get("element_colors", {}).get(n.element, "#ffffff")))
+	var p: Vector2 = center + Vector2(0, -HEX_SIZE * 0.42)
+	if n.is_hq:
+		p = center + Vector2(0, -HEX_SIZE * 0.95)
+		var r := Rect2(p - Vector2(15, 11), Vector2(30, 22))
+		draw_rect(r, Color(0.05, 0.07, 0.12, 0.92))
+		draw_rect(r, owner_col, false, 2.5)
+		draw_string(_font, p + Vector2(-11, 6), "HQ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, owner_col)
+	else:
+		_hex_outline(n.cell, owner_col, 3.0, HEX_SIZE - 3.0)
+		p = center + Vector2(-HEX_SIZE * 0.55, -HEX_SIZE * 0.5)
+		draw_circle(p, 11.0, Color(0.05, 0.07, 0.12, 0.9))
+		draw_circle(p, 8.5, elem_col)
+		draw_arc(p, 11.0, 0, TAU, 24, owner_col, 2.5)
+		var letter: String = {"earth": "E", "fire": "F", "wind": "Wi", "water": "Wa", "energy": "En", "void": "V", "city": "C"}.get(n.element, "?")
+		var lw: float = _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		draw_string(_font, p + Vector2(-lw * 0.5, 4), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.08))
+	if game.is_contested(n):
+		_hex_outline(n.cell, Color(1, 0.15, 0.15), 3.5, HEX_SIZE - 6.0)
+	if n.pending_player >= 0:
+		# Little capture flag in the capturing side's colour.
+		var fp: Vector2 = center + Vector2(HEX_SIZE * 0.45, -HEX_SIZE * 0.55)
+		draw_line(fp, fp + Vector2(0, 18), Color.WHITE, 2.0)
+		draw_colored_polygon(PackedVector2Array([fp, fp + Vector2(12, 4), fp + Vector2(0, 8)]), OWNER_COLORS[n.pending_player])
+
+
+## Node building art (structures v1): TERA facility or Kaiju growth by the owner's side,
+## an unclaimed node shows a dimmed TERA facility; HQs show the citadel or the hive.
+func _draw_structure(n: RefCounted) -> void:
+	var side: String = "tera"
+	if n.owner >= 0:
+		side = str(game.players[n.owner].faction)
+	var path: String
+	var width: float
+	if n.is_hq:
+		path = "assets/structures/hq_%s.png" % side
+		width = HEX_SIZE * Hex.SQRT3 * 1.45
+	elif n.element == "city":
+		path = "assets/city/city_center.png"
+		width = HEX_SIZE * Hex.SQRT3 * 0.95
+	else:
+		path = "assets/structures/node_%s_%s.png" % [side, n.element]
+		width = HEX_SIZE * Hex.SQRT3 * 1.05
+	var t: Texture2D = tex(path)
+	if t == null:
+		return
+	var sz: Vector2 = _crisp_size(t, width)
+	var center: Vector2 = cell_center(n.cell)
+	var bottom: float = center.y + HEX_SIZE * 0.62
+	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
+	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, bottom - sz.y).round(), sz), false, tint)
+
+
+## Pixel art stays crisp only at whole-number zoom (or exact halves when shrinking). Returns the
+## drawn size closest to the wanted width that keeps every source pixel the same size on screen.
+func _crisp_size(t: Texture2D, want_w: float) -> Vector2:
+	var k: float = want_w / float(t.get_width())
+	if k >= 1.0:
+		k = maxf(1.0, round(k))
+	else:
+		k = 0.5 if k >= 0.375 else 0.25
+	return t.get_size() * k
+
+
+## A fallen unit's body, decaying by stage; a small tag counts the rounds until it is ripe.
+## A burning hex (Fire Kaiju scorch): ember glow plus chunky pixel flames, colored by whose fire it is.
+func _draw_fire(c: Vector2i) -> void:
+	var center: Vector2 = cell_center(c)
+	_hex_fill(c, Color(1.0, 0.35, 0.1, 0.22))
+	_hex_outline(c, Color(1.0, 0.45, 0.15, 0.8), 2.0)
+	var offs: Array = [Vector2(-18, 10), Vector2(0, 16), Vector2(17, 9), Vector2(-8, -4), Vector2(10, -6)]
+	for i in offs.size():
+		var base: Vector2 = center + offs[i]
+		var hgt: float = 14.0 + float((c.x * 7 + c.y * 3 + i * 5) % 9)
+		var outer := PackedVector2Array([base + Vector2(-6, 0), base + Vector2(0, -hgt), base + Vector2(6, 0)])
+		var inner := PackedVector2Array([base + Vector2(-3, 0), base + Vector2(0, -hgt * 0.55), base + Vector2(3, 0)])
+		draw_colored_polygon(outer, Color(0.88, 0.16, 0.2, 0.9))
+		draw_colored_polygon(inner, Color(1.0, 0.7, 0.2, 0.95))
+
+
+func _draw_remains(r: Dictionary) -> void:
+	var stage: int = game.remains_stage(r)
+	var t: Texture2D = tex("assets/remains/%s_%d.png" % [str(r["kind"]), stage])
+	if t == null:
+		return
+	var center: Vector2 = cell_center(r["cell"])
+	var sz: Vector2 = _crisp_size(t, HEX_SIZE * Hex.SQRT3 * (1.15 if bool(r["big"]) else 0.75))
+	var tint: Color = Color(1, 1, 1) if stage != 1 else Color(0.85, 0.8, 0.78)
+	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, center.y + HEX_SIZE * 0.55 - sz.y).round(), sz), false, tint)
+	var tag: String = "READY" if stage == 2 else str(game.remains_rounds_left(r))
+	var col: Color = Color("#62e6a2") if stage == 2 else Color("#d8c8a8")
+	var tw: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+	var tp: Vector2 = center + Vector2(HEX_SIZE * 0.3, HEX_SIZE * 0.62)
+	draw_rect(Rect2(tp - Vector2(3, 10), Vector2(tw + 6, 13)), Color(0.05, 0.06, 0.1, 0.85))
+	draw_string(_font, tp, tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, col)
+
+
+## Hive tint over a fully devoured city; walls drawn along the district's outer edge.
+func _draw_city_district(n: RefCounted) -> void:
+	var cells: Array = []
+	for c in game.terrain.keys():
+		if Hex.distance(n.cell, c) <= n.city_radius:
+			cells.append(c)
+	if game.is_hive(n):
+		for c in cells:
+			_hex_fill(c, Color(0.62, 0.1, 0.35, 0.22))
+	if not n.walls:
+		return
+	for c in cells:
+		var pts: PackedVector2Array = Hex.corners(cell_center(c), HEX_SIZE)
+		for d in Hex.DIRECTIONS:
+			var nb: Vector2i = c + d
+			if Hex.distance(n.cell, nb) <= n.city_radius:
+				continue
+			var mid: Vector2 = (cell_center(c) + cell_center(nb)) * 0.5
+			var near: Array = Array(pts)
+			near.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(mid) < b.distance_to(mid))
+			draw_line(near[0], near[1], Color(0.05, 0.05, 0.08, 0.9), 7.0)
+			draw_line(near[0], near[1], Color("#f2c14e"), 3.0)
+	if n.fortress:
+		var fc: Vector2 = cell_center(n.cell) + Vector2(HEX_SIZE * 0.55, -HEX_SIZE * 0.55)
+		var on: bool = game.fortress_active(n)
+		draw_circle(fc, 9.0, Color(0.05, 0.05, 0.08, 0.95))
+		draw_rect(Rect2(fc - Vector2(2, 6), Vector2(4, 12)), Color("#62e6a2") if on else Color("#666a70"))
+		draw_rect(Rect2(fc - Vector2(6, 2), Vector2(12, 4)), Color("#62e6a2") if on else Color("#666a70"))
+	if n.turrets:
+		for d in Hex.DIRECTIONS:
+			var tc: Vector2 = cell_center(n.cell + d * n.city_radius)
+			draw_circle(tc, 9.0, Color(0.05, 0.05, 0.08, 0.95))
+			draw_circle(tc, 6.5, Color("#5a6270"))
+			draw_line(tc, tc + (tc - cell_center(n.cell)).normalized() * 13.0, Color("#f2c14e"), 3.0)
+			draw_circle(tc, 2.5, Color("#5ee0ff"))
+
+
+const BLOCK_ART: Dictionary = {"building": "intact", "rubble": "ruined", "devoured": "devoured"}
+
+
+## City block art on building / rubble / devoured hexes; the variant is fixed per hex.
+func _draw_block(c: Vector2i) -> void:
+	var state: String = str(BLOCK_ART.get(game.terrain_at(c), ""))
+	if state == "":
+		return
+	var v: int = absi(c.x * 7 + c.y * 13) % 4
+	var t: Texture2D = tex("assets/city/block_%s_%d.png" % [state, v])
+	if t == null:
+		return
+	var sz: Vector2 = _crisp_size(t, HEX_SIZE * Hex.SQRT3 * 0.92)
+	var center: Vector2 = cell_center(c)
+	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, center.y + HEX_SIZE * 0.6 - sz.y).round(), sz), false)
+
+
+## Anchor marker on a Water node's dock hex, in the node owner's colour.
+func _draw_dock(n: RefCounted) -> void:
+	var c: Vector2 = cell_center(n.dock) + Vector2(0, -HEX_SIZE * 0.42)
+	var col: Color = OWNER_COLORS[n.owner] if n.owner >= 0 else NEUTRAL
+	draw_line(cell_center(n.cell), cell_center(n.dock), Color(col, 0.5), 2.0)
+	draw_circle(c, 9.0, Color(0.05, 0.07, 0.12, 0.85))
+	draw_line(c + Vector2(0, -6), c + Vector2(0, 6), col, 2.0)
+	draw_line(c + Vector2(-4, -3), c + Vector2(4, -3), col, 2.0)
+	draw_arc(c + Vector2(0, 1), 5.0, 0.2, PI - 0.2, 8, col, 2.0)
+
+
+func _draw_unit(u: RefCounted) -> void:
+	var center: Vector2 = cell_center(u.cell)
+	var feet: Vector2 = center + Vector2(0, HEX_SIZE * 0.42)
+	var col: Color = OWNER_COLORS[u.owner]
+	if u.layer == "air":
+		# Shadow on the ground, unit drawn high above it, smaller.
+		var sh := PackedVector2Array()
+		for i in 16:
+			var a0: float = TAU * i / 16.0
+			sh.append(feet + Vector2(cos(a0) * 14.0, sin(a0) * 5.0))
+		draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
+		feet = center + Vector2(HEX_SIZE * 0.32, -HEX_SIZE * 0.18)
+	elif u.layer == "submerged":
+		feet = center + Vector2(-HEX_SIZE * 0.05, HEX_SIZE * 0.5)
+	# Ownership base ring
+	var ring := PackedVector2Array()
+	for i in 20:
+		var a: float = TAU * i / 20.0
+		ring.append(feet + Vector2(cos(a) * 22.0, sin(a) * 8.0))
+	draw_colored_polygon(ring, Color(col, 0.45))
+	ring.append(ring[0])
+	draw_polyline(ring, col, 2.0)
+
+	var height_px: float = 82.0 if u.is_commander() else 60.0
+	if u.line != "" and u.is_commander():
+		# Kaiju line art grows with its stage (scenario kaiju_lines.<line>.stage_draw_px).
+		var sizes: Array = game.rules.kaiju_line(u.line).get("stage_draw_px", [128])
+		height_px = float(sizes[clampi(u.tier, 0, sizes.size() - 1)])
+	if u.layer == "air":
+		height_px = 46.0
+	var t: Texture2D = tex(u.asset)
+	var dim: bool = u.owner == game.active and u.ap <= 0
+	var mod: Color = Color(0.55, 0.55, 0.6) if dim else Color.WHITE
+	var native: bool = t != null and t.get_width() == 64
+	if native:
+		height_px = 104.0
+	# Older 256 px art fakes Mk tiers with brightness; native mech sprites have their own Mk art.
+	var line_art: bool = u.line != "" and u.is_commander()
+	if u.tier > 0 and not dim and not native and not line_art:
+		mod = Color(1.0 + 0.12 * u.tier, 1.0 + 0.1 * u.tier, 1.0 + 0.06 * u.tier)
+	if u.layer == "submerged":
+		mod = Color(mod.r * 0.45, mod.g * 0.75, mod.b * 1.0, 0.6)
+	if t != null and u.tier >= 2 and not native and not line_art:
+		draw_arc(feet + Vector2(0, -height_px * 0.5), height_px * 0.55, 0, TAU, 32, Color(1.0, 0.85, 0.4, 0.35), 3.0)
+	var kn: Dictionary = {}
+	if line_art:
+		var natives: Array = game.rules.kaiju_line(u.line).get("stage_native", [])
+		if u.tier < natives.size() and natives[u.tier] is Dictionary:
+			kn = natives[u.tier]
+	if not kn.is_empty() and t != null:
+		# Approved true-pixel Kaiju art: integer zoom, feet anchored on the hex, facing the enemy.
+		var ks: float = float(kn.get("scale", 1))
+		var kf: Array = kn.get("feet", [48, 93])
+		var flip3: float = -1.0 if u.owner == 1 else 1.0
+		draw_set_transform(feet.round(), 0.0, Vector2(flip3 * ks, ks))
+		draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif native:
+		# Approved 64x64 mech sprites: integer zoom (x2 for pilot mechs, x1 for basic droids),
+		# feet anchor (32,61), facing the enemy.
+		var ms: float = 1.0 if u.def_id.begins_with("tera_droid") else 2.0
+		height_px = 61.0 * ms
+		var flip2: float = -1.0 if u.owner == 1 else 1.0
+		draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
+		draw_texture(t, Vector2(-32, -61), mod)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif t != null:
+		# Old 256 px draft art: exact 1/2 or 1/4 so every source pixel lands the same size.
+		var s: float = 0.5 if (u.is_commander() or u.is_egg()) and u.layer != "air" else 0.25
+		height_px = 244.0 * s
+		var flip: float = -1.0 if u.owner == 1 else 1.0
+		draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
+		draw_texture(t, Vector2(-128, -244), mod)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		draw_circle(feet + Vector2(0, -20), 16, col)
+
+	# HP number badge (replaces the old bar): white when healthy, amber when hurt, red when low.
+	var bw: float = 40.0
+	var bp: Vector2 = feet + Vector2(-bw * 0.5, 6)
+	var frac: float = clampf(float(u.hp) / float(maxi(1, u.max_hp)), 0.0, 1.0)
+	var hp_txt: String = str(u.hp)
+	var tw: float = _font.get_string_size(hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+	var badge := Rect2(feet + Vector2(-maxf(tw + 10, 28) * 0.5, 2), Vector2(maxf(tw + 10, 28), 21))
+	draw_rect(badge, Color(0.07, 0.07, 0.1, 0.92))
+	draw_rect(badge, col, false, 2.0)   # owner color frame; the number itself is always green
+	var hp_col: Color = Color("#62e6a2") if frac > 0.25 else Color("#ffd37a")
+	draw_string(_font, badge.position + Vector2((badge.size.x - tw) * 0.5, 17), hp_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, hp_col)
+	if u.is_commander():
+		draw_rect(Rect2(badge.position + Vector2(-13, 2), Vector2(11, 11)), Color(1, 0.84, 0.2))
+		draw_string(_font, badge.position + Vector2(-12, 12), "C", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color.BLACK)
+	if u.layer == "submerged":
+		# Water ripples over a submerged unit (only drawn when it is visible to the viewer).
+		for k in 2:
+			var y: float = feet.y - 10.0 - k * 7.0
+			var pts := PackedVector2Array()
+			for i in 9:
+				pts.append(Vector2(feet.x - 20.0 + i * 5.0, y + sin(i * 1.3) * 2.0))
+			draw_polyline(pts, Color(0.6, 0.85, 1.0, 0.8), 1.5)
+	if u.layer != "surface":
+		var tag: String = "AIR" if u.layer == "air" else "SUB"
+		draw_string(_font, bp + Vector2(bw + 2, 6), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.85, 0.95, 1.0))
+	if u.status == "upgrading":
+		var busy: String = "COCOON %d" if game.players[u.owner].faction == "kaiju" else "HANGAR %d"
+		draw_string(_font, bp + Vector2(-8, 34), busy % game.upgrade_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.76, 0.3))
+	if u.is_egg():
+		draw_string(_font, bp + Vector2(-4, 34), "HATCH %d" % game.egg_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.55, 0.25))
+	if u.is_commander():
+		# Mechs show their engineering tier (never a stage); Kaiju show their evolution stage.
+		var tera: bool = game.players[u.owner].faction == "tera"
+		var tag: String = ("MK " + "I".repeat(u.tier + 1)) if tera else "STAGE " + "I".repeat(u.tier + 1)
+		var tcol: Color = Color("#e0b030") if tera else Color("#e0284a")
+		var tw2: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
+		var art_h: float = height_px * (0.68 if line_art else 1.0)   # wide bird art is shorter than its canvas
+		if not kn.is_empty():
+			art_h = float(kn.get("feet", [48, 93])[1]) * float(kn.get("scale", 1)) * 0.85
+		var top: Vector2 = feet + Vector2(-tw2 * 0.5 - 4, -art_h - 6)
+		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), Color(0.07, 0.07, 0.1, 0.9))
+		draw_rect(Rect2(top, Vector2(tw2 + 8, 14)), tcol, false, 1.5)
+		draw_string(_font, top + Vector2(4, 11), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tcol)
+	if u.id == selected_uid:
+		_hex_outline(u.cell, Color(1, 1, 0.3), 3.0, HEX_SIZE - 2.0)
+
+
+const GHOST_GRID: Color = Color(0.78, 0.92, 1.0, 0.16)
+
+
+## Set pieces from the scenario map: big paintings that cover several hexes.
+func set_pieces() -> Array:
+	return game.rules.scenario.get("map", {}).get("set_pieces", [])
+
+
+## A set piece is scaled to its footprint's width (one hex = HEX_SIZE * sqrt3) and stands on its lowest hexes.
+func _draw_set_piece(sp: Dictionary) -> void:
+	var t: Texture2D = tex(str(sp.get("asset", "")))
+	var cs: Array = sp.get("cells", [])
+	if t == null or cs.is_empty():
+		return
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for v in cs:
+		var p: Vector2 = cell_center(Hex.offset_to_axial(int(v[0]), int(v[1])))
+		lo = lo.min(p)
+		hi = hi.max(p)
+	var hw: float = HEX_SIZE * Hex.SQRT3
+	var sz: Vector2 = _crisp_size(t, hi.x - lo.x + hw * 1.04)
+	var bottom: float = hi.y + HEX_SIZE
+	draw_texture_rect(t, Rect2(Vector2((lo.x + hi.x) * 0.5 - sz.x * 0.5, bottom - sz.y).round(), sz), false)
+
+
+func _hex_fill(c: Vector2i, color: Color) -> void:
+	draw_colored_polygon(Hex.corners(cell_center(c), HEX_SIZE - 1.0), color)
+
+
+func _hex_outline(c: Vector2i, color: Color, width: float, radius: float = HEX_SIZE - 1.0) -> void:
+	var pts: PackedVector2Array = Hex.corners(cell_center(c), radius)
+	pts.append(pts[0])
+	draw_polyline(pts, color, width)

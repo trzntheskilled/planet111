@@ -1,0 +1,1010 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_PLAYTEST_VALUES",
+  "starting": {
+    "biomass": 10,
+    "engineering_points": 8,
+    "commanders_per_side": 1,
+    "scouts_per_side": 1,
+    "owned_nodes_per_side": 1,
+    "income_on_first_turn": false
+  },
+  "deployment": {
+    "cap_dp": 6,
+    "kaiju_dp": {
+      "small": 2,
+      "medium": 3,
+      "large": 4,
+      "colossal": 6
+    },
+    "tera_dp": {
+      "light": 1,
+      "medium": 2,
+      "heavy": 3
+    },
+    "reserve_cost": {
+      "small": 8,
+      "medium": 12,
+      "large": 16,
+      "colossal": 24,
+      "light": 8,
+      "medium_tera": 12,
+      "heavy": 16
+    },
+    "reserve_spawn_elements": [
+      "earth",
+      "matching_affinity"
+    ],
+    "support_cap": 0,
+    "support_cap_note": "0 = no hard cap on ordinary support units (creator-approved B1 movement/army rule). Commander Deployment Points stay separate."
+  },
+  "economy": {
+    "node_income": 3,
+    "city_income_enabled_in_milestone_a": false,
+    "hq_income": 0,
+    "generic_hq_recruitment": false,
+    "production_per_node_per_turn": 1,
+    "new_unit_ap": 0,
+    "capture_hold_until_next_own_turn": true,
+    "contested_node_income": false,
+    "adaptive_conversion_cost": 5,
+    "adaptive_conversion_turns": 1,
+    "devour_district_income": 5,
+    "adaptive_conversion_elements": [
+      "earth",
+      "fire",
+      "wind",
+      "water"
+    ],
+    "district_structure_hp": 2,
+    "devour_by": "kaiju_commanders",
+    "city_income": 4,
+    "city_note": "Andre 2026-12-11: a city center is captured like a node and counts as a Crown; it pays city_income, produces nothing. Kaiju commanders devour adjacent intact blocks once each for devour_district_income Biomass (1 action); the block becomes devoured ground. Numbers provisional."
+  },
+  "combat": {
+    "ap": 2,
+    "max_moves_per_turn": 1,
+    "max_attacks_per_turn": 2,
+    "minimum_damage": 1,
+    "forest_cover": 1,
+    "urban_cover": 1,
+    "prototype_footprint_hexes": 1,
+    "retaliation": true,
+    "reactions_per_round": 1,
+    "line_of_sight": true,
+    "note": "B1 proposals (provisional): a surviving defender that can legally hit its attacker retaliates once per round with normal damage, no chains; siege units (retaliates=false) never retaliate. Direct fire needs line of sight: mountains and intact buildings between the two hexes block it. Indirect weapons ignore terrain. Andre 2026-12-11: a unit spends its 2 actions as move + attack or attack twice (max_attacks_per_turn 2); still one move per turn."
+  },
+  "map": {
+    "width": 12,
+    "height": 8,
+    "seed": 111,
+    "elements": [
+      "earth",
+      "fire",
+      "wind",
+      "water",
+      "energy",
+      "void"
+    ],
+    "milestone_a_enabled_production": [
+      "earth",
+      "fire"
+    ],
+    "milestone_b_enabled_production": [
+      "wind",
+      "water"
+    ]
+  },
+  "evolution": {
+    "natural_kaiju_stages": 3,
+    "tera_evolves": false,
+    "kaiju_costs": [
+      10,
+      16
+    ],
+    "tera_upgrade_costs": [
+      10,
+      16
+    ],
+    "at_hq_only": true,
+    "evolution_turns": 1,
+    "titan_awakens_on_own_turn": 5,
+    "normal_rebirth_turns": 2,
+    "king_of_monsters_rebirth_turns": 6,
+    "kaiju_stage_bonus": [
+      {},
+      {
+        "hp": 16,
+        "attack": 2,
+        "armor": 1
+      },
+      {
+        "hp": 32,
+        "attack": 4,
+        "armor": 2
+      }
+    ],
+    "kaiju_stage_assets": [
+      "assets/units/ignarok_stage_1.png",
+      "assets/units/ignarok_stage_2.png",
+      "assets/units/ignarok_stage_3.png"
+    ],
+    "tera_tier_bonus": [
+      {},
+      {
+        "hp": 4,
+        "attack": 1,
+        "armor": 1
+      },
+      {
+        "hp": 8,
+        "attack": 2,
+        "armor": 2
+      }
+    ],
+    "tera_upgrade_research": [
+      "tera_engineering_mk2",
+      "tera_engineering_mk3"
+    ],
+    "upgrade_cancel_refund": false,
+    "tera_install_turns": 1,
+    "tera_tier_names": [
+      "Mk I",
+      "Mk II",
+      "Mk III"
+    ],
+    "evolving_armor": 0,
+    "note": "Provisional B2 values. Research (tera_upgrade_research) unlocks each mech tier for the whole army but upgrades nothing by itself; each mech then pays tera_upgrade_costs[tier] EP on its own HQ and is out of action for evolution_turns of its owner's turns, finishing at the start of the turn after. No cancellation in B2. Kaiju evolve (stage I-III) and TERA mechs are upgraded (Mk I-III) only while standing on their own HQ. Both take evolution_turns of the owner's turns; the unit cannot act meanwhile. An evolving Kaiju is a vulnerable cocoon (armor set to evolving_armor). Bonuses are added on top of the commander's base stats.",
+    "kaiju_stage_names": [
+      "Stage I",
+      "Stage II",
+      "Stage III"
+    ],
+    "kaiju_evolve_turns": 1,
+    "kaiju_note": "v0.10.0 (provisional): Kaiju commanders evolve Stage I -> II -> III on their own HQ nest. No research needed. Costs kaiju_costs Biomass, the commander becomes a cocoon for kaiju_evolve_turns of its owner's turns (no move, attack or retaliation, armor = evolving_armor) and emerges at the start of the turn after with kaiju_stage_bonus added. Same name at every stage."
+  },
+  "definitions": {
+    "kaiju_commander": {
+      "hp": 32,
+      "attack": 7,
+      "armor": 2,
+      "move": 2,
+      "range": 1,
+      "asset": "assets/units/ignarok_stage_1.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
+    },
+    "tera_light": {
+      "hp": 15,
+      "attack": 4,
+      "armor": 1,
+      "move": 3,
+      "range": 2,
+      "asset": "assets/units/atlas.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
+    },
+    "tera_medium": {
+      "hp": 22,
+      "attack": 5,
+      "armor": 2,
+      "move": 2,
+      "range": 2,
+      "asset": "assets/units/atlas.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
+    },
+    "tera_heavy": {
+      "hp": 30,
+      "attack": 7,
+      "armor": 3,
+      "move": 1,
+      "range": 2,
+      "asset": "assets/units/atlas.png",
+      "targets": [
+        "surface",
+        "air"
+      ]
+    },
+    "scout": {
+      "hp": 8,
+      "attack": 2,
+      "armor": 0,
+      "move": 3,
+      "range": 1,
+      "targets": [
+        "surface"
+      ]
+    }
+  },
+  "catalog": {
+    "earth": {
+      "kaiju": [
+        {
+          "id": "kaiju_earth_1",
+          "name": "Armored Beast",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_earth_2",
+          "name": "Burrower",
+          "cost": 8,
+          "requires_research": "kaiju_earth_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_earth_1",
+          "name": "Armored Walker",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_earth_2",
+          "name": "Tunnel Vehicle",
+          "cost": 8,
+          "requires_research": "tera_earth_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
+        }
+      ]
+    },
+    "fire": {
+      "kaiju": [
+        {
+          "id": "kaiju_fire_1",
+          "name": "Emberkin",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_fire_2",
+          "name": "Ashbellow",
+          "cost": 8,
+          "requires_research": "kaiju_fire_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_fire_1",
+          "name": "Assault Tank",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_fire_2",
+          "name": "Heavy Artillery",
+          "cost": 8,
+          "requires_research": "tera_fire_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
+        }
+      ]
+    },
+    "wind": {
+      "kaiju": [
+        {
+          "id": "kaiju_wind_1",
+          "name": "Skyscout",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "air"
+        },
+        {
+          "id": "kaiju_wind_2",
+          "name": "Downdraft Striker",
+          "cost": 8,
+          "requires_research": "kaiju_wind_advanced",
+          "layer": "air"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_wind_1",
+          "name": "A-7 Kestrel",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "air"
+        },
+        {
+          "id": "tera_wind_2",
+          "name": "Fighter",
+          "cost": 8,
+          "requires_research": "tera_wind_advanced",
+          "layer": "air"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
+        }
+      ]
+    },
+    "water": {
+      "kaiju": [
+        {
+          "id": "kaiju_water_1",
+          "name": "Shoalfin",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_water_2",
+          "name": "Amphibious Hunter",
+          "cost": 8,
+          "requires_research": "kaiju_water_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_water_1",
+          "name": "P-4 Breakwater",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_water_2",
+          "name": "Warship",
+          "cost": 8,
+          "requires_research": "tera_water_advanced",
+          "layer": "surface"
+        }
+      ]
+    },
+    "energy": {
+      "kaiju": [
+        {
+          "id": "kaiju_energy_1",
+          "name": "Regenerator",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_energy_2",
+          "name": "Energy Absorber",
+          "cost": 8,
+          "requires_research": "kaiju_energy_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_energy_1",
+          "name": "Repair Vehicle",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_energy_2",
+          "name": "Energy Artillery",
+          "cost": 8,
+          "requires_research": "tera_energy_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
+        }
+      ]
+    },
+    "void": {
+      "kaiju": [
+        {
+          "id": "kaiju_void_1",
+          "name": "Phantom Beast",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "kaiju_void_2",
+          "name": "Void Walker",
+          "cost": 8,
+          "requires_research": "kaiju_void_advanced",
+          "layer": "surface"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_void_1",
+          "name": "Stealth Interceptor",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_void_2",
+          "name": "Dimensional Detector",
+          "cost": 8,
+          "requires_research": "tera_void_advanced",
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_a",
+          "name": "Scout Droid (A)",
+          "cost": 3,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_b",
+          "name": "Line Droid (B)",
+          "cost": 4,
+          "requires_research": null,
+          "layer": "surface"
+        },
+        {
+          "id": "tera_droid_c",
+          "name": "Bulwark Droid (C)",
+          "cost": 6,
+          "requires_research": null,
+          "layer": "surface"
+        }
+      ]
+    }
+  },
+  "research": {
+    "note": "Provisional Milestone B tree. Research is paid with the faction's normal resource (EP or Biomass). No separate research currency. Losing a node never removes research.",
+    "techs": [
+      {
+        "id": "tera_earth_basic",
+        "faction": "tera",
+        "element": "earth",
+        "tier": "basic",
+        "name": "Ground Logistics",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Earth node you own."
+      },
+      {
+        "id": "tera_earth_advanced",
+        "faction": "tera",
+        "element": "earth",
+        "tier": "advanced",
+        "name": "Tunnel Engineering",
+        "cost": 8,
+        "requires": [
+          "tera_earth_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_earth_2"
+        },
+        "text": "Unlocks the advanced Earth unit at Earth nodes you own."
+      },
+      {
+        "id": "tera_fire_basic",
+        "faction": "tera",
+        "element": "fire",
+        "tier": "basic",
+        "name": "Munitions Supply",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Fire node you own."
+      },
+      {
+        "id": "tera_fire_advanced",
+        "faction": "tera",
+        "element": "fire",
+        "tier": "advanced",
+        "name": "Heavy Ordnance",
+        "cost": 8,
+        "requires": [
+          "tera_fire_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_fire_2"
+        },
+        "text": "Unlocks the advanced Fire unit at Fire nodes you own."
+      },
+      {
+        "id": "tera_wind_basic",
+        "faction": "tera",
+        "element": "wind",
+        "tier": "basic",
+        "name": "Airfield Logistics",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Wind node you own."
+      },
+      {
+        "id": "tera_wind_advanced",
+        "faction": "tera",
+        "element": "wind",
+        "tier": "advanced",
+        "name": "Drone Avionics",
+        "cost": 8,
+        "requires": [
+          "tera_wind_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_wind_2"
+        },
+        "text": "Unlocks the advanced Wind unit at Wind nodes you own."
+      },
+      {
+        "id": "tera_water_basic",
+        "faction": "tera",
+        "element": "water",
+        "tier": "basic",
+        "name": "Harbor Logistics",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Water node you own."
+      },
+      {
+        "id": "tera_water_advanced",
+        "faction": "tera",
+        "element": "water",
+        "tier": "advanced",
+        "name": "Naval Shipyards",
+        "cost": 8,
+        "requires": [
+          "tera_water_basic"
+        ],
+        "effect": {
+          "unlocks": "tera_water_2"
+        },
+        "text": "Unlocks the advanced Water unit at Water nodes you own."
+      },
+      {
+        "id": "kaiju_earth_basic",
+        "faction": "kaiju",
+        "element": "earth",
+        "tier": "basic",
+        "name": "Deep Root Feeding",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Earth node you own."
+      },
+      {
+        "id": "kaiju_earth_advanced",
+        "faction": "kaiju",
+        "element": "earth",
+        "tier": "advanced",
+        "name": "Burrowing Adaptation",
+        "cost": 8,
+        "requires": [
+          "kaiju_earth_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_earth_2"
+        },
+        "text": "Unlocks the advanced Earth unit at Earth nodes you own."
+      },
+      {
+        "id": "kaiju_fire_basic",
+        "faction": "kaiju",
+        "element": "fire",
+        "tier": "basic",
+        "name": "Ember Glands",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Fire node you own."
+      },
+      {
+        "id": "kaiju_fire_advanced",
+        "faction": "kaiju",
+        "element": "fire",
+        "tier": "advanced",
+        "name": "Bombardment Sacs",
+        "cost": 8,
+        "requires": [
+          "kaiju_fire_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_fire_2"
+        },
+        "text": "Unlocks the advanced Fire unit at Fire nodes you own."
+      },
+      {
+        "id": "kaiju_wind_basic",
+        "faction": "kaiju",
+        "element": "wind",
+        "tier": "basic",
+        "name": "Thermal Riding",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Wind node you own."
+      },
+      {
+        "id": "kaiju_wind_advanced",
+        "faction": "kaiju",
+        "element": "wind",
+        "tier": "advanced",
+        "name": "Hollow-Bone Brood",
+        "cost": 8,
+        "requires": [
+          "kaiju_wind_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_wind_2"
+        },
+        "text": "Unlocks the advanced Wind unit at Wind nodes you own."
+      },
+      {
+        "id": "kaiju_water_basic",
+        "faction": "kaiju",
+        "element": "water",
+        "tier": "basic",
+        "name": "Tidal Feeding",
+        "cost": 4,
+        "requires": [],
+        "effect": {
+          "node_income_bonus": 1
+        },
+        "text": "+1 income from every Water node you own."
+      },
+      {
+        "id": "kaiju_water_advanced",
+        "faction": "kaiju",
+        "element": "water",
+        "tier": "advanced",
+        "name": "Amphibious Gills",
+        "cost": 8,
+        "requires": [
+          "kaiju_water_basic"
+        ],
+        "effect": {
+          "unlocks": "kaiju_water_2"
+        },
+        "text": "Unlocks the advanced Water unit at Water nodes you own."
+      },
+      {
+        "id": "tera_engineering_mk2",
+        "faction": "tera",
+        "element": "engineering",
+        "tier": "upgrade",
+        "name": "Mk II Engineering",
+        "cost": 6,
+        "requires": [],
+        "effect": {
+          "allows_upgrade_tier": 1
+        },
+        "text": "Lets your HQ hangar install Mk II upgrades. Each mech still pays EP and spends a turn in the hangar to be upgraded."
+      },
+      {
+        "id": "tera_engineering_mk3",
+        "faction": "tera",
+        "element": "engineering",
+        "tier": "upgrade",
+        "name": "Mk III Engineering",
+        "cost": 10,
+        "requires": [
+          "tera_engineering_mk2"
+        ],
+        "effect": {
+          "allows_upgrade_tier": 2
+        },
+        "text": "Lets your HQ hangar install Mk III upgrades on mechs that are already Mk II."
+      },
+      {
+        "id": "tera_city_walls",
+        "faction": "tera",
+        "element": "city",
+        "tier": "city",
+        "name": "Urban Fortification",
+        "cost": 5,
+        "requires": [],
+        "effect": {},
+        "text": "Lets you build City Walls at cities you hold."
+      },
+      {
+        "id": "tera_city_turrets",
+        "faction": "tera",
+        "element": "city",
+        "tier": "city",
+        "name": "City Defense Grid",
+        "cost": 8,
+        "requires": [
+          "tera_city_walls"
+        ],
+        "effect": {},
+        "text": "Lets you build Defense Turrets at walled cities you hold."
+      },
+      {
+        "id": "tera_city_fortress",
+        "faction": "tera",
+        "element": "city",
+        "tier": "city",
+        "name": "Fortress Engineering",
+        "cost": 10,
+        "requires": [
+          "tera_city_turrets"
+        ],
+        "effect": {},
+        "text": "Lets you build a Fortress Repair Network at fortified cities you hold."
+      }
+    ]
+  },
+  "layers": {
+    "note": "Creator-approved B1 movement: one surface slot and one air slot per hex. Ground, amphibious and aquatic units share the surface slot. Friendly units may be passed through but not ended on; opposing units never end in the same hex, even on different layers; flyers may cross over anything. Flyers must land to capture. The submerged layer from v0.2.0 stays switched on (submerged_enabled) until the creator decides whether to defer it, as the B1 handoff proposes.",
+    "domains": {
+      "land": {
+        "layer": "surface",
+        "can_capture": true,
+        "move": "ground"
+      },
+      "amphibious": {
+        "layer": "surface",
+        "can_capture": true,
+        "move": "amphibious"
+      },
+      "aquatic": {
+        "layer": "surface",
+        "can_capture": true,
+        "move": "water",
+        "captures": "water_hex_objective"
+      },
+      "submarine": {
+        "layer": "submerged",
+        "can_capture": false,
+        "move": "water"
+      },
+      "air": {
+        "layer": "air",
+        "can_capture": false,
+        "move": "air"
+      }
+    },
+    "submerged_attack_reveals_turns": 1,
+    "submerged_enabled": true,
+    "submerged_attackers_hit_water_tiles_only": true
+  },
+  "scenarios": [
+    {
+      "id": "standard",
+      "name": "Standard battle",
+      "file": "res://data/milestone_a_scenario.json"
+    },
+    {
+      "id": "twin_shores",
+      "name": "Twin Shores (B1 test map)",
+      "file": "res://data/twin_shores_scenario.json"
+    },
+    {
+      "id": "city_siege",
+      "name": "City Siege (36-hex city test map)",
+      "file": "res://data/city_siege_scenario.json"
+    }
+  ],
+  "deferred_catalog": {
+    "note": "Submerged units from v0.2.0. Listed in the Water roster while layers.submerged_enabled is true; pending the creator's call on deferring submerged combat.",
+    "water": {
+      "kaiju": [
+        {
+          "id": "kaiju_water_sub",
+          "name": "Sea Serpent",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "submerged"
+        }
+      ],
+      "tera": [
+        {
+          "id": "tera_water_sub",
+          "name": "Submarine",
+          "cost": 5,
+          "requires_research": null,
+          "layer": "submerged"
+        }
+      ]
+    }
+  },
+  "droid_note": "Andre 2026-12-11: Basic Droids (frames A/B/C) are common pilotless TERA grunt units, buildable at every node except Water, alongside the Armored Walker. Stats from Claude's proposal; names are placeholders.",
+  "remains": {
+    "note": "Andre 2026-12-11: destroyed units leave decaying bodies; usable only once ripe; either side harvests for its resource, Kaiju heal on carcasses, TERA repair from wrecks. Numbers provisional.",
+    "ripe_rounds": 3,
+    "extra_rounds_per_level": 1,
+    "commander": {
+      "value": 8,
+      "heal": 8
+    },
+    "unit": {
+      "value": 3,
+      "heal": 4
+    }
+  },
+  "cities": {
+    "note": "Andre 2026-12-11 (provisional numbers): TERA units standing on intact city blocks earn block_income each turn; devoured blocks earn nothing. TERA holding the city center can rebuild a devoured block next to a unit for rebuild_cost_dp Deployment Points (Andre 2026-12-11: DP, not EP; spent DP is gone for the battle, leaving less room to deploy reserve commanders; 1 action). City upgrades are researched once, then built per city at the city center: walls give TERA units inside the district +walls_cover cover; turrets (need walls) hit every enemy unit inside the district for turret_damage at the start of the owner's turn. A city with every block devoured becomes a Kaiju Hive: Kaiju attacking from inside it deal +hive_attack_bonus damage, TERA earn nothing from it and cannot fortify it until a block is rebuilt. Fortress (ChatGPT proposal, pending Andre's approval): research Fortress Engineering, build per city (needs walls, turrets, 3+ intact blocks, not a Hive); each owner turn start, after turrets, heals the owner's surface units on intact blocks of that city by heal, capped at max HP; suspended while the center is lost or contested, the city is a Hive, or fewer than min_intact_blocks remain; resumes without rebuying. Andre 2026-12-11: Fortress APPROVED. A Fortress city pays no resources (no city_income, no garrison income); instead it buffs units (the repair network). Once built, the owner can tear it down back into a paying city for fortress_convert_dp DP and turn it back into a Fortress for the same DP. Kaiju earn only by Devour on city blocks; they get buffs in Hives. Andre 2026-12-11: Hives also heal Kaiju units inside them by hive_heal at the start of the Kaiju turn (on top of +hive_attack_bonus damage); the Fortress keeps repairing TERA units.",
+    "block_income": 1,
+    "block_income_factions": [
+      "tera"
+    ],
+    "rebuild_cost_dp": 1,
+    "rebuild_factions": [
+      "tera"
+    ],
+    "upgrade_factions": [
+      "tera"
+    ],
+    "walls_cover": 2,
+    "turret_damage": 3,
+    "hive_attack_bonus": 2,
+    "hive_heal": 2,
+    "upgrades": {
+      "walls": {
+        "name": "City Walls",
+        "research": "tera_city_walls",
+        "cost": 8,
+        "requires_built": [],
+        "text": "TERA units inside this city get +2 cover."
+      },
+      "turrets": {
+        "name": "Defense Turrets",
+        "research": "tera_city_turrets",
+        "cost": 10,
+        "requires_built": [
+          "walls"
+        ],
+        "text": "At the start of your turn, hits every enemy unit inside this city for 3."
+      },
+      "fortress": {
+        "name": "Fortress Repair Network",
+        "research": "tera_city_fortress",
+        "cost": 12,
+        "requires_built": [
+          "walls",
+          "turrets"
+        ],
+        "min_intact_blocks": 3,
+        "heal": 2,
+        "text": "Turns the city into a Fortress: no more income from it, but at the start of your turn it repairs your units on its intact blocks by 2 HP. Can be torn down back into a city for 1 DP, and rebuilt for 1 DP."
+      }
+    },
+    "fortress_convert_dp": 1
+  },
+  "mech_sprites": {
+    "note": "Andre approved 2026-12-11: one whole battle sprite per mech line and Mk tier (art thread mechs_v1). 64x64, faces right, feet anchor (32,61); draw with nearest filter at integer zoom. Chassis picks the default line: light = droid, medium = biomech, heavy = atlas; a roster slot may name its own 'frame' (droid, biomech, angular, atlas).",
+    "path": "assets/units/mechs_v1/%s_mk%d.png",
+    "frame_by_chassis": {
+      "light": "droid",
+      "medium": "biomech",
+      "heavy": "atlas"
+    },
+    "frames": [
+      "droid",
+      "biomech",
+      "angular",
+      "atlas"
+    ]
+  },
+  "fire": {
+    "note": "Fire Kaiju (Ashwing Brood), v0.10.0, provisional values for playtest.",
+    "scorch": {
+      "damage": 2,
+      "note": "A unit with scorch sets the hex it attacks burning (surface only). An enemy-burning hex hurts every non-fireproof surface unit that starts its turn there or moves into it, by damage. The fire goes out at the start of the attacker's next turn."
+    },
+    "rekindle": {
+      "egg_name": "Ash Egg",
+      "egg_hp": 10,
+      "egg_armor": 0,
+      "hatch_own_turns": 2,
+      "hp_fraction": 0.5,
+      "stage_loss": 1,
+      "uses_per_match": 1,
+      "egg_asset": "assets/units/ashwing/ash_egg.png",
+      "note": "A commander of a line with rekindle does not die the first time: it collapses into an Ash Egg on the same hex (holds its slot, cannot act, cannot capture). If the egg survives until the start of its owner's hatch_own_turns-th turn after, the commander hatches there with hp_fraction of max HP, one stage lower (never below Stage I), and can act. Destroying the egg kills the commander for good and leaves a carcass."
+    }
+  },
+  "ui": {
+    "zoom_levels": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "zoom_default": 1.0,
+    "note": "v0.10.5 crisp pixels: the battlefield only uses whole-number zoom levels (0.5 = overview, 1 = native terrain pixels, 2 = close-up) so pixel art never blurs. Mouse wheel / + - step between levels, drag or WASD / arrows scroll, Home = overview."
+  }
+}
