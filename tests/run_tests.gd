@@ -391,6 +391,7 @@ func test_death_clears_occupancy_and_commander_loss_not_defeat() -> void:
 	kc.cell = ax(5, 3)
 	tc.cell = ax(4, 3)
 	kc.hp = 1
+	g.players[1].slot("kaiju_alpha")["rekindled"] = 1   # Ashwing's one rebirth already used
 	check(g.cmd_attack(tc.id, kc.id)["ok"], "attack ok")
 	check(g.unit_at(ax(5, 3)) == null, "dead unit leaves tile")
 	check(g.players[1].slot("kaiju_alpha")["state"] == "destroyed", "commander slot destroyed")
@@ -411,6 +412,7 @@ func test_defeat_without_commanders() -> void:
 	kc.cell = ax(5, 3)
 	tc.cell = ax(4, 3)
 	kc.hp = 1
+	kp.slot(kc.reserve_slot_id)["rekindled"] = 1
 	g.cmd_attack(tc.id, kc.id)
 	check(g.is_over() and g.winner == 0, "side with no commander and no reserve loses")
 	check(not g.cmd_end_turn()["ok"], "no commands after game over")
@@ -1260,12 +1262,13 @@ func test_tera_upgrade_both_player_orders() -> void:
 	g.cmd_end_turn()
 	g.cmd_end_turn()
 	check(c.status == "" and c.tier == 1 and c.ap == c.actions, "finished at its own turn start in the second seat too")
-	# Kaiju may never use the mech upgrade path.
+	# Kaiju never get mech engineering: on their HQ they evolve (Stage, Biomass, cocoon) instead.
 	g.cmd_end_turn()
 	var k = first(g, 0, "commander")
 	k.cell = g.hq_of(0).cell
 	g.players[0].resource = 50
-	check(g.upgrade_error(k.id).begins_with("Kaiju are never upgraded"), "Kaiju cannot be upgraded")
+	check(g.upgrade_error(k.id) == "", "Kaiju evolve on their HQ instead of upgrading: " + g.upgrade_error(k.id))
+	check(g.tier_name(1) == "Stage II" and g.upgrade_cost(1) == 10, "Kaiju side reads Stage II for 10 Biomass, never Mk")
 
 
 func test_upgrade_interrupted_by_destruction() -> void:
@@ -1317,7 +1320,8 @@ func test_upgrade_canon_and_ai() -> void:
 		SimpleAI.new().take_turn(g2)
 		for u in g2.units.values():
 			check(u.tier <= 2 and (u.status == "" or u.kind == "commander"), "only commanders upgrade, tier in range")
-			check(g2.players[u.owner].faction == "tera" or u.tier == 0, "Kaiju never get mech tiers")
+			# Kaiju tiers are evolution stages (v0.10.0): only commanders, and the sprite follows the stage.
+			check(g2.players[u.owner].faction == "tera" or u.tier == 0 or (u.is_commander() and u.asset.contains("stage_%d" % (u.tier + 1))), "Kaiju tiers are commander evolution stages only")
 		for pl in g2.players:
 			check(pl.resource >= 0, "no negative balance")
 

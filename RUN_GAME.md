@@ -82,7 +82,7 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - Press **Research** and buy **Mk II Engineering**. This unlocks the upgrade but does not upgrade anything yet.
 - Walk your commander mech onto **your own HQ**, click it, and press **Upgrade to Mk II**. It costs 10 EP.
 - The mech goes into the **hangar**: its turn ends, it sits out your next turn (it cannot move, attack or hit back), and it rolls out at the start of the turn after that, stronger (+4 HP, +1 attack, +1 armor). The map shows "HANGAR" under it while it works.
-- **Mk III Engineering** and a second upgrade (16 EP) take it to Mk III. Kaiju cannot do this: they will evolve instead in the next milestone.
+- **Mk III Engineering** and a second upgrade (16 EP) take it to Mk III. Kaiju do not get Mk tiers: they evolve instead (see Fire Kaiju below).
 
 ### New in Milestone B1: air, sea and research
 
@@ -96,6 +96,13 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Retaliation.** A unit that survives an attack and can hit back does so once per round. Artillery never does.
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
+
+### New in 0.10.0: the Fire Kaiju (Ashwing Brood)
+
+- The Kaiju side's first commander is now **Ashwing**, a fire bird.
+- **Evolve:** park a Kaiju commander on your own HQ, open **SUPPORT** and press **Evolve** (10 Biomass for Stage II, 16 for Stage III). It spends your next turn in a cocoon (armor 0, cannot act), then bursts out bigger and stronger.
+- **Scorch:** Ashwing, Emberkin and Ashbellow leave the hex they hit **burning** (flames on the hex) until the Kaiju's next turn. TERA units that start their turn in the fire, or walk into it, take 2 damage. Fire Kaiju are fireproof.
+- **Rise from ash:** the first time Ashwing dies it becomes an **Ash Egg**. Kill the egg before it hatches (2 Kaiju turns), or Ashwing comes back at half health, one stage lower.
 
 ### What is not in this build yet
 
@@ -123,10 +130,11 @@ godot --headless --path . -s res://tests/run_tests.gd
 On Windows, use the `Godot_v4.7.2-stable_win64_console.exe` that came in the same zip, so the results print in the window.
 The last line says how many checks passed and failed.
 
-The pilot and map tools have their own tests:
+The pilot and map tools, and the Fire Kaiju, have their own tests:
 
 ```
 godot --headless --path . -s res://tests/run_front_end_tests.gd
+godot --headless --path . -s res://tests/run_fire_tests.gd
 godot --path . -s res://tests/run_front_end_ui_tests.gd
 ```
 

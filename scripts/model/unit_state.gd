@@ -39,7 +39,17 @@ var tier: int = 0                 # TERA engineering tier: 0 = Mk I, 1 = Mk II, 
 var status: String = ""           # "" or "upgrading" (out of action in the HQ hangar)
 var status_target: int = -1       # tier being installed
 var status_ready: int = -1        # completes at the start of the owner's turn with this own_turns number
+var line: String = ""             # Kaiju commander line id (e.g. "ashwing"); "" for generic units
+var fireproof: bool = false       # Fire Kaiju: unharmed by scorched hexes
+var scorch: bool = false          # attacks set the target hex burning
+var saved_armor: int = 0          # Kaiju cocoon: armor to restore when evolution finishes
+var hatch_turn: int = -1          # Ash Egg: hatches at the start of the owner's turn with this own_turns number
 
 
 func is_commander() -> bool:
 	return kind == "commander"
+
+
+## An Ash Egg: a fallen phoenix-line commander waiting to hatch. Holds the commander's slot.
+func is_egg() -> bool:
+	return kind == "egg"

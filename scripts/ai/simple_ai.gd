@@ -18,7 +18,7 @@ func take_turn(g: RefCounted) -> Array[String]:
 			continue   # in the hangar
 		ev.append_array(_flight_step(g, u))
 		ev.append_array(_try_attack(g, u))
-		if g.units.has(u.id) and u.is_commander() and g.upgrade_error(u.id) == "" and g.players[pi].resource >= g.upgrade_cost(u.tier + 1):
+		if g.units.has(u.id) and u.is_commander() and g.upgrade_error(u.id) == "" and g.players[pi].resource >= g.upgrade_cost(u.tier + 1, pi):
 			# A mech that is already home and has spare EP gets upgraded instead of acting.
 			ev.append_array(g.cmd_upgrade(u.id)["events"])
 			continue
@@ -80,6 +80,8 @@ func _flight_step(g: RefCounted, u: RefCounted) -> Array[String]:
 
 
 func _try_attack(g: RefCounted, u: RefCounted) -> Array[String]:
+	if g.is_over() or not g.units.has(u.id):
+		return []
 	var best: RefCounted = null
 	var best_score: float = -INF
 	for t in g.attack_targets(u):
@@ -94,7 +96,12 @@ func _try_attack(g: RefCounted, u: RefCounted) -> Array[String]:
 			best = t
 	if best == null:
 		return []
-	return g.cmd_attack(u.id, best.id)["events"]
+	var res: Dictionary = g.cmd_attack(u.id, best.id)
+	var out: Array[String] = []
+	out.assign(res["events"])
+	if not res["ok"]:
+		push_warning("AI attack refused: " + str(res["error"]))
+	return out
 
 
 func _choose_move(g: RefCounted, u: RefCounted) -> Vector2i:
@@ -119,9 +126,10 @@ func _choose_move(g: RefCounted, u: RefCounted) -> Vector2i:
 			target = n.cell
 	# A mech with an unlocked, affordable upgrade heads home to the hangar when no enemy is close.
 	var wants_hangar: bool = false
-	if u.is_commander() and g.players[pi].faction == "tera" and u.tier < g.max_tier():
-		var tid: String = g.upgrade_research_for(u.tier + 1)
-		wants_hangar = (tid == "" or tid in g.players[pi].research) and g.players[pi].resource >= g.upgrade_cost(u.tier + 1)
+	if u.is_commander() and u.tier < g.max_tier(pi):
+		# TERA mechs go to the hangar; Kaiju commanders go home to the nest to evolve (no research).
+		var tid: String = g.upgrade_research_for(u.tier + 1) if g.players[pi].faction == "tera" else ""
+		wants_hangar = (tid == "" or tid in g.players[pi].research) and g.players[pi].resource >= g.upgrade_cost(u.tier + 1, pi)
 	if wants_hangar and g.hq_of(pi) != null:
 		target = g.hq_of(pi).cell
 		best_d = 3

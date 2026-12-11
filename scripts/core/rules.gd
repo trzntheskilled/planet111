@@ -232,3 +232,20 @@ func commander_stats(fid: String, cls: String) -> Dictionary:
 		return get_value(["definitions", "tera_" + cls], {})
 	# Only one Kaiju commander stat block exists in the provisional data so far.
 	return get_value(["definitions", "kaiju_commander"], {})
+
+
+## A named Kaiju commander line from the scenario (e.g. "ashwing"); {} when unknown or blank.
+func kaiju_line(line_id: String) -> Dictionary:
+	if line_id == "":
+		return {}
+	return scenario.get("kaiju_lines", {}).get(line_id, {})
+
+
+## Battle sprite for a Kaiju commander line at an evolution stage (0 = Stage I).
+## Falls back to the generic stage art, then to the scenario's Kaiju commander sprite.
+func kaiju_asset(line_id: String, stage: int) -> String:
+	var arts: Array = kaiju_line(line_id).get("stage_assets", get_value(["evolution", "kaiju_stage_assets"], []))
+	if not arts.is_empty():
+		return str(arts[clampi(stage, 0, arts.size() - 1)])
+	return str(scenario.get("commander_assets", {}).get("kaiju", ""))
+

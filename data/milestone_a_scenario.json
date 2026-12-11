@@ -367,9 +367,10 @@
       "slots": [
         {
           "id": "kaiju_alpha",
-          "name": "Brood Titan A (placeholder)",
+          "name": "Ashwing",
           "size": "medium",
-          "affinity": "fire"
+          "affinity": "fire",
+          "line": "ashwing"
         },
         {
           "id": "kaiju_beta",
@@ -445,7 +446,9 @@
       "targets": [
         "surface"
       ],
-      "role": "Ranged fire breath."
+      "role": "Emberkin: brood runner that spits burning sap. Range 2; the hex it hits burns until your next turn.",
+      "scorch": true,
+      "fireproof": true
     },
     "tera_earth_2": {
       "hp": 18,
@@ -500,10 +503,12 @@
       "targets": [
         "surface"
       ],
-      "role": "Long-range bombardment: indirect fire, range 2-3, never retaliates.",
+      "role": "Ashbellow: furnace-bellied siege beast that lobs molten slag. Indirect fire, range 2-3, never retaliates; the hex it hits burns until your next turn.",
       "retaliates": false,
       "los": "indirect",
-      "range_min": 2
+      "range_min": 2,
+      "scorch": true,
+      "fireproof": true
     },
     "kaiju_wind_1": {
       "hp": 6,
@@ -719,6 +724,23 @@
       "detect": 2,
       "asset": "assets/units/neptune_sub.png",
       "role": "Hidden under water."
+    }
+  },
+  "kaiju_lines": {
+    "ashwing": {
+      "name": "Ashwing",
+      "element": "fire",
+      "faction_name": "Ashwing Brood",
+      "stage_assets": [
+        "assets/units/ashwing/ashwing_stage_1.png",
+        "assets/units/ashwing/ashwing_stage_2.png",
+        "assets/units/ashwing/ashwing_stage_3.png"
+      ],
+      "fireproof": true,
+      "scorch": true,
+      "rekindle": true,
+      "text": "Phoenix line of the Ashwing Brood. Its strikes leave the ground burning, and the first time it falls it collapses into an Ash Egg that can hatch again.",
+      "art_note": "Placeholder sprites cut from the Foundry kit Ashwing sheet (tools/cut_ashwing_v0.py) until the art thread delivers stage I-III battle sprites."
     }
   }
 }

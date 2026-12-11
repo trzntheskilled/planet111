@@ -1029,14 +1029,23 @@ func _fill_card() -> void:
 		card_mech.show_sprite(u.asset)
 		s += "[font_size=11][color=#b6c4d2]PILOT[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
 		s += "Oni pilot, %s affinity  //  %s\n" % [str(slot.get("affinity", "")).capitalize(), str(game.rules.faction(p.faction).get("short", "TERA"))]
-		s += "%s chassis mech  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier).to_upper()]
+		s += "%s chassis mech  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
 	elif u.is_commander():
 		var slot2: Dictionary = p.slot(u.reserve_slot_id)
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_sprite(u.asset)
 		card_mech.clear_view()
 		s += "[font_size=11][color=#b6c4d2]KAIJU COMMANDER[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
-		s += "%s size, %s affinity  [color=#e0284a][b]STAGE I[/b][/color]\n" % [str(slot2.get("cls", "")).capitalize(), str(slot2.get("affinity", "")).capitalize()]
+		s += "%s size, %s affinity  [color=#e0284a][b]%s[/b][/color]\n" % [str(slot2.get("cls", "")).capitalize(), str(slot2.get("affinity", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
+		var ln: Dictionary = game.rules.kaiju_line(u.line)
+		if not ln.is_empty():
+			s += "[color=#ff8a3d]Fireproof. Scorch. Rises from ash.[/color]\n"
+	elif u.is_egg():
+		card_portrait.frame_color = Color(col)
+		card_portrait.show_sprite(u.asset)
+		card_mech.clear_view()
+		s += "[font_size=11][color=#b6c4d2]ASH EGG[/color][/font_size]\n[font_size=19][b]%s[/b][/font_size]\n" % u.display_name.to_upper()
+		s += "[color=#ff8a3d]Hatches in %d of its side's turns unless destroyed. Cannot act.[/color]\n" % game.egg_turns_left(u)
 	else:
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_sprite(u.asset)
@@ -1045,7 +1054,9 @@ func _fill_card() -> void:
 		s += "%s layer, %s\n" % [_layer_name(u.layer).capitalize(), p.label]
 	s += "[color=#62e6a2][b]HP %d / %d[/b][/color]   ATK %d  ARM %d  MOV %d  ACT %d/%d" % [u.hp, u.max_hp, u.attack, u.armor, u.move, u.ap if u.owner == game.active else u.actions, u.actions]
 	if u.status == "upgrading":
-		s += "\n[color=#e0b030]IN THE HANGAR: installing %s, back in %d of its side's turns.[/color]" % [game.tier_name(u.status_target), game.upgrade_turns_left(u)]
+		s += "\n[color=#e0b030]%s[/color]" % _busy_text(u, false)
+	if game.is_burning_for(u.cell, u.owner) and not u.fireproof and u.layer == "surface":
+		s += "\n[color=#ff8a3d]STANDING IN FIRE: %d burn damage at the start of its turn.[/color]" % game.rules.get_int(["fire", "scorch", "damage"], 2)
 	card_label.text = s
 	if mine:
 		action_btns["move"].disabled = not game.can_move(u)
@@ -1067,7 +1078,7 @@ func _fill_roster() -> void:
 		i += 1
 		var unit = null
 		for u in game.units_of(pi):
-			if u.is_commander() and u.reserve_slot_id == str(slot["id"]):
+			if (u.is_commander() or u.is_egg()) and u.reserve_slot_id == str(slot["id"]):
 				unit = u
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(124, 138)
@@ -1091,6 +1102,8 @@ func _fill_roster() -> void:
 		por.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_child(por)
 		var asset: String = str(game.rules.scenario.get("commander_assets", {}).get(p.faction, ""))
+		if p.faction == "kaiju" and not game.rules.kaiju_line(str(slot.get("line", ""))).is_empty():
+			asset = game.rules.kaiju_asset(str(slot["line"]), 0)
 		if p.faction == "tera":
 			asset = game.rules.mech_asset(str(slot.get("cls", "")), 0, str(slot.get("frame", "")))
 			por.show_pilot(str(slot["id"]))
@@ -1107,7 +1120,10 @@ func _fill_roster() -> void:
 		l.add_theme_font_size_override("font_size", 13)
 		var state: String = str(slot["state"])
 		var line2: String
-		if unit != null:
+		if unit != null and unit.is_egg():
+			line2 = "ASH EGG  hatch %d" % game.egg_turns_left(unit)
+			l.add_theme_color_override("font_color", Color("#ff8a3d"))
+		elif unit != null:
 			line2 = "HP %d / %d" % [unit.hp, unit.max_hp]
 			l.add_theme_color_override("font_color", Color("#62e6a2"))
 		elif state == "destroyed":
@@ -1234,10 +1250,10 @@ func _unit_header(u) -> String:
 	var col: String = "#5fe0ff"
 	var s: String = "[font_size=19][color=%s][b]%s[/b][/color][/font_size]\n" % [col, u.display_name]
 	s += "[color=#62e6a2]HP %d/%d[/color]   ACTIONS %d/%d   %s\n" % [u.hp, u.max_hp, u.ap, u.actions, _layer_name(u.layer).to_upper()]
-	if u.is_commander() and game.players[u.owner].faction == "tera":
-		s += "Engineering tier %s\n" % game.tier_name(u.tier)
+	if u.is_commander():
+		s += ("Engineering tier %s\n" if game.players[u.owner].faction == "tera" else "Evolution: %s\n") % game.tier_name(u.tier, u.owner)
 	if u.status == "upgrading":
-		s += "[color=#e0b030]IN THE HANGAR: installing %s. Cannot move, attack or retaliate. Back in action in %d of its side's turns.[/color]\n" % [game.tier_name(u.status_target), game.upgrade_turns_left(u)]
+		s += "[color=#e0b030]%s[/color]\n" % _busy_text(u, true)
 	if show_details:
 		s += "\n" + _unit_text(u)
 	return s.strip_edges()
@@ -1402,20 +1418,29 @@ func _add_flight_buttons(sel) -> void:
 		_action_button("Take off (1 action)", game.takeoff_error(sel.id), func() -> void: _do(game.cmd_takeoff(sel.id)))
 
 
+## Status line for a mech in the hangar or a Kaiju in its cocoon.
+func _busy_text(u, long: bool) -> String:
+	var kaiju: bool = game.players[u.owner].faction == "kaiju"
+	var what: String = ("IN A COCOON: evolving to %s, armor %d." if kaiju else "IN THE HANGAR: installing %s.") % ([game.tier_name(u.status_target, u.owner), u.armor] if kaiju else [game.tier_name(u.status_target, u.owner)])
+	return what + (" Cannot move, attack or retaliate." if long else "") + " %s in %d of its side's turns." % ["Emerges" if kaiju else "Back in action", game.upgrade_turns_left(u)]
+
+
 func _add_upgrade_button(sel) -> void:
-	if not sel.is_commander() or game.players[sel.owner].faction != "tera":
+	if not sel.is_commander():
 		return
-	if sel.status == "upgrading" or sel.tier >= game.max_tier():
+	if sel.status == "upgrading" or sel.tier >= game.max_tier(sel.owner):
 		return
+	var kaiju: bool = game.players[sel.owner].faction == "kaiju"
 	var to_tier: int = sel.tier + 1
-	var turns: int = game.rules.get_int(["evolution", "tera_install_turns"], 1)
-	_action_button("Upgrade to %s in the HQ hangar (%d %s)" % [game.tier_name(to_tier), game.upgrade_cost(to_tier), game.resource_label(sel.owner)],
-		game.upgrade_error(sel.id), func() -> void: _do(game.cmd_upgrade(sel.id)))
-	var b: Dictionary = game.rules.get_value(["evolution", "tera_tier_bonus"], [])[to_tier]
-	var a: Dictionary = game.rules.get_value(["evolution", "tera_tier_bonus"], [])[sel.tier]
+	var turns: int = game.rules.get_int(["evolution", "kaiju_evolve_turns" if kaiju else "tera_install_turns"], 1)
+	var label: String = ("Evolve to %s in your HQ nest (%d %s)" if kaiju else "Upgrade to %s in the HQ hangar (%d %s)") % [game.tier_name(to_tier, sel.owner), game.upgrade_cost(to_tier, sel.owner), game.resource_label(sel.owner)]
+	_action_button(label, game.upgrade_error(sel.id), func() -> void: _do(game.cmd_upgrade(sel.id)))
+	var bkey: String = "kaiju_stage_bonus" if kaiju else "tera_tier_bonus"
+	var b: Dictionary = game.rules.get_value(["evolution", bkey], [])[to_tier]
+	var a: Dictionary = game.rules.get_value(["evolution", bkey], [])[sel.tier]
 	var info := Label.new()
-	info.text = "   Now: this mech's turn ends. Your next %s: it sits in the hangar. The turn after: it rolls out and can act.\n   HP %d/%d -> %d/%d (damage taken is kept), ATK %d -> %d, ARM %d -> %d" % [
-		"turn" if turns == 1 else "%d turns" % turns,
+	var flow: String = ("   Now: it wraps itself in a cocoon (armor %d, cannot act or retaliate). Your next %s: still a cocoon. The turn after: it bursts out and can act." % [game.rules.get_int(["evolution", "evolving_armor"], 0), "turn" if turns == 1 else "%d turns" % turns]) if kaiju else ("   Now: this mech's turn ends. Your next %s: it sits in the hangar. The turn after: it rolls out and can act." % ("turn" if turns == 1 else "%d turns" % turns))
+	info.text = flow + "\n   HP %d/%d -> %d/%d (damage taken is kept), ATK %d -> %d, ARM %d -> %d" % [
 		sel.hp, sel.max_hp, sel.hp + int(b.get("hp", 0)) - int(a.get("hp", 0)), sel.max_hp + int(b.get("hp", 0)) - int(a.get("hp", 0)),
 		sel.attack, sel.attack + int(b.get("attack", 0)) - int(a.get("attack", 0)), sel.armor, sel.armor + int(b.get("armor", 0)) - int(a.get("armor", 0))]
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1431,11 +1456,16 @@ func _unit_text(u) -> String:
 	if u.is_commander():
 		var slot: Dictionary = owner_p.slot(u.reserve_slot_id)
 		if owner_p.faction == "tera":
-			s += "Commander: TERA TEK mech, %s chassis, piloted by a human Oni.\nEngineering tier: %s of %s (mechs are upgraded, never evolved).\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier), game.tier_name(game.max_tier())]
-			if u.status == "upgrading":
-				s += "[color=#f2c14e]IN THE HANGAR: installing %s. Cannot move, attack or retaliate. Back in action in %d of its side's turns.[/color]\n" % [game.tier_name(u.status_target), game.upgrade_turns_left(u)]
+			s += "Commander: TERA TEK mech, %s chassis, piloted by a human Oni.\nEngineering tier: %s of %s (mechs are upgraded, never evolved).\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner), game.tier_name(game.max_tier(u.owner), u.owner)]
 		else:
-			s += "Commander: Kaiju, %s size, Stage I of 3.\n" % str(slot.get("cls", "")).capitalize()
+			s += "Commander: Kaiju, %s size, %s of 3. Evolves in its own HQ nest.\n" % [str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner)]
+			var ld: Dictionary = game.rules.kaiju_line(u.line)
+			if not ld.is_empty():
+				s += "%s\n" % str(ld.get("text", ""))
+		if u.status == "upgrading":
+			s += "[color=#f2c14e]%s[/color]\n" % _busy_text(u, true)
+	elif u.is_egg():
+		s += "Ash Egg: hatches in %d of its side's turns, one stage lower and at half health, unless it is destroyed first.\n" % game.egg_turns_left(u)
 	elif u.kind == "scout":
 		s += "Scout: fast, fragile, can capture nodes.\n"
 	else:
@@ -1445,8 +1475,12 @@ func _unit_text(u) -> String:
 	var extra: Array[String] = []
 	if u.indirect:
 		extra.append("indirect fire (ignores line of sight)")
+	if u.scorch:
+		extra.append("scorch: the hex it hits burns until its next turn")
+	if u.fireproof:
+		extra.append("fireproof")
 	if u.status == "upgrading":
-		extra.append("powered down in the hangar, cannot retaliate")
+		extra.append("cocooned, cannot retaliate" if owner_p.faction == "kaiju" else "powered down in the hangar, cannot retaliate")
 	elif not u.retaliates:
 		extra.append("never retaliates")
 	else:

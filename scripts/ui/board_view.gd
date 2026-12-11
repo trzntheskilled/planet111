@@ -190,6 +190,9 @@ func _draw() -> void:
 	for c in targets.keys():
 		_hex_fill(c, Color(1.0, 0.2, 0.25, 0.35))
 		_hex_outline(c, Color(1.0, 0.3, 0.3, 1.0), 2.5)
+	# Burning hexes stay readable on top of the move overlay.
+	for c in game.burning.keys():
+		_draw_fire(c)
 
 	# Nodes and HQs
 	for n in game.nodes:
@@ -326,6 +329,21 @@ func _draw_structure(n: RefCounted) -> void:
 
 
 ## A fallen unit's body, decaying by stage; a small tag counts the rounds until it is ripe.
+## A burning hex (Fire Kaiju scorch): ember glow plus chunky pixel flames, colored by whose fire it is.
+func _draw_fire(c: Vector2i) -> void:
+	var center: Vector2 = cell_center(c)
+	_hex_fill(c, Color(1.0, 0.35, 0.1, 0.22))
+	_hex_outline(c, Color(1.0, 0.45, 0.15, 0.8), 2.0)
+	var offs: Array = [Vector2(-18, 10), Vector2(0, 16), Vector2(17, 9), Vector2(-8, -4), Vector2(10, -6)]
+	for i in offs.size():
+		var base: Vector2 = center + offs[i]
+		var hgt: float = 14.0 + float((c.x * 7 + c.y * 3 + i * 5) % 9)
+		var outer := PackedVector2Array([base + Vector2(-6, 0), base + Vector2(0, -hgt), base + Vector2(6, 0)])
+		var inner := PackedVector2Array([base + Vector2(-3, 0), base + Vector2(0, -hgt * 0.55), base + Vector2(3, 0)])
+		draw_colored_polygon(outer, Color(0.88, 0.16, 0.2, 0.9))
+		draw_colored_polygon(inner, Color(1.0, 0.7, 0.2, 0.95))
+
+
 func _draw_remains(r: Dictionary) -> void:
 	var stage: int = game.remains_stage(r)
 	var t: Texture2D = tex("assets/remains/%s_%d.png" % [str(r["kind"]), stage])
@@ -434,6 +452,8 @@ func _draw_unit(u: RefCounted) -> void:
 	draw_polyline(ring, col, 2.0)
 
 	var height_px: float = 82.0 if u.is_commander() else 60.0
+	if u.line != "" and u.is_commander():
+		height_px = 128.0   # wide-winged Kaiju line art: stage size is drawn into the sprite itself
 	if u.layer == "air":
 		height_px = 46.0
 	var t: Texture2D = tex(u.asset)
@@ -490,11 +510,14 @@ func _draw_unit(u: RefCounted) -> void:
 		var tag: String = "AIR" if u.layer == "air" else "SUB"
 		draw_string(_font, bp + Vector2(bw + 2, 6), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.85, 0.95, 1.0))
 	if u.status == "upgrading":
-		draw_string(_font, bp + Vector2(-8, 34), "HANGAR %d" % game.upgrade_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.76, 0.3))
+		var busy: String = "COCOON %d" if game.players[u.owner].faction == "kaiju" else "HANGAR %d"
+		draw_string(_font, bp + Vector2(-8, 34), busy % game.upgrade_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.95, 0.76, 0.3))
+	if u.is_egg():
+		draw_string(_font, bp + Vector2(-4, 34), "HATCH %d" % game.egg_turns_left(u), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1.0, 0.55, 0.25))
 	if u.is_commander():
 		# Mechs show their engineering tier (never a stage); Kaiju show their evolution stage.
 		var tera: bool = game.players[u.owner].faction == "tera"
-		var tag: String = ("MK " + "I".repeat(u.tier + 1)) if tera else "STAGE I"
+		var tag: String = ("MK " + "I".repeat(u.tier + 1)) if tera else "STAGE " + "I".repeat(u.tier + 1)
 		var tcol: Color = Color("#e0b030") if tera else Color("#e0284a")
 		var tw2: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		var top: Vector2 = feet + Vector2(-tw2 * 0.5 - 4, -height_px - 6)

@@ -154,7 +154,14 @@
       "Mk III"
     ],
     "evolving_armor": 0,
-    "note": "Provisional B2 values. Research (tera_upgrade_research) unlocks each mech tier for the whole army but upgrades nothing by itself; each mech then pays tera_upgrade_costs[tier] EP on its own HQ and is out of action for evolution_turns of its owner's turns, finishing at the start of the turn after. No cancellation in B2. Kaiju evolve (stage I-III) and TERA mechs are upgraded (Mk I-III) only while standing on their own HQ. Both take evolution_turns of the owner's turns; the unit cannot act meanwhile. An evolving Kaiju is a vulnerable cocoon (armor set to evolving_armor). Bonuses are added on top of the commander's base stats."
+    "note": "Provisional B2 values. Research (tera_upgrade_research) unlocks each mech tier for the whole army but upgrades nothing by itself; each mech then pays tera_upgrade_costs[tier] EP on its own HQ and is out of action for evolution_turns of its owner's turns, finishing at the start of the turn after. No cancellation in B2. Kaiju evolve (stage I-III) and TERA mechs are upgraded (Mk I-III) only while standing on their own HQ. Both take evolution_turns of the owner's turns; the unit cannot act meanwhile. An evolving Kaiju is a vulnerable cocoon (armor set to evolving_armor). Bonuses are added on top of the commander's base stats.",
+    "kaiju_stage_names": [
+      "Stage I",
+      "Stage II",
+      "Stage III"
+    ],
+    "kaiju_evolve_turns": 1,
+    "kaiju_note": "v0.10.0 (provisional): Kaiju commanders evolve Stage I -> II -> III on their own HQ nest. No research needed. Costs kaiju_costs Biomass, the commander becomes a cocoon for kaiju_evolve_turns of its owner's turns (no move, attack or retaliation, armor = evolving_armor) and emerges at the start of the turn after with kaiju_stage_bonus added. Same name at every stage."
   },
   "definitions": {
     "kaiju_commander": {
@@ -276,14 +283,14 @@
       "kaiju": [
         {
           "id": "kaiju_fire_1",
-          "name": "Flame Beast",
+          "name": "Emberkin",
           "cost": 5,
           "requires_research": null,
           "layer": "surface"
         },
         {
           "id": "kaiju_fire_2",
-          "name": "Bombardment Beast",
+          "name": "Ashbellow",
           "cost": 8,
           "requires_research": "kaiju_fire_advanced",
           "layer": "surface"
@@ -972,5 +979,23 @@
       "angular",
       "atlas"
     ]
+  },
+  "fire": {
+    "note": "Fire Kaiju (Ashwing Brood), v0.10.0, provisional values for playtest.",
+    "scorch": {
+      "damage": 2,
+      "note": "A unit with scorch sets the hex it attacks burning (surface only). An enemy-burning hex hurts every non-fireproof surface unit that starts its turn there or moves into it, by damage. The fire goes out at the start of the attacker's next turn."
+    },
+    "rekindle": {
+      "egg_name": "Ash Egg",
+      "egg_hp": 10,
+      "egg_armor": 0,
+      "hatch_own_turns": 2,
+      "hp_fraction": 0.5,
+      "stage_loss": 1,
+      "uses_per_match": 1,
+      "egg_asset": "assets/units/ashwing/ash_egg.png",
+      "note": "A commander of a line with rekindle does not die the first time: it collapses into an Ash Egg on the same hex (holds its slot, cannot act, cannot capture). If the egg survives until the start of its owner's hatch_own_turns-th turn after, the commander hatches there with hp_fraction of max HP, one stage lower (never below Stage I), and can act. Destroying the egg kills the commander for good and leaves a carcass."
+    }
   }
 }

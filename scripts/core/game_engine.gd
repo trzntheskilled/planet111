@@ -17,6 +17,7 @@ var terrain: Dictionary = {}        # Vector2i (axial) -> terrain name
 var nodes: Array[NodeState] = []
 var units: Dictionary = {}          # int id -> UnitState
 var remains: Array = []             # decaying carcasses / wrecks: Dictionary per body (see _leave_remains)
+var burning: Dictionary = {}        # Vector2i -> player index whose fire it is (Fire Kaiju scorch)
 var next_remains_id: int = 1
 var players: Array[PlayerState] = []
 var active: int = 0
@@ -155,6 +156,7 @@ func build_reserve(fid: String, preset: Dictionary) -> Dictionary:
 			"name": str(s.get("pilot", s.get("name", sid))),
 			"cls": cls,
 			"frame": str(s.get("frame", "")),
+			"line": str(s.get("line", "")),
 			"dp": dp,
 			"cost": rules.reserve_cost(fid, cls),
 			"affinity": str(s.get("affinity", "")),
@@ -292,8 +294,8 @@ func support_count(pi: int) -> int:
 func commanders_on_map(pi: int) -> int:
 	var c: int = 0
 	for u in units_of(pi):
-		if u.is_commander():
-			c += 1
+		if u.is_commander() or u.is_egg():
+			c += 1   # an Ash Egg still holds its commander's place
 	return c
 
 
@@ -494,18 +496,32 @@ func upgrade_research_for(to_tier: int) -> String:
 	return str(ids[to_tier - 1]) if to_tier - 1 < ids.size() else ""
 
 
-func upgrade_cost(to_tier: int) -> int:
-	var costs: Array = rules.get_value(["evolution", "tera_upgrade_costs"], [])
+## Cost of the next tier for the active side (TERA: engineering install EP; Kaiju: evolution Biomass).
+## pi defaults to the active side.
+func upgrade_cost(to_tier: int, pi: int = -1) -> int:
+	var key: String = "kaiju_costs" if _is_kaiju(pi) else "tera_upgrade_costs"
+	var costs: Array = rules.get_value(["evolution", key], [])
 	return int(costs[to_tier - 1]) if to_tier - 1 < costs.size() else 999
 
 
-func tier_name(t: int) -> String:
+## "Mk I/II/III" for TERA mechs, "Stage I/II/III" for Kaiju. pi defaults to the active side.
+func tier_name(t: int, pi: int = -1) -> String:
+	if _is_kaiju(pi):
+		var kn: Array = rules.get_value(["evolution", "kaiju_stage_names"], [])
+		return str(kn[t]) if t < kn.size() else "Stage %d" % (t + 1)
 	var names: Array = rules.get_value(["evolution", "tera_tier_names"], [])
 	return str(names[t]) if t < names.size() else "Mk %d" % (t + 1)
 
 
-func max_tier() -> int:
+func max_tier(pi: int = -1) -> int:
+	if _is_kaiju(pi):
+		return mini(rules.get_int(["evolution", "natural_kaiju_stages"], 3), rules.get_value(["evolution", "kaiju_costs"], []).size() + 1) - 1
 	return mini(rules.get_value(["evolution", "tera_tier_names"], []).size(), rules.get_value(["evolution", "tera_upgrade_costs"], []).size() + 1) - 1
+
+
+func _is_kaiju(pi: int) -> bool:
+	var i: int = active if pi < 0 else pi
+	return i >= 0 and i < players.size() and players[i].faction == "kaiju"
 
 
 ## Own turns this unit still has to wait before its upgrade completes (0 when not upgrading).
@@ -526,26 +542,25 @@ func upgrade_error(uid: int) -> String:
 	if u.owner != active:
 		return "That unit belongs to the other side."
 	var p: PlayerState = players[active]
-	if p.faction != "tera":
-		return "Kaiju are never upgraded; they evolve instead (coming next)."
+	var kaiju: bool = p.faction == "kaiju"
 	if not u.is_commander():
-		return "Only commander mechs can be upgraded."
+		return "Only Kaiju commanders evolve." if kaiju else "Only commander mechs can be upgraded."
 	if u.status == "upgrading":
-		return "Already in the hangar being upgraded."
+		return "Already in a cocoon, evolving." if kaiju else "Already in the hangar being upgraded."
 	var to_tier: int = u.tier + 1
 	if to_tier > max_tier():
-		return "Already at %s, the top engineering tier." % tier_name(u.tier)
+		return ("Already at %s, the last natural stage." if kaiju else "Already at %s, the top engineering tier.") % tier_name(u.tier)
 	var n: NodeState = node_at(u.cell)
 	if rules.get_bool(["evolution", "at_hq_only"], true):
 		if n == null or not n.is_hq or n.home_player != active:
-			return "Mechs are upgraded only in your own HQ hangar. Move it onto your HQ first."
+			return "Kaiju evolve only in your own HQ nest. Move it onto your HQ first." if kaiju else "Mechs are upgraded only in your own HQ hangar. Move it onto your HQ first."
 		if n.owner != active:
 			return "Your HQ is not under your control."
 	if has_enemy_in_hex(u.cell, active):
-		return "An enemy is in the hangar hex."
+		return "An enemy is in the nest hex." if kaiju else "An enemy is in the hangar hex."
 	if u.ap <= 0:
-		return "This mech has no actions left this turn."
-	var tid: String = upgrade_research_for(to_tier)
+		return "This Kaiju has no actions left this turn." if kaiju else "This mech has no actions left this turn."
+	var tid: String = "" if kaiju else upgrade_research_for(to_tier)
 	if tid != "" and not (tid in p.research):
 		return "Research %s first." % str(rules.tech(tid).get("name", tid))
 	var cost: int = upgrade_cost(to_tier)
@@ -564,18 +579,27 @@ func cmd_upgrade(uid: int) -> Dictionary:
 	var p: PlayerState = players[active]
 	var to_tier: int = u.tier + 1
 	var cost: int = upgrade_cost(to_tier)
-	var wait: int = maxi(0, rules.get_int(["evolution", "tera_install_turns"], 1))
+	var kaiju: bool = p.faction == "kaiju"
+	var wait: int = maxi(0, rules.get_int(["evolution", "kaiju_evolve_turns" if kaiju else "tera_install_turns"], 1))
 	p.resource -= cost
 	u.status = "upgrading"
 	u.status_target = to_tier
 	u.status_ready = p.own_turns + wait + 1
 	u.ap = 0
 	_clear_capture_by(u)
+	if kaiju:
+		# A cocoon is soft: armor drops until it emerges (evolution.evolving_armor).
+		u.saved_armor = u.armor
+		u.armor = rules.get_int(["evolution", "evolving_armor"], 0)
+		return {"ok": true, "error": "", "events": [_log("%s wrapped itself in a cocoon to evolve to %s (%d %s). It emerges in %d of %s's turns." % [u.display_name, tier_name(to_tier), cost, resource_label(active), upgrade_turns_left(u), p.label])]}
 	return {"ok": true, "error": "", "events": [_log("%s entered the hangar for a %s upgrade (%d %s). Back in action in %d of %s's turns." % [u.display_name, tier_name(to_tier), cost, resource_label(active), upgrade_turns_left(u), p.label])]}
 
 
 func _finish_upgrade(u: UnitState) -> String:
-	var bonuses: Array = rules.get_value(["evolution", "tera_tier_bonus"], [])
+	var kaiju: bool = players[u.owner].faction == "kaiju"
+	if kaiju:
+		u.armor = u.saved_armor
+	var bonuses: Array = rules.get_value(["evolution", "kaiju_stage_bonus" if kaiju else "tera_tier_bonus"], [])
 	var old_b: Dictionary = bonuses[u.tier] if u.tier < bonuses.size() else {}
 	var new_b: Dictionary = bonuses[u.status_target] if u.status_target < bonuses.size() else {}
 	var d_hp: int = int(new_b.get("hp", 0)) - int(old_b.get("hp", 0))
@@ -588,9 +612,13 @@ func _finish_upgrade(u: UnitState) -> String:
 	if u.is_commander() and players[u.owner].faction == "tera":
 		var sl: Dictionary = players[u.owner].slot(u.reserve_slot_id)
 		u.asset = rules.mech_asset(str(sl.get("cls", "medium")), u.tier, str(sl.get("frame", "")))
+	if kaiju:
+		u.asset = rules.kaiju_asset(u.line, u.tier)
 	u.status = ""
 	u.status_target = -1
 	u.status_ready = -1
+	if kaiju:
+		return _log("%s burst from its cocoon at %s." % [u.display_name, tier_name(u.tier, u.owner)])
 	return _log("%s rolled out of the hangar as %s." % [u.display_name, tier_name(u.tier)])
 
 
@@ -725,7 +753,11 @@ func cmd_move(uid: int, dest: Vector2i) -> Dictionary:
 	u.cell = dest
 	u.ap -= 1
 	u.moves_made += 1
-	var ev: Array[String] = _begin_capture(u)
+	var burn: Array[String] = _burn_unit(u, "walked into the flames")
+	if not units.has(u.id):
+		return {"ok": true, "error": "", "events": burn}
+	var ev: Array[String] = burn
+	ev.append_array(_begin_capture(u))
 	return {"ok": true, "error": "", "events": ev}
 
 
@@ -1054,8 +1086,7 @@ func _fire_city_turrets() -> Array[String]:
 			u.hp -= dmg
 			ev.append(_log("City turrets hit %s for %d damage." % [u.display_name, dmg]))
 			if u.hp <= 0:
-				_remove_unit(u)
-				ev.append(_log("%s was destroyed." % u.display_name))
+				ev.append_array(_remove_unit(u, true))
 				ev.append_array(_check_defeat_all())
 				if is_over():
 					return ev
@@ -1185,9 +1216,10 @@ func cmd_attack(uid: int, target_id: int) -> Dictionary:
 		# Attacking gives the position away until the end of the enemy's next turn.
 		u.revealed_until = turn + rules.get_int(["layers", "submerged_attack_reveals_turns"], 1)
 	ev.append(_log("%s hit %s for %d damage." % [u.display_name, t.display_name, dmg]))
+	var t_cell: Vector2i = t.cell
+	var t_layer: String = t.layer
 	if t.hp <= 0:
-		_remove_unit(t)
-		ev.append(_log("%s was destroyed." % t.display_name))
+		ev.append_array(_remove_unit(t, true))
 		ev.append_array(_check_defeat_all())
 	elif can_retaliate(t, u):
 		# One retaliation per round, normal damage, no chains, costs the defender no actions.
@@ -1196,9 +1228,11 @@ func cmd_attack(uid: int, target_id: int) -> Dictionary:
 		u.hp -= back
 		ev.append(_log("%s retaliated against %s for %d damage." % [t.display_name, u.display_name, back]))
 		if u.hp <= 0:
-			_remove_unit(u)
-			ev.append(_log("%s was destroyed." % u.display_name))
+			ev.append_array(_remove_unit(u, true))
 			ev.append_array(_check_defeat_all())
+	if u.scorch and t_layer == "surface" and not is_over() and units.has(u.id):
+		burning[t_cell] = u.owner
+		ev.append(_log("The ground under %s is burning." % t.display_name))
 	return {"ok": true, "error": "", "events": ev}
 
 
@@ -1273,7 +1307,7 @@ func cmd_end_turn() -> Dictionary:
 # TERA units patch themselves with wreck scrap.
 
 func _leave_remains(u: UnitState) -> void:
-	var big: bool = u.is_commander()
+	var big: bool = u.is_commander() or u.is_egg()
 	var vals: Dictionary = rules.get_value(["remains", "commander" if big else "unit"], {})
 	var lvl: int = u.tier
 	remains.append({
@@ -1434,9 +1468,27 @@ func _start_turn() -> Array[String]:
 	ev.append_array(_fortress_repairs())
 	ev.append_array(_hive_heals())
 
+	# 2c. Fire: this side's own fires go out; enemy fires burn this side's units standing in them.
+	for c in burning.keys():
+		if int(burning[c]) == active:
+			burning.erase(c)
+	for u in units_of(active).duplicate():
+		if units.has(u.id):
+			ev.append_array(_burn_unit(u, "is caught in the fire"))
+	if is_over():
+		return ev
+	# 2d. Ash Eggs whose time has come hatch (and can act this turn).
+	for u in units_of(active).duplicate():
+		if u.is_egg() and p.own_turns >= u.hatch_turn:
+			ev.append(_hatch(u))
+
 	# 3. Refresh this side's units.
 	var reactions: int = rules.get_int(["combat", "reactions_per_round"], 1)
 	for u in units_of(active):
+		if u.is_egg():
+			u.ap = 0
+			u.reactions = 0
+			continue
 		if u.status == "upgrading" and p.own_turns >= u.status_ready:
 			ev.append(_finish_upgrade(u))
 		if u.status == "upgrading":
@@ -1519,7 +1571,14 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 	var asset: String = str(rules.scenario.get("commander_assets", {}).get(p.faction, ""))
 	if p.faction == "tera":
 		asset = rules.mech_asset(str(slot["cls"]), 0, str(slot.get("frame", "")))
+	var ld: Dictionary = rules.kaiju_line(str(slot.get("line", ""))) if p.faction == "kaiju" else {}
+	if not ld.is_empty():
+		asset = rules.kaiju_asset(str(slot["line"]), 0)
 	var u := _new_unit(p.index, "commander", def_id, str(slot["name"]), cell, st, asset)
+	if not ld.is_empty():
+		u.line = str(slot["line"])
+		u.fireproof = bool(ld.get("fireproof", false))
+		u.scorch = bool(ld.get("scorch", false))
 	u.reserve_slot_id = str(slot["id"])
 	u.ap = ap
 	slot["state"] = "active"
@@ -1565,6 +1624,8 @@ func _new_unit(owner: int, kind: String, def_id: String, uname: String, cell: Ve
 	u.landed_move = int(st.get("landed_move", u.move))
 	u.targets.assign(st.get("targets", ["surface"]))
 	u.detect = int(st.get("detect", 0))
+	u.scorch = bool(st.get("scorch", false))
+	u.fireproof = bool(st.get("fireproof", false))
 	u.asset = asset if asset != "" else str(st.get("asset", ""))
 	if not ResourceLoader.exists("res://" + u.asset) and st.has("fallback_asset"):
 		u.asset = str(st["fallback_asset"])   # approved sprite not imported yet: draft stand-in
@@ -1572,14 +1633,93 @@ func _new_unit(owner: int, kind: String, def_id: String, uname: String, cell: Ve
 	return u
 
 
-func _remove_unit(u: UnitState) -> void:
-	_leave_remains(u)
+## Takes a destroyed unit off the board. Returns the log lines (empty unless announce is true or
+## something special happened, such as a phoenix-line commander collapsing into an Ash Egg).
+func _remove_unit(u: UnitState, announce: bool = false) -> Array[String]:
+	var ev: Array[String] = []
 	_clear_capture_by(u)
-	if u.is_commander():
-		var s: Dictionary = players[u.owner].slot(u.reserve_slot_id)
-		if not s.is_empty():
-			s["state"] = "destroyed"
 	units.erase(u.id)
+	var s: Dictionary = players[u.owner].slot(u.reserve_slot_id) if (u.is_commander() or u.is_egg()) else {}
+	if u.is_commander() and _can_rekindle(u, s):
+		var egg: UnitState = _lay_egg(u, s)
+		ev.append(_log("%s fell, and collapsed into a smouldering %s. It hatches again in %d of %s's turns unless the egg is destroyed." % [u.display_name, egg.display_name, egg_turns_left(egg), players[u.owner].label]))
+		return ev
+	_leave_remains(u)
+	if not s.is_empty():
+		s["state"] = "destroyed"
+	if announce:
+		ev.append(_log("%s was destroyed." % u.display_name))
+	return ev
+
+
+# ------------------------------------------------------------------ Fire Kaiju (Ashwing Brood, v0.10.0)
+# Scorch: Fire units set the hex they attack burning until their side's next turn. Burning hexes
+# hurt enemy surface units that are not fireproof when they start their turn there or move in.
+# Rekindle: a phoenix-line commander's first death leaves an Ash Egg that can hatch again.
+
+func is_burning_for(cell: Vector2i, pi: int) -> bool:
+	return burning.has(cell) and int(burning[cell]) != pi
+
+
+## Burns u if it stands on a hex burning with enemy fire. Returns log lines (may destroy u).
+func _burn_unit(u: UnitState, why: String) -> Array[String]:
+	var ev: Array[String] = []
+	if u.fireproof or u.layer != "surface" or not is_burning_for(u.cell, u.owner):
+		return ev
+	var dmg: int = rules.get_int(["fire", "scorch", "damage"], 2)
+	u.hp -= dmg
+	ev.append(_log("%s %s: %d burn damage." % [u.display_name, why, dmg]))
+	if u.hp <= 0:
+		ev.append_array(_remove_unit(u, true))
+		ev.append_array(_check_defeat_all())
+	return ev
+
+
+func _can_rekindle(u: UnitState, slot: Dictionary) -> bool:
+	if not bool(rules.kaiju_line(u.line).get("rekindle", false)) or slot.is_empty():
+		return false
+	return int(slot.get("rekindled", 0)) < rules.get_int(["fire", "rekindle", "uses_per_match"], 1)
+
+
+func _lay_egg(u: UnitState, slot: Dictionary) -> UnitState:
+	var rk: Dictionary = rules.get_value(["fire", "rekindle"], {})
+	slot["rekindled"] = int(slot.get("rekindled", 0)) + 1
+	var st: Dictionary = {"hp": int(rk.get("egg_hp", 10)), "attack": 0, "armor": int(rk.get("egg_armor", 0)), "move": 0, "range": 0, "actions": 0, "targets": [], "retaliates": false}
+	var egg := _new_unit(u.owner, "egg", "ash_egg", "%s's %s" % [u.display_name, str(rk.get("egg_name", "Ash Egg"))], u.cell, st, str(rk.get("egg_asset", "")))
+	egg.can_capture = false
+	egg.fireproof = true
+	egg.line = u.line
+	egg.tier = u.tier
+	egg.reserve_slot_id = u.reserve_slot_id
+	egg.ap = 0
+	egg.reactions = 0
+	egg.hatch_turn = players[u.owner].own_turns + int(rk.get("hatch_own_turns", 2))
+	return egg
+
+
+## Own turns until an Ash Egg hatches (0 for anything else).
+func egg_turns_left(u: UnitState) -> int:
+	if not u.is_egg():
+		return 0
+	return maxi(1, u.hatch_turn - players[u.owner].own_turns)
+
+
+func _hatch(egg: UnitState) -> String:
+	var rk: Dictionary = rules.get_value(["fire", "rekindle"], {})
+	var p: PlayerState = players[egg.owner]
+	var slot: Dictionary = p.slot(egg.reserve_slot_id)
+	var cell: Vector2i = egg.cell
+	units.erase(egg.id)
+	var stage: int = maxi(0, egg.tier - int(rk.get("stage_loss", 1)))
+	var u := _spawn_commander(p, slot, cell, 0)
+	var bonus: Dictionary = rules.get_value(["evolution", "kaiju_stage_bonus"], [])[stage] if stage < rules.get_value(["evolution", "kaiju_stage_bonus"], []).size() else {}
+	u.max_hp += int(bonus.get("hp", 0))
+	u.attack += int(bonus.get("attack", 0))
+	u.armor += int(bonus.get("armor", 0))
+	u.tier = stage
+	u.asset = rules.kaiju_asset(u.line, stage)
+	u.hp = maxi(1, int(ceil(u.max_hp * float(rk.get("hp_fraction", 0.5)))))
+	return _log("%s hatched from the ashes at %s with %d HP!" % [u.display_name, tier_name(stage, egg.owner), u.hp])
 
 
 func _node_name(n: NodeState) -> String:
@@ -1617,6 +1757,9 @@ func snapshot() -> String:
 	for n in nodes:
 		parts.append("n%s o%d pp%d pu%d u%d w%s t%s f%s b%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets, n.fortress, n.fortress_built])
 	parts.append(str(remains))
+	var bk: Array = burning.keys()
+	bk.sort()
+	parts.append("burn " + str(bk.map(func(c: Vector2i) -> String: return "%s:%d" % [str(c), int(burning[c])])))
 	var tk: Array = terrain.keys()
 	tk.sort()
 	parts.append(str(tk.map(func(c: Vector2i) -> String: return str(terrain[c]))))
@@ -1624,5 +1767,5 @@ func snapshot() -> String:
 	ids.sort()
 	for k in ids:
 		var u: UnitState = units[k]
-		parts.append("u%d %s o%d %s %s hp%d/%d at%d ar%d ap%d m%d a%d rv%d t%d %s%d>%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.max_hp, u.attack, u.armor, u.ap, u.moves_made, u.attacks_made, u.revealed_until, u.tier, u.status, u.status_target, u.status_ready])
+		parts.append("u%d %s o%d %s %s hp%d/%d at%d ar%d ap%d m%d a%d rv%d t%d %s%d>%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.max_hp, u.attack, u.armor, u.ap, u.moves_made, u.attacks_made, u.revealed_until, u.tier, u.status, u.status_target, u.status_ready] + " %s f%s s%s h%d" % [u.line, u.fireproof, u.scorch, u.hatch_turn])
 	return "\n".join(parts)

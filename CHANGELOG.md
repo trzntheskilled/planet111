@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.10.0, 2026-12-11: Fire Kaiju, the Ashwing Brood
+
+- **Ashwing** is now the Kaiju's fire commander (it replaces "Brood Titan A"). It is the fire version of the bird rig. Placeholder battle sprites come from the Foundry kit Ashwing sheet (tools/cut_ashwing_v0.py) until the art thread draws stage I-III battle art.
+- **Kaiju evolution** (Stage I -> II -> III): a Kaiju commander on its own HQ nest pays 10 then 16 Biomass (no research) and becomes a cocoon for one of its turns: it cannot move, attack or retaliate, and its armor drops to 0. It bursts out at the start of the turn after, with +16 HP / +2 ATK / +1 ARM (Stage II) or +32 / +4 / +2 (Stage III) over Stage I. Same name at every stage. Sprite grows with the stage. The button is under SUPPORT, like the mech hangar.
+- **Scorch:** Ashwing and the fire units set the hex they attack burning until their side's next turn. An enemy surface unit that is not fireproof takes 2 burn damage when it starts its turn there or walks in. Fire units are fireproof.
+- **Rise from ash:** the first time Ashwing dies it collapses into an Ash Egg (10 HP, armor 0, cannot act or capture) on the same hex. If the egg survives to the start of its side's 2nd turn after, Ashwing hatches there one stage lower (never below Stage I) at half health and can act. Smash the egg and Ashwing is gone for good (big carcass). Once per battle.
+- Fire node units renamed (proposed names, pending the creator): **Emberkin** (range-2 sap spitter, was "Flame Beast") and **Ashbellow** (indirect siege, range 2-3, was "Bombardment Beast"). Both scorch and are fireproof. Stats unchanged; sprites are still the draft crawler.
+- The computer Kaiju now also walks its commander home to evolve when it has the Biomass.
+- New test suite tests/run_fire_tests.gd.
+
 ## 0.9.2, 2026-12-11: Hives heal Kaiju
 
 - Andre: Hives now heal too. At the start of the Kaiju turn, every Kaiju unit inside a Hive regains 2 HP (up to full), on top of the +2 damage when fighting there. The Fortress keeps repairing TERA units. Kaiju profit from cities by devouring blocks.

@@ -150,3 +150,8 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Andre (v0.9.2): Hives heal Kaiju units inside them (2 HP per Kaiju turn, provisional) in addition to +2 damage; Fortress keeps repairing TERA units.
 - Andre (2026-12-11): every Kaiju has ONE name at every evolution stage (shown as "<Name>, Stage I/II/III"). Stage forms never get separate names; "Cinderling" is retired.
 
+## Fire Kaiju: Ashwing Brood (v0.10.0, 2026-12-11)
+- Creator ask: "create the kaiju fire element and its units". Same day the creator set the Kaiju customization direction: 4 Kaiju rigs (bird, giant biped, serpent, insect), each in every element, parts swap within a rig, parts unlocked by beating monsters. Ashwing is the fire version of the bird rig. Line data lives in the scenario's `kaiju_lines` and the stage art per line, so other element birds can be added as data.
+- Provisional (Claude's proposals for playtest, not creator-locked): Kaiju evolution at own HQ with no research (TERA needs research because engineering is a separate program); cocoon armor 0; Scorch 2 damage, lasts until the attacker's next turn, surface layer only; Ash Egg 10 HP, hatches at its side's 2nd turn after, once per battle, one stage lost, half HP.
+- Proposed names awaiting the creator: Emberkin and Ashbellow (fire node units), Ash Egg. Open card: is "Ashwing" the whole bird rig or only the fire bird.
+- Not built yet: element versions of the bird, Kaiju part swapping, campaign part unlocks, true stage III art.
