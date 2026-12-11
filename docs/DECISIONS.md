@@ -147,4 +147,5 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Andre: Fortress APPROVED, but a Fortress city pays no resources; it gives unit buffs instead (the repair network). After the first build (12 EP), the owner can tear it down into a paying city and turn it back into a Fortress, each for DP (1 DP, provisional).
 - Andre: Kaiju earn from city blocks only by devouring them for Biomass, and gain buffs in Hives. No garrison income for Kaiju.
 - Andre: the Ashwing keeps the name "Ashwing" through all of its evolution stages (no separate stage III title).
+- Andre (v0.9.2): Hives heal Kaiju units inside them (2 HP per Kaiju turn, provisional) in addition to +2 damage; Fortress keeps repairing TERA units.
 

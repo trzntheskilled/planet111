@@ -1484,7 +1484,7 @@ func _node_text(n) -> String:
 			sc += "Move a unit here and hold it until your next turn to capture.\n"
 		var bl: Dictionary = game.city_blocks(n)
 		if game.is_hive(n):
-			sc += "[color=#ff5ab0][b]KAIJU HIVE.[/b] Every block is devoured. Kaiju fighting inside deal +%d damage. TERA earn nothing here until they rebuild a block.[/color]\n" % game.rules.get_int(["cities", "hive_attack_bonus"], 2)
+			sc += "[color=#ff5ab0][b]KAIJU HIVE.[/b] Every block is devoured. Kaiju fighting inside deal +%d damage and heal %d HP at the start of each Kaiju turn. TERA earn nothing here until they rebuild a block.[/color]\n" % [game.rules.get_int(["cities", "hive_attack_bonus"], 2), game.rules.get_int(["cities", "hive_heal"], 2)]
 		else:
 			sc += "Blocks: %d intact, %d devoured. TERA units standing on an intact block earn +%d EP a turn.\n" % [bl["intact"], bl["devoured"], game.rules.get_int(["cities", "block_income"], 1)]
 		if n.fortress:

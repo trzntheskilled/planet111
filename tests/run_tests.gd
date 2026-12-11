@@ -1447,6 +1447,9 @@ func test_city_hive() -> void:
 	check(g.is_hive(city), "a city with every block devoured is a Hive")
 	check(g.damage_preview(kc, tc) == before + g.rules.get_int(["cities", "hive_attack_bonus"], 2), "Kaiju fighting inside a Hive deal +2 damage")
 	check(g.income_for(0) == inc_before - g.rules.get_int(["economy", "city_income"], 4), "TERA earn nothing from a Hive")
+	kc.hp = kc.max_hp - 5
+	g.cmd_end_turn()   # Kaiju turn starts inside the Hive
+	check(g.active == 1 and kc.hp == kc.max_hp - 5 + g.rules.get_int(["cities", "hive_heal"], 2), "Andre: the Hive heals Kaiju inside it at the start of their turn")
 	g.terrain[blocks[0]] = "building"
 	check(not g.is_hive(city), "rebuilding one block ends the Hive")
 

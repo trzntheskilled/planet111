@@ -1023,6 +1023,24 @@ func _fortress_repairs() -> Array[String]:
 	return ev
 
 
+## Andre 2026-12-11: Hives heal Kaiju. At the start of the Kaiju side's turn, each of its
+## units standing inside a Hive district regains hive_heal HP (capped at max HP).
+func _hive_heals() -> Array[String]:
+	var ev: Array[String] = []
+	if players[active].faction != "kaiju":
+		return ev
+	var heal: int = rules.get_int(["cities", "hive_heal"], 2)
+	for u in units_of(active):
+		var c: NodeState = city_at(u.cell)
+		if c == null or not is_hive(c):
+			continue
+		var amt: int = mini(heal, u.max_hp - u.hp)
+		if amt > 0:
+			u.hp += amt
+			ev.append(_log("The Hive heals %s for %d HP." % [u.display_name, amt]))
+	return ev
+
+
 ## At the start of a city owner's turn, its turrets hit every enemy unit inside the district.
 func _fire_city_turrets() -> Array[String]:
 	var ev: Array[String] = []
@@ -1414,6 +1432,7 @@ func _start_turn() -> Array[String]:
 	if is_over():
 		return ev
 	ev.append_array(_fortress_repairs())
+	ev.append_array(_hive_heals())
 
 	# 3. Refresh this side's units.
 	var reactions: int = rules.get_int(["combat", "reactions_per_round"], 1)

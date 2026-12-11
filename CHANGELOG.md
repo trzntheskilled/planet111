@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.2, 2026-12-11: Hives heal Kaiju
+
+- Andre: Hives now heal too. At the start of the Kaiju turn, every Kaiju unit inside a Hive regains 2 HP (up to full), on top of the +2 damage when fighting there. The Fortress keeps repairing TERA units. Kaiju profit from cities by devouring blocks.
+
 ## 0.9.1, 2026-12-11: Fortress approved, with DP switching
 
 - Andre approved the Fortress with one change: a Fortress city pays no resources at all (no city income, no income for units standing on its blocks). In exchange it buffs units: it repairs your units on its intact blocks by 2 HP each turn.
