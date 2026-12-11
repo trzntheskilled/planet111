@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.1, 2026-12-11: node buildings and HQs
+
+### Added
+- Node and HQ buildings from ChatGPT's "Production Nodes, HQ, Hives, Portals" sheet (docs/art_reference/structures_v1.png, cut by tools/cut_structures_v1.py into assets/structures): a TERA facility and a Kaiju growth for each of the six elements, the TERA HQ citadel and the Kaiju hive. A node shows its owner's version; an unclaimed node shows a dimmed TERA facility. Element badge and owner ring stay on top.
+- ChatGPT's other world sheets (environment, city districts, city infrastructure, combat FX and remains) saved under docs/art_reference/world_kit for the next steps.
+
+### Tests
+- 50 rules tests and 40 UI checks pass.
+
 ## 0.6.0, 2026-12-11: seamless terrain v2 and the giant mountain
 
 ### Added

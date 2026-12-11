@@ -174,6 +174,9 @@ func _draw() -> void:
 		_draw_set_piece(sp)
 	for c in cells:
 		_hex_outline(c, GHOST_GRID, 1.0, HEX_SIZE)
+	# Node buildings and HQs stand on the ground under the highlights and units.
+	for n in game.nodes:
+		_draw_structure(n)
 
 	# Movement / attack overlays
 	for c in reach.keys():
@@ -267,12 +270,14 @@ func _draw_node(n: RefCounted) -> void:
 	var elem_col: Color = Color(str(game.rules.scenario.get("element_colors", {}).get(n.element, "#ffffff")))
 	var p: Vector2 = center + Vector2(0, -HEX_SIZE * 0.42)
 	if n.is_hq:
+		p = center + Vector2(0, -HEX_SIZE * 0.95)
 		var r := Rect2(p - Vector2(15, 11), Vector2(30, 22))
 		draw_rect(r, Color(0.05, 0.07, 0.12, 0.92))
 		draw_rect(r, owner_col, false, 2.5)
 		draw_string(_font, p + Vector2(-11, 6), "HQ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, owner_col)
 	else:
 		_hex_outline(n.cell, owner_col, 3.0, HEX_SIZE - 3.0)
+		p = center + Vector2(-HEX_SIZE * 0.55, -HEX_SIZE * 0.5)
 		draw_circle(p, 11.0, Color(0.05, 0.07, 0.12, 0.9))
 		draw_circle(p, 8.5, elem_col)
 		draw_arc(p, 11.0, 0, TAU, 24, owner_col, 2.5)
@@ -286,6 +291,30 @@ func _draw_node(n: RefCounted) -> void:
 		var fp: Vector2 = center + Vector2(HEX_SIZE * 0.45, -HEX_SIZE * 0.55)
 		draw_line(fp, fp + Vector2(0, 18), Color.WHITE, 2.0)
 		draw_colored_polygon(PackedVector2Array([fp, fp + Vector2(12, 4), fp + Vector2(0, 8)]), OWNER_COLORS[n.pending_player])
+
+
+## Node building art (structures v1): TERA facility or Kaiju growth by the owner's side,
+## an unclaimed node shows a dimmed TERA facility; HQs show the citadel or the hive.
+func _draw_structure(n: RefCounted) -> void:
+	var side: String = "tera"
+	if n.owner >= 0:
+		side = str(game.players[n.owner].faction)
+	var path: String
+	var width: float
+	if n.is_hq:
+		path = "assets/structures/hq_%s.png" % side
+		width = HEX_SIZE * Hex.SQRT3 * 1.45
+	else:
+		path = "assets/structures/node_%s_%s.png" % [side, n.element]
+		width = HEX_SIZE * Hex.SQRT3 * 1.05
+	var t: Texture2D = tex(path)
+	if t == null:
+		return
+	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var center: Vector2 = cell_center(n.cell)
+	var bottom: float = center.y + HEX_SIZE * 0.62
+	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
+	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, bottom - height), Vector2(width, height)), false, tint)
 
 
 ## Anchor marker on a Water node's dock hex, in the node owner's colour.
