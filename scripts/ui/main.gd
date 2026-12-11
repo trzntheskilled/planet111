@@ -1276,9 +1276,17 @@ func _fill_unit_actions(sel) -> void:
 
 ## City center popup for TERA: build researched city upgrades.
 func _fill_city_upgrades(n) -> void:
+	if n.fortress:
+		_action_button("Tear down the Fortress back into a city (pays income again): -%d DP" % game.rules.get_int(["cities", "fortress_convert_dp"], 1), game.city_teardown_error(n.id), func() -> void:
+			_do(game.cmd_city_teardown(n.id)))
+	elif n.fortress_built:
+		_action_button("Turn the city back into a Fortress (no income, repairs units): -%d DP" % game.rules.get_int(["cities", "fortress_convert_dp"], 1), game.city_upgrade_error(n.id, "fortress"), func() -> void:
+			_do(game.cmd_city_upgrade(n.id, "fortress")))
 	for kind in ["walls", "turrets", "fortress"]:
 		var k: String = kind
 		var d: Dictionary = game.city_upgrade_def(k)
+		if k == "fortress" and n.fortress_built:
+			continue
 		_action_button("Build %s: %d %s. %s" % [str(d.get("name", k)), int(d.get("cost", 0)), game.resource_label(game.active), str(d.get("text", ""))], game.city_upgrade_error(n.id, k), func() -> void:
 			_do(game.cmd_city_upgrade(n.id, k)))
 
@@ -1480,6 +1488,7 @@ func _node_text(n) -> String:
 		else:
 			sc += "Blocks: %d intact, %d devoured. TERA units standing on an intact block earn +%d EP a turn.\n" % [bl["intact"], bl["devoured"], game.rules.get_int(["cities", "block_income"], 1)]
 		if n.fortress:
+			sc += "[color=#f2c14e][b]FORTRESS.[/b] Pays no income. Tear it down (1 DP) to make it a paying city again.[/color]\n"
 			sc += "[color=#62e6a2]Fortress Repair Network: %s[/color]\n" % ("repairs your units on intact blocks by %d HP each turn." % int(game.city_upgrade_def("fortress").get("heal", 2)) if game.fortress_active(n) else "offline (needs the center held, no Hive, %d+ intact blocks)." % int(game.city_upgrade_def("fortress").get("min_intact_blocks", 3)))
 		if n.walls or n.turrets:
 			sc += "[color=#f2c14e]Fortified:%s%s[/color]\n" % [" City Walls (+%d cover for TERA inside)" % game.rules.get_int(["cities", "walls_cover"], 2) if n.walls else "", ", Defense Turrets (%d damage to every enemy inside each turn)" % game.rules.get_int(["cities", "turret_damage"], 3) if n.turrets else ""]

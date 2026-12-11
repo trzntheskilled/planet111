@@ -1463,11 +1463,13 @@ func test_city_fortress() -> void:
 	var snap: String = g.snapshot()
 	check(not g.cmd_city_upgrade("city_center", "fortress")["ok"] and g.snapshot() == snap, "fortress needs walls and turrets built first")
 	check(g.cmd_city_upgrade("city_center", "walls")["ok"] and g.cmd_city_upgrade("city_center", "turrets")["ok"], "walls and turrets")
-	var res: int = g.players[0].resource
-	check(g.cmd_city_upgrade("city_center", "fortress")["ok"] and city.fortress and g.players[0].resource == res - 12, "build the Fortress for 12 EP")
 	var tc = first(g, 0, "commander")
 	var blocks: Array = _city_blocks(g)
 	tc.cell = blocks[0]
+	var inc_city: int = g.income_for(0)
+	var res: int = g.players[0].resource
+	check(g.cmd_city_upgrade("city_center", "fortress")["ok"] and city.fortress and g.players[0].resource == res - 12, "build the Fortress for 12 EP")
+	check(g.income_for(0) == inc_city - g.rules.get_int(["economy", "city_income"], 4) - g.rules.get_int(["cities", "block_income"], 1), "Andre: a Fortress pays no city or garrison income")
 	tc.hp = tc.max_hp - 5
 	g.cmd_end_turn()
 	g.cmd_end_turn()
@@ -1485,6 +1487,15 @@ func test_city_fortress() -> void:
 	check(tc.hp == tc.max_hp - 4, "an offline Fortress repairs nothing")
 	g.terrain[blocks[1]] = "building"
 	check(g.fortress_active(city) and city.fortress, "rebuilding brings it back online without a second purchase")
+	var dp0: int = g.players[0].dp_spent
+	res = g.players[0].resource
+	snap = g.snapshot()
+	check(g.cmd_city_teardown("city_center")["ok"] and not city.fortress and g.players[0].dp_spent == dp0 + 1 and g.players[0].resource == res, "tear the Fortress down into a city for 1 DP")
+	check(g.income_for(0) > 0 and g.city_income(city, 0) == g.rules.get_int(["economy", "city_income"], 4), "a torn-down Fortress pays city income again")
+	check(g.cmd_city_upgrade("city_center", "fortress")["ok"] and city.fortress and g.players[0].dp_spent == dp0 + 2 and g.players[0].resource == res, "turning it back into a Fortress costs 1 DP, no EP")
+	g.players[0].dp_spent = 99
+	snap = g.snapshot()
+	check(not g.cmd_city_teardown("city_center")["ok"] and g.snapshot() == snap, "no free DP, no teardown")
 
 
 ## Andre approved the mechs_v1 battle sprites (2026-12-11): line by frame/chassis, art by Mk tier.

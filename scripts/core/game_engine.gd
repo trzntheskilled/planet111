@@ -818,6 +818,8 @@ func is_hive(n: NodeState) -> bool:
 func city_income(n: NodeState, pi: int) -> int:
 	if is_hive(n) and players[pi].faction != "kaiju":
 		return 0
+	if n.fortress:
+		return 0   # Andre 2026-12-11: a Fortress gives no resources, only unit buffs
 	return rules.get_int(["economy", "city_income"], 4)
 
 
@@ -830,7 +832,9 @@ func garrison_income(pi: int) -> int:
 	var count: int = 0
 	for u in units_of(pi):
 		if u.layer == "surface" and terrain_at(u.cell) == "building":
-			count += 1
+			var c: NodeState = city_at(u.cell)
+			if c == null or not c.fortress:
+				count += 1
 	return count * per
 
 
@@ -914,6 +918,11 @@ func city_upgrade_error(node_id: String, kind: String) -> String:
 	var min_blocks: int = int(d.get("min_intact_blocks", 0))
 	if city_blocks(n)["intact"] < min_blocks:
 		return "Needs at least %d intact blocks." % min_blocks
+	if kind == "fortress" and n.fortress_built:
+		var dp: int = rules.get_int(["cities", "fortress_convert_dp"], 1)
+		if dp_free(active) < dp:
+			return "Not enough free DP (need %d, have %d)." % [dp, dp_free(active)]
+		return ""
 	var tid: String = str(d.get("research", ""))
 	if tid != "" and not (tid in p.research):
 		return "Research %s first." % str(rules.tech(tid).get("name", tid))
@@ -932,6 +941,11 @@ func cmd_city_upgrade(node_id: String, kind: String) -> Dictionary:
 		if x.id == node_id:
 			n = x
 	var d: Dictionary = city_upgrade_def(kind)
+	if kind == "fortress" and n.fortress_built:
+		var dp: int = rules.get_int(["cities", "fortress_convert_dp"], 1)
+		players[active].dp_spent += dp
+		n.fortress = true
+		return {"ok": true, "error": "", "events": [_log("%s turned the city back into a Fortress for %d DP." % [players[active].label, dp])]}
 	players[active].resource -= int(d["cost"])
 	match kind:
 		"walls":
@@ -940,7 +954,38 @@ func cmd_city_upgrade(node_id: String, kind: String) -> Dictionary:
 			n.turrets = true
 		"fortress":
 			n.fortress = true
+			n.fortress_built = true
 	return {"ok": true, "error": "", "events": [_log("%s built %s in the city for %d %s." % [players[active].label, str(d.get("name", kind)), int(d["cost"]), resource_label(active)])]}
+
+
+## Andre 2026-12-11: a Fortress can be torn down back into a paying city for DP (and turned back with DP).
+func city_teardown_error(node_id: String) -> String:
+	if is_over():
+		return "The battle is over."
+	var n: NodeState = node_by_id(node_id)
+	if n == null or n.element != "city":
+		return "No such city."
+	if not n.fortress:
+		return "This city is not a Fortress."
+	if n.owner != active:
+		return "You must hold the city center."
+	if is_contested(n):
+		return "The city is contested."
+	var dp: int = rules.get_int(["cities", "fortress_convert_dp"], 1)
+	if dp_free(active) < dp:
+		return "Not enough free DP (need %d, have %d)." % [dp, dp_free(active)]
+	return ""
+
+
+func cmd_city_teardown(node_id: String) -> Dictionary:
+	var err: String = city_teardown_error(node_id)
+	if err != "":
+		return _fail(err)
+	var n: NodeState = node_by_id(node_id)
+	var dp: int = rules.get_int(["cities", "fortress_convert_dp"], 1)
+	players[active].dp_spent += dp
+	n.fortress = false
+	return {"ok": true, "error": "", "events": [_log("%s tore the Fortress down into a city again for %d DP." % [players[active].label, dp])]}
 
 
 func city_has(n: NodeState, kind: String) -> bool:
@@ -1551,7 +1596,7 @@ func snapshot() -> String:
 	for p in players:
 		parts.append("p%d r%d o%d i%d d%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, p.dp_spent, str(p.reserve), str(p.research)])
 	for n in nodes:
-		parts.append("n%s o%d pp%d pu%d u%d w%s t%s f%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets, n.fortress])
+		parts.append("n%s o%d pp%d pu%d u%d w%s t%s f%s b%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets, n.fortress, n.fortress_built])
 	parts.append(str(remains))
 	var tk: Array = terrain.keys()
 	tk.sort()

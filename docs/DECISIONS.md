@@ -143,3 +143,8 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Fortress (v0.8.3): built from ChatGPT's Bible proposal "Fortress Repair Network" (research 10 EP, build 12 EP, needs walls + turrets + 3 intact blocks, heals 2 HP to the owner's surface units on intact blocks at turn start, offline while lost/contested/Hive/under 3 blocks). Pending Andre's approval.
 - ChatGPT flagged spec gaps (not bugs): can two actions be two attacks; when "once per round" retaliation resets; remains ripening count; what Devour does to an occupied block.
 
+## Fortress, Kaiju city income, Ashwing name (v0.9.1, 2026-12-11)
+- Andre: Fortress APPROVED, but a Fortress city pays no resources; it gives unit buffs instead (the repair network). After the first build (12 EP), the owner can tear it down into a paying city and turn it back into a Fortress, each for DP (1 DP, provisional).
+- Andre: Kaiju earn from city blocks only by devouring them for Biomass, and gain buffs in Hives. No garrison income for Kaiju.
+- Andre: the Ashwing keeps the name "Ashwing" through all of its evolution stages (no separate stage III title).
+

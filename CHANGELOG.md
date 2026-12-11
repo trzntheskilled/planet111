@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1, 2026-12-11: Fortress approved, with DP switching
+
+- Andre approved the Fortress with one change: a Fortress city pays no resources at all (no city income, no income for units standing on its blocks). In exchange it buffs units: it repairs your units on its intact blocks by 2 HP each turn.
+- Once a Fortress has been built, you can tear it down back into a paying city for 1 DP, and turn it back into a Fortress for 1 DP (no EP), as often as you like. Buttons are on the city center popup.
+- Kaiju still earn from cities only by Devour, and get their buffs in Hives (unchanged).
+- The computer opponent builds walls and turrets but leaves Fortress decisions to players.
+
 ## 0.9.0, 2026-12-11: approved mech battle sprites
 
 - Andre approved the art thread's 12 battle sprites (assets/units/mechs_v1): droid (light), biomech and angular (medium), Atlas (heavy), each in Mk I, Mk II and Mk III finish. 64x64, drawn at exact x2 zoom with nearest filtering, feet on the hex.
