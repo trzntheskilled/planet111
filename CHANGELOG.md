@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.5, 2026-12-11: crisp pixels
+
+- Creator: hexes and units looked blurry. Cause: the camera zoomed by fractions (2.4x) and the window stretched by fractions, so every pixel was smeared across 2 or 3 screen pixels unevenly.
+- **Whole-pixel drawing everywhere.** Hexes are now exactly the size of the 128x148 terrain tiles (HEX_SIZE 73.9), so terrain draws 1:1. Camera zoom steps only through whole levels (data: ui.zoom_levels 0.5 / 1 / 2, default 1). The window stretches by whole multiples (stretch scale_mode integer). Board position and unit feet snap to whole pixels. Structures, remains, city blocks and set pieces snap to whole or half sizes.
+- **Unit sizes.** Mechs draw at 2x (128 px cell). Basic droids now draw at 1x, so they are smaller than the bigger mechs (stopgap until the art thread draws dedicated droid sprites). Ashwing Stage I / II / III draw 1:1 at 96 / 128 / 160 px, the approved sizes.
+- Mouse wheel zooms one level at a time; Home shows the whole map (0.5x).
+
 ## 0.10.4, 2026-12-11: bigger hexes for the bigger birds
 
 - Creator: with the new bird sizes the hexes must be bigger. Hexes are now 56 px (were 37), about 1.5x bigger next to the units. The default camera zoom rose to 2.4 (max 4) so units keep their size on screen. A Stage I bird or a mech now fills about one hex, and Stage III spans about one and a half. Scroll or zoom out (mouse wheel, Home) to see more of the map.

@@ -5,7 +5,9 @@ signal cell_clicked(cell: Vector2i)
 
 const Hex = preload("res://scripts/core/hex.gd")
 
-const HEX_SIZE: float = 56.0   # v0.10.4: bigger hexes (creator); was 37. Unit sprites keep their own pixel sizes.
+## v0.10.5 crisp pixels: one hex is exactly as wide as the 128 x 148 terrain tiles, so terrain draws 1:1.
+## (v0.10.4 used 56, Milestone A 37.) Unit sprites are drawn at whole-number zoom only.
+const HEX_SIZE: float = 73.90083   # 128 / sqrt(3)
 const OWNER_COLORS: Array[Color] = [Color("#3fb8e0"), Color("#e0465a")]
 const NEUTRAL: Color = Color("#9aa0a8")
 
@@ -160,9 +162,10 @@ func _draw() -> void:
 		var td: Dictionary = game.rules.terrain_def(game.terrain_at(c))
 		var t: Texture2D = tex(str(td.get("asset", "")))
 		if t != null:
+			# Seamless ground tiles at their native size (128 x 148 = one hex), on whole pixels.
 			var tint: Color = Color(str(td.get("tint", "#ffffff")))
-			var gs: Vector2 = Vector2(w, h) + Vector2(2, 2)
-			draw_texture_rect(t, Rect2(center - gs * 0.5, gs), false, tint)
+			var gs: Vector2 = t.get_size()
+			draw_texture_rect(t, Rect2((center - gs * 0.5).round(), gs), false, tint)
 		else:
 			draw_colored_polygon(Hex.corners(center, HEX_SIZE - 1.0), Color(0.3, 0.4, 0.3))
 
@@ -321,11 +324,22 @@ func _draw_structure(n: RefCounted) -> void:
 	var t: Texture2D = tex(path)
 	if t == null:
 		return
-	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var sz: Vector2 = _crisp_size(t, width)
 	var center: Vector2 = cell_center(n.cell)
 	var bottom: float = center.y + HEX_SIZE * 0.62
 	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
-	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, bottom - height), Vector2(width, height)), false, tint)
+	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, bottom - sz.y).round(), sz), false, tint)
+
+
+## Pixel art stays crisp only at whole-number zoom (or exact halves when shrinking). Returns the
+## drawn size closest to the wanted width that keeps every source pixel the same size on screen.
+func _crisp_size(t: Texture2D, want_w: float) -> Vector2:
+	var k: float = want_w / float(t.get_width())
+	if k >= 1.0:
+		k = maxf(1.0, round(k))
+	else:
+		k = 0.5 if k >= 0.375 else 0.25
+	return t.get_size() * k
 
 
 ## A fallen unit's body, decaying by stage; a small tag counts the rounds until it is ripe.
@@ -350,10 +364,9 @@ func _draw_remains(r: Dictionary) -> void:
 	if t == null:
 		return
 	var center: Vector2 = cell_center(r["cell"])
-	var width: float = HEX_SIZE * Hex.SQRT3 * (1.15 if bool(r["big"]) else 0.75)
-	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var sz: Vector2 = _crisp_size(t, HEX_SIZE * Hex.SQRT3 * (1.15 if bool(r["big"]) else 0.75))
 	var tint: Color = Color(1, 1, 1) if stage != 1 else Color(0.85, 0.8, 0.78)
-	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, center.y + HEX_SIZE * 0.55 - height), Vector2(width, height)), false, tint)
+	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, center.y + HEX_SIZE * 0.55 - sz.y).round(), sz), false, tint)
 	var tag: String = "READY" if stage == 2 else str(game.remains_rounds_left(r))
 	var col: Color = Color("#62e6a2") if stage == 2 else Color("#d8c8a8")
 	var tw: float = _font.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
@@ -411,10 +424,9 @@ func _draw_block(c: Vector2i) -> void:
 	var t: Texture2D = tex("assets/city/block_%s_%d.png" % [state, v])
 	if t == null:
 		return
-	var width: float = HEX_SIZE * Hex.SQRT3 * 0.92
-	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var sz: Vector2 = _crisp_size(t, HEX_SIZE * Hex.SQRT3 * 0.92)
 	var center: Vector2 = cell_center(c)
-	draw_texture_rect(t, Rect2(Vector2(center.x - width * 0.5, center.y + HEX_SIZE * 0.6 - height), Vector2(width, height)), false)
+	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, center.y + HEX_SIZE * 0.6 - sz.y).round(), sz), false)
 
 
 ## Anchor marker on a Water node's dock hex, in the node owner's colour.
@@ -482,19 +494,24 @@ func _draw_unit(u: RefCounted) -> void:
 		var ks: float = float(kn.get("scale", 1))
 		var kf: Array = kn.get("feet", [48, 93])
 		var flip3: float = -1.0 if u.owner == 1 else 1.0
-		draw_set_transform(feet, 0.0, Vector2(flip3 * ks, ks))
+		draw_set_transform(feet.round(), 0.0, Vector2(flip3 * ks, ks))
 		draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif native:
-		# Approved 64x64 mech sprites: integer zoom x2, feet anchor (32,61), facing the enemy.
+		# Approved 64x64 mech sprites: integer zoom (x2 for pilot mechs, x1 for basic droids),
+		# feet anchor (32,61), facing the enemy.
+		var ms: float = 1.0 if u.def_id.begins_with("tera_droid") else 2.0
+		height_px = 61.0 * ms
 		var flip2: float = -1.0 if u.owner == 1 else 1.0
-		draw_set_transform(feet, 0.0, Vector2(flip2 * 2.0, 2.0))
+		draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
 		draw_texture(t, Vector2(-32, -61), mod)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif t != null:
-		var s: float = height_px / 256.0
+		# Old 256 px draft art: exact 1/2 or 1/4 so every source pixel lands the same size.
+		var s: float = 0.5 if (u.is_commander() or u.is_egg()) and u.layer != "air" else 0.25
+		height_px = 244.0 * s
 		var flip: float = -1.0 if u.owner == 1 else 1.0
-		draw_set_transform(feet, 0.0, Vector2(flip * s, s))
+		draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
 		draw_texture(t, Vector2(-128, -244), mod)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
@@ -568,10 +585,9 @@ func _draw_set_piece(sp: Dictionary) -> void:
 		lo = lo.min(p)
 		hi = hi.max(p)
 	var hw: float = HEX_SIZE * Hex.SQRT3
-	var width: float = hi.x - lo.x + hw * 1.04
-	var height: float = width * float(t.get_height()) / float(t.get_width())
+	var sz: Vector2 = _crisp_size(t, hi.x - lo.x + hw * 1.04)
 	var bottom: float = hi.y + HEX_SIZE
-	draw_texture_rect(t, Rect2(Vector2((lo.x + hi.x) * 0.5 - width * 0.5, bottom - height), Vector2(width, height)), false)
+	draw_texture_rect(t, Rect2(Vector2((lo.x + hi.x) * 0.5 - sz.x * 0.5, bottom - sz.y).round(), sz), false)
 
 
 func _hex_fill(c: Vector2i, color: Color) -> void:

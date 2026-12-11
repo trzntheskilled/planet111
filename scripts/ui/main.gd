@@ -776,7 +776,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_EQUAL, KEY_KP_ADD: _zoom_board(1.15, board_holder.size * 0.5)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom_board(1.0 / 1.15, board_holder.size * 0.5)
 			KEY_HOME:
-				board_zoom = _zoom_limits().x
+				board_zoom = float(_zoom_levels()[0])
 				board_pan = Vector2.ZERO
 				_layout_board()
 		if step != Vector2.ZERO:
@@ -837,7 +837,8 @@ func _on_board_gui_input(ev: InputEvent) -> void:
 		_layout_board()
 		return
 	if ev is InputEventMagnifyGesture:
-		_zoom_board(ev.factor, ev.position)
+		if absf(ev.factor - 1.0) > 0.04:
+			_zoom_board(ev.factor, ev.position)
 		return
 	board.handle_input(ev)
 
@@ -953,32 +954,35 @@ func _update_hint() -> void:
 
 # ------------------------------------------------------------------ drawing the panel
 
-func _zoom_limits() -> Vector2:
-	var r = game.rules if game != null else null
-	var lo: float = 1.0
-	var hi: float = 2.6
-	if r != null:
-		lo = float(r.get_value(["ui", "board_zoom_min"], 1.0))
-		hi = float(r.get_value(["ui", "board_zoom_max"], 4.0))
-	return Vector2(lo, hi)
+## Whole-number zoom levels only (ui.zoom_levels), so pixel art is never resampled unevenly.
+func _zoom_levels() -> Array:
+	var lv: Array = [0.5, 1.0, 2.0]
+	if game != null:
+		lv = game.rules.get_value(["ui", "zoom_levels"], lv)
+	return lv
 
 
 func _fit_scale() -> float:
 	var avail: Vector2 = board_holder.size
 	var bs: Vector2 = board.pixel_size()
-	return maxf(minf(avail.x / bs.x, avail.y / bs.y), 0.3)
+	return maxf(minf(avail.x / bs.x, avail.y / bs.y), 0.1)
 
 
 func _layout_board() -> void:
 	if board == null:
 		return
+	var lv: Array = _zoom_levels()
 	if board_zoom < 0.0:
-		board_zoom = float(game.rules.get_value(["ui", "board_zoom"], 2.4)) if game != null else 2.4
-	var lim: Vector2 = _zoom_limits()
-	board_zoom = clampf(board_zoom, lim.x, lim.y)
+		board_zoom = float(game.rules.get_value(["ui", "zoom_default"], 1.0)) if game != null else 1.0
+	# Snap to the nearest allowed level.
+	var best: float = float(lv[0])
+	for z in lv:
+		if absf(float(z) - board_zoom) < absf(best - board_zoom):
+			best = float(z)
+	board_zoom = best
 	var avail: Vector2 = board_holder.size
 	var bs: Vector2 = board.pixel_size()
-	var s: float = _fit_scale() * board_zoom
+	var s: float = board_zoom
 	board.scale = Vector2(s, s)
 	var shown: Vector2 = bs * s
 	var pos: Vector2 = (avail - shown) * 0.5 + board_pan
@@ -988,20 +992,26 @@ func _layout_board() -> void:
 			pos[i] = (avail[i] - shown[i]) * 0.5
 		else:
 			pos[i] = clampf(pos[i], avail[i] - shown[i], 0.0)
+	pos = pos.round()   # whole screen pixels: no half-pixel shimmer
 	board_pan = pos - (avail - shown) * 0.5
 	board.position = pos
 
 
-## Zoom the battlefield by factor, keeping the map point under `at` (board_holder space) in place.
-func _zoom_board(factor: float, at: Vector2) -> void:
-	var lim: Vector2 = _zoom_limits()
+## Step the zoom one level in (dir > 0) or out, keeping the map point under `at` in place.
+func _zoom_board(dir: float, at: Vector2) -> void:
+	var lv: Array = _zoom_levels()
+	var i: int = lv.find(board_zoom)
+	if i < 0:
+		i = 0
+	var j: int = clampi(i + (1 if dir > 1.0 else -1), 0, lv.size() - 1)
+	if j == i:
+		return
 	var old_s: float = board.scale.x
 	var local: Vector2 = (at - board.position) / old_s
-	board_zoom = clampf(board_zoom * factor, lim.x, lim.y)
-	var new_s: float = _fit_scale() * board_zoom
+	board_zoom = float(lv[j])
 	var avail: Vector2 = board_holder.size
-	var shown: Vector2 = board.pixel_size() * new_s
-	board_pan = (at - local * new_s) - (avail - shown) * 0.5
+	var shown: Vector2 = board.pixel_size() * board_zoom
+	board_pan = (at - local * board_zoom) - (avail - shown) * 0.5
 	_layout_board()
 	board.queue_redraw()
 

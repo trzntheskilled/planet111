@@ -62,8 +62,9 @@ func _init() -> void:
 	main._on_handoff_ready()
 	await process_frame
 	var g = main.game
-	var fit: float = main._fit_scale()
-	check(absf(main.board.scale.x - fit * 2.4) < 0.01, "battles open zoomed in: 2.4x the whole-map size (%.2f vs fit %.2f)" % [main.board.scale.x, fit])
+	check(main.board.scale.x == 1.0, "battles open at 1x: terrain tiles 1:1, mechs at exact 2x (crisp pixels)")
+	check(ProjectSettings.get_setting("display/window/stretch/scale_mode") == "integer", "the window only scales by whole numbers")
+	check(main.board.position == main.board.position.round(), "the map sits on whole screen pixels")
 	var shown: Vector2 = main.board.pixel_size() * main.board.scale.x
 	check(shown.x > main.board_holder.size.x or shown.y > main.board_holder.size.y, "the zoomed map is bigger than the screen, so it scrolls")
 
@@ -86,13 +87,14 @@ func _init() -> void:
 	await _button(MOUSE_BUTTON_WHEEL_UP, true, mid)
 	await _button(MOUSE_BUTTON_WHEEL_UP, true, mid)
 	check(main.board.scale.x > s0, "mouse wheel up zooms in")
-	for i in 30:
+	for i in 6:
 		await _button(MOUSE_BUTTON_WHEEL_UP, true, mid)
-	check(absf(main.board_zoom - 4.0) < 0.001, "zoom stops at the maximum (4x)")
-	for i in 45:
+	check(main.board_zoom == 2.0, "zoom stops at the 2x close-up")
+	for i in 6:
 		await _button(MOUSE_BUTTON_WHEEL_DOWN, true, mid)
-	check(absf(main.board.scale.x - main._fit_scale()) < 0.01, "zoom stops at the whole-map view")
-	main.board_zoom = 2.4
+	check(main.board_zoom == 0.5, "zoom stops at the 0.5x overview")
+	check(main.board_zoom in [0.5, 1.0, 2.0], "only whole-number zoom levels are used")
+	main.board_zoom = 1.0
 	main._layout_board()
 
 	# Left-drag scrolls the map and is not a click.
@@ -117,14 +119,14 @@ func _init() -> void:
 	var ok2: bool = true
 	for i in 2:
 		if bs[i] > av[i]:
-			ok1 = ok1 and absf(main.board.position[i]) < 0.01
+			ok1 = ok1 and absf(main.board.position[i]) < 1.01
 	main.board_pan = Vector2(-99999, -99999)
 	main._layout_board()
 	for i in 2:
 		if bs[i] > av[i]:
-			ok2 = ok2 and absf(main.board.position[i] - (av[i] - bs[i])) < 0.01
+			ok2 = ok2 and absf(main.board.position[i] - (av[i] - bs[i])) < 1.01
 		else:
-			ok2 = ok2 and absf(main.board.position[i] - (av[i] - bs[i]) * 0.5) < 0.01
+			ok2 = ok2 and absf(main.board.position[i] - (av[i] - bs[i]) * 0.5) < 1.01
 	check(ok1, "scrolling stops at the map's top-left edge")
 	check(ok2, "scrolling stops at the bottom-right edge; a side that fits stays centered")
 
@@ -137,6 +139,6 @@ func _init() -> void:
 	var nat: Array = g.rules.kaiju_line("ashwing").get("stage_native", [])
 	var sizes: Array = nat.map(func(n: Dictionary) -> int: return int(n["size"]) * int(n.get("scale", 1)))
 	check(sizes.size() == 3 and sizes[0] < sizes[1] and sizes[1] < sizes[2], "Ashwing stage sizes grow: %s" % str(sizes))
-	check(sizes[2] > 128, "Stage III is bigger than a mech (128 px)")
+	check(sizes == [96, 128, 160], "birds drawn 1:1 at their approved sizes: %s px" % str(sizes))
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

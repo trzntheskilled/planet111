@@ -84,7 +84,7 @@ func _init() -> void:
 	await process_frame
 	# This suite clicks hexes anywhere on the map, so it plays in the whole-map view
 	# (zoom and scrolling have their own suite: run_camera_ui_tests.gd).
-	main.board_zoom = 1.0
+	main.board_zoom = 0.5
 	main.board_pan = Vector2.ZERO
 	main._layout_board()
 	await process_frame
