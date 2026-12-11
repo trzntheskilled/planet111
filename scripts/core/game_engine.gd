@@ -694,7 +694,13 @@ func deploy_error(node_id: String, slot_id: String) -> String:
 		return "No valid deployment space: node tile is occupied. Move the unit off the node first."
 	if p.resource < int(s["cost"]):
 		return "Not enough %s (need %d, have %d)." % [resource_label(active), int(s["cost"]), p.resource]
+	if p.dp_used() + int(s["dp"]) > rules.get_int(["deployment", "cap_dp"], 6):
+		return "Not enough DP left (need %d, %d free). DP spent rebuilding cities is gone." % [int(s["dp"]), dp_free(active)]
 	return ""
+
+
+func dp_free(pi: int) -> int:
+	return maxi(0, rules.get_int(["deployment", "cap_dp"], 6) - players[pi].dp_used())
 
 
 # ------------------------------------------------------------------ commands
@@ -851,9 +857,9 @@ func rebuild_error(u: UnitState, cell: Vector2i) -> String:
 		return "The block must be next to the unit."
 	if city_at(cell).owner != u.owner:
 		return "Hold this city's center to rebuild it."
-	var cost: int = rules.get_int(["cities", "rebuild_cost"], 6)
-	if players[u.owner].resource < cost:
-		return "Not enough %s (need %d, have %d)." % [resource_label(u.owner), cost, players[u.owner].resource]
+	var cost: int = rules.get_int(["cities", "rebuild_cost_dp"], 1)
+	if dp_free(u.owner) < cost:
+		return "Not enough free DP (need %d, have %d)." % [cost, dp_free(u.owner)]
 	if u.ap <= 0:
 		return "This unit has no actions left."
 	return ""
@@ -864,11 +870,11 @@ func cmd_rebuild(uid: int, cell: Vector2i) -> Dictionary:
 	var err: String = rebuild_error(u, cell)
 	if err != "":
 		return _fail(err)
-	var cost: int = rules.get_int(["cities", "rebuild_cost"], 6)
-	players[u.owner].resource -= cost
+	var cost: int = rules.get_int(["cities", "rebuild_cost_dp"], 1)
+	players[u.owner].dp_spent += cost
 	terrain[cell] = "building"
 	u.ap -= 1
-	return {"ok": true, "error": "", "events": [_log("%s rebuilt a city block for %d %s." % [u.display_name, cost, resource_label(u.owner)])]}
+	return {"ok": true, "error": "", "events": [_log("%s rebuilt a city block for %d DP." % [u.display_name, cost])]}
 
 
 func city_upgrade_def(kind: String) -> Dictionary:
@@ -1495,7 +1501,7 @@ func _fail(msg: String) -> Dictionary:
 func snapshot() -> String:
 	var parts: Array[String] = ["a%d t%d w%d" % [active, turn, winner]]
 	for p in players:
-		parts.append("p%d r%d o%d i%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, str(p.reserve), str(p.research)])
+		parts.append("p%d r%d o%d i%d d%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, p.dp_spent, str(p.reserve), str(p.research)])
 	for n in nodes:
 		parts.append("n%s o%d pp%d pu%d u%d w%s t%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets])
 	parts.append(str(remains))

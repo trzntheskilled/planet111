@@ -1374,7 +1374,24 @@ func test_city_rebuild() -> void:
 	snap = g.snapshot()
 	check(not g.cmd_rebuild(tc.id, blocks[1])["ok"] and g.snapshot() == snap, "cannot rebuild an intact block")
 	check(g.rebuild_targets(tc).has(b), "the devoured block next to the unit is a rebuild target")
-	check(g.cmd_rebuild(tc.id, b)["ok"] and g.terrain_at(b) == "building" and g.players[0].resource == 20 - g.rules.get_int(["cities", "rebuild_cost"], 6) and tc.ap == 1, "rebuild restores the block, costs EP and one action")
+	check(g.cmd_rebuild(tc.id, b)["ok"] and g.terrain_at(b) == "building" and g.players[0].resource == 20 and g.players[0].dp_spent == g.rules.get_int(["cities", "rebuild_cost_dp"], 1) and tc.ap == 1, "rebuild restores the block, costs DP (not EP) and one action")
+	var p0 = g.players[0]
+	p0.dp_spent = g.rules.get_int(["deployment", "cap_dp"], 6)
+	g.terrain[b] = "devoured"
+	tc.ap = 2
+	check(g.dp_free(0) == 0 and g.rebuild_error(tc, b) != "", "no free DP, no rebuild")
+	var reserved: String = ""
+	for sl in p0.reserve:
+		if sl["state"] == "reserved":
+			reserved = str(sl["id"])
+	var any_node: String = ""
+	for n in g.nodes:
+		if n.element == "earth" and g.unit_at(n.cell) == null:
+			any_node = n.id
+			n.owner = 0
+	g.players[0].resource = 99
+	check(reserved != "" and any_node != "" and "DP" in g.deploy_error(any_node, reserved), "spent DP blocks deploying reserve commanders")
+	p0.dp_spent = 1
 	g.cmd_end_turn()
 	var kc = first(g, 1, "commander")
 	g.terrain[blocks[2]] = "devoured"

@@ -14,6 +14,7 @@ var preset_name: String = ""
 ## Reserve slots: { id, name, cls, dp, cost, affinity, state }
 ## state is "reserved", "active" or "destroyed".
 var reserve: Array[Dictionary] = []
+var dp_spent: int = 0   # DP spent on rebuilding cities (Andre 2026-12-11); no longer available for deployment
 
 
 func slot(slot_id: String) -> Dictionary:
@@ -28,3 +29,13 @@ func committed_dp() -> int:
 	for s in reserve:
 		total += int(s["dp"])
 	return total
+
+
+## DP taken by commanders already fielded (active or fallen) plus DP spent on rebuilding.
+func dp_used() -> int:
+	var total: int = dp_spent
+	for s in reserve:
+		if s["state"] != "reserved":
+			total += int(s["dp"])
+	return total
+

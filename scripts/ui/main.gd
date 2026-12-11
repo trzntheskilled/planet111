@@ -937,7 +937,7 @@ func _refresh() -> void:
 		if sl["state"] == "active":
 			dp_field += int(sl["dp"])
 	# Crowns = nodes plus cities you hold (Andre, 2026-12-11). No map has cities yet, so it counts nodes.
-	stats_label.text = "[font_size=14][img=18x15]res://assets/ui/kit_v1/crown.png[/img] Crowns [b]%d / %d[/b]\nDeployment [b]%d / %d DP[/b][/font_size]" % [owned_n, total_n, dp_field, game.rules.get_int(["deployment", "cap_dp"], 6)]
+	stats_label.text = "[font_size=14][img=18x15]res://assets/ui/kit_v1/crown.png[/img] Crowns [b]%d / %d[/b]\nDeployment [b]%d / %d DP[/b][/font_size]" % [owned_n, total_n, p.dp_used(), game.rules.get_int(["deployment", "cap_dp"], 6)]
 	end_turn_btn.disabled = ai_running or game.is_over()
 	research_btn.disabled = ai_running or game.is_over()
 	confirm_btn.visible = pending_attack.size() == 2
@@ -1264,7 +1264,7 @@ func _fill_unit_actions(sel) -> void:
 	for c in game.rebuild_targets(sel):
 		var rcell: Vector2i = c
 		var roff: Vector2i = Hex.axial_to_offset(rcell)
-		_action_button("Rebuild city block (%d, %d): -%d %s" % [roff.x, roff.y, game.rules.get_int(["cities", "rebuild_cost"], 6), game.resource_label(sel.owner)], game.rebuild_error(sel, rcell), func() -> void:
+		_action_button("Rebuild city block (%d, %d): -%d DP (%d free)" % [roff.x, roff.y, game.rules.get_int(["cities", "rebuild_cost_dp"], 1), game.dp_free(sel.owner)], game.rebuild_error(sel, rcell), func() -> void:
 			_do(game.cmd_rebuild(sel.id, rcell)))
 	_action_button("Wait (end this unit's actions)", "" if sel.ap > 0 else "No actions left.", func() -> void:
 		_do(game.cmd_wait(sel.id)))
@@ -1481,7 +1481,7 @@ func _node_text(n) -> String:
 		if n.walls or n.turrets:
 			sc += "[color=#f2c14e]Fortified:%s%s[/color]\n" % [" City Walls (+%d cover for TERA inside)" % game.rules.get_int(["cities", "walls_cover"], 2) if n.walls else "", ", Defense Turrets (%d damage to every enemy inside each turn)" % game.rules.get_int(["cities", "turret_damage"], 3) if n.turrets else ""]
 		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass. Devour every block and the city becomes a Hive.[/color]\n"
-		sc += "TERA holding the center can rebuild devoured blocks (%d EP) and research walls and turrets.\n" % game.rules.get_int(["cities", "rebuild_cost"], 6)
+		sc += "TERA holding the center can rebuild devoured blocks (%d DP each; spent DP can no longer deploy commanders) and research walls and turrets.\n" % game.rules.get_int(["cities", "rebuild_cost_dp"], 1)
 		return sc
 	var s2: String = "[b]%s node[/b]   owner: %s\n" % [n.element.capitalize(), owner]
 	s2 += "Pays %d %s at the start of its owner's turn.\n" % [game.rules.get_int(["economy", "node_income"], 3), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
