@@ -1,0 +1,153 @@
+{
+ "version": "mechs_v1",
+ "cell": [
+  64,
+  64
+ ],
+ "facing": "right",
+ "ground_y": 61,
+ "anchor": [
+  32,
+  61
+ ],
+ "background": "transparent",
+ "shadow": "semi-transparent black under feet",
+ "mechs": {
+  "droid": {
+   "class": "light",
+   "line": "Wyrm processor (basic droid, Frames A/B/C)",
+   "height_px": 39,
+   "tiers": {
+    "mk1": {
+     "file": "droid_mk1.png",
+     "bbox": [
+      15,
+      23,
+      50,
+      61
+     ]
+    },
+    "mk2": {
+     "file": "droid_mk2.png",
+     "bbox": [
+      14,
+      23,
+      50,
+      61
+     ]
+    },
+    "mk3": {
+     "file": "droid_mk3.png",
+     "bbox": [
+      14,
+      23,
+      50,
+      61
+     ]
+    }
+   }
+  },
+  "biomech": {
+   "class": "medium",
+   "line": "Wyrm tissue",
+   "height_px": 50,
+   "tiers": {
+    "mk1": {
+     "file": "biomech_mk1.png",
+     "bbox": [
+      8,
+      12,
+      55,
+      61
+     ]
+    },
+    "mk2": {
+     "file": "biomech_mk2.png",
+     "bbox": [
+      9,
+      12,
+      55,
+      61
+     ]
+    },
+    "mk3": {
+     "file": "biomech_mk3.png",
+     "bbox": [
+      8,
+      12,
+      55,
+      61
+     ]
+    }
+   }
+  },
+  "angular": {
+   "class": "medium",
+   "line": "Wyrm brain",
+   "height_px": 49,
+   "tiers": {
+    "mk1": {
+     "file": "angular_mk1.png",
+     "bbox": [
+      11,
+      13,
+      53,
+      61
+     ]
+    },
+    "mk2": {
+     "file": "angular_mk2.png",
+     "bbox": [
+      11,
+      13,
+      53,
+      61
+     ]
+    },
+    "mk3": {
+     "file": "angular_mk3.png",
+     "bbox": [
+      11,
+      13,
+      53,
+      61
+     ]
+    }
+   }
+  },
+  "atlas": {
+   "class": "heavy",
+   "line": "Wyrm heart (Frame D)",
+   "height_px": 51,
+   "tiers": {
+    "mk1": {
+     "file": "atlas_mk1.png",
+     "bbox": [
+      6,
+      11,
+      57,
+      61
+     ]
+    },
+    "mk2": {
+     "file": "atlas_mk2.png",
+     "bbox": [
+      6,
+      11,
+      57,
+      61
+     ]
+    },
+    "mk3": {
+     "file": "atlas_mk3.png",
+     "bbox": [
+      6,
+      11,
+      57,
+      61
+     ]
+    }
+   }
+  }
+ }
+}

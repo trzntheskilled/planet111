@@ -1,0 +1,151 @@
+# How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
+
+You do not need to know how to code for any of this.
+
+## 1. Install Godot (free, one time)
+
+1. Go to https://godotengine.org/download/ and download **Godot 4** (the standard edition, *not* the ".NET" one).
+   The project uses **Godot 4.7** and was tested with **Godot 4.7.2**. Use 4.7.2 or a newer 4.7.x. Older versions such as 4.3 may refuse to open it or show errors.
+2. Godot does not need an installer. Unzip the download and keep the Godot program somewhere easy, for example your Desktop.
+
+## 2. Get the game files
+
+Download this repository from GitHub (green **Code** button, then **Download ZIP**), and unzip it.
+Or, if you use Git: `git clone https://github.com/trzntheskilled/planet111.git`
+
+## 3. Open the project
+
+1. Start Godot. The **Project Manager** window appears.
+2. Click **Import** (top left), browse to the unzipped folder, and choose the file `project.godot`.
+3. Click **Import & Edit**. The first time, Godot spends a few seconds importing the pictures. That is normal.
+
+## 4. Play
+
+Press **F5** (or the ▶ "Run Project" button in the top right). The title screen opens.
+
+Pick a mode:
+
+- **Pass & Play**: two people share one computer. When a turn ends, a dark "pass the device" screen hides the board until the next player clicks the button.
+- **Play TERA vs computer Kaiju** or **Play Kaiju vs computer TERA**: play alone against a simple computer opponent.
+
+## 5. How a turn works
+
+- **Click one of your units.** Blue hexes show where it can move. Red hexes show enemies it can hit, with the damage it would do.
+- **Click a blue hex to move, or a red hex to attack.** Each unit gets 2 actions per turn: move and attack (either order), or attack twice. A unit moves at most once.
+- **Capture nodes.** The coloured circles on the map are elemental nodes (E = Earth, F = Fire, Wi = Wind, Wa = Water). Move any unit onto one and keep it there until your next turn. A little flag shows a capture in progress. If the unit leaves or dies first, the capture is cancelled.
+- **Income.** At the start of your turn every node you own (and no enemy is standing on) pays 3 resources: **EP** for TERA, **Biomass** for Kaiju. You get no income on your very first turn.
+- **Recruit.** Click a node you own. The right-hand panel lists what that node can build. New units appear *on that node* and can act on your next turn. Each node can produce one unit per turn. The HQ cannot recruit.
+- **Reserve commanders.** You start with only one commander on the map. The rest of your roster (TERA: the "Four Horsemen" pilots) waits in reserve. Click an owned Earth node, or a node that matches a pilot's element, and pay to deploy one.
+- **End Turn** when you are done.
+
+### How to win
+
+- Capture the enemy **HQ** (stand on it and survive until your next turn), or
+- Destroy the enemy's commanders when they have no way to bring another one back.
+
+Losing one commander does **not** lose the game if you still have reserves you can deploy.
+
+### New: main menu, Pilot Foundry and Map Builder
+
+- **CREATE PILOTS** opens the Pilot Foundry. Pick a pilot on the left, change their look with the arrows in the middle, and set callsign, Oni class, chassis and deployment node on the right. The DP counter at the top must stay at 6 or less. Choose which pilot starts on the field, then press **SAVE ROSTER**. Every new battle now uses your pilots, and the battle screen shows their faces.
+- **MAP BUILDER** lets you make your own battlefield. Pick a tool on the right (terrain, a node, an HQ or the eraser), then click or drag on the map. Right click removes a node or HQ, Ctrl+Z undoes. The line under the map tells you what is missing. When it says "Map is ready to play", press **SAVE MAP**, then **Play it**. Saved maps also appear when you click the **Map** button in the main menu.
+- Your rosters and maps are saved on your computer in Godot's user folder (on Windows: `%APPDATA%\Godot\app_userdata\KAIJU NOIDS...`), not in the game folder, so updating the game keeps them.
+### New in v0.8.0: decaying remains
+Destroyed units now leave a carcass (Kaiju) or wreck (TERA) that rots a little each round. The tag on it counts the rounds left; at READY (3rd round) any unit next to it can open SUPPORT and Harvest it for Biomass or EP, or feed on it: Kaiju heal on carcasses, mechs repair from scrap. Either side can take it, so fight over the bodies.
+
+### New in v0.7.0: cities
+On the main menu, click the map button until it says City Siege. Capture the city center (stand on it until your next turn) for a Crown and +4 a turn. Playing Kaiju, move your commander next to a city block, open SUPPORT and pick Devour for +5 Biomass.
+
+### New in v0.6.0: seamless terrain
+The battlefield is one continuous landscape now, with a faint hex grid over it, and the standard map has a giant 6-hex snow mountain in the south (impassable, blocks line of sight).
+
+### New in v0.5.0: the approved UI kit
+The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, icon tiles for MOVE / ATTACK / SKILL / RADAR / SUPPORT (they glow on hover, go grey when locked), gold END TURN, gold-trim panels, tick/cross CONFIRM and CANCEL. Hover any action tile for a tip.
+
+### New in v0.4.0: the pilot HUD
+
+- The bottom of the screen shows your **pilot card** (portrait, mech, HP) and the **action bar**: MOVE, ATTACK, SKILL (coming later), RADAR (shows where enemies can hit), SUPPORT (land/take off, upgrade, wait).
+- The **squad roster** in the middle shows every commander: click one on the field to select it.
+- The top bar shows the turn, your EP or Biomass, **Crowns** (nodes and cities you hold) and Deployment. **END TURN** is top right.
+- Objectives are top left; the minimap and legend are bottom right.
+
+### New in v0.3.1: the battle screen
+
+- **Click your unit**: its action menu opens at the edge of the map. Blue hexes are moves, red hexes are attacks.
+- **Attacking**: click a red hex (or an Attack line in the menu). The bottom bar shows the preview (damage, and whether it hits back). Press **CONFIRM** to attack or **CANCEL**.
+- **Click your node** to open its recruit menu. Pick a unit (Units tab) or a reserve commander (Commanders tab), then press **RECRUIT** or **DEPLOY**.
+- **Numbers, not bars**: each unit shows its HP as a green number. Damage pops up in red, healing and upgrades in green.
+- Close any menu with **X**, **Esc** or a **right-click**. **Log & Roster** (bottom left) shows the battle log and your commanders.
+
+### New in Milestone B2: upgrading TERA mechs
+
+- Press **Research** and buy **Mk II Engineering**. This unlocks the upgrade but does not upgrade anything yet.
+- Walk your commander mech onto **your own HQ**, click it, and press **Upgrade to Mk II**. It costs 10 EP.
+- The mech goes into the **hangar**: its turn ends, it sits out your next turn (it cannot move, attack or hit back), and it rolls out at the start of the turn after that, stronger (+4 HP, +1 attack, +1 armor). The map shows "HANGAR" under it while it works.
+- **Mk III Engineering** and a second upgrade (16 EP) take it to Mk III. Kaiju do not get Mk tiers: they evolve instead (see Fire Kaiju below).
+
+### New in Milestone B1: air, sea and research
+
+- **Pick a map** on the title screen with the **Map:** button: the standard battle or **Twin Shores**, the design team's test map with a sea channel through the middle.
+- **Two slots per hex.** A hex can hold one flying unit and one ground or water unit. Click the hex again to switch between your two units there. Your own units can move *through* each other but not stop on each other. Enemy units never stop in the same hex, even one in the air and one on the ground.
+- **Terrain costs.** Forest, hills and rubble cost 2 movement. Mountains and intact buildings block ground units. Flyers pay 1 everywhere.
+- **Wind nodes** (Wi) build flyers: the Kaiju **Skyscout** and the TERA **A-7 Kestrel**. They appear in the air above the node. Flyers cannot capture. The Skyscout can **Land** (button in the panel, 1 action) on a node to capture it, and **Take off** again later.
+- **Water nodes** (Wa) sit on the shore. Boats (**Shoalfin**, **P-4 Breakwater**) launch at the node's **dock**, the water hex with the anchor. Boats cannot capture the land node.
+- **Who can hit what.** The unit panel shows each unit's layer, which layers it can hit, its range and its actions. Skyscout talons only hit flyers. Scouts, tanks and walkers cannot hit flyers.
+- **Line of sight.** Mountains and buildings between two units block direct fire. Artillery fires over them.
+- **Retaliation.** A unit that survives an attack and can hit back does so once per round. Artillery never does.
+- **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
+- **Research.** Press **Research** (bottom right) for income boosts and advanced units.
+
+### New in 0.10.1: bigger hexes
+
+- Battles open zoomed in. **Mouse wheel** (or + and -) zooms, **drag** the map (or WASD / arrow keys) to scroll, **Home** shows the whole map.
+- Ashwing grows on the map with each stage; at Stage III it towers over a mech.
+
+### New in 0.10.0: the Fire Kaiju (Ashwing Brood)
+
+- The Kaiju side's first commander is now **Ashwing**, a fire bird.
+- **Evolve:** park a Kaiju commander on your own HQ, open **SUPPORT** and press **Evolve** (10 Biomass for Stage II, 16 for Stage III). It spends your next turn in a cocoon (armor 0, cannot act), then bursts out bigger and stronger.
+- **Scorch:** Ashwing, Emberkin and Ashbellow leave the hex they hit **burning** (flames on the hex) until the Kaiju's next turn. TERA units that start their turn in the fire, or walk into it, take 2 damage. Fire Kaiju are fireproof.
+- **Rise from ash:** the first time Ashwing dies it becomes an **Ash Egg**. Kill the egg before it hatches (2 Kaiju turns), or Ashwing comes back at half health, one stage lower.
+
+### What is not in this build yet
+
+TERA upgrades (F-01 Kiln), the Ashwing evolution line, saving a match, gray adaptive nodes, city districts and Devour, the King of Monsters scenario and a smarter computer opponent are the next steps of Milestone B. Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
+
+## 6. Change the balance yourself
+
+All numbers live in two plain text files you can open with Notepad or any text editor:
+
+- `data/prototype_rules.json`: action points, income, costs, DP, commander stats, starting resources.
+- `data/milestone_a_scenario.json`: the map layout, node positions, starting units, rosters, support unit stats.
+
+Change a number, save, and press F5 again. If the game will not start after an edit, you probably removed a comma or a quote. Undo your last change.
+
+## 7. Run the automated tests (optional)
+
+The tests check the important rules (capture timing, income, node-only recruiting, reserves, combat, win/loss).
+
+Open a terminal in the project folder and run (replace the Godot path with yours):
+
+```
+godot --headless --path . -s res://tests/run_tests.gd
+```
+
+On Windows, use the `Godot_v4.7.2-stable_win64_console.exe` that came in the same zip, so the results print in the window.
+The last line says how many checks passed and failed.
+
+The pilot and map tools, and the Fire Kaiju, have their own tests:
+
+```
+godot --headless --path . -s res://tests/run_front_end_tests.gd
+godot --headless --path . -s res://tests/run_fire_tests.gd
+godot --path . -s res://tests/run_front_end_ui_tests.gd
+godot --path . -s res://tests/run_camera_ui_tests.gd
+```
+
+There is also a test that clicks through the real screen with the mouse (menu, handoff screen, selecting and moving a unit, recruiting, End Turn, the Research panel, building a flier at a Wind node, and switching between two units on one hex). It needs a window, so run it **without** `--headless`. A game window opens for a few seconds and closes by itself:
+
+```
+godot --path . -s res://tests/run_ui_tests.gd
+```

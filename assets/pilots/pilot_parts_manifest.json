@@ -1,0 +1,150 @@
+{
+  "rig_id": "pilot_front_v1",
+  "canvas_px": [
+    128,
+    128
+  ],
+  "source": "oni_pilot_portrait_kit_sheet.png",
+  "status": "auto-cut prototype layers; registration needs visual review",
+  "z_order": [
+    "background",
+    "clothing",
+    "face",
+    "eyes",
+    "brows",
+    "hair"
+  ],
+  "note": "hair is one combined layer on this pass (sheet drew back+front together)",
+  "parts": [
+    {
+      "part_id": "face_a",
+      "layer": "face",
+      "file": "face_a.png"
+    },
+    {
+      "part_id": "face_b",
+      "layer": "face",
+      "file": "face_b.png"
+    },
+    {
+      "part_id": "face_c",
+      "layer": "face",
+      "file": "face_c.png"
+    },
+    {
+      "part_id": "face_d",
+      "layer": "face",
+      "file": "face_d.png"
+    },
+    {
+      "part_id": "eyes_a",
+      "layer": "eyes",
+      "file": "eyes_a.png"
+    },
+    {
+      "part_id": "eyes_b",
+      "layer": "eyes",
+      "file": "eyes_b.png"
+    },
+    {
+      "part_id": "eyes_c",
+      "layer": "eyes",
+      "file": "eyes_c.png"
+    },
+    {
+      "part_id": "eyes_d",
+      "layer": "eyes",
+      "file": "eyes_d.png"
+    },
+    {
+      "part_id": "brows_a",
+      "layer": "brows",
+      "file": "brows_a.png"
+    },
+    {
+      "part_id": "brows_b",
+      "layer": "brows",
+      "file": "brows_b.png"
+    },
+    {
+      "part_id": "brows_c",
+      "layer": "brows",
+      "file": "brows_c.png"
+    },
+    {
+      "part_id": "brows_d",
+      "layer": "brows",
+      "file": "brows_d.png"
+    },
+    {
+      "part_id": "hair_a",
+      "layer": "hair",
+      "file": "hair_a.png"
+    },
+    {
+      "part_id": "hair_b",
+      "layer": "hair",
+      "file": "hair_b.png"
+    },
+    {
+      "part_id": "hair_c",
+      "layer": "hair",
+      "file": "hair_c.png"
+    },
+    {
+      "part_id": "hair_d",
+      "layer": "hair",
+      "file": "hair_d.png"
+    },
+    {
+      "part_id": "hair_e",
+      "layer": "hair",
+      "file": "hair_e.png"
+    },
+    {
+      "part_id": "hair_f",
+      "layer": "hair",
+      "file": "hair_f.png"
+    },
+    {
+      "part_id": "clothing_a",
+      "layer": "clothing",
+      "file": "clothing_a.png"
+    },
+    {
+      "part_id": "clothing_b",
+      "layer": "clothing",
+      "file": "clothing_b.png"
+    },
+    {
+      "part_id": "clothing_c",
+      "layer": "clothing",
+      "file": "clothing_c.png"
+    },
+    {
+      "part_id": "clothing_d",
+      "layer": "clothing",
+      "file": "clothing_d.png"
+    },
+    {
+      "part_id": "background_a",
+      "layer": "background",
+      "file": "background_a.png"
+    },
+    {
+      "part_id": "background_b",
+      "layer": "background",
+      "file": "background_b.png"
+    },
+    {
+      "part_id": "background_c",
+      "layer": "background",
+      "file": "background_c.png"
+    },
+    {
+      "part_id": "background_d",
+      "layer": "background",
+      "file": "background_d.png"
+    }
+  ]
+}

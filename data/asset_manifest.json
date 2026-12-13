@@ -1,0 +1,215 @@
+{
+  "assets": [
+    {
+      "path": "assets/asset_preview.png",
+      "width": 768,
+      "height": 816,
+      "status": "concept_reference",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/concepts/battlefield_tokyo.png",
+      "width": 1672,
+      "height": 941,
+      "status": "concept_reference",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/concepts/battlefield_ui.png",
+      "width": 1536,
+      "height": 1024,
+      "status": "concept_reference",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/concepts/eternal_archives.png",
+      "width": 1672,
+      "height": 941,
+      "status": "concept_reference",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/original_sprite_atlas.png",
+      "width": 1448,
+      "height": 1086,
+      "status": "concept_reference",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/desert.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/forest.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/hive.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/mountain.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/ocean.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/plains.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/urban.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/terrain/volcanic.png",
+      "width": 128,
+      "height": 148,
+      "status": "draft_sprite",
+      "anchor_px": null
+    },
+    {
+      "path": "assets/units/atlas.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/bulldog.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/crawler.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/crusher.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/hornet.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/ignarok_stage_1.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/ignarok_stage_2.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/ignarok_stage_3.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/neptune_sub.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/sentinel.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/stinger.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    },
+    {
+      "path": "assets/units/tide_serpent.png",
+      "width": 256,
+      "height": 256,
+      "status": "draft_sprite",
+      "anchor_px": [
+        128,
+        244
+      ]
+    }
+  ]
+}

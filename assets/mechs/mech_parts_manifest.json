@@ -1,0 +1,166 @@
+{
+  "rig_id": "mech_r_v1",
+  "canvas_px": [
+    128,
+    128
+  ],
+  "pivot_px": [
+    64,
+    112
+  ],
+  "source": "starter_frames_ABC_parts_sheet.png",
+  "scale_from_sheet": 0.3022,
+  "status": "auto-cut prototype layers; registration needs visual review",
+  "parts": [
+    {
+      "part_id": "frame_a_head",
+      "slot": "head",
+      "file": "frame_a_head.png",
+      "anchor_px": [
+        66,
+        50
+      ],
+      "z": 40
+    },
+    {
+      "part_id": "frame_a_chest",
+      "slot": "chest",
+      "file": "frame_a_chest.png",
+      "anchor_px": [
+        64,
+        74
+      ],
+      "z": 30
+    },
+    {
+      "part_id": "frame_a_arm_l",
+      "slot": "arm_l",
+      "file": "frame_a_arm_l.png",
+      "anchor_px": [
+        49,
+        52
+      ],
+      "z": 10
+    },
+    {
+      "part_id": "frame_a_arm_r",
+      "slot": "arm_r",
+      "file": "frame_a_arm_r.png",
+      "anchor_px": [
+        81,
+        54
+      ],
+      "z": 50
+    },
+    {
+      "part_id": "frame_a_legs",
+      "slot": "legs",
+      "file": "frame_a_legs.png",
+      "anchor_px": [
+        64,
+        112
+      ],
+      "z": 20
+    },
+    {
+      "part_id": "frame_b_head",
+      "slot": "head",
+      "file": "frame_b_head.png",
+      "anchor_px": [
+        66,
+        50
+      ],
+      "z": 40
+    },
+    {
+      "part_id": "frame_b_chest",
+      "slot": "chest",
+      "file": "frame_b_chest.png",
+      "anchor_px": [
+        64,
+        74
+      ],
+      "z": 30
+    },
+    {
+      "part_id": "frame_b_arm_l",
+      "slot": "arm_l",
+      "file": "frame_b_arm_l.png",
+      "anchor_px": [
+        49,
+        52
+      ],
+      "z": 10
+    },
+    {
+      "part_id": "frame_b_arm_r",
+      "slot": "arm_r",
+      "file": "frame_b_arm_r.png",
+      "anchor_px": [
+        81,
+        54
+      ],
+      "z": 50
+    },
+    {
+      "part_id": "frame_b_legs",
+      "slot": "legs",
+      "file": "frame_b_legs.png",
+      "anchor_px": [
+        64,
+        112
+      ],
+      "z": 20
+    },
+    {
+      "part_id": "frame_c_head",
+      "slot": "head",
+      "file": "frame_c_head.png",
+      "anchor_px": [
+        66,
+        50
+      ],
+      "z": 40
+    },
+    {
+      "part_id": "frame_c_chest",
+      "slot": "chest",
+      "file": "frame_c_chest.png",
+      "anchor_px": [
+        64,
+        74
+      ],
+      "z": 30
+    },
+    {
+      "part_id": "frame_c_arm_l",
+      "slot": "arm_l",
+      "file": "frame_c_arm_l.png",
+      "anchor_px": [
+        49,
+        52
+      ],
+      "z": 10
+    },
+    {
+      "part_id": "frame_c_arm_r",
+      "slot": "arm_r",
+      "file": "frame_c_arm_r.png",
+      "anchor_px": [
+        81,
+        54
+      ],
+      "z": 50
+    },
+    {
+      "part_id": "frame_c_legs",
+      "slot": "legs",
+      "file": "frame_c_legs.png",
+      "anchor_px": [
+        64,
+        112
+      ],
+      "z": 20
+    }
+  ]
+}
