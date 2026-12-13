@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.3, 2026-12-13: clean hex edges
+
+- Creator asked for UniWar-level hex polish (option "B now"): the 9 ground tiles in assets/terrain/v2 now take their alpha from a pointy-hex mask (no colour-key speckle holes), with a dark 2 px rim and a 2 px inner bevel lit from the upper left. tools/hex_rim.py runs at the end of tools/cut_terrain_v2.py, so a recut keeps the edges. Set pieces unchanged. Phase 2 (cleaner terrain redraw) is with the art thread.
+
 ## 0.14.2, 2026-12-13: unit animations
 
 - All four mech lines (droid, biomech, angular, Atlas) now have Mk I-III idle, walk and attack strips, with mounted items moving with the upper body and a muzzle flash (art thread mechs_v1/anim, awaiting creator OK). Data: arsenal.line_anims.

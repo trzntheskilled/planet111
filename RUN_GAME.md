@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.3: clean hex edges
+
+- Every ground hex now has a crisp dark rim and a light bevel, so the board reads cleanly.
+
 ### New in 0.14.2: unit animations
 
 - Every mech, droid and support unit now breathes, moves and attacks, and gun units fire with a muzzle flash.
