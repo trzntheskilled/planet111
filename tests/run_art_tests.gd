@@ -14,7 +14,7 @@ var current: String = ""
 
 
 func _init() -> void:
-	var tests: Array[String] = ["test_support_sprites", "test_kaiju_stage_anims", "test_arsenal", "test_commander_loadouts", "test_anim_frames"]
+	var tests: Array[String] = ["test_support_sprites", "test_kaiju_stage_anims", "test_arsenal", "test_commander_loadouts", "test_anim_frames", "test_atlas_anims"]
 	for t in tests:
 		current = t
 		var before: int = failed
@@ -117,3 +117,19 @@ func test_anim_frames() -> void:
 	check(b._mech_parts("assets/units/mechs_v1/atlas_mk2.png") == ["atlas", 2], "mech line + Mk from the sprite path")
 	check(b._mech_parts("assets/units/droids_v1/droid_a.png").is_empty(), "basic droids carry no arsenal")
 	b.free()
+
+
+func test_atlas_anims() -> void:
+	const MechDraw = preload("res://scripts/ui/mech_draw.gd")
+	var r: Rules = Rules.load_default()
+	var la: Dictionary = r.get_value(["arsenal", "line_anims", "atlas"], {})
+	check(not la.is_empty(), "Atlas has animation strips")
+	for mk in [1, 2, 3]:
+		for kind in ["idle", "walk", "attack"]:
+			var t: Texture2D = _tex(str(la["sheet"]) % [mk, kind])
+			check(t != null and t.get_width() == 256 and t.get_height() == 64, "atlas Mk %d %s: 4 frames of 64x64" % [mk, kind])
+			check((la["ms"][kind] as Array).size() == 4 and (la["mount_offsets"][kind] as Array).size() == 4, "atlas %s timings and mount offsets" % kind)
+	check(_tex(str(la["muzzle"]["sheet"])) != null, "muzzle flash exists")
+	check(MechDraw.anim_frame(r, "atlas", "idle", 0.0) == 0 and MechDraw.anim_frame(r, "atlas", "idle", 1.08) == 0, "idle loops (1.08 s)")
+	check(MechDraw.anim_frame(r, "atlas", "attack", 9.0) == 3, "attack holds its last frame")
+	check(MechDraw.anim_frame(r, "biomech", "idle", 0.0) == -1, "lines without strips stay still")

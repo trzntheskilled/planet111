@@ -56,13 +56,13 @@ func sync_hp() -> void:
 		_last_hp.clear()
 		for u in game.units.values():
 			if game.is_visible_to(u, viewer):
-				_last_hp[u.id] = [u.hp, u.cell, u.attacks_made]
+				_last_hp[u.id] = [u.hp, u.cell, u.attacks_made, u.status]
 		return
 	var now: Dictionary = {}
 	for u in game.units.values():
 		if not game.is_visible_to(u, viewer):
 			continue
-		now[u.id] = [u.hp, u.cell, u.attacks_made]
+		now[u.id] = [u.hp, u.cell, u.attacks_made, u.status]
 		if _last_hp.has(u.id):
 			var d: int = u.hp - int(_last_hp[u.id][0])
 			if d != 0:
@@ -71,6 +71,9 @@ func sync_hp() -> void:
 			if animate and was[1] != u.cell:
 				var dur: float = maxf(WALK_TIME_MIN, WALK_TIME_PER_HEX * Hex.distance(was[1], u.cell))
 				_queue_action(u.id, {"kind": "walk", "t": 0.0, "dur": dur, "from": was[1]})
+			if animate and was.size() > 3 and str(was[3]) == "upgrading" and u.status == "" and u.line != "":
+				# The cocoon bursts open and the new stage steps out.
+				_queue_action(u.id, {"kind": "hatch", "t": 0.0, "dur": float(game.rules.get_value(["evolution", "cocoon", "hatch_time"], 0.7))})
 			if animate and was.size() > 2 and u.attacks_made > int(was[2]):
 				_queue_action(u.id, {"kind": "attack", "t": 0.0, "dur": _attack_time(u)})
 	for uid in _last_hp.keys():
@@ -103,6 +106,11 @@ func _queue_action(uid: int, a: Dictionary) -> void:
 
 func _attack_time(u: RefCounted) -> float:
 	var an: Dictionary = unit_anims(u).get("attack", {})
+	var parts: Array = _mech_parts(u.asset)
+	if an.is_empty() and not parts.is_empty():
+		an = {"ms": game.rules.get_value(["arsenal", "line_anims", parts[0], "ms", "attack"], [])}
+		if (an["ms"] as Array).is_empty():
+			an = {}
 	if an.is_empty():
 		return 0.3
 	var total: int = 0
@@ -575,9 +583,62 @@ func _mech_parts(path: String) -> Array:
 	return [file.substr(0, k), int(file.substr(k + 3))]
 
 
+## Evolution cocoon (v0.14.1): the Kaiju beds down in a pulsing egg until its next stage emerges.
+func _draw_cocoon(u: RefCounted, feet: Vector2, mod: Color) -> bool:
+	var cc: Dictionary = game.rules.get_value(["evolution", "cocoon"], {})
+	var ld: Dictionary = game.rules.kaiju_line(u.line)
+	var target: int = clampi(u.status_target, 0, 2)
+	var arts: Array = ld.get("cocoon_assets", [])
+	var own: String = str(arts[target]) if target < arts.size() else ""
+	var t: Texture2D = tex(own) if own != "" else null
+	var fallback: bool = t == null
+	if fallback:
+		t = tex(str(cc.get("fallback_asset", "")))
+	if t == null:
+		return false
+	var el: String = str(ld.get("element", "fire"))
+	var s: float = 1.0
+	var ff: Array = [t.get_width() / 2, t.get_height() - 3]
+	var tint := Color.WHITE
+	if fallback:
+		var sc: Array = cc.get("scale_by_target_stage", [0.5, 0.5, 1.0])
+		s = float(sc[clampi(target, 0, sc.size() - 1)])
+		ff = cc.get("fallback_feet", [128, 248])
+		tint = Color(str(cc.get("element_tint", {}).get(el, "#ffffff")))
+	var pulse: float = 0.5 + 0.5 * sin(anim_clock * 3.2 + u.id)
+	var gcol := Color(str(cc.get("glow", {}).get(el, "#ff7a2a")))
+	var h: float = float(t.get_height()) * s
+	_ground_shadow(feet, 0.4 * h, 8.0)
+	draw_circle(feet + Vector2(0, -0.45 * h), 0.42 * h * (0.9 + 0.1 * pulse), Color(gcol, 0.08 + 0.12 * pulse))
+	var bright: float = 0.9 + 0.2 * pulse
+	var m := Color(mod.r * tint.r * bright, mod.g * tint.g * bright, mod.b * tint.b * bright, mod.a)
+	var flip: float = -1.0 if u.owner == 1 else 1.0
+	draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
+	draw_texture(t, Vector2(-float(ff[0]), -float(ff[1])), m)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+
+## Cocoon burst: shell shards and a ring of light as the new stage steps out.
+func _draw_hatch_burst(u: RefCounted, feet: Vector2, p: float) -> void:
+	var el: String = str(game.rules.kaiju_line(u.line).get("element", "fire"))
+	var gcol := Color(str(game.rules.get_value(["evolution", "cocoon", "glow", el], "#ff7a2a")))
+	var c: Vector2 = feet + Vector2(0, -50)
+	draw_arc(c, 20.0 + 90.0 * p, 0, TAU, 32, Color(gcol, 1.0 - p), 4.0 * (1.0 - p) + 1.0)
+	for i in 10:
+		var a: float = TAU * i / 10.0 + 0.3
+		var r: float = 14.0 + 70.0 * p
+		var q: Vector2 = (c + Vector2(cos(a), sin(a) * 0.7) * r + Vector2(0, 40.0 * p * p)).round()
+		draw_rect(Rect2(q, Vector2(6, 4)), Color(0.85, 0.75, 0.6, 1.0 - p))
+
+
 ## Empty-hand mech plus its arsenal items and paint (scripts/ui/mech_draw.gd).
 func _draw_loadout_mech(u: RefCounted, parts: Array, feet: Vector2, ms: float, flip: float, mod: Color) -> bool:
-	return MechDraw.draw(self, game.rules, str(parts[0]), int(parts[1]), u.loadout, u.paint, feet, ms, flip, mod)
+	var act: Dictionary = current_action(u.id)
+	var kind: String = str(act.get("kind", "idle")) if not act.is_empty() else "idle"
+	var t: float = float(act["t"]) if not act.is_empty() else anim_clock + u.id * 0.29
+	var fi: int = MechDraw.anim_frame(game.rules, str(parts[0]), kind, t)
+	return MechDraw.draw(self, game.rules, str(parts[0]), int(parts[1]), u.loadout, u.paint, feet, ms, flip, mod, kind if fi >= 0 else "", fi)
 
 
 func _draw_unit(u: RefCounted) -> void:
@@ -634,7 +695,10 @@ func _draw_unit(u: RefCounted) -> void:
 		var natives: Array = game.rules.kaiju_line(u.line).get("stage_native", [])
 		if u.tier < natives.size() and natives[u.tier] is Dictionary:
 			kn = natives[u.tier]
-	if not kn.is_empty() and t != null:
+	var cocooned: bool = line_art and u.status == "upgrading"
+	if cocooned and _draw_cocoon(u, feet, mod):
+		height_px = 96.0
+	elif not kn.is_empty() and t != null:
 		# Approved true-pixel Kaiju art: integer zoom, feet anchored on the hex, facing the enemy.
 		var ks: float = float(kn.get("scale", 1))
 		var kf: Array = kn.get("feet", [48, 93])
@@ -691,6 +755,9 @@ func _draw_unit(u: RefCounted) -> void:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		draw_circle(feet + Vector2(0, -20), 16, col)
+
+	if act.get("kind", "") == "hatch":
+		_draw_hatch_burst(u, feet, clampf(float(act["t"]) / maxf(0.01, float(act["dur"])), 0.0, 1.0))
 
 	# HP number badge (replaces the old bar): white when healthy, amber when hurt, red when low.
 	var bw: float = 40.0

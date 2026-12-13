@@ -1242,7 +1242,12 @@
           }
         }
       ],
-      "powers": {}
+      "powers": {},
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_fire.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_fire.png"
+      ]
     },
     "tidewing": {
       "name": "Tidewing",
@@ -1285,7 +1290,12 @@
         "domain": "amphibious",
         "swim_deep": true,
         "tide_regen": 2
-      }
+      },
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_water.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_water.png"
+      ]
     },
     "galewing": {
       "name": "Galewing",
@@ -1327,7 +1337,12 @@
       "powers": {
         "move": 1,
         "flat_move": true
-      }
+      },
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_wind.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_wind.png"
+      ]
     },
     "stonewing": {
       "name": "Stonewing",
@@ -1368,7 +1383,12 @@
       ],
       "powers": {
         "armor": 2
-      }
+      },
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_earth.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_earth.png"
+      ]
     }
   }
 }

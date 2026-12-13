@@ -162,7 +162,33 @@
       "Stage III"
     ],
     "kaiju_evolve_turns": 1,
-    "kaiju_note": "v0.10.0 (provisional): Kaiju commanders evolve Stage I -> II -> III on their own HQ nest. No research needed. Costs kaiju_costs Biomass, the commander becomes a cocoon for kaiju_evolve_turns of its owner's turns (no move, attack or retaliation, armor = evolving_armor) and emerges at the start of the turn after with kaiju_stage_bonus added. Same name at every stage."
+    "kaiju_note": "v0.10.0 (provisional): Kaiju commanders evolve Stage I -> II -> III on their own HQ nest. No research needed. Costs kaiju_costs Biomass, the commander becomes a cocoon for kaiju_evolve_turns of its owner's turns (no move, attack or retaliation, armor = evolving_armor) and emerges at the start of the turn after with kaiju_stage_bonus added. Same name at every stage.",
+    "cocoon": {
+      "note": "v0.14.1 (creator 2026-12-13: 'build the egg cocoon the unit beds before it evolves'). While a Kaiju evolves it is drawn as a cocoon instead of its sprite: kaiju_lines.<line>.cocoon_assets[target stage index] (PLACEHOLDER pixel eggs from tools/gen_cocoons_v0.py, 96 cell for Stage II, 128 for Stage III, drawn 1:1, feet = bottom centre minus 3) until the art thread delivers final art; lines without art fall back to the Ash Egg scaled by scale_by_target_stage and tinted by element. It pulses while it grows and bursts open when the new stage emerges.",
+      "fallback_asset": "assets/units/ashwing/ash_egg.png",
+      "fallback_feet": [
+        128,
+        248
+      ],
+      "scale_by_target_stage": [
+        0.5,
+        0.5,
+        1.0
+      ],
+      "element_tint": {
+        "fire": "#ffffff",
+        "water": "#8fc4ff",
+        "wind": "#e4f2ff",
+        "earth": "#c8a27a"
+      },
+      "glow": {
+        "fire": "#ff7a2a",
+        "water": "#3aa0ff",
+        "wind": "#bfe8ff",
+        "earth": "#d0a050"
+      },
+      "hatch_time": 0.7
+    }
   },
   "definitions": {
     "kaiju_commander": {
@@ -1277,6 +1303,102 @@
         "shoulder": "sh_mortar",
         "shield": "shield_deploy_wall",
         "rifle": "rifle_shotgun"
+      }
+    },
+    "line_anims": {
+      "atlas": {
+        "note": "Art thread atlas_anim v1 2026-12-13 (awaiting creator OK): 4-frame idle / walk / attack strips per Mk, 64x64, feet y61. mount_offsets move the items with the upper body each frame. Muzzle flash (3 frames 17x13, origin 4,6) over attack frames 1-3 at the rifle muzzle.",
+        "sheet": "assets/units/mechs_v1/anim/atlas_mk%d_%s.png",
+        "ms": {
+          "idle": [
+            300,
+            240,
+            300,
+            240
+          ],
+          "walk": [
+            170,
+            130,
+            170,
+            130
+          ],
+          "attack": [
+            160,
+            90,
+            120,
+            200
+          ]
+        },
+        "mount_offsets": {
+          "idle": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "walk": [
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "attack": [
+            [
+              0,
+              1
+            ],
+            [
+              -2,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "muzzle": {
+          "sheet": "assets/units/mechs_v1/anim/muzzle_flash.png",
+          "w": 17,
+          "h": 13,
+          "origin": [
+            4,
+            6
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
       }
     }
   },

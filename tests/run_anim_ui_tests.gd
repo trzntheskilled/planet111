@@ -59,5 +59,28 @@ func _init() -> void:
 	check(absf(dur - 0.86) < 0.01, "attack lasts as long as its frames (0.86 s)")
 	await create_timer(dur + 0.2).timeout
 	check(main.board.current_action(em.id).is_empty(), "then it returns to idle")
+
+	# v0.14.1 evolution cocoon: an evolving Kaiju shows its egg, then hatches.
+	var kc = null
+	for u in g.units_of(1):
+		if u.is_commander():
+			kc = u
+	for line in ["ashwing", "tidewing", "galewing", "stonewing"]:
+		var arts: Array = g.rules.kaiju_line(line).get("cocoon_assets", [])
+		check(arts.size() == 3 and main.board.tex(str(arts[1])) != null and main.board.tex(str(arts[2])) != null, "%s has Stage II and III cocoon art" % line)
+	kc.status = "upgrading"
+	kc.status_target = 1
+	main._refresh()
+	main._follow_cell(kc.cell)
+	await create_timer(0.3).timeout
+	var shot_path: String = OS.get_environment("COCOON_SHOT")
+	if shot_path != "":
+		root.get_texture().get_image().save_png(shot_path)
+	check(main.board.current_action(kc.id).is_empty(), "no action while the cocoon grows")
+	kc.status = ""
+	kc.status_target = -1
+	kc.tier = 1
+	main._refresh()
+	check(main.board.current_action(kc.id).get("kind", "") == "hatch", "emerging from the cocoon plays a hatch burst")
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)

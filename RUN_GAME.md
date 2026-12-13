@@ -97,6 +97,11 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.1: evolution cocoon
+
+- When your Kaiju evolves on its nest it now sits inside a glowing egg until the next stage hatches out with a burst.
+- Atlas mechs now breathe, walk and fire with a muzzle flash.
+
 ### New in 0.14.0: three more birds and gray nodes
 
 - On the main menu, the **Kaiju:** button picks which bird leads the Kaiju side: **Ashwing** (fire), **Tidewing** (water), **Galewing** (wind) or **Stonewing** (earth). Each evolves through 3 stages with its own art. (Names and powers are placeholders until the creator decides.)

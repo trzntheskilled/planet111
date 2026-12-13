@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.1, 2026-12-13: evolution cocoon, Atlas animations
+
+- Evolution cocoon (creator ask): while a Kaiju evolves on its nest it is drawn as an egg cocoon for its element instead of its sprite. The egg pulses with element glow, and when the new stage emerges the shell bursts (ring of light plus shards). Data: kaiju_lines.<line>.cocoon_assets, evolution.cocoon in prototype_rules.json.
+- PLACEHOLDER cocoon art: 8 pixel eggs (fire, water, wind, earth for Stage II and III) from tools/gen_cocoons_v0.py in assets/units/kaiju_v2/cocoon. Final art to come from the art thread with the same names, cells and feet.
+- Atlas Mk I-III idle, walk and attack animations with muzzle flash (art thread, awaiting creator OK), via arsenal.line_anims.
+- Tests: cocoon and hatch checks in run_anim_ui_tests, Atlas anim checks in run_art_tests. All 13 suites pass.
+
 ## 0.14.0, 2026-12-13: water, wind and earth birds, gray adaptive nodes
 
 - Roadmap v0.14.0 (approved by the creator 2026-12-13).

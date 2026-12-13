@@ -22,17 +22,50 @@ static func tint(paint: Dictionary, piece: String, mod: Color) -> Color:
 
 
 ## Returns false (drawing nothing) when the line has no empty-hand art or mount points.
-static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, loadout: Dictionary, paint: Dictionary, feet: Vector2, scale: float, flip: float, mod: Color = Color.WHITE) -> bool:
+## Frame index of a line animation (idle / walk / attack) at time t; loop for idle and walk.
+static func anim_frame(rules: RefCounted, frame: String, kind: String, t: float) -> int:
+	var ms: Array = rules.get_value(["arsenal", "line_anims", frame, "ms", kind], [])
+	if ms.is_empty():
+		return -1
+	var total: int = 0
+	for m in ms:
+		total += int(m)
+	var at: int = int(t * 1000.0)
+	if kind != "attack":
+		at = at % maxi(1, total)
+	var acc: int = 0
+	for i in ms.size():
+		acc += int(ms[i])
+		if at < acc:
+			return i
+	return ms.size() - 1
+
+
+## kind / anim_i pick a frame of the line's animation strips (arsenal.line_anims, v0.14.1);
+## kind "" or a line without strips draws the still empty-hand sprite.
+static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, loadout: Dictionary, paint: Dictionary, feet: Vector2, scale: float, flip: float, mod: Color = Color.WHITE, kind: String = "", anim_i: int = -1) -> bool:
 	var ars: Dictionary = rules.get_value(["arsenal"], {})
 	var body: Texture2D = tex(str(ars.get("empty_path", "")) % [frame, clampi(mk, 1, 3)])
 	var mounts: Dictionary = ars.get("mounts", {}).get(frame, {})
 	if body == null or mounts.is_empty():
 		return false
+	var la: Dictionary = ars.get("line_anims", {}).get(frame, {})
+	var strip: Texture2D = null
+	var shift := Vector2.ZERO
+	if kind != "" and anim_i >= 0 and not la.is_empty():
+		strip = tex(str(la.get("sheet", "")) % [clampi(mk, 1, 3), kind])
+		var offs: Array = la.get("mount_offsets", {}).get(kind, [])
+		if strip != null and anim_i < offs.size():
+			shift = Vector2(float(offs[anim_i][0]), float(offs[anim_i][1]))
 	ci.draw_set_transform(feet.round(), 0.0, Vector2(flip * scale, scale))
 	var origin := Vector2(-32, -61)
+	var muzzle := Vector2(-999, -999)
 	for slot in ["backpack", "body", "shoulder", "shield", "rifle"]:
 		if slot == "body":
-			ci.draw_texture(body, origin, tint(paint, "body", mod))
+			if strip != null:
+				ci.draw_texture_rect_region(strip, Rect2(origin, Vector2(64, 64)), Rect2(anim_i * 64, 0, 64, 64), tint(paint, "body", mod))
+			else:
+				ci.draw_texture(body, origin, tint(paint, "body", mod))
 			continue
 		var item: String = str(loadout.get(slot, ""))
 		if item == "":
@@ -42,7 +75,18 @@ static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, load
 			continue
 		var anc: Array = ars.get("anchors", {}).get(slot, [0.5, 0.5])
 		var m: Array = mounts[slot]
-		var pos := Vector2(float(m[0]) - floorf(it.get_width() * float(anc[0])), float(m[1]) - floorf(it.get_height() * float(anc[1])))
+		var pos := Vector2(float(m[0]) - floorf(it.get_width() * float(anc[0])), float(m[1]) - floorf(it.get_height() * float(anc[1]))) + shift
 		ci.draw_texture(it, origin + pos, tint(paint, slot, mod))
+		if slot == "rifle":
+			muzzle = origin + pos + Vector2(it.get_width(), floorf(it.get_height() * 0.35))
+	# Muzzle flash over the attack's shot frames.
+	var mz: Dictionary = la.get("muzzle", {})
+	var on: Array = (mz.get("on_frames", []) as Array).map(func(v: Variant) -> int: return int(v))
+	if strip != null and kind == "attack" and muzzle.x > -999 and on.has(anim_i):
+		var ft: Texture2D = tex(str(mz.get("sheet", "")))
+		if ft != null:
+			var fi: int = on.find(anim_i)
+			var o: Array = mz.get("origin", [0, 0])
+			ci.draw_texture_rect_region(ft, Rect2(muzzle - Vector2(float(o[0]), float(o[1])), Vector2(float(mz["w"]), float(mz["h"]))), Rect2(fi * float(mz["w"]), 0, float(mz["w"]), float(mz["h"])))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
