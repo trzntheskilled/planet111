@@ -1006,5 +1006,215 @@
     ],
     "zoom_default": 1.0,
     "note": "v0.10.5 crisp pixels: the battlefield only uses whole-number zoom levels (0.5 = overview, 1 = native terrain pixels, 2 = close-up) so pixel art never blurs. Mouse wheel / + - step between levels, drag or WASD / arrows scroll, Home = overview."
+  },
+  "arsenal": {
+    "note": "v0.12.0: the art thread's arsenal_v1 (16 items) on empty-hand mechs (mechs_v1/empty_hands). Pixel mount points per mech line from mounts_v1.json, the same for Mk I-III. Draw order: backpack, mech, shoulder, shield, rifle. Default loadouts = the art thread's preview loadouts (PROVISIONAL). Item stats come in v0.13 (hangar).",
+    "empty_path": "assets/units/mechs_v1/empty_hands/%s_mk%d_empty.png",
+    "slots": [
+      "backpack",
+      "shoulder",
+      "shield",
+      "rifle"
+    ],
+    "anchors": {
+      "rifle": [
+        0.3,
+        0.7
+      ],
+      "shield": [
+        0.5,
+        0.5
+      ],
+      "backpack": [
+        0.5,
+        0.5
+      ],
+      "shoulder": [
+        0.5,
+        1.0
+      ]
+    },
+    "mounts": {
+      "droid": {
+        "rifle": [
+          41,
+          47
+        ],
+        "shield": [
+          17,
+          40
+        ],
+        "backpack": [
+          17,
+          34
+        ],
+        "shoulder": [
+          21,
+          33
+        ]
+      },
+      "biomech": {
+        "rifle": [
+          44,
+          34
+        ],
+        "shield": [
+          18,
+          34
+        ],
+        "backpack": [
+          18,
+          30
+        ],
+        "shoulder": [
+          24,
+          21
+        ]
+      },
+      "angular": {
+        "rifle": [
+          49,
+          34
+        ],
+        "shield": [
+          15,
+          34
+        ],
+        "backpack": [
+          15,
+          31
+        ],
+        "shoulder": [
+          17,
+          22
+        ]
+      },
+      "atlas": {
+        "rifle": [
+          55,
+          40
+        ],
+        "shield": [
+          10,
+          33
+        ],
+        "backpack": [
+          11,
+          23
+        ],
+        "shoulder": [
+          16,
+          20
+        ]
+      }
+    },
+    "items": {
+      "bp_jumpjet": {
+        "name": "Jump Jet",
+        "slot": "backpack",
+        "asset": "assets/arsenal_v1/bp_jumpjet.png"
+      },
+      "bp_missile_rack": {
+        "name": "Missile Rack",
+        "slot": "backpack",
+        "asset": "assets/arsenal_v1/bp_missile_rack.png"
+      },
+      "bp_power_drum": {
+        "name": "Power Drum",
+        "slot": "backpack",
+        "asset": "assets/arsenal_v1/bp_power_drum.png"
+      },
+      "bp_shield_gen": {
+        "name": "Shield Generator",
+        "slot": "backpack",
+        "asset": "assets/arsenal_v1/bp_shield_gen.png"
+      },
+      "sh_rocket_pod": {
+        "name": "Rocket Pod",
+        "slot": "shoulder",
+        "asset": "assets/arsenal_v1/sh_rocket_pod.png"
+      },
+      "sh_minigun": {
+        "name": "Shoulder Minigun",
+        "slot": "shoulder",
+        "asset": "assets/arsenal_v1/sh_minigun.png"
+      },
+      "sh_radar": {
+        "name": "Radar Dish",
+        "slot": "shoulder",
+        "asset": "assets/arsenal_v1/sh_radar.png"
+      },
+      "sh_mortar": {
+        "name": "Shoulder Mortar",
+        "slot": "shoulder",
+        "asset": "assets/arsenal_v1/sh_mortar.png"
+      },
+      "shield_buckler": {
+        "name": "Buckler",
+        "slot": "shield",
+        "asset": "assets/arsenal_v1/shield_buckler.png"
+      },
+      "shield_tower": {
+        "name": "Tower Shield",
+        "slot": "shield",
+        "asset": "assets/arsenal_v1/shield_tower.png"
+      },
+      "shield_spiked_ram": {
+        "name": "Spiked Ram",
+        "slot": "shield",
+        "asset": "assets/arsenal_v1/shield_spiked_ram.png"
+      },
+      "shield_deploy_wall": {
+        "name": "Deploy Wall",
+        "slot": "shield",
+        "asset": "assets/arsenal_v1/shield_deploy_wall.png"
+      },
+      "rifle_assault": {
+        "name": "Assault Rifle",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v1/rifle_assault.png"
+      },
+      "rifle_rail_sniper": {
+        "name": "Rail Sniper",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v1/rifle_rail_sniper.png"
+      },
+      "rifle_shotgun": {
+        "name": "Shotgun",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v1/rifle_shotgun.png"
+      },
+      "rifle_plasma": {
+        "name": "Plasma Rifle",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v1/rifle_plasma.png"
+      }
+    },
+    "default_loadout": {
+      "droid": {
+        "backpack": "bp_jumpjet",
+        "shoulder": "sh_rocket_pod",
+        "shield": "shield_buckler",
+        "rifle": "rifle_assault"
+      },
+      "biomech": {
+        "backpack": "bp_power_drum",
+        "shoulder": "sh_radar",
+        "shield": "shield_tower",
+        "rifle": "rifle_rail_sniper"
+      },
+      "angular": {
+        "backpack": "bp_shield_gen",
+        "shoulder": "sh_minigun",
+        "shield": "shield_spiked_ram",
+        "rifle": "rifle_plasma"
+      },
+      "atlas": {
+        "backpack": "bp_missile_rack",
+        "shoulder": "sh_mortar",
+        "shield": "shield_deploy_wall",
+        "rifle": "rifle_shotgun"
+      }
+    }
   }
 }

@@ -115,7 +115,7 @@ func test_kaiju_evolution_stages() -> void:
 	check(g.cmd_upgrade(a.id)["ok"], "Stage III evolution starts")
 	cycle_to(g, 1)
 	cycle_to(g, 1)
-	check(a.tier == 2 and a.asset.ends_with("ashwing_s3_fire.png") and a.max_hp == hp0 + 32, "Stage III")
+	check(a.tier == 2 and a.asset.ends_with("ashwing_s3_fire_tail3.png") and a.max_hp == hp0 + 32, "Stage III")
 	check(g.upgrade_error(a.id).begins_with("Already at Stage III"), "no fourth stage for ordinary Kaiju")
 
 

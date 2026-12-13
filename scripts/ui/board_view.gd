@@ -27,11 +27,20 @@ var floaters: Array[Dictionary] = []
 const FLOAT_TIME: float = 1.0
 var _last_hp: Dictionary = {}     # unit id -> [hp, cell] as last seen by the current viewer
 var _last_viewer: int = -1
+## v0.12 animation: a running clock for idle loops, and short one-off actions per unit
+## (walk = slide from the old hex with the walk/fly cycle, attack = the attack strip once).
+var anim_clock: float = 0.0
+var actions: Dictionary = {}      # unit id -> Array of {kind, t, dur, from: Vector2i}
+var animate: bool = true          # tests may switch animation off
+var _anim_tick: int = -1
+const WALK_TIME_PER_HEX: float = 0.16
+const WALK_TIME_MIN: float = 0.35
 
 
 func _ready() -> void:
 	_font = ThemeDB.fallback_font
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	set_process(true)
 
 
 ## Compares every visible unit's HP with what was last seen and spawns floating numbers:
@@ -46,17 +55,23 @@ func sync_hp() -> void:
 		_last_hp.clear()
 		for u in game.units.values():
 			if game.is_visible_to(u, viewer):
-				_last_hp[u.id] = [u.hp, u.cell]
+				_last_hp[u.id] = [u.hp, u.cell, u.attacks_made]
 		return
 	var now: Dictionary = {}
 	for u in game.units.values():
 		if not game.is_visible_to(u, viewer):
 			continue
-		now[u.id] = [u.hp, u.cell]
+		now[u.id] = [u.hp, u.cell, u.attacks_made]
 		if _last_hp.has(u.id):
 			var d: int = u.hp - int(_last_hp[u.id][0])
 			if d != 0:
 				add_floater(u.cell, d)
+			var was: Array = _last_hp[u.id]
+			if animate and was[1] != u.cell:
+				var dur: float = maxf(WALK_TIME_MIN, WALK_TIME_PER_HEX * Hex.distance(was[1], u.cell))
+				_queue_action(u.id, {"kind": "walk", "t": 0.0, "dur": dur, "from": was[1]})
+			if animate and was.size() > 2 and u.attacks_made > int(was[2]):
+				_queue_action(u.id, {"kind": "attack", "t": 0.0, "dur": _attack_time(u)})
 	for uid in _last_hp.keys():
 		if not now.has(uid) and not game.units.has(uid):
 			add_floater(_last_hp[uid][1], -int(_last_hp[uid][0]))
@@ -79,9 +94,47 @@ func add_floater(cell: Vector2i, delta: int) -> void:
 	queue_redraw()
 
 
+func _queue_action(uid: int, a: Dictionary) -> void:
+	if not actions.has(uid):
+		actions[uid] = []
+	(actions[uid] as Array).append(a)
+
+
+func _attack_time(u: RefCounted) -> float:
+	var an: Dictionary = unit_anims(u).get("attack", {})
+	if an.is_empty():
+		return 0.3
+	var total: int = 0
+	for m in an.get("ms", []):
+		total += int(m)
+	return float(total) / 1000.0
+
+
+## The action a unit is playing right now, or {}.
+func current_action(uid: int) -> Dictionary:
+	var q: Array = actions.get(uid, [])
+	return q[0] if not q.is_empty() else {}
+
+
 func _process(delta: float) -> void:
+	anim_clock += delta
+	var busy: bool = false
+	for uid in actions.keys():
+		var q: Array = actions[uid]
+		if q.is_empty():
+			actions.erase(uid)
+			continue
+		q[0]["t"] = float(q[0]["t"]) + delta
+		if float(q[0]["t"]) >= float(q[0]["dur"]):
+			q.pop_front()
+		busy = true
+		if q.is_empty():
+			actions.erase(uid)
+	var tick: int = int(anim_clock * 20.0)
+	if busy or (tick != _anim_tick and game != null):
+		_anim_tick = tick
+		queue_redraw()
 	if floaters.is_empty():
-		set_process(false)
 		return
 	for f in floaters:
 		f["age"] = float(f["age"]) + delta
@@ -440,8 +493,124 @@ func _draw_dock(n: RefCounted) -> void:
 	draw_arc(c + Vector2(0, 1), 5.0, 0.2, PI - 0.2, 8, col, 2.0)
 
 
+## Animation strips for a unit: support units from their stats' "sprite.anims", Kaiju line commanders
+## from kaiju_lines.<line>.stage_anims[stage]. Keys: idle / walk / attack.
+func unit_anims(u: RefCounted) -> Dictionary:
+	if game == null:
+		return {}
+	if u.line != "" and u.is_commander():
+		var sa: Array = game.rules.kaiju_line(u.line).get("stage_anims", [])
+		if u.tier < sa.size() and sa[u.tier] is Dictionary:
+			return sa[u.tier]
+		return {}
+	return unit_sprite(u).get("anims", {})
+
+
+## True-pixel sprite info from the unit's stats ("sprite": cell, feet, scale, anims), {} if none.
+func unit_sprite(u: RefCounted) -> Dictionary:
+	if game == null or u.kind != "support":
+		return {}
+	var sp: Variant = game.rules.support_stats(u.def_id).get("sprite", {})
+	return sp if sp is Dictionary else {}
+
+
+## Which frame of an animation to show: one-off actions run from their start, loops from the clock.
+func _anim_frame(an: Dictionary, t: float) -> int:
+	var ms: Array = an.get("ms", [])
+	var n: int = int(an.get("frames", ms.size()))
+	if n <= 1 or ms.is_empty():
+		return 0
+	var total: int = 0
+	for m in ms:
+		total += int(m)
+	var at: int = int(t * 1000.0)
+	if bool(an.get("loop", false)):
+		at = at % maxi(1, total)
+	var acc: int = 0
+	for i in n:
+		acc += int(ms[i % ms.size()])
+		if at < acc:
+			return i
+	return n - 1
+
+
+## Draws one frame of a strip with its feet on `feet` (whole-pixel zoom, facing the enemy).
+func _draw_strip(an: Dictionary, frame: int, feet: Vector2, anchor: Vector2, scale: float, flip: float, mod: Color) -> bool:
+	var t: Texture2D = tex(str(an.get("sheet", "")))
+	if t == null:
+		return false
+	var w: float = float(an.get("w", 96))
+	var h: float = float(an.get("h", 96))
+	var src := Rect2(frame * w, int(an.get("row", 0)) * h, w, h)
+	draw_set_transform(feet.round(), 0.0, Vector2(flip * scale, scale))
+	draw_texture_rect_region(t, Rect2(-anchor, Vector2(w, h)), src, mod)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+
+func _ground_shadow(at: Vector2, rx: float, ry: float) -> void:
+	var sh := PackedVector2Array()
+	for i in 16:
+		var a0: float = TAU * i / 16.0
+		sh.append(at + Vector2(cos(a0) * rx, sin(a0) * ry))
+	draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
+
+
+## Mech line and Mk number from an approved mech sprite path, e.g. ["atlas", 2]; [] otherwise.
+func _mech_parts(path: String) -> Array:
+	var i: int = path.find("mechs_v1/")
+	if i < 0 or path.contains("empty_hands"):
+		return []
+	var file: String = path.get_file().get_basename()   # atlas_mk2
+	var k: int = file.rfind("_mk")
+	if k < 0:
+		return []
+	return [file.substr(0, k), int(file.substr(k + 3))]
+
+
+## Empty-hand mech plus its arsenal items (v0.12). Drawn in the mech's 64x64 cell space.
+func _draw_loadout_mech(u: RefCounted, parts: Array, feet: Vector2, ms: float, flip: float, mod: Color) -> bool:
+	var ars: Dictionary = game.rules.get_value(["arsenal"], {})
+	var body: Texture2D = tex(str(ars.get("empty_path", "")) % [parts[0], parts[1]])
+	var mounts: Dictionary = ars.get("mounts", {}).get(parts[0], {})
+	if body == null or mounts.is_empty():
+		return false
+	draw_set_transform(feet.round(), 0.0, Vector2(flip * ms, ms))
+	var origin := Vector2(-32, -61)
+	var order: Array = ["backpack", "body", "shoulder", "shield", "rifle"]
+	for slot in order:
+		if slot == "body":
+			draw_texture(body, origin, mod)
+			continue
+		var item: String = str(u.loadout.get(slot, ""))
+		if item == "":
+			continue
+		var it: Texture2D = tex(str(game.rules.arsenal_item(item).get("asset", "")))
+		if it == null or not mounts.has(slot):
+			continue
+		var anc: Array = ars.get("anchors", {}).get(slot, [0.5, 0.5])
+		var m: Array = mounts[slot]
+		var pos := Vector2(float(m[0]) - floorf(it.get_width() * float(anc[0])), float(m[1]) - floorf(it.get_height() * float(anc[1])))
+		draw_texture(it, origin + pos, _paint_mod(u, slot, mod))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+
+## Hangar paint (v0.13): per-piece tint, multiplied into the draw colour. Empty = original colours.
+func _paint_mod(u: RefCounted, slot: String, mod: Color) -> Color:
+	if u.paint.has(slot):
+		var c := Color(str(u.paint[slot]))
+		return Color(mod.r * c.r, mod.g * c.g, mod.b * c.b, mod.a)
+	return mod
+
+
 func _draw_unit(u: RefCounted) -> void:
 	var center: Vector2 = cell_center(u.cell)
+	var act: Dictionary = current_action(u.id)
+	if act.get("kind", "") == "walk":
+		# Slide in from the hex it left; the walk / fly cycle plays on the way.
+		var p: float = clampf(float(act["t"]) / maxf(0.01, float(act["dur"])), 0.0, 1.0)
+		center = cell_center(act["from"]).lerp(center, p)
 	var feet: Vector2 = center + Vector2(0, HEX_SIZE * 0.42)
 	var col: Color = OWNER_COLORS[u.owner]
 	if u.layer == "air":
@@ -494,18 +663,48 @@ func _draw_unit(u: RefCounted) -> void:
 		var ks: float = float(kn.get("scale", 1))
 		var kf: Array = kn.get("feet", [48, 93])
 		var flip3: float = -1.0 if u.owner == 1 else 1.0
-		draw_set_transform(feet.round(), 0.0, Vector2(flip3 * ks, ks))
-		draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var anims3: Dictionary = unit_anims(u)
+		var an3: Dictionary = anims3.get(str(act.get("kind", "")), {}) if not act.is_empty() else anims3.get("idle", {})
+		var drawn3: bool = false
+		if not an3.is_empty():
+			var lift: float = float(an3.get("lift", 0)) * ks
+			if lift > 0.0:
+				_ground_shadow(feet, 34.0, 9.0)
+			var ft: float = float(act["t"]) if not act.is_empty() else anim_clock
+			drawn3 = _draw_strip(an3, _anim_frame(an3, ft), feet + Vector2(0, -lift), Vector2(float(kf[0]), float(kf[1])), ks, flip3, mod)
+		if not drawn3:
+			draw_set_transform(feet.round(), 0.0, Vector2(flip3 * ks, ks))
+			draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif t != null and not unit_sprite(u).is_empty() and t.get_width() != 64:
+		# v0.12 true-pixel support art (e.g. Emberkin, Ashbellow): 1:1, feet anchored, animated.
+		var sp: Dictionary = unit_sprite(u)
+		var ss: float = float(sp.get("scale", 1))
+		var sf: Array = sp.get("feet", [48, 93])
+		var flip4: float = -1.0 if u.owner == 1 else 1.0
+		var anims4: Dictionary = sp.get("anims", {})
+		var an4: Dictionary = anims4.get(str(act.get("kind", "")), {}) if not act.is_empty() else anims4.get("idle", {})
+		var drawn4: bool = false
+		if not an4.is_empty():
+			var ft4: float = float(act["t"]) if not act.is_empty() else anim_clock + u.id * 0.37
+			drawn4 = _draw_strip(an4, _anim_frame(an4, ft4), feet, Vector2(float(sf[0]), float(sf[1])), ss, flip4, mod)
+		if not drawn4:
+			draw_set_transform(feet.round(), 0.0, Vector2(flip4 * ss, ss))
+			draw_texture(t, Vector2(-float(sf[0]), -float(sf[1])), mod)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		height_px = float(sf[1]) * ss * 0.8
 	elif native:
 		# Approved 64x64 mech sprites: integer zoom (x2 for pilot mechs, x1 for basic droids),
 		# feet anchor (32,61), facing the enemy.
-		var ms: float = 1.0 if u.def_id.begins_with("tera_droid") else 2.0
+		var spr: Dictionary = unit_sprite(u)
+		var ms: float = float(spr.get("scale", 1.0 if u.def_id.begins_with("tera_droid") else 2.0))
 		height_px = 61.0 * ms
 		var flip2: float = -1.0 if u.owner == 1 else 1.0
-		draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
-		draw_texture(t, Vector2(-32, -61), mod)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var parts: Array = _mech_parts(u.asset)
+		if parts.is_empty() or u.loadout.is_empty() or not _draw_loadout_mech(u, parts, feet, ms, flip2, mod):
+			draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
+			draw_texture(t, Vector2(-32, -61), _paint_mod(u, "body", mod))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif t != null:
 		# Old 256 px draft art: exact 1/2 or 1/4 so every source pixel lands the same size.
 		var s: float = 0.5 if (u.is_commander() or u.is_egg()) and u.layer != "air" else 0.25

@@ -1,0 +1,115 @@
+extends SceneTree
+## Art wiring tests (v0.12.0), headless:
+##   godot --headless --path . -s res://tests/run_art_tests.gd
+## Every sprite, animation strip and arsenal item named in the data exists and has the size the
+## data says, and new units come out of the engine with the right art and loadouts.
+
+const Rules = preload("res://scripts/core/rules.gd")
+const GameEngine = preload("res://scripts/core/game_engine.gd")
+const BoardView = preload("res://scripts/ui/board_view.gd")
+
+var passed: int = 0
+var failed: int = 0
+var current: String = ""
+
+
+func _init() -> void:
+	var tests: Array[String] = ["test_support_sprites", "test_kaiju_stage_anims", "test_arsenal", "test_commander_loadouts", "test_anim_frames"]
+	for t in tests:
+		current = t
+		var before: int = failed
+		call(t)
+		print(("  ok    " if failed == before else "  FAIL  ") + t)
+	print("\n%d checks passed, %d failed." % [passed, failed])
+	quit(0 if failed == 0 else 1)
+
+
+func check(cond: bool, msg: String) -> void:
+	if cond:
+		passed += 1
+	else:
+		failed += 1
+		printerr("    [%s] %s" % [current, msg])
+
+
+func _tex(path: String) -> Texture2D:
+	if not ResourceLoader.exists("res://" + path):
+		return null
+	return load("res://" + path) as Texture2D
+
+
+func _check_strip(an: Dictionary, what: String) -> void:
+	var t: Texture2D = _tex(str(an.get("sheet", "")))
+	check(t != null, "%s sheet exists (%s)" % [what, an.get("sheet", "")])
+	if t == null:
+		return
+	var n: int = int(an.get("frames", 1))
+	check(t.get_width() >= n * int(an["w"]) and t.get_height() >= (int(an.get("row", 0)) + 1) * int(an["h"]), "%s sheet holds %d frames of %dx%d" % [what, n, int(an["w"]), int(an["h"])])
+	check((an.get("ms", []) as Array).size() == n, "%s has one timing per frame" % what)
+
+
+func test_support_sprites() -> void:
+	var r: Rules = Rules.load_default()
+	var ss: Dictionary = r.scenario.get("support_stats", {})
+	for id in ss.keys():
+		var a: String = str(ss[id].get("asset", ""))
+		check(_tex(a) != null or _tex(str(ss[id].get("fallback_asset", ""))) != null, "%s art (or its stand-in) exists: %s" % [id, a])
+		var sp: Variant = ss[id].get("sprite", null)
+		if sp is Dictionary:
+			var t: Texture2D = _tex(a)
+			if t != null:
+				check(t.get_width() == int(sp["cell"][0]) and t.get_height() == int(sp["cell"][1]), "%s still is %s px" % [id, str(sp["cell"])])
+			for k in (sp.get("anims", {}) as Dictionary).keys():
+				_check_strip(sp["anims"][k], "%s %s" % [id, k])
+	check(str(ss["kaiju_fire_1"]["asset"]).ends_with("emberkin.png") and str(ss["kaiju_fire_2"]["asset"]).ends_with("ashbellow.png"), "Emberkin and Ashbellow use their own art")
+	for x in ["a", "b", "c"]:
+		check(str(ss["tera_droid_" + x]["asset"]).ends_with("droids_v1/droid_%s.png" % x) and int(ss["tera_droid_" + x]["sprite"]["scale"]) == 2, "droid %s: own sprite at 2x" % x)
+
+
+func test_kaiju_stage_anims() -> void:
+	var r: Rules = Rules.load_default()
+	var ln: Dictionary = r.kaiju_line("ashwing")
+	for a in ln.get("stage_assets", []):
+		check(_tex(str(a)) != null, "stage art exists: " + str(a))
+	var sa: Array = ln.get("stage_anims", [])
+	check(sa.size() == 3 and (sa[2] as Dictionary).has("walk") and (sa[2] as Dictionary).has("attack"), "Stage III has fly and fire blast")
+	for k in ["walk", "attack"]:
+		_check_strip(sa[2][k], "Stage III " + k)
+
+
+func test_arsenal() -> void:
+	var r: Rules = Rules.load_default()
+	var items: Dictionary = r.get_value(["arsenal", "items"], {})
+	check(items.size() == 16, "16 arsenal items")
+	for id in items.keys():
+		check(_tex(str(items[id]["asset"])) != null, "item art " + id)
+		check(str(items[id]["slot"]) in r.get_value(["arsenal", "slots"], []), "item slot " + id)
+	for f in r.get_value(["mech_sprites", "frames"], []):
+		for mk in [1, 2, 3]:
+			check(_tex(str(r.get_value(["arsenal", "empty_path"], "")) % [f, mk]) != null, "empty-hand %s Mk %d" % [f, mk])
+		check(r.get_value(["arsenal", "mounts", f], {}).size() == 4, "mount points for " + str(f))
+		var lo: Dictionary = r.default_loadout(str(f))
+		check(lo.size() == 4, "default loadout for " + str(f))
+		for slot in lo.keys():
+			check(str(r.arsenal_item(str(lo[slot])).get("slot", "")) == slot, "%s %s fits its slot" % [f, slot])
+
+
+func test_commander_loadouts() -> void:
+	var g := GameEngine.new()
+	g.new_match(Rules.load_default())
+	for u in g.units.values():
+		if u.is_commander() and g.players[u.owner].faction == "tera":
+			check(u.loadout.size() == 4, "TERA commander arrives with its line's loadout")
+		if u.is_commander() and g.players[u.owner].faction == "kaiju":
+			check(u.loadout.is_empty(), "Kaiju carry no arsenal")
+
+
+func test_anim_frames() -> void:
+	var b := BoardView.new()
+	var an: Dictionary = {"frames": 4, "ms": [100, 100, 100, 100], "loop": true}
+	check(b._anim_frame(an, 0.0) == 0 and b._anim_frame(an, 0.15) == 1 and b._anim_frame(an, 0.45) == 0, "loops wrap")
+	an["loop"] = false
+	check(b._anim_frame(an, 9.0) == 3, "one-off actions hold their last frame")
+	check(b._mech_parts("assets/units/mechs_v1/atlas_mk2.png") == ["atlas", 2], "mech line + Mk from the sprite path")
+	check(b._mech_parts("assets/units/droids_v1/droid_a.png").is_empty(), "basic droids carry no arsenal")
+	b.free()

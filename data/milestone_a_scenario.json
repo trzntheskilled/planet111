@@ -441,14 +441,69 @@
       "armor": 1,
       "move": 2,
       "range": 2,
-      "asset": "assets/units/crawler.png",
+      "asset": "assets/units/fire_support_v1/emberkin.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
       "role": "Emberkin: brood runner that spits burning sap. Range 2; the hex it hits burns until your next turn.",
       "scorch": true,
-      "fireproof": true
+      "fireproof": true,
+      "name": "Emberkin",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/fire_support_v1/emberkin_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              220,
+              180,
+              220,
+              180
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/fire_support_v1/emberkin_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 1,
+            "frames": 4,
+            "ms": [
+              150,
+              150,
+              150,
+              150
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/fire_support_v1/emberkin_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 2,
+            "frames": 4,
+            "ms": [
+              200,
+              120,
+              140,
+              400
+            ]
+          }
+        }
+      }
     },
     "tera_earth_2": {
       "hp": 18,
@@ -498,7 +553,7 @@
       "armor": 0,
       "move": 1,
       "range": 3,
-      "asset": "assets/units/crawler.png",
+      "asset": "assets/units/fire_support_v1/ashbellow.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -508,7 +563,62 @@
       "los": "indirect",
       "range_min": 2,
       "scorch": true,
-      "fireproof": true
+      "fireproof": true,
+      "name": "Ashbellow",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/fire_support_v1/ashbellow_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              220,
+              180,
+              220,
+              180
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/fire_support_v1/ashbellow_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 1,
+            "frames": 4,
+            "ms": [
+              150,
+              150,
+              150,
+              150
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/fire_support_v1/ashbellow_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 2,
+            "frames": 4,
+            "ms": [
+              200,
+              120,
+              140,
+              400
+            ]
+          }
+        }
+      }
     },
     "kaiju_wind_1": {
       "hp": 6,
@@ -649,12 +759,23 @@
       "armor": 0,
       "move": 4,
       "range": 1,
-      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "asset": "assets/units/droids_v1/droid_a.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Fast pilotless scout droid (Frame A, light)."
+      "role": "Fast pilotless scout droid (Frame A, light).",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_droid_b": {
       "hp": 14,
@@ -662,12 +783,23 @@
       "armor": 1,
       "move": 3,
       "range": 2,
-      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "asset": "assets/units/droids_v1/droid_b.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Pilotless line droid (Frame B, balanced). Range 1-2."
+      "role": "Pilotless line droid (Frame B, balanced). Range 1-2.",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_droid_c": {
       "hp": 20,
@@ -675,12 +807,23 @@
       "armor": 3,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "asset": "assets/units/droids_v1/droid_c.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Slow pilotless bulwark droid (Frame C, heavy)."
+      "role": "Slow pilotless bulwark droid (Frame C, heavy).",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     }
   },
   "element_colors": {
@@ -734,7 +877,7 @@
       "stage_assets": [
         "assets/units/kaiju_v2/ashwing_s1_fire.png",
         "assets/units/kaiju_v2/ashwing_s2_fire.png",
-        "assets/units/kaiju_v2/ashwing_s3_fire.png"
+        "assets/units/kaiju_v2/ashwing_s3_fire_tail3.png"
       ],
       "fireproof": true,
       "scorch": true,
@@ -771,7 +914,7 @@
         "fire": [
           "assets/units/kaiju_v2/ashwing_s1_fire.png",
           "assets/units/kaiju_v2/ashwing_s2_fire.png",
-          "assets/units/kaiju_v2/ashwing_s3_fire.png"
+          "assets/units/kaiju_v2/ashwing_s3_fire_tail3.png"
         ],
         "water": [
           "assets/units/kaiju_v2/ashwing_s1_water.png",
@@ -788,7 +931,48 @@
           "assets/units/kaiju_v2/ashwing_s2_earth.png",
           "assets/units/kaiju_v2/ashwing_s3_earth.png"
         ]
-      }
+      },
+      "stage_anims": [
+        {},
+        {},
+        {
+          "note": "Art thread v2 2026-12-13 (fewer tail plumes, open beak while blasting). walk = hover flap, lifted 16 px with a ground shadow.",
+          "walk": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_fly.png",
+            "w": 160,
+            "h": 160,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              110,
+              150,
+              110
+            ],
+            "loop": true,
+            "lift": 16
+          },
+          "attack": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_blast.png",
+            "w": 256,
+            "h": 160,
+            "row": 0,
+            "frames": 10,
+            "ms": [
+              180,
+              140,
+              60,
+              60,
+              110,
+              100,
+              110,
+              90,
+              80,
+              200
+            ]
+          }
+        }
+      ]
     }
   }
 }

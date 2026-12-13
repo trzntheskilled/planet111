@@ -162,6 +162,10 @@ func build_reserve(fid: String, preset: Dictionary) -> Dictionary:
 			"affinity": str(s.get("affinity", "")),
 			"state": "reserved",
 		})
+		# Hangar (v0.13): a pilot's saved loadout and paint ride along with the slot.
+		for extra in ["loadout", "paint"]:
+			if s.get(extra) is Dictionary and not (s[extra] as Dictionary).is_empty():
+				slots[-1][extra] = (s[extra] as Dictionary).duplicate(true)
 	if total > cap:
 		return {"ok": false, "error": "uses %d DP but the cap is %d" % [total, cap], "slots": slots}
 	var act: String = str(preset.get("active_slot", ""))
@@ -1575,6 +1579,11 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 	if not ld.is_empty():
 		asset = rules.kaiju_asset(str(slot["line"]), 0)
 	var u := _new_unit(p.index, "commander", def_id, str(slot["name"]), cell, st, asset)
+	if p.faction == "tera":
+		var lo: Variant = slot.get("loadout", null)
+		u.loadout = (lo as Dictionary).duplicate() if lo is Dictionary else rules.default_loadout(rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))
+		var pt: Variant = slot.get("paint", null)
+		u.paint = (pt as Dictionary).duplicate() if pt is Dictionary else {}
 	if not ld.is_empty():
 		u.line = str(slot["line"])
 		u.fireproof = bool(ld.get("fireproof", false))
@@ -1868,5 +1877,5 @@ func snapshot() -> String:
 	ids.sort()
 	for k in ids:
 		var u: UnitState = units[k]
-		parts.append("u%d %s o%d %s %s hp%d/%d at%d ar%d ap%d m%d a%d rv%d t%d %s%d>%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.max_hp, u.attack, u.armor, u.ap, u.moves_made, u.attacks_made, u.revealed_until, u.tier, u.status, u.status_target, u.status_ready] + " %s f%s s%s h%d" % [u.line, u.fireproof, u.scorch, u.hatch_turn])
+		parts.append("u%d %s o%d %s %s hp%d/%d at%d ar%d ap%d m%d a%d rv%d t%d %s%d>%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.max_hp, u.attack, u.armor, u.ap, u.moves_made, u.attacks_made, u.revealed_until, u.tier, u.status, u.status_target, u.status_ready] + " %s f%s s%s h%d" % [u.line, u.fireproof, u.scorch, u.hatch_turn] + " " + str(u.loadout) + str(u.paint))
 	return "\n".join(parts)

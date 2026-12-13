@@ -220,6 +220,24 @@ func mech_asset(cls: String, tier: int, frame: String = "") -> String:
 	return str(get_value(["mech_sprites", "path"], "assets/units/mechs_v1/%s_mk%d.png")) % [f, clampi(tier, 0, 2) + 1]
 
 
+## The mech line a commander uses: the slot's own frame, else the chassis default.
+func mech_frame(cls: String, frame: String = "") -> String:
+	if frame in get_value(["mech_sprites", "frames"], []):
+		return frame
+	return str(get_value(["mech_sprites", "frame_by_chassis", cls], "biomech"))
+
+
+## Arsenal item definition (v0.12), {} when unknown.
+func arsenal_item(item_id: String) -> Dictionary:
+	return get_value(["arsenal", "items", item_id], {})
+
+
+## Default loadout of a mech line: { backpack, shoulder, shield, rifle } item ids.
+func default_loadout(frame: String) -> Dictionary:
+	var d: Dictionary = get_value(["arsenal", "default_loadout", frame], {})
+	return d.duplicate()
+
+
 func reserve_cost(fid: String, cls: String) -> int:
 	var key: String = cls
 	if fid == "tera" and cls == "medium":

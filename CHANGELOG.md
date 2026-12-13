@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0, 2026-12-13: art wiring and first animations
+
+- Roadmap v0.12.0 (approved by the creator 2026-12-13). Wires the art thread's waiting art.
+- **Basic droids A/B/C**: foundry_kit/droids_v1 sprites (assets/units/droids_v1), 64 cell, feet y61, drawn at 2x like the mechs (they were a 1x stand-in of the droid mech line).
+- **Emberkin / Ashbellow** (names approved): own 96 px art 1:1 plus idle / walk / attack sheets (assets/units/fire_support_v1, 4 frames each, art thread timings). Data: support_stats.<id>.sprite {cell, feet, scale, anims}.
+- **Mech arsenal**: empty-hand mechs (mechs_v1/empty_hands) with arsenal_v1 items at the art thread's mount points; draw order backpack, mech, shoulder, shield, rifle. Each TERA commander gets a loadout (UnitState.loadout). Default loadouts = the art thread's preview loadouts, PROVISIONAL (droid: jump jet, rocket pod, buckler, assault rifle; biomech: power drum, radar, tower shield, rail sniper; angular: shield generator, minigun, spiked ram, plasma rifle; atlas: missile rack, mortar, deploy wall, shotgun). Visual only in this build. Data: prototype_rules.json "arsenal".
+- **Ashwing Stage III (fire)**: the art thread's v2 (3-plume tail, open beak while blasting). Moving plays the hover flap lifted 16 px over a shadow; attacking plays the 10-frame fire blast. Data: kaiju_lines.ashwing.stage_anims.
+- **Movement**: every visible unit slides from its old hex (0.16 s per hex, at least 0.35 s); attacks play the attacker's attack strip once. Pass & Play never replays the other side's moves (same rule as the floating numbers).
+- Tests: tests/run_art_tests.gd (131: every sprite, sheet and item exists at its stated size, loadouts fit their slots), tests/run_anim_ui_tests.gd (6).
+
 ## 0.11.0, 2026-12-13: save and resume
 
 - Roadmap v0.11.0 (approved by the creator 2026-12-13). **Auto-save** at the start of every human turn (and after the computer's turn), into its own slot. **Manual saves**: Save button in the top bar, 5 slots, each with SAVE HERE and LOAD. Main menu: **CONTINUE** (newest unfinished save) and **Load game**. A finished battle clears the auto-save.

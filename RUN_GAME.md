@@ -97,6 +97,14 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.12.0: the new art moves
+
+- **Basic droids A, B and C** have their own small sprites (the old stand-in was a big mech).
+- **Emberkin** and **Ashbellow** (the fire brood) have their own art, breathe and glow while idle, walk when they move and play their attack when they strike.
+- **Mechs carry their arsenal:** each mech line is drawn empty-handed with a rifle, shield, backpack and shoulder weapon on top (swappable in the Hangar in a later build).
+- **Stage III Ashwing** flies (hover flap) when it moves and breathes a fire blast when it attacks, with the new 3-plume tail.
+- Every unit now slides to its new hex instead of jumping.
+
 ### New in 0.11.0: save and resume
 
 - The game **auto-saves at the start of every turn**. Quit any time; on the main menu press **CONTINUE** to pick up the newest save.
