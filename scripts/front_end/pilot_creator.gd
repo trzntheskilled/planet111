@@ -144,7 +144,7 @@ func _ready() -> void:
 	mnote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	mnote.custom_minimum_size = Vector2(120, 0)
 	mnote.add_child(S.heading("MECH", 15))
-	mnote.add_child(S.label("Battlefield sprite for now. Paint, Mk finish and mounts come with the Hangar. Chassis sets size, stats and DP.", 11, S.TEXT_DIM, true))
+	mnote.add_child(S.label("Chassis sets size, stats and DP. Open the TERA TEK HANGAR from the main menu to change this mech's line, arsenal and paint.", 11, S.TEXT_DIM, true))
 	mrow.add_child(mnote)
 	var rcol := VBoxContainer.new()
 	rcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL

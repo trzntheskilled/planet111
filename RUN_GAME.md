@@ -97,6 +97,15 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.13.0: the TERA TEK Hangar
+
+- Main menu: **TERA TEK HANGAR**. Pick a pilot on the left. The big preview shows their mech.
+- **Mech line:** medium pilots choose Biomech or Angular (light = Droid, heavy = Atlas).
+- **Arsenal:** click an item to swap the rifle, shield, backpack or shoulder mount, or choose None. Hover an item to see its stat change. Stats change against the line's standard loadout, so the standard loadout plays exactly as before.
+- **Paint:** pick a piece (Mech, Backpack, Shoulder, Shield, Rifle), then a colour. **Factory colours** resets.
+- **Saved loadouts:** type a name and press **Keep this loadout**, then **Apply** it to any pilot.
+- Press **SAVE HANGAR**. Every new battle uses these mechs.
+
 ### New in 0.12.0: the new art moves
 
 - **Basic droids A, B and C** have their own small sprites (the old stand-in was a big mech).

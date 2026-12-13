@@ -4,6 +4,7 @@ extends Node2D
 signal cell_clicked(cell: Vector2i)
 
 const Hex = preload("res://scripts/core/hex.gd")
+const MechDraw = preload("res://scripts/ui/mech_draw.gd")
 
 ## v0.10.5 crisp pixels: one hex is exactly as wide as the 128 x 148 terrain tiles, so terrain draws 1:1.
 ## (v0.10.4 used 56, Milestone A 37.) Unit sprites are drawn at whole-number zoom only.
@@ -568,40 +569,9 @@ func _mech_parts(path: String) -> Array:
 	return [file.substr(0, k), int(file.substr(k + 3))]
 
 
-## Empty-hand mech plus its arsenal items (v0.12). Drawn in the mech's 64x64 cell space.
+## Empty-hand mech plus its arsenal items and paint (scripts/ui/mech_draw.gd).
 func _draw_loadout_mech(u: RefCounted, parts: Array, feet: Vector2, ms: float, flip: float, mod: Color) -> bool:
-	var ars: Dictionary = game.rules.get_value(["arsenal"], {})
-	var body: Texture2D = tex(str(ars.get("empty_path", "")) % [parts[0], parts[1]])
-	var mounts: Dictionary = ars.get("mounts", {}).get(parts[0], {})
-	if body == null or mounts.is_empty():
-		return false
-	draw_set_transform(feet.round(), 0.0, Vector2(flip * ms, ms))
-	var origin := Vector2(-32, -61)
-	var order: Array = ["backpack", "body", "shoulder", "shield", "rifle"]
-	for slot in order:
-		if slot == "body":
-			draw_texture(body, origin, mod)
-			continue
-		var item: String = str(u.loadout.get(slot, ""))
-		if item == "":
-			continue
-		var it: Texture2D = tex(str(game.rules.arsenal_item(item).get("asset", "")))
-		if it == null or not mounts.has(slot):
-			continue
-		var anc: Array = ars.get("anchors", {}).get(slot, [0.5, 0.5])
-		var m: Array = mounts[slot]
-		var pos := Vector2(float(m[0]) - floorf(it.get_width() * float(anc[0])), float(m[1]) - floorf(it.get_height() * float(anc[1])))
-		draw_texture(it, origin + pos, _paint_mod(u, slot, mod))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	return true
-
-
-## Hangar paint (v0.13): per-piece tint, multiplied into the draw colour. Empty = original colours.
-func _paint_mod(u: RefCounted, slot: String, mod: Color) -> Color:
-	if u.paint.has(slot):
-		var c := Color(str(u.paint[slot]))
-		return Color(mod.r * c.r, mod.g * c.g, mod.b * c.b, mod.a)
-	return mod
+	return MechDraw.draw(self, game.rules, str(parts[0]), int(parts[1]), u.loadout, u.paint, feet, ms, flip, mod)
 
 
 func _draw_unit(u: RefCounted) -> void:
@@ -703,7 +673,7 @@ func _draw_unit(u: RefCounted) -> void:
 		var parts: Array = _mech_parts(u.asset)
 		if parts.is_empty() or u.loadout.is_empty() or not _draw_loadout_mech(u, parts, feet, ms, flip2, mod):
 			draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
-			draw_texture(t, Vector2(-32, -61), _paint_mod(u, "body", mod))
+			draw_texture(t, Vector2(-32, -61), MechDraw.tint(u.paint, "body", mod))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif t != null:
 		# Old 256 px draft art: exact 1/2 or 1/4 so every source pixel lands the same size.

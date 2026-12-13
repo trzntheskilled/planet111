@@ -1584,6 +1584,7 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 		u.loadout = (lo as Dictionary).duplicate() if lo is Dictionary else rules.default_loadout(rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))
 		var pt: Variant = slot.get("paint", null)
 		u.paint = (pt as Dictionary).duplicate() if pt is Dictionary else {}
+		_apply_loadout_stats(u, rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))
 	if not ld.is_empty():
 		u.line = str(slot["line"])
 		u.fireproof = bool(ld.get("fireproof", false))
@@ -1592,6 +1593,19 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 	u.ap = ap
 	slot["state"] = "active"
 	return u
+
+
+## Hangar (v0.13): the loadout's stat changes against the line's default loadout.
+func _apply_loadout_stats(u: UnitState, frame: String) -> void:
+	var b: Dictionary = rules.loadout_bonus(frame, u.loadout)
+	var fl: Dictionary = rules.get_value(["hangar", "stat_floor"], {})
+	u.max_hp = maxi(int(fl.get("hp", 1)), u.max_hp + int(b["hp"]))
+	u.hp = u.max_hp
+	u.attack = maxi(int(fl.get("attack", 1)), u.attack + int(b["attack"]))
+	u.armor = maxi(int(fl.get("armor", 0)), u.armor + int(b["armor"]))
+	u.move = maxi(int(fl.get("move", 1)), u.move + int(b["move"]))
+	u.attack_range = maxi(maxi(u.range_min, int(fl.get("range", 1))), u.attack_range + int(b["range"]))
+	u.detect = maxi(int(fl.get("detect", 0)), u.detect + int(b["detect"]))
 
 
 func _spawn_scout(p: PlayerState, cell: Vector2i) -> UnitState:

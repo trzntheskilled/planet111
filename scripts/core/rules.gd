@@ -238,6 +238,36 @@ func default_loadout(frame: String) -> Dictionary:
 	return d.duplicate()
 
 
+## Mech lines a chassis may use in the Hangar (v0.13).
+func frames_for_chassis(cls: String) -> Array:
+	return get_value(["hangar", "frames_by_chassis", cls], [get_value(["mech_sprites", "frame_by_chassis", cls], "biomech")])
+
+
+## Stat changes of a loadout on a mech line: its items minus the line's default items, so the
+## default loadout changes nothing. Keys: hp, attack, armor, move, range, detect.
+func loadout_bonus(frame: String, loadout: Dictionary) -> Dictionary:
+	var out: Dictionary = {"hp": 0, "attack": 0, "armor": 0, "move": 0, "range": 0, "detect": 0}
+	var base: Dictionary = default_loadout(frame)
+	for slot in get_value(["arsenal", "slots"], []):
+		for pair in [[str(loadout.get(slot, "")), 1], [str(base.get(slot, "")), -1]]:
+			var stt: Dictionary = arsenal_item(pair[0]).get("stats", {})
+			for k in stt.keys():
+				if out.has(k):
+					out[k] = int(out[k]) + int(stt[k]) * int(pair[1])
+	return out
+
+
+## Plain words for a stat change, e.g. "+1 ATK, -1 MOV" ("" when nothing changes).
+static func bonus_text(b: Dictionary) -> String:
+	var names: Dictionary = {"hp": "HP", "attack": "ATK", "armor": "ARM", "move": "MOV", "range": "RNG", "detect": "DETECT"}
+	var bits: Array[String] = []
+	for k in names.keys():
+		var v: int = int(b.get(k, 0))
+		if v != 0:
+			bits.append("%+d %s" % [v, names[k]])
+	return ", ".join(bits)
+
+
 func reserve_cost(fid: String, cls: String) -> int:
 	var key: String = cls
 	if fid == "tera" and cls == "medium":

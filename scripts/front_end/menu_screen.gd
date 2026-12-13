@@ -9,6 +9,7 @@ signal builder_pressed
 signal map_cycle_pressed
 signal continue_pressed
 signal load_pressed
+signal hangar_pressed
 
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
@@ -26,6 +27,7 @@ var howto: Control
 var version_label: Label
 var continue_btn: Button
 var load_btn: Button
+var hangar_btn: Button
 
 
 func _ready() -> void:
@@ -107,9 +109,17 @@ func _ready() -> void:
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(0, 6)
 	left.add_child(gap2)
-	var pilots := S.gold_button("CREATE PILOTS", 430, 52)
+	var crew_row := HBoxContainer.new()
+	crew_row.add_theme_constant_override("separation", 8)
+	var pilots := S.gold_button("CREATE PILOTS", 211, 52)
+	pilots.add_theme_font_size_override("font_size", 17)
 	pilots.pressed.connect(func() -> void: pilots_pressed.emit())
-	left.add_child(pilots)
+	crew_row.add_child(pilots)
+	hangar_btn = S.gold_button("TERA TEK HANGAR", 211, 52)
+	hangar_btn.add_theme_font_size_override("font_size", 17)
+	hangar_btn.pressed.connect(func() -> void: hangar_pressed.emit())
+	crew_row.add_child(hangar_btn)
+	left.add_child(crew_row)
 	var builder := S.gold_button("MAP BUILDER", 430, 52)
 	builder.pressed.connect(func() -> void: builder_pressed.emit())
 	left.add_child(builder)
@@ -184,6 +194,10 @@ func _build_howto() -> void:
 [b]Commanders:[/b] only one commander starts on the field. The rest of your roster waits in reserve. Deploy them by paying at an Earth node or a node that matches their element.
 
 [b]Your own pilots:[/b] CREATE PILOTS lets you design human Oni pilots and their mechs. Your saved roster replaces the Four Horsemen in every new battle.
+
+[b]Hangar:[/b] TERA TEK HANGAR lets you swap each pilot's rifle, shield, backpack and shoulder weapon, pick a mech line that fits the chassis, paint every piece, and keep named loadouts.
+
+[b]Saves:[/b] the game auto-saves every turn. CONTINUE picks up the newest save; the Save button in battle keeps up to 5 more.
 
 [b]Your own maps:[/b] MAP BUILDER lets you paint terrain and place HQs and nodes. Saved maps show up when you click the Map button here."""
 	v.add_child(t)

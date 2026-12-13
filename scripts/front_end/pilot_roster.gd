@@ -58,6 +58,8 @@ static func default_roster(rules: Rules) -> Dictionary:
 		p["chassis"] = str(s.get("chassis", "light"))
 		p["affinity"] = str(s.get("affinity", "earth"))
 		p["attribute"] = p["affinity"]
+		if str(s.get("frame", "")) != "":
+			p["frame"] = str(s["frame"])
 		pilots.append(p)
 	return {
 		"schema_version": 1,
@@ -77,6 +79,10 @@ static func to_preset(roster: Dictionary) -> Dictionary:
 			"chassis": str(p.get("chassis", "")),
 			"affinity": str(p.get("affinity", "earth")),
 		})
+		# Hangar (v0.13): mech line, arsenal loadout and paint.
+		for k in ["frame", "loadout", "paint"]:
+			if p.has(k):
+				slots[-1][k] = p[k]
 	return {"id": "custom_roster", "name": str(roster.get("name", "My Squad")), "active_slot": str(roster.get("active", "")), "slots": slots}
 
 
@@ -106,6 +112,7 @@ static func validate(roster: Dictionary, rules: Rules) -> Dictionary:
 		names[cs.to_lower()] = true
 		if not (str(p.get("affinity", "")) in o.get("deploy_affinities", [])):
 			errors.append("%s has no deployment node type." % cs)
+		errors.append_array(hangar_errors(p, rules))
 	if dp > cap:
 		errors.append("Roster uses %d DP but the cap is %d. Pick lighter chassis or fewer pilots." % [dp, cap])
 	var active_found: bool = false
@@ -122,6 +129,29 @@ static func validate(roster: Dictionary, rules: Rules) -> Dictionary:
 		if not chk["ok"]:
 			errors.append(str(chk["error"]))
 	return {"ok": errors.is_empty(), "errors": errors, "dp": dp, "cap": cap}
+
+
+## Hangar checks for one pilot: the mech line fits the chassis, items exist and sit in their own
+## slot, paint uses real colours. Pilots never opened in the Hangar have none of these keys.
+static func hangar_errors(p: Dictionary, rules: Rules) -> Array[String]:
+	var errs: Array[String] = []
+	var cs: String = str(p.get("callsign", "?"))
+	if p.has("frame") and not (str(p["frame"]) in rules.frames_for_chassis(str(p.get("chassis", "")))):
+		errs.append("%s: the %s line does not fit a %s chassis." % [cs, str(p["frame"]), str(p.get("chassis", ""))])
+	var lo: Variant = p.get("loadout", {})
+	if lo is Dictionary:
+		for slot in (lo as Dictionary).keys():
+			var item: String = str(lo[slot])
+			if item != "" and str(rules.arsenal_item(item).get("slot", "")) != str(slot):
+				errs.append("%s: %s does not fit the %s slot." % [cs, item, str(slot)])
+	else:
+		errs.append("%s: damaged loadout." % cs)
+	var pt: Variant = p.get("paint", {})
+	if pt is Dictionary:
+		for piece in (pt as Dictionary).keys():
+			if not Color.html_is_valid(str(pt[piece])):
+				errs.append("%s: bad paint colour." % cs)
+	return errs
 
 
 static func save(roster: Dictionary) -> bool:

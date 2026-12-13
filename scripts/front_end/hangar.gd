@@ -1,0 +1,515 @@
+extends Control
+## TERA TEK Hangar (v0.13.0): pick a pilot, choose their mech line (within the chassis' weight
+## class), swap the arsenal (backpack, shoulder, shield, rifle), paint each piece, and keep named
+## loadouts to put on any pilot. Changes are written into the pilot roster
+## (user://pilots/tera_roster.json), so every new battle uses them. Named loadouts live in
+## user://hangar/loadouts.json. Item stats and unlocks are PROVISIONAL data in prototype_rules.json.
+
+signal closed
+
+const Rules = preload("res://scripts/core/rules.gd")
+const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
+const Storage = preload("res://scripts/front_end/storage.gd")
+const MechDraw = preload("res://scripts/ui/mech_draw.gd")
+const S = preload("res://scripts/front_end/fe_style.gd")
+
+const LOADOUTS_FILE: String = "hangar/loadouts.json"
+const SLOT_NAMES: Dictionary = {"rifle": "RIFLE (front hand)", "shield": "SHIELD (back hand)", "backpack": "BACKPACK", "shoulder": "SHOULDER MOUNT"}
+const PIECE_NAMES: Dictionary = {"body": "Mech", "backpack": "Backpack", "shoulder": "Shoulder", "shield": "Shield", "rifle": "Rifle"}
+
+
+## Big mech preview: the empty-hand mech with its items at a whole-number zoom.
+class MechPreview extends Control:
+	var rules: RefCounted = null
+	var frame: String = "biomech"
+	var mk: int = 1
+	var loadout: Dictionary = {}
+	var paint: Dictionary = {}
+	var zoom: float = 5.0
+
+	func _ready() -> void:
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+	func _draw() -> void:
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#10121a"))
+		draw_rect(Rect2(Vector2.ZERO, size), Color("#3a3d4a"), false, 2.0)
+		if rules == null:
+			return
+		var feet := Vector2(round(size.x * 0.5), round(size.y - 24.0))
+		draw_line(feet + Vector2(-150, 1), feet + Vector2(150, 1), Color(0.37, 0.88, 1.0, 0.3), 2.0)
+		MechDraw.draw(self, rules, frame, mk, loadout, paint, feet, zoom, 1.0)
+
+
+var rules: Rules
+var roster: Dictionary = {}
+var saved_loadouts: Array = []
+var sel: int = 0
+var paint_piece: String = "body"
+var preview_mk: int = 1
+var dirty: bool = false
+
+var pilot_list: VBoxContainer
+var preview: MechPreview
+var title_label: Label
+var line_row: HBoxContainer
+var mk_label: Label
+var stats_label: RichTextLabel
+var slots_box: VBoxContainer
+var paint_box: VBoxContainer
+var loadouts_box: VBoxContainer
+var name_edit: LineEdit
+var status_label: Label
+var save_btn: Button
+## Buttons by key for tests: "item:rifle:rifle_plasma", "none:shield", "line:angular",
+## "piece:rifle", "swatch:3", "paint_reset", "keep", "apply:0", "delete:0", "pilot:1", "save", "back".
+var buttons: Dictionary = {}
+
+
+func _ready() -> void:
+	if pilot_list == null:
+		_build()
+
+
+func _build() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var bg := ColorRect.new()
+	bg.color = S.BG
+	add_child(S.full_rect(bg))
+	var root_v := VBoxContainer.new()
+	S.full_rect(root_v)
+	root_v.offset_left = 16
+	root_v.offset_top = 10
+	root_v.offset_right = -16
+	root_v.offset_bottom = -10
+	root_v.add_theme_constant_override("separation", 8)
+	add_child(root_v)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 12)
+	root_v.add_child(top)
+	title_label = S.heading("TERA TEK HANGAR", 28)
+	top.add_child(title_label)
+	var sub := S.label("Arsenal, paint and saved loadouts. Item stats are provisional.", 13, S.TEXT_DIM)
+	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	top.add_child(sub)
+
+	var cols := HBoxContainer.new()
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cols.add_theme_constant_override("separation", 10)
+	root_v.add_child(cols)
+
+	# Left: pilots
+	var lp := S.gold_panel()
+	lp.custom_minimum_size = Vector2(210, 0)
+	cols.add_child(lp)
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 5)
+	lp.add_child(lv)
+	lv.add_child(S.heading("PILOTS", 17))
+	pilot_list = VBoxContainer.new()
+	pilot_list.add_theme_constant_override("separation", 4)
+	lv.add_child(pilot_list)
+
+	# Middle: preview, mech line, Mk finish, stats
+	var mp := S.gold_panel()
+	mp.custom_minimum_size = Vector2(380, 0)
+	cols.add_child(mp)
+	var mv := VBoxContainer.new()
+	mv.add_theme_constant_override("separation", 6)
+	mp.add_child(mv)
+	preview = MechPreview.new()
+	preview.custom_minimum_size = Vector2(360, 340)
+	mv.add_child(preview)
+	line_row = HBoxContainer.new()
+	line_row.add_theme_constant_override("separation", 6)
+	mv.add_child(line_row)
+	var mkr := HBoxContainer.new()
+	mkr.add_theme_constant_override("separation", 6)
+	var mkp := S.plate_button("<", 40, 34)
+	mkp.pressed.connect(func() -> void: _step_mk(-1))
+	mkr.add_child(mkp)
+	mk_label = S.label("", 14, S.TEXT)
+	mk_label.custom_minimum_size = Vector2(250, 0)
+	mk_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mkr.add_child(mk_label)
+	var mkn := S.plate_button(">", 40, 34)
+	mkn.pressed.connect(func() -> void: _step_mk(1))
+	mkr.add_child(mkn)
+	mv.add_child(mkr)
+	stats_label = RichTextLabel.new()
+	stats_label.bbcode_enabled = true
+	stats_label.fit_content = true
+	stats_label.scroll_active = false
+	stats_label.custom_minimum_size = Vector2(360, 0)
+	mv.add_child(stats_label)
+
+	# Right: arsenal, paint, saved loadouts
+	var rp := S.gold_panel()
+	rp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(rp)
+	var rs := ScrollContainer.new()
+	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rp.add_child(rs)
+	var rv := VBoxContainer.new()
+	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	rv.add_theme_constant_override("separation", 6)
+	rs.add_child(rv)
+	rv.add_child(S.heading("ARSENAL", 17))
+	slots_box = VBoxContainer.new()
+	slots_box.add_theme_constant_override("separation", 3)
+	rv.add_child(slots_box)
+	rv.add_child(S.heading("PAINT", 17))
+	paint_box = VBoxContainer.new()
+	paint_box.add_theme_constant_override("separation", 4)
+	rv.add_child(paint_box)
+	rv.add_child(S.heading("SAVED LOADOUTS", 17))
+	var kr := HBoxContainer.new()
+	kr.add_theme_constant_override("separation", 6)
+	name_edit = LineEdit.new()
+	name_edit.placeholder_text = "Loadout name"
+	name_edit.max_length = 20
+	name_edit.custom_minimum_size = Vector2(200, 36)
+	kr.add_child(name_edit)
+	var keep := S.plate_button("Keep this loadout", 170, 36)
+	keep.add_theme_font_size_override("font_size", 14)
+	keep.pressed.connect(_keep_loadout)
+	kr.add_child(keep)
+	buttons["keep"] = keep
+	rv.add_child(kr)
+	loadouts_box = VBoxContainer.new()
+	loadouts_box.add_theme_constant_override("separation", 3)
+	rv.add_child(loadouts_box)
+
+	# Bottom bar
+	var bot := HBoxContainer.new()
+	bot.add_theme_constant_override("separation", 10)
+	root_v.add_child(bot)
+	status_label = S.label("", 14, S.TEXT_DIM)
+	status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bot.add_child(status_label)
+	var back := S.plate_button("Back", 140, 46)
+	back.pressed.connect(func() -> void:
+		visible = false
+		closed.emit())
+	bot.add_child(back)
+	buttons["back"] = back
+	save_btn = S.gold_button("SAVE HANGAR", 220, 46)
+	save_btn.pressed.connect(save_hangar)
+	bot.add_child(save_btn)
+	buttons["save"] = save_btn
+
+
+func open() -> void:
+	if pilot_list == null:
+		_build()
+	rules = Rules.load_default()
+	var saved: Dictionary = PilotRoster.load_saved()
+	roster = saved.duplicate(true) if not saved.is_empty() else PilotRoster.default_roster(rules)
+	saved_loadouts = Storage.load_json(LOADOUTS_FILE).get("loadouts", [])
+	sel = 0
+	paint_piece = "body"
+	preview_mk = 1
+	dirty = false
+	status_label.text = "Pick a pilot, then change their mech. SAVE HANGAR keeps it for every new battle."
+	visible = true
+	refresh()
+
+
+func _pilot() -> Dictionary:
+	var ps: Array = roster.get("pilots", [])
+	return ps[clampi(sel, 0, ps.size() - 1)] if not ps.is_empty() else {}
+
+
+## The pilot's mech line, loadout and paint, filled in from the defaults when never set.
+func frame_of(p: Dictionary) -> String:
+	var lines: Array = rules.frames_for_chassis(str(p.get("chassis", "medium")))
+	var f: String = str(p.get("frame", ""))
+	return f if f in lines else str(lines[0])
+
+
+func loadout_of(p: Dictionary) -> Dictionary:
+	var lo: Variant = p.get("loadout", null)
+	return (lo as Dictionary) if lo is Dictionary else rules.default_loadout(frame_of(p))
+
+
+func paint_of(p: Dictionary) -> Dictionary:
+	var pt: Variant = p.get("paint", null)
+	return (pt as Dictionary) if pt is Dictionary else {}
+
+
+func _touch(msg: String) -> void:
+	dirty = true
+	status_label.text = msg + "  (not saved yet)"
+	refresh()
+
+
+# ------------------------------------------------------------------ actions (tests call these too)
+
+func pick_pilot(i: int) -> void:
+	sel = i
+	refresh()
+
+
+func set_line(frame: String) -> void:
+	var p: Dictionary = _pilot()
+	if not (frame in rules.frames_for_chassis(str(p.get("chassis", "")))):
+		return
+	var had_custom: bool = p.has("loadout")
+	p["frame"] = frame
+	if not had_custom:
+		p["loadout"] = rules.default_loadout(frame)
+	_touch("%s now pilots the %s line." % [str(p.get("callsign", "")), frame.capitalize()])
+
+
+func set_item(slot: String, item: String) -> void:
+	var p: Dictionary = _pilot()
+	var lo: Dictionary = loadout_of(p).duplicate()
+	if item != "" and str(rules.arsenal_item(item).get("slot", "")) != slot:
+		return
+	lo[slot] = item
+	p["loadout"] = lo
+	p["frame"] = frame_of(p)
+	var nm: String = str(rules.arsenal_item(item).get("name", "nothing")) if item != "" else "nothing"
+	_touch("%s: %s now carries %s." % [str(p.get("callsign", "")), SLOT_NAMES[slot].split(" ")[0].to_lower(), nm])
+
+
+func set_paint(piece: String, color_hex: String) -> void:
+	var p: Dictionary = _pilot()
+	var pt: Dictionary = paint_of(p).duplicate()
+	if color_hex == "" or color_hex.to_lower() in ["#ffffff", "ffffff"]:
+		pt.erase(piece)
+	else:
+		pt[piece] = color_hex
+	p["paint"] = pt
+	_touch("Painted the %s." % PIECE_NAMES.get(piece, piece).to_lower())
+
+
+func reset_paint() -> void:
+	_pilot()["paint"] = {}
+	_touch("Paint back to factory colours.")
+
+
+func keep_loadout(nm: String) -> bool:
+	var p: Dictionary = _pilot()
+	nm = nm.strip_edges()
+	if nm == "":
+		nm = "Loadout %d" % (saved_loadouts.size() + 1)
+	var entry: Dictionary = {"name": nm, "frame": frame_of(p), "loadout": loadout_of(p).duplicate(), "paint": paint_of(p).duplicate()}
+	for i in saved_loadouts.size():
+		if str(saved_loadouts[i].get("name", "")) == nm:
+			saved_loadouts[i] = entry
+			_write_loadouts()
+			status_label.text = "Updated loadout '%s'." % nm
+			refresh()
+			return true
+	if saved_loadouts.size() >= rules.get_int(["hangar", "max_saved_loadouts"], 8):
+		status_label.text = "Loadout list is full. Delete one first."
+		return false
+	saved_loadouts.append(entry)
+	_write_loadouts()
+	status_label.text = "Kept loadout '%s'." % nm
+	refresh()
+	return true
+
+
+## Puts a kept loadout (items and paint) on the selected pilot. The mech line stays the pilot's
+## own when the kept one does not fit their chassis.
+func apply_loadout(i: int) -> void:
+	if i < 0 or i >= saved_loadouts.size():
+		return
+	var e: Dictionary = saved_loadouts[i]
+	var p: Dictionary = _pilot()
+	if str(e.get("frame", "")) in rules.frames_for_chassis(str(p.get("chassis", ""))):
+		p["frame"] = str(e["frame"])
+	else:
+		p["frame"] = frame_of(p)
+	p["loadout"] = (e.get("loadout", {}) as Dictionary).duplicate()
+	p["paint"] = (e.get("paint", {}) as Dictionary).duplicate()
+	_touch("Applied '%s' to %s." % [str(e.get("name", "")), str(p.get("callsign", ""))])
+
+
+func delete_loadout(i: int) -> void:
+	if i < 0 or i >= saved_loadouts.size():
+		return
+	saved_loadouts.remove_at(i)
+	_write_loadouts()
+	refresh()
+
+
+func _write_loadouts() -> void:
+	Storage.save_json(LOADOUTS_FILE, {"schema_version": 1, "loadouts": saved_loadouts})
+
+
+func save_hangar() -> bool:
+	var v: Dictionary = PilotRoster.validate(roster, rules)
+	if not v["ok"]:
+		status_label.text = "Cannot save: " + str(v["errors"][0])
+		return false
+	if PilotRoster.save(roster):
+		dirty = false
+		status_label.text = "Hangar saved. Every new battle uses these mechs."
+		return true
+	status_label.text = "Could not write the roster file."
+	return false
+
+
+func _step_mk(d: int) -> void:
+	preview_mk = clampi(preview_mk + d, 1, 3)
+	refresh()
+
+
+func _keep_loadout() -> void:
+	keep_loadout(name_edit.text)
+	name_edit.text = ""
+
+
+# ------------------------------------------------------------------ drawing the screen
+
+func refresh() -> void:
+	var keep: Button = buttons.get("keep")
+	var back: Button = buttons.get("back")
+	var sv: Button = buttons.get("save")
+	buttons = {"keep": keep, "back": back, "save": sv}
+	var p: Dictionary = _pilot()
+	var frame: String = frame_of(p)
+	var lo: Dictionary = loadout_of(p)
+	var pt: Dictionary = paint_of(p)
+
+	for c in pilot_list.get_children():
+		c.queue_free()
+	var ps: Array = roster.get("pilots", [])
+	for i in ps.size():
+		var pp: Dictionary = ps[i]
+		var b := S.row_button("%s  ·  %s" % [str(pp.get("callsign", "")), str(pp.get("chassis", "")).capitalize()], i == sel, 40)
+		b.pressed.connect(pick_pilot.bind(i))
+		pilot_list.add_child(b)
+		buttons["pilot:%d" % i] = b
+
+	preview.rules = rules
+	preview.frame = frame
+	preview.mk = preview_mk
+	preview.loadout = lo
+	preview.paint = pt
+	preview.queue_redraw()
+
+	for c in line_row.get_children():
+		c.queue_free()
+	line_row.add_child(S.label("Mech line:", 14, S.TEXT_DIM))
+	for f in rules.frames_for_chassis(str(p.get("chassis", ""))):
+		var lb := S.row_button(str(f).capitalize(), str(f) == frame, 34)
+		lb.custom_minimum_size.x = 100
+		lb.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.pressed.connect(set_line.bind(str(f)))
+		line_row.add_child(lb)
+		buttons["line:" + str(f)] = lb
+	mk_label.text = "Preview finish: Mk %s (earned in battle)" % "I".repeat(preview_mk)
+
+	var cls: String = str(p.get("chassis", "medium"))
+	var base: Dictionary = rules.commander_stats("tera", cls)
+	var bon: Dictionary = rules.loadout_bonus(frame, lo)
+	var parts: Array[String] = []
+	for k in [["hp", "HP"], ["attack", "ATK"], ["armor", "ARM"], ["move", "MOV"], ["range", "RNG"]]:
+		var bv: int = int(base.get(k[0], 1 if k[0] == "range" else 0))
+		var dv: int = int(bon[k[0]])
+		var col: String = "#7dffa0" if dv > 0 else ("#ff7a7a" if dv < 0 else "#f2f6fa")
+		parts.append("%s [color=%s]%d[/color]%s" % [k[1], col, bv + dv, (" (%+d)" % dv) if dv != 0 else ""])
+	if int(bon["detect"]) != 0:
+		parts.append("[color=#7dffa0]detects subs %d hexes[/color]" % int(bon["detect"]))
+	stats_label.text = "[b]%s[/b]  ·  %s chassis, %s line\n%s\n[color=#b6c4d2][font_size=12]Stats change against the %s line's standard loadout (provisional values).[/font_size][/color]" % [str(p.get("callsign", "")), cls.capitalize(), frame.capitalize(), "   ".join(parts), frame.capitalize()]
+
+	for c in slots_box.get_children():
+		c.queue_free()
+	var items: Dictionary = rules.get_value(["arsenal", "items"], {})
+	for slot in ["rifle", "shield", "backpack", "shoulder"]:
+		slots_box.add_child(S.label(SLOT_NAMES[slot], 13, S.GOLD))
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var none := S.row_button("None", str(lo.get(slot, "")) == "", 54)
+		none.custom_minimum_size.x = 66
+		none.add_theme_font_size_override("font_size", 13)
+		none.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		none.pressed.connect(set_item.bind(slot, ""))
+		row.add_child(none)
+		buttons["none:" + slot] = none
+		for id in items.keys():
+			if str(items[id].get("slot", "")) != slot:
+				continue
+			var picked: bool = str(lo.get(slot, "")) == str(id)
+			var ib := S.row_button("", picked, 54)
+			ib.custom_minimum_size.x = 76
+			ib.icon = MechDraw.tex(str(items[id].get("asset", "")))
+			ib.expand_icon = true
+			ib.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			ib.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			var st: String = Rules.bonus_text(items[id].get("stats", {}))
+			ib.tooltip_text = "%s\n%s" % [str(items[id].get("name", id)), st if st != "" else "no stat change"]
+			ib.pressed.connect(set_item.bind(slot, str(id)))
+			row.add_child(ib)
+			buttons["item:%s:%s" % [slot, id]] = ib
+		slots_box.add_child(row)
+		var cur: Dictionary = rules.arsenal_item(str(lo.get(slot, "")))
+		slots_box.add_child(S.label("  %s  %s" % [str(cur.get("name", "(empty)")), Rules.bonus_text(cur.get("stats", {}))], 12, S.TEXT_DIM))
+
+	for c in paint_box.get_children():
+		c.queue_free()
+	var pr := HBoxContainer.new()
+	pr.add_theme_constant_override("separation", 4)
+	for piece in rules.get_value(["hangar", "paint_pieces"], ["body"]):
+		var pb := S.row_button(PIECE_NAMES.get(piece, piece), piece == paint_piece, 34)
+		pb.custom_minimum_size.x = 100
+		pb.add_theme_font_size_override("font_size", 13)
+		pb.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		pb.pressed.connect(func() -> void:
+			paint_piece = str(piece)
+			refresh())
+		pr.add_child(pb)
+		buttons["piece:" + str(piece)] = pb
+	paint_box.add_child(pr)
+	var sw := HBoxContainer.new()
+	sw.add_theme_constant_override("separation", 4)
+	var pal: Array = rules.get_value(["hangar", "palette"], [])
+	for i in pal.size():
+		var cb := Button.new()
+		cb.custom_minimum_size = Vector2(34, 34)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(str(pal[i]))
+		var on: bool = str(pt.get(paint_piece, "#ffffff")).to_lower() == str(pal[i]).to_lower()
+		sb.border_color = S.GOLD if on else Color("#3a3d4a")
+		sb.set_border_width_all(3 if on else 1)
+		for st in ["normal", "hover", "pressed", "focus"]:
+			cb.add_theme_stylebox_override(st, sb)
+		cb.tooltip_text = "Factory colour" if i == 0 else str(pal[i])
+		cb.pressed.connect(set_paint.bind(paint_piece, str(pal[i])))
+		sw.add_child(cb)
+		buttons["swatch:%d" % i] = cb
+	paint_box.add_child(sw)
+	var rst := S.plate_button("Factory colours", 160, 32)
+	rst.add_theme_font_size_override("font_size", 13)
+	rst.pressed.connect(reset_paint)
+	paint_box.add_child(rst)
+	buttons["paint_reset"] = rst
+
+	for c in loadouts_box.get_children():
+		c.queue_free()
+	if saved_loadouts.is_empty():
+		loadouts_box.add_child(S.label("None kept yet. Name the current loadout and press Keep.", 12, S.TEXT_DIM))
+	for i in saved_loadouts.size():
+		var e: Dictionary = saved_loadouts[i]
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 6)
+		var nl := S.label("%s  (%s)" % [str(e.get("name", "")), str(e.get("frame", "")).capitalize()], 14, S.TEXT)
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(nl)
+		var ap := S.plate_button("Apply", 80, 32)
+		ap.add_theme_font_size_override("font_size", 13)
+		ap.pressed.connect(apply_loadout.bind(i))
+		r.add_child(ap)
+		buttons["apply:%d" % i] = ap
+		var dl := S.plate_button("Delete", 80, 32)
+		dl.add_theme_font_size_override("font_size", 13)
+		dl.pressed.connect(delete_loadout.bind(i))
+		r.add_child(dl)
+		buttons["delete:%d" % i] = dl
+		loadouts_box.add_child(r)

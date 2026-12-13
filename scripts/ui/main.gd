@@ -17,6 +17,7 @@ const CustomMaps = preload("res://scripts/front_end/custom_maps.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
 const SavePanel = preload("res://scripts/ui/save_panel.gd")
+const Hangar = preload("res://scripts/front_end/hangar.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -95,6 +96,7 @@ var gameover: Control
 var gameover_label: Label
 var toast_label: Label
 var save_panel: SavePanel
+var hangar: Hangar
 var save_btn: Button
 var autosave_enabled: bool = true   # tests may switch it off
 
@@ -135,6 +137,9 @@ func _build_menu() -> void:
 		if slot != "":
 			_load_slot(slot))
 	menu.load_pressed.connect(func() -> void: save_panel.open(false))
+	menu.hangar_pressed.connect(func() -> void:
+		menu_root.visible = false
+		hangar.open())
 	menu.pilots_pressed.connect(func() -> void:
 		menu_root.visible = false
 		pilot_creator.open())
@@ -151,6 +156,11 @@ func _build_menu() -> void:
 	map_builder.visible = false
 	add_child(map_builder)
 	map_builder.closed.connect(_show_menu)
+	hangar = Hangar.new()
+	hangar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hangar.visible = false
+	add_child(hangar)
+	hangar.closed.connect(_show_menu)
 	map_builder.play_requested.connect(func(id: String, play_mode: String) -> void:
 		scenario_id = id
 		map_builder.visible = false
@@ -727,6 +737,7 @@ func _show_menu() -> void:
 	game = null
 	pilot_creator.visible = false
 	map_builder.visible = false
+	hangar.visible = false
 	_update_scenario_btn()
 	_refresh_continue()
 	save_panel.visible = false

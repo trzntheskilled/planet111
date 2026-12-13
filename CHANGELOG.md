@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0, 2026-12-13: TERA TEK Hangar
+
+- Roadmap v0.13.0 (approved by the creator 2026-12-13). New main-menu screen **TERA TEK HANGAR** (scripts/front_end/hangar.gd): pilot list, big empty-hand mech preview at 5x with its arsenal and paint, Mk I-III finish preview, mech line choice within the chassis' weight class, 4 arsenal slots (16 items + None), per-piece paint (mech, backpack, shoulder, shield, rifle; 12 colours), named saved loadouts (Keep / Apply / Delete, up to 8, user://hangar/loadouts.json). SAVE HANGAR writes the pilot roster, so every new battle uses it; Pilot Foundry and Hangar edit the same roster.
+- **Stats (PROVISIONAL, creator to decide)**: each item has stats in prototype_rules.json arsenal.items.*.stats. A mech's stats change by its loadout minus its line's standard loadout, so the standard loadouts play exactly like v0.12. Floors: HP 1, ATK 1, ARM 0, MOV 1, RNG 1. Item list: assault rifle +1 ATK; rail sniper +1 RNG; shotgun +2 ATK -2 HP; plasma rifle +2 ATK -1 ARM; buckler +1 ARM; tower shield +2 ARM -1 MOV; spiked ram +1 ARM +1 ATK -2 HP; deploy wall +3 ARM -1 MOV -1 ATK; jump jet +1 MOV; missile rack +1 ATK; power drum +4 HP; shield generator +1 ARM; rocket pod +1 ATK; minigun +1 ATK -2 HP; radar dish detects submerged units 2 hexes; mortar +1 RNG -1 ARM.
+- **Unlocks (PROVISIONAL)**: every item and paint colour is available from the start.
+- Lines per chassis (data hangar.frames_by_chassis): light = droid, medium = biomech or angular, heavy = atlas. Roster validation rejects a line that does not fit, an item in the wrong slot, or a bad colour.
+- Engine: reserve slots carry loadout + paint (build_reserve), commanders get them on deploy (_apply_loadout_stats). Saves keep both. Battlefield draws paint (scripts/ui/mech_draw.gd, shared with the Hangar).
+- Tests: tests/run_hangar_tests.gd (50), tests/run_hangar_ui_tests.gd (6 real clicks).
+
 ## 0.12.0, 2026-12-13: art wiring and first animations
 
 - Roadmap v0.12.0 (approved by the creator 2026-12-13). Wires the art thread's waiting art.
