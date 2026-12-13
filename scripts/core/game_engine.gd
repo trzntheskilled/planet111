@@ -1745,6 +1745,107 @@ func log_for(pi: int) -> Array[String]:
 	return out
 
 
+# ------------------------------------------------------------------ save & resume (v0.11.0)
+# The whole match is plain data: terrain, nodes, units, remains, fire, players, research, reserves,
+# Kaiju stages, cities and the log. save_state() turns it into a Dictionary of Godot values
+# (Vector2i keys and typed arrays included); scripts/core/save_game.gd writes it to disk with
+# var_to_str so nothing is lost. The scenario is saved too, so a custom map edited later still
+# resumes exactly as it was. Balance (prototype_rules.json) always comes from the current game files.
+
+const SAVE_FORMAT: int = 1
+
+
+static func _obj_props(o: Object) -> Dictionary:
+	var d: Dictionary = {}
+	for pr in o.get_property_list():
+		if int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			var v: Variant = o.get(pr["name"])
+			d[pr["name"]] = v.duplicate(true) if (v is Array or v is Dictionary) else v
+	return d
+
+
+static func _apply_props(o: Object, d: Dictionary) -> void:
+	for pr in o.get_property_list():
+		if not (int(pr["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE) or not d.has(pr["name"]):
+			continue
+		var cur: Variant = o.get(pr["name"])
+		var v: Variant = d[pr["name"]]
+		if cur is Array and v is Array:
+			(cur as Array).assign(v)   # keeps the typed array the model declares
+		elif typeof(cur) == typeof(v) or typeof(cur) == TYPE_NIL:
+			o.set(pr["name"], v)
+		elif (typeof(cur) == TYPE_INT and typeof(v) == TYPE_FLOAT) or (typeof(cur) == TYPE_FLOAT and typeof(v) == TYPE_INT):
+			o.set(pr["name"], v)
+
+
+func save_state() -> Dictionary:
+	var nd: Array = []
+	for n in nodes:
+		nd.append(_obj_props(n))
+	var ud: Array = []
+	var ids: Array = units.keys()
+	ids.sort()
+	for k in ids:
+		ud.append(_obj_props(units[k]))
+	var pd: Array = []
+	for p in players:
+		pd.append(_obj_props(p))
+	return {
+		"format": SAVE_FORMAT,
+		"scenario": rules.scenario.duplicate(true),
+		"width": width, "height": height,
+		"terrain": terrain.duplicate(),
+		"nodes": nd, "units": ud, "players": pd,
+		"remains": remains.duplicate(true),
+		"burning": burning.duplicate(),
+		"next_remains_id": next_remains_id,
+		"active": active, "turn": turn,
+		"winner": winner, "win_reason": win_reason,
+		"log_lines": log_lines.duplicate(), "log_private": log_private.duplicate(),
+		"next_unit_id": next_unit_id,
+	}
+
+
+## Restores a match from save_state(). p_rules supplies the balance; the saved scenario replaces its
+## scenario. ai_players re-marks which sides the computer runs (the mode can change on load).
+func load_state(p_rules: Rules, d: Dictionary, ai_players: Array = []) -> Dictionary:
+	if int(d.get("format", 0)) != SAVE_FORMAT or not d.has("units") or not d.has("players"):
+		return _fail("This save is from a different version of the game and cannot be opened.")
+	rules = p_rules
+	if d.get("scenario") is Dictionary and not (d["scenario"] as Dictionary).is_empty():
+		rules.scenario = (d["scenario"] as Dictionary).duplicate(true)
+	width = int(d.get("width", 0))
+	height = int(d.get("height", 0))
+	terrain = (d.get("terrain", {}) as Dictionary).duplicate()
+	nodes.clear()
+	for nd in d.get("nodes", []):
+		var n := NodeState.new()
+		_apply_props(n, nd)
+		nodes.append(n)
+	units.clear()
+	for ud in d.get("units", []):
+		var u := UnitState.new()
+		_apply_props(u, ud)
+		units[u.id] = u
+	players.clear()
+	for i in (d.get("players", []) as Array).size():
+		var p := PlayerState.new()
+		_apply_props(p, d["players"][i])
+		p.is_ai = i in ai_players
+		players.append(p)
+	remains = (d.get("remains", []) as Array).duplicate(true)
+	burning = (d.get("burning", {}) as Dictionary).duplicate()
+	next_remains_id = int(d.get("next_remains_id", 1))
+	active = int(d.get("active", 0))
+	turn = int(d.get("turn", 0))
+	winner = int(d.get("winner", -1))
+	win_reason = str(d.get("win_reason", ""))
+	log_lines.assign(d.get("log_lines", []))
+	log_private.assign(d.get("log_private", []))
+	next_unit_id = int(d.get("next_unit_id", 1))
+	return {"ok": true, "error": "", "events": []}
+
+
 func _fail(msg: String) -> Dictionary:
 	return {"ok": false, "error": msg, "events": []}
 

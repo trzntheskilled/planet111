@@ -7,6 +7,8 @@ signal play_pressed(mode: String)
 signal pilots_pressed
 signal builder_pressed
 signal map_cycle_pressed
+signal continue_pressed
+signal load_pressed
 
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
@@ -22,6 +24,8 @@ var map_preview: MapCanvas
 var map_title: Label
 var howto: Control
 var version_label: Label
+var continue_btn: Button
+var load_btn: Button
 
 
 func _ready() -> void:
@@ -65,11 +69,23 @@ func _ready() -> void:
 	var title := S.heading("KAIJU NOIDS", 58)
 	left.add_child(title)
 	left.add_child(S.label("THE GREAT SURFACE WAR", 22, S.TEXT))
-	version_label = S.label("Planet 111 Studio  ·  local play only, no online features", 13, S.TEXT_DIM)
+	version_label = S.label("v%s  ·  Planet 111 Studio  ·  local play only, no online features" % str(ProjectSettings.get_setting("application/config/version", "")), 13, S.TEXT_DIM)
 	left.add_child(version_label)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 8)
 	left.add_child(gap)
+
+	# Save & Resume (v0.11.0): pick up the newest save, or choose one.
+	var save_row := HBoxContainer.new()
+	save_row.add_theme_constant_override("separation", 8)
+	continue_btn = S.gold_button("CONTINUE", 211, 46)
+	continue_btn.add_theme_font_size_override("font_size", 16)
+	continue_btn.pressed.connect(func() -> void: continue_pressed.emit())
+	save_row.add_child(continue_btn)
+	load_btn = S.plate_button("Load game", 211, 46)
+	load_btn.pressed.connect(func() -> void: load_pressed.emit())
+	save_row.add_child(load_btn)
+	left.add_child(save_row)
 
 	var pp := S.gold_button("Pass & Play  (2 players, one device)", 430, 56)
 	pp.pressed.connect(func() -> void: play_pressed.emit("hotseat"))
@@ -177,6 +193,12 @@ func _build_howto() -> void:
 
 
 ## Redraw the roster and map preview. scenario_id / scenario_name come from the main screen.
+## Enables CONTINUE when there is a save to resume, and names what it would open.
+func set_continue(slot_label: String) -> void:
+	continue_btn.disabled = slot_label == ""
+	continue_btn.tooltip_text = "Resume: " + slot_label if slot_label != "" else "No saved battle yet"
+
+
 func refresh(scenario_id: String, scenario_name: String) -> void:
 	map_button.text = "Map: %s   (click to change)" % scenario_name
 	var rules: Rules = CustomMaps.rules_for(scenario_id)

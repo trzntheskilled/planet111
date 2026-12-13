@@ -6,6 +6,7 @@ extends SceneTree
 ## A window opens for a few seconds and closes by itself. Exit code 0 = all passed.
 
 const Hex = preload("res://scripts/core/hex.gd")
+const Storage = preload("res://scripts/front_end/storage.gd")
 
 var passed: int = 0
 var failed: int = 0
@@ -55,6 +56,7 @@ func _init() -> void:
 		print("UI tests need a window. Run without --headless. Skipped.")
 		quit(2)
 		return
+	Storage.root = "user://test_ui_saves"   # auto-saves from these battles never touch real saves
 	var main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	await process_frame

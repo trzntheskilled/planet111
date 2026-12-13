@@ -15,6 +15,8 @@ const PilotCreator = preload("res://scripts/front_end/pilot_creator.gd")
 const MapBuilder = preload("res://scripts/front_end/map_builder.gd")
 const CustomMaps = preload("res://scripts/front_end/custom_maps.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
+const SaveGame = preload("res://scripts/core/save_game.gd")
+const SavePanel = preload("res://scripts/ui/save_panel.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -92,6 +94,9 @@ var handoff_btn: Button
 var gameover: Control
 var gameover_label: Label
 var toast_label: Label
+var save_panel: SavePanel
+var save_btn: Button
+var autosave_enabled: bool = true   # tests may switch it off
 
 
 func _ready() -> void:
@@ -109,6 +114,7 @@ func _ready() -> void:
 	_build_battle()
 	_build_handoff()
 	_build_gameover()
+	_build_save_panel()
 	_show_menu()
 	resized.connect(_layout_board)
 
@@ -124,6 +130,11 @@ func _build_menu() -> void:
 	scenario_btn = menu.map_button
 	menu.play_pressed.connect(_start)
 	menu.map_cycle_pressed.connect(_cycle_scenario)
+	menu.continue_pressed.connect(func() -> void:
+		var slot: String = SaveGame.latest_slot()
+		if slot != "":
+			_load_slot(slot))
+	menu.load_pressed.connect(func() -> void: save_panel.open(false))
 	menu.pilots_pressed.connect(func() -> void:
 		menu_root.visible = false
 		pilot_creator.open())
@@ -293,7 +304,7 @@ func _build_top_bar() -> void:
 	top.clip_contents = true
 	battle_root.add_child(top)
 	var trow := HBoxContainer.new()
-	trow.add_theme_constant_override("separation", 8)
+	trow.add_theme_constant_override("separation", 6)
 	top.add_child(trow)
 	var logo := RichTextLabel.new()
 	logo.bbcode_enabled = true
@@ -313,7 +324,7 @@ func _build_top_bar() -> void:
 	header_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(header_label)
 	turn_label = Label.new()
-	turn_label.custom_minimum_size = Vector2(96, 44)
+	turn_label.custom_minimum_size = Vector2(86, 44)
 	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	turn_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	turn_label.add_theme_font_size_override("font_size", 20)
@@ -321,7 +332,7 @@ func _build_top_bar() -> void:
 	turn_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(turn_label)
 	resource_label = _rich(0)
-	resource_label.custom_minimum_size = Vector2(168, 0)
+	resource_label.custom_minimum_size = Vector2(150, 0)
 	resource_label.size_flags_horizontal = Control.SIZE_FILL
 	resource_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(resource_label)
@@ -331,24 +342,30 @@ func _build_top_bar() -> void:
 	stats_label.size_flags_horizontal = Control.SIZE_FILL
 	stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(stats_label)
-	research_btn = _bar_button("Research", 100)
+	research_btn = _bar_button("Research", 88)
 	research_btn.toggle_mode = true
 	research_btn.toggled.connect(func(on: bool) -> void:
 		show_research = on
 		show_support = false
 		_refresh())
 	trow.add_child(research_btn)
-	log_btn = _bar_button("Log", 64)
+	log_btn = _bar_button("Log", 54)
 	log_btn.toggle_mode = true
 	log_btn.toggled.connect(func(on: bool) -> void:
 		log_panel.visible = on)
 	trow.add_child(log_btn)
-	var mb := _bar_button("Menu", 70)
+	save_btn = _bar_button("Save", 58)
+	save_btn.pressed.connect(func() -> void:
+		if game != null and not ai_running:
+			_close_popup()
+			save_panel.open(true))
+	trow.add_child(save_btn)
+	var mb := _bar_button("Menu", 60)
 	mb.pressed.connect(_show_menu)
 	trow.add_child(mb)
-	end_turn_btn = _bar_button("END TURN  >>", 150)
+	end_turn_btn = _bar_button("END TURN >>", 130)
 	end_turn_btn.add_theme_font_size_override("font_size", 18)
-	end_turn_btn.custom_minimum_size = Vector2(164, 46)
+	end_turn_btn.custom_minimum_size = Vector2(140, 46)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		end_turn_btn.add_theme_color_override(c, Color("#1a1306"))
 	end_turn_btn.add_theme_color_override("font_disabled_color", Color("#5a4a20"))
@@ -655,6 +672,54 @@ func _build_gameover() -> void:
 	v.add_child(_menu_button("Main menu", _show_menu))
 
 
+func _build_save_panel() -> void:
+	save_panel = SavePanel.new()
+	save_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	save_panel.visible = false
+	add_child(save_panel)
+	save_panel.save_requested.connect(func(slot: String) -> void:
+		if SaveGame.save(game, slot, scenario_id, mode):
+			_toast("Saved to %s." % SaveGame.slot_name(slot))
+		else:
+			_toast("Could not save.")
+		save_panel.refresh())
+	save_panel.load_requested.connect(func(slot: String) -> void:
+		save_panel.visible = false
+		_load_slot(slot))
+	save_panel.closed.connect(func() -> void:
+		if menu_root.visible:
+			_refresh_continue())
+
+
+# ------------------------------------------------------------------ save & resume (v0.11.0)
+
+func _autosave() -> void:
+	if autosave_enabled and game != null and not game.is_over():
+		SaveGame.save(game, SaveGame.AUTO, scenario_id, mode)
+
+
+func _refresh_continue() -> void:
+	var slot: String = SaveGame.latest_slot()
+	var h: Dictionary = SaveGame.info(slot) if slot != "" else {}
+	(menu_root as MenuScreen).set_continue("" if h.is_empty() else "%s, %s round %d" % [SaveGame.slot_name(slot), str(h.get("map_name", "")), int(h.get("round", 0))])
+
+
+## Opens a saved battle. Pass & Play saves go through the hand-off screen first, so whoever loads
+## never sees the other side's view by accident.
+func _load_slot(slot: String) -> void:
+	var r: Dictionary = SaveGame.load_slot(slot)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		return
+	ai_running = false
+	mode = str(r["mode"])
+	scenario_id = str(r["scenario_id"])
+	game = r["game"]
+	_enter_battle()
+	_toast("Loaded %s." % SaveGame.slot_name(slot))
+	_after_turn_change()
+
+
 # ------------------------------------------------------------------ flow
 
 func _show_menu() -> void:
@@ -663,6 +728,8 @@ func _show_menu() -> void:
 	pilot_creator.visible = false
 	map_builder.visible = false
 	_update_scenario_btn()
+	_refresh_continue()
+	save_panel.visible = false
 	menu_root.visible = true
 	battle_root.visible = false
 	handoff.visible = false
@@ -686,6 +753,12 @@ func _start(p_mode: String) -> void:
 	if not r["ok"]:
 		push_error(r["error"])
 		_toast("Could not start: " + str(r["error"]))
+	_enter_battle()
+	_after_turn_change()
+
+
+## Resets the battle screen for the match in `game` (new or loaded).
+func _enter_battle() -> void:
 	board.game = game
 	board._last_viewer = -1
 	board.floaters.clear()
@@ -706,9 +779,9 @@ func _start(p_mode: String) -> void:
 	battle_root.visible = true
 	gameover.visible = false
 	handoff.visible = false
+	save_panel.visible = false
 	_layout_board()
 	_refresh()
-	_after_turn_change()
 
 
 ## Whose eyes the screen shows. In Pass & Play it is the side whose turn it is;
@@ -737,8 +810,12 @@ func _after_turn_change() -> void:
 	_set_drawer(false)
 	board.floaters.clear()
 	if game.is_over():
+		SaveGame.remove(SaveGame.AUTO)   # a finished battle has nothing to resume
 		_show_gameover()
 		return
+	# Auto-save at the start of every human turn (and after the computer's turn).
+	if not game.players[game.active].is_ai:
+		_autosave()
 	# Bring the side's commander into view at the start of its turn.
 	for u in game.units_of(game.active):
 		if u.is_commander() and not game.players[game.active].is_ai:

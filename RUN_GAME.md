@@ -97,6 +97,14 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.11.0: save and resume
+
+- The game **auto-saves at the start of every turn**. Quit any time; on the main menu press **CONTINUE** to pick up the newest save.
+- In battle press **Save** (top bar) to keep the battle in one of 5 slots, or to load a slot. **Load game** on the main menu opens the same list.
+- A save keeps everything: the map, every unit and its health, Kaiju stages and eggs, mech Mk tiers, research, reserves, cities, remains and fires, resources and the log.
+- Pass & Play saves open behind the "pass the device" screen, so nobody sees the other side's turn by accident.
+- Saves live in Godot's user folder (`%APPDATA%\Godot\app_userdata\KAIJU NOIDS...\saves`), so updating the game keeps them.
+
 ### New in 0.10.1: bigger hexes
 
 - Battles open zoomed in. **Mouse wheel** (or + and -) zooms, **drag** the map (or WASD / arrow keys) to scroll, **Home** shows the whole map.
@@ -111,7 +119,7 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 
 ### What is not in this build yet
 
-TERA upgrades (F-01 Kiln), the Ashwing evolution line, saving a match, gray adaptive nodes, city districts and Devour, the King of Monsters scenario and a smarter computer opponent are the next steps of Milestone B. Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
+Gray adaptive nodes, city districts and Devour, the King of Monsters scenario and a smarter computer opponent are the next steps of Milestone B. Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
 
 ## 6. Change the balance yourself
 

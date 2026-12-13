@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0, 2026-12-13: save and resume
+
+- Roadmap v0.11.0 (approved by the creator 2026-12-13). **Auto-save** at the start of every human turn (and after the computer's turn), into its own slot. **Manual saves**: Save button in the top bar, 5 slots, each with SAVE HERE and LOAD. Main menu: **CONTINUE** (newest unfinished save) and **Load game**. A finished battle clears the auto-save.
+- What a save holds: terrain (devoured blocks included), nodes and captures in progress, city walls/turrets/Fortress, every unit (HP, Mk tier, Kaiju stage and line, cocoons, Ash Eggs, flight layer, actions used), remains and burning hexes, resources, research, DP reserves and DP spent, the turn and the log. The scenario is saved inside the file, so a custom map edited later still resumes as it was. Balance always comes from the current game files.
+- Pass & Play saves load behind the hand-off screen. The computer sides follow the saved mode.
+- Code: GameEngine.save_state() / load_state(), scripts/core/save_game.gd (user://saves/*.json, header + base64 state), scripts/ui/save_panel.gd. Version shown on the main menu (project setting application/config/version).
+- Tests: tests/run_save_tests.gd (453 checks: round trip of every scenario mid-battle, a resumed battle plays out move-for-move like the original, slot files, damaged and future saves), tests/run_save_ui_tests.gd (14 real-click checks). UI test suites now save into test folders.
+
 ## 0.10.8, 2026-12-11: pilot UI
 
 - Creator: better UI design for the pilots.
