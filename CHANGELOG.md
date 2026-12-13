@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.9, 2026-12-13: Ashwing comes alive
+
+- The fire Ashwing is animated at all three stages, using the art thread's v3 sheets (assets/units/kaiju_v2/anim, data: kaiju_lines.ashwing.stage_anims). It breathes on an idle loop (several birds never breathe in step), plays a flight cycle with a lift and ground shadow after it moves, and opens its beak for a fire blast when it attacks. Frames draw at whole-pixel scale like the still art. Water, wind and earth birds keep still sprites until their animations exist.
+- The pilot card keeps its height when nothing is selected.
+
 ## 0.10.8, 2026-12-11: pilot UI
 
 - Creator: better UI design for the pilots.

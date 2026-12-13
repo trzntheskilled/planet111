@@ -438,6 +438,7 @@ func _build_bottom_hud() -> void:
 	left.add_child(card_panel)
 	var card := HBoxContainer.new()
 	card.add_theme_constant_override("separation", 8)
+	card.custom_minimum_size = Vector2(0, 84)   # same height with or without a unit selected
 	card_panel.add_child(card)
 	card_portrait = PilotPortrait.new()
 	card_portrait.custom_minimum_size = Vector2(84, 84)
@@ -934,7 +935,10 @@ func _confirm_attack() -> void:
 
 
 func _attack(uid: int, tid: int) -> void:
-	_apply(game.cmd_attack(uid, tid))
+	var r: Dictionary = game.cmd_attack(uid, tid)
+	if r["ok"]:
+		board.play_clip(uid, "blast")
+	_apply(r)
 	if game.is_over():
 		_show_gameover()
 		return

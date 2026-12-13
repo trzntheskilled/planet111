@@ -24,6 +24,11 @@ var _tex: Dictionary = {}
 var _font: Font
 ## Floating combat numbers: {pos: Vector2, text: String, color: Color, age: float}
 var floaters: Array[Dictionary] = []
+## Sprite animation (Kaiju line art with stage_anims): a clock for idle loops, and one-shot clips
+## per unit id: { "name": "fly" | "blast", "t": seconds since start }.
+var anim_clock: float = 0.0
+var unit_clips: Dictionary = {}
+var _anim_redraw: float = 0.0
 const FLOAT_TIME: float = 1.0
 var _last_hp: Dictionary = {}     # unit id -> [hp, cell] as last seen by the current viewer
 var _last_viewer: int = -1
@@ -40,6 +45,8 @@ func _ready() -> void:
 func sync_hp() -> void:
 	if game == null:
 		return
+	if not is_processing() and _has_anims():
+		set_process(true)
 	if viewer != _last_viewer:
 		# A different player is looking: start fresh, never replay the other side's view.
 		_last_viewer = viewer
@@ -57,6 +64,8 @@ func sync_hp() -> void:
 			var d: int = u.hp - int(_last_hp[u.id][0])
 			if d != 0:
 				add_floater(u.cell, d)
+			if _last_hp[u.id][1] != u.cell:
+				play_clip(u.id, "fly")
 	for uid in _last_hp.keys():
 		if not now.has(uid) and not game.units.has(uid):
 			add_floater(_last_hp[uid][1], -int(_last_hp[uid][0]))
@@ -79,14 +88,68 @@ func add_floater(cell: Vector2i, delta: int) -> void:
 	queue_redraw()
 
 
+## Start a one-shot clip ("fly" after a move, "blast" on attack) for a unit that has one.
+func play_clip(uid: int, clip: String) -> void:
+	unit_clips[uid] = {"name": clip, "t": 0.0}
+	set_process(true)
+
+
+## The animation clip spec for a unit, or {} (only Kaiju line art whose sprite is the line's own
+## stage art, so element variants without anims keep their still sprite).
+func _anim_spec(u: RefCounted, clip: String) -> Dictionary:
+	if game == null or u.line == "" or not u.is_commander():
+		return {}
+	var ln: Dictionary = game.rules.kaiju_line(u.line)
+	var all: Array = ln.get("stage_anims", [])
+	if u.tier >= all.size() or u.asset != game.rules.kaiju_asset(u.line, u.tier):
+		return {}
+	return (all[u.tier] as Dictionary).get(clip, {})
+
+
+## Frame index for a clip at time t (seconds); -1 once a one-shot clip has finished.
+static func clip_frame(ms: Array, t: float, loop: bool) -> int:
+	var total: float = 0.0
+	for m in ms:
+		total += float(m) / 1000.0
+	if total <= 0.0:
+		return 0
+	if loop:
+		t = fmod(t, total)
+	elif t >= total:
+		return -1
+	var acc: float = 0.0
+	for i in ms.size():
+		acc += float(ms[i]) / 1000.0
+		if t < acc:
+			return i
+	return ms.size() - 1
+
+
+func _has_anims() -> bool:
+	if game == null:
+		return false
+	for ln in game.rules.scenario.get("kaiju_lines", {}).values():
+		if not (ln as Dictionary).get("stage_anims", []).is_empty():
+			return true
+	return false
+
+
 func _process(delta: float) -> void:
-	if floaters.is_empty():
+	anim_clock += delta
+	for uid in unit_clips.keys():
+		unit_clips[uid]["t"] = float(unit_clips[uid]["t"]) + delta
+	var animating: bool = _has_anims()
+	if floaters.is_empty() and not animating:
 		set_process(false)
 		return
 	for f in floaters:
 		f["age"] = float(f["age"]) + delta
 	floaters = floaters.filter(func(f): return float(f["age"]) < FLOAT_TIME)
-	queue_redraw()
+	# Sprite frames change every 60 ms at most; redraw at ~30 fps rather than every frame.
+	_anim_redraw += delta
+	if not floaters.is_empty() or _anim_redraw >= 0.033:
+		_anim_redraw = 0.0
+		queue_redraw()
 
 
 func margin() -> Vector2:
@@ -494,8 +557,34 @@ func _draw_unit(u: RefCounted) -> void:
 		var ks: float = float(kn.get("scale", 1))
 		var kf: Array = kn.get("feet", [48, 93])
 		var flip3: float = -1.0 if u.owner == 1 else 1.0
-		draw_set_transform(feet.round(), 0.0, Vector2(flip3 * ks, ks))
-		draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)
+		# Animated stage art: a one-shot clip (fly / blast) if one is running, else the idle loop.
+		var spec: Dictionary = {}
+		var fi: int = -1
+		if unit_clips.has(u.id):
+			var c: Dictionary = unit_clips[u.id]
+			spec = _anim_spec(u, str(c["name"]))
+			fi = clip_frame(spec.get("ms", []), float(c["t"]), false) if not spec.is_empty() else -1
+			if fi < 0:
+				unit_clips.erase(u.id)
+				spec = {}
+		if spec.is_empty():
+			spec = _anim_spec(u, "idle")
+			# Stagger idle loops by unit id so several birds don't breathe in lockstep.
+			fi = clip_frame(spec.get("ms", []), anim_clock + u.id * 0.37, true) if not spec.is_empty() else -1
+		var sheet: Texture2D = tex(str(spec.get("sheet", ""))) if fi >= 0 else null
+		var lift: float = float(spec.get("lift", 0)) * ks if sheet != null else 0.0
+		if lift > 0.0:
+			var sh2 := PackedVector2Array()
+			for i in 16:
+				var a1: float = TAU * i / 16.0
+				sh2.append(feet + Vector2(cos(a1) * 30.0 * ks, sin(a1) * 8.0 * ks))
+			draw_colored_polygon(sh2, Color(0, 0, 0, 0.3))
+		draw_set_transform((feet - Vector2(0, lift)).round(), 0.0, Vector2(flip3 * ks, ks))
+		if sheet != null:
+			var fw: float = float(spec.get("w", t.get_width()))
+			draw_texture_rect_region(sheet, Rect2(-float(kf[0]), -float(kf[1]), fw, sheet.get_height()), Rect2(fi * fw, 0, fw, sheet.get_height()), mod)
+		else:
+			draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif native:
 		# Approved 64x64 mech sprites: integer zoom (x2 for pilot mechs, x1 for basic droids),

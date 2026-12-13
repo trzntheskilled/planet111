@@ -788,7 +788,127 @@
           "assets/units/kaiju_v2/ashwing_s2_earth.png",
           "assets/units/kaiju_v2/ashwing_s3_earth.png"
         ]
-      }
+      },
+      "stage_anims": [
+        {
+          "idle": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_idle.png",
+            "w": 96,
+            "ms": [
+              260,
+              200,
+              260,
+              200
+            ]
+          },
+          "fly": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_fly.png",
+            "w": 96,
+            "ms": [
+              150,
+              110,
+              150,
+              110
+            ],
+            "lift": 14
+          },
+          "blast": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_blast.png",
+            "w": 148,
+            "ms": [
+              180,
+              140,
+              60,
+              60,
+              110,
+              100,
+              110,
+              90,
+              80,
+              200
+            ]
+          }
+        },
+        {
+          "idle": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_idle.png",
+            "w": 128,
+            "ms": [
+              260,
+              200,
+              260,
+              200
+            ]
+          },
+          "fly": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_fly.png",
+            "w": 128,
+            "ms": [
+              150,
+              110,
+              150,
+              110
+            ],
+            "lift": 14
+          },
+          "blast": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_blast.png",
+            "w": 204,
+            "ms": [
+              180,
+              140,
+              60,
+              60,
+              110,
+              100,
+              110,
+              90,
+              80,
+              200
+            ]
+          }
+        },
+        {
+          "idle": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_idle.png",
+            "w": 160,
+            "ms": [
+              260,
+              200,
+              260,
+              200
+            ]
+          },
+          "fly": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_fly.png",
+            "w": 160,
+            "ms": [
+              150,
+              110,
+              150,
+              110
+            ],
+            "lift": 14
+          },
+          "blast": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_blast.png",
+            "w": 256,
+            "ms": [
+              180,
+              140,
+              60,
+              60,
+              110,
+              100,
+              110,
+              90,
+              80,
+              200
+            ]
+          }
+        }
+      ],
+      "anim_note": "Fire element only (art thread v3, 2026-12-13). Frame cells match stage_native; feet same as standing; blast frames wider with the body at x=0. Board plays idle on loop, fly once after a move (lift px at native scale), blast once on attack."
     }
   }
 }

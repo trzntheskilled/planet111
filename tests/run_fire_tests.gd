@@ -20,6 +20,7 @@ func _init() -> void:
 		"test_evolution_rejections_atomic", "test_scorch_burns_enemies_not_fire",
 		"test_walking_into_fire", "test_fire_support_units", "test_ash_egg_rebirth",
 		"test_egg_destroyed_is_final", "test_second_death_is_final", "test_ai_soak_with_fire",
+		"test_ashwing_anim_data",
 	]
 	for t in tests:
 		current = t
@@ -273,3 +274,27 @@ func test_ai_soak_with_fire() -> void:
 			check(u.hp > 0, "no unit left on the board at 0 HP")
 	check(burns_seen, "the computer's fire units set hexes burning")
 	print("    (AI soak: %d turns, winner %d, burns %s, eggs %s)" % [g.turn, g.winner, str(burns_seen), str(eggs_seen)])
+
+
+## v0.10.9: Ashwing fire animation sheets exist, match their stage cells, and frame timing works.
+func test_ashwing_anim_data() -> void:
+	var g := fresh()
+	var ln: Dictionary = g.rules.kaiju_line("ashwing")
+	var anims: Array = ln.get("stage_anims", [])
+	var natives: Array = ln.get("stage_native", [])
+	check(anims.size() == 3, "three stages of fire animations")
+	for st in anims.size():
+		var cell: int = int(natives[st]["size"])
+		for clip in ["idle", "fly", "blast"]:
+			var spec: Dictionary = anims[st][clip]
+			var img: Texture2D = load("res://" + str(spec["sheet"]))
+			check(img != null, "stage %d %s sheet loads" % [st + 1, clip])
+			if img == null:
+				continue
+			var frames: int = int(img.get_width() / int(spec["w"]))
+			check(img.get_height() == cell, "stage %d %s is %d px tall like the stage cell" % [st + 1, clip, cell])
+			check(frames == (spec["ms"] as Array).size() and img.get_width() % int(spec["w"]) == 0, "stage %d %s: one timing per frame" % [st + 1, clip])
+	var BV = load("res://scripts/ui/board_view.gd")
+	var ms: Array = [260, 200, 260, 200]
+	check(BV.clip_frame(ms, 0.0, true) == 0 and BV.clip_frame(ms, 0.3, true) == 1 and BV.clip_frame(ms, 0.92 + 0.1, true) == 0, "idle loops")
+	check(BV.clip_frame(ms, 0.95, false) == -1 and BV.clip_frame(ms, 0.5, false) == 2, "one-shot clips end")
