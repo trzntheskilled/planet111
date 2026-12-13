@@ -1,3 +1,4 @@
+# SUPERSEDED in v0.14.4 by tools/cut_terrain_hd.py (no pixelizing, speckle removed). Kept for reference.
 # Cuts the approved seamless terrain sheet (docs/art_reference/terrain_v2_seamless.png) into
 # pixelized ground hexes (128x148, 2x2 chunky pixels) and multi-hex set pieces.
 # Usage: python3 tools/cut_terrain_v2.py docs/art_reference/terrain_v2_seamless.png assets/terrain/v2

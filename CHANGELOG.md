@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.4, 2026-12-13: speckle-free HD terrain, UniWar-style nodes
+
+- Creator: remove the speckle, look like the original UI mockup. Terrain (9 ground tiles + mountain and forest set pieces) recut with tools/cut_terrain_hd.py: full-resolution cut, 3x3 median, Lanczos to 128x148, light unsharp, anti-aliased hex alpha, thin dark rim (replaces the 2x2 pixelize + hex_rim chain). Node/HQ buildings recut the same way (tools/cut_structures_hd.py). Terrain, set pieces and buildings draw with linear filtering + mipmaps (board_view.tex_smooth); unit sprites stay nearest.
+- Creator: nodes need better design, like UniWar. Each node now sits on a hex platform with a thick owner-coloured rim (grey when unclaimed), the building is drawn bigger (smooth scale), and the element letter is replaced by an emblem shield with an element icon (flame, droplet, wind, mountain, bolt, void ring) in an owner-coloured border.
+
 ## 0.14.3, 2026-12-13: clean hex edges
 
 - Creator asked for UniWar-level hex polish (option "B now"): the 9 ground tiles in assets/terrain/v2 now take their alpha from a pointy-hex mask (no colour-key speckle holes), with a dark 2 px rim and a 2 px inner bevel lit from the upper left. tools/hex_rim.py runs at the end of tools/cut_terrain_v2.py, so a recut keeps the edges. Set pieces unchanged. Phase 2 (cleaner terrain redraw) is with the art thread.

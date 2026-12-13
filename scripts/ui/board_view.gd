@@ -172,6 +172,21 @@ func cell_at_local(p: Vector2) -> Vector2i:
 	return Hex.from_pixel(p - margin(), HEX_SIZE)
 
 
+## v0.14.4 HD terrain and buildings: smooth (linear + mipmaps) so the 0.5x overview stays clean.
+## Unit sprites keep the board's nearest filter.
+func tex_smooth(path: String) -> Texture2D:
+	var key: String = "smooth:" + path
+	if not _tex.has(key):
+		var t: Texture2D = tex(path)
+		var ct: CanvasTexture = null
+		if t != null:
+			ct = CanvasTexture.new()
+			ct.diffuse_texture = t
+			ct.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_tex[key] = ct
+	return _tex[key]
+
+
 func tex(path: String) -> Texture2D:
 	if path == "":
 		return null
@@ -222,7 +237,7 @@ func _draw() -> void:
 	for c in cells:
 		var center: Vector2 = cell_center(c)
 		var td: Dictionary = game.rules.terrain_def(game.terrain_at(c))
-		var t: Texture2D = tex(str(td.get("asset", "")))
+		var t: Texture2D = tex_smooth(str(td.get("asset", "")))
 		if t != null:
 			# Seamless ground tiles at their native size (128 x 148 = one hex), on whole pixels.
 			var tint: Color = Color(str(td.get("tint", "#ffffff")))
@@ -349,17 +364,13 @@ func _draw_node(n: RefCounted) -> void:
 		draw_rect(r, owner_col, false, 2.5)
 		draw_string(_font, p + Vector2(-11, 6), "HQ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, owner_col)
 	else:
-		_hex_outline(n.cell, owner_col, 3.0, HEX_SIZE - 3.0)
-		p = center + Vector2(-HEX_SIZE * 0.55, -HEX_SIZE * 0.5)
-		draw_circle(p, 11.0, Color(0.05, 0.07, 0.12, 0.9))
-		draw_circle(p, 8.5, elem_col)
-		draw_arc(p, 11.0, 0, TAU, 24, owner_col, 2.5)
-		var letter: String = {"earth": "E", "fire": "F", "wind": "Wi", "water": "Wa", "energy": "En", "void": "V", "city": "C", "adaptive": "G"}.get(n.element, "?")
-		var lw: float = _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
-		draw_string(_font, p + Vector2(-lw * 0.5, 4), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.08))
+		# v0.14.4 UniWar-style node: owner-coloured platform (drawn under the building in
+		# _draw_structure) plus an element emblem shield at the top of the hex.
+		p = center + Vector2(0, -HEX_SIZE * 0.66)
+		_draw_element_emblem(p, n.element, elem_col, owner_col)
 		if n.converting_to != "":
 			var tc: Color = Color(str(game.rules.scenario.get("element_colors", {}).get(n.converting_to, "#ffffff")))
-			draw_string(_font, p + Vector2(13, 5), "> " + n.converting_to.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tc)
+			draw_string(_font, p + Vector2(16, 5), "> " + n.converting_to.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tc)
 	if game.is_contested(n):
 		_hex_outline(n.cell, Color(1, 0.15, 0.15), 3.5, HEX_SIZE - 6.0)
 	if n.pending_player >= 0:
@@ -367,6 +378,53 @@ func _draw_node(n: RefCounted) -> void:
 		var fp: Vector2 = center + Vector2(HEX_SIZE * 0.45, -HEX_SIZE * 0.55)
 		draw_line(fp, fp + Vector2(0, 18), Color.WHITE, 2.0)
 		draw_colored_polygon(PackedVector2Array([fp, fp + Vector2(12, 4), fp + Vector2(0, 8)]), OWNER_COLORS[n.pending_player])
+
+
+## Element emblem: dark shield, owner-coloured border, simple element icon (no letters).
+func _draw_element_emblem(p: Vector2, element: String, ec: Color, oc: Color) -> void:
+	var sh := PackedVector2Array([p + Vector2(-13, -12), p + Vector2(13, -12), p + Vector2(13, 4), p + Vector2(0, 15), p + Vector2(-13, 4)])
+	draw_colored_polygon(sh, Color(0.05, 0.07, 0.12, 0.95))
+	var bd := sh.duplicate()
+	bd.append(sh[0])
+	draw_polyline(bd, oc, 2.5)
+	var c: Vector2 = p + Vector2(0, -1)
+	match element:
+		"fire":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(6, 0), c + Vector2(4, 7), c + Vector2(-4, 7), c + Vector2(-6, 0), c + Vector2(-2, -3)]), ec)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -2), c + Vector2(3, 4), c + Vector2(-3, 4)]), Color("#ffe27a"))
+		"water":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -9), c + Vector2(5, 0), c + Vector2(5, 3), c + Vector2(3, 6), c + Vector2(0, 7), c + Vector2(-3, 6), c + Vector2(-5, 3), c + Vector2(-5, 0)]), ec)
+			draw_line(c + Vector2(-2, 1), c + Vector2(-2, 4), Color(1, 1, 1, 0.8), 1.5)
+		"wind":
+			draw_arc(c + Vector2(-1, -2), 5.0, PI * 0.9, PI * 2.4, 12, ec, 2.5)
+			draw_line(c + Vector2(-8, 4), c + Vector2(7, 4), ec, 2.5)
+			draw_line(c + Vector2(-6, 8), c + Vector2(4, 8), ec, 2.0)
+		"earth", "adaptive":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-9, 7), c + Vector2(-2, -7), c + Vector2(2, -1), c + Vector2(4, -4), c + Vector2(9, 7)]), ec)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(-2, -7), c + Vector2(0, -3), c + Vector2(-4, -3)]), Color(1, 1, 1, 0.75))
+		"energy":
+			draw_colored_polygon(PackedVector2Array([c + Vector2(2, -9), c + Vector2(-5, 1), c + Vector2(0, 1), c + Vector2(-2, 9), c + Vector2(5, -1), c + Vector2(0, -1)]), ec)
+		"void":
+			draw_arc(c, 6.5, 0, TAU, 20, ec, 3.0)
+			draw_circle(c, 2.0, ec)
+		_:
+			draw_circle(c, 6.0, ec)
+
+
+## Node platform under the building: a hex plate with a thick owner-coloured rim, grey when unclaimed.
+func _draw_node_pad(n: RefCounted) -> void:
+	var center: Vector2 = cell_center(n.cell)
+	var oc: Color = OWNER_COLORS[n.owner] if n.owner >= 0 else NEUTRAL
+	var outer: PackedVector2Array = Hex.corners(center, HEX_SIZE * 0.86)
+	var inner: PackedVector2Array = Hex.corners(center + Vector2(0, 2), HEX_SIZE * 0.74)
+	draw_colored_polygon(outer, Color(0.04, 0.05, 0.08, 0.55))
+	draw_colored_polygon(inner, Color(oc.r * 0.25, oc.g * 0.25, oc.b * 0.3, 0.55))
+	var ring := outer.duplicate()
+	ring.append(outer[0])
+	draw_polyline(ring, oc if n.owner >= 0 else Color(oc, 0.7), 4.0)
+	var ring2 := inner.duplicate()
+	ring2.append(inner[0])
+	draw_polyline(ring2, Color(oc, 0.35), 1.5)
 
 
 ## Node building art (structures v1): TERA facility or Kaiju growth by the owner's side,
@@ -387,10 +445,17 @@ func _draw_structure(n: RefCounted) -> void:
 		# Gray adaptive nodes (v0.14) borrow the Earth facility, drawn in grey until attuned.
 		path = "assets/structures/node_%s_%s.png" % [side, "earth" if n.element == "adaptive" else n.element]
 		width = HEX_SIZE * Hex.SQRT3 * 1.05
-	var t: Texture2D = tex(path)
+	var hd: bool = path.begins_with("assets/structures/")
+	var t: Texture2D = tex_smooth(path) if hd else tex(path)
 	if t == null:
 		return
-	var sz: Vector2 = _crisp_size(t, width)
+	if hd and not n.is_hq:
+		_draw_node_pad(n)
+		width = HEX_SIZE * Hex.SQRT3 * 0.92
+	elif hd:
+		width = HEX_SIZE * Hex.SQRT3 * 1.3
+	# HD art scales smoothly; older pixel art keeps whole / half-pixel sizes.
+	var sz: Vector2 = t.get_size() * (width / float(t.get_width())) if hd else _crisp_size(t, width)
 	var center: Vector2 = cell_center(n.cell)
 	var bottom: float = center.y + HEX_SIZE * 0.62
 	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
@@ -850,7 +915,7 @@ func set_pieces() -> Array:
 
 ## A set piece is scaled to its footprint's width (one hex = HEX_SIZE * sqrt3) and stands on its lowest hexes.
 func _draw_set_piece(sp: Dictionary) -> void:
-	var t: Texture2D = tex(str(sp.get("asset", "")))
+	var t: Texture2D = tex_smooth(str(sp.get("asset", "")))
 	var cs: Array = sp.get("cells", [])
 	if t == null or cs.is_empty():
 		return

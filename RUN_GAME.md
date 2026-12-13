@@ -97,6 +97,11 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.4: clean terrain and clearer nodes
+
+- The terrain has no more speckle; it is cut in high detail from the approved sheet.
+- Nodes stand on a platform ringed in their owner's colour (grey = unclaimed) with an element emblem on top.
+
 ### New in 0.14.3: clean hex edges
 
 - Every ground hex now has a crisp dark rim and a light bevel, so the board reads cleanly.
