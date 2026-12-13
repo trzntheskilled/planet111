@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.2, 2026-12-13: unit animations
+
+- All four mech lines (droid, biomech, angular, Atlas) now have Mk I-III idle, walk and attack strips, with mounted items moving with the upper body and a muzzle flash (art thread mechs_v1/anim, awaiting creator OK). Data: arsenal.line_anims.
+- Droids A/B/C and the support units (Sentinel, Bulldog, Crusher, Stinger, Hornet, Tide Serpent, Neptune Sub) idle, move and attack from the art thread's units_anim_v1 strips; gun units fire a small muzzle flash. Data: support_stats.<id>.sprite.anims / muzzle.
+- Tests: run_art_tests checks every new strip (428 checks). All 13 suites pass.
+
 ## 0.14.1, 2026-12-13: evolution cocoon, Atlas animations
 
 - Evolution cocoon (creator ask): while a Kaiju evolves on its nest it is drawn as an egg cocoon for its element instead of its sprite. The egg pulses with element glow, and when the new stage emerges the shell bursts (ring of light plus shards). Data: kaiju_lines.<line>.cocoon_assets, evolution.cocoon in prototype_rules.json.

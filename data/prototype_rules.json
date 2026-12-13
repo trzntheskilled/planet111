@@ -1399,6 +1399,288 @@
             3
           ]
         }
+      },
+      "droid": {
+        "note": "Art thread droid_anim v1 2026-12-13 (awaiting creator OK): 4-frame idle / walk / attack strips per Mk, 64x64, feet y61; mount_offsets move the items with the upper body.",
+        "sheet": "assets/units/mechs_v1/anim/droid_mk%d_%s.png",
+        "ms": {
+          "idle": [
+            300,
+            240,
+            300,
+            240
+          ],
+          "walk": [
+            170,
+            130,
+            170,
+            130
+          ],
+          "attack": [
+            160,
+            90,
+            120,
+            200
+          ]
+        },
+        "mount_offsets": {
+          "idle": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "walk": [
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "attack": [
+            [
+              0,
+              1
+            ],
+            [
+              -2,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "muzzle": {
+          "sheet": "assets/units/mechs_v1/anim/muzzle_flash.png",
+          "w": 17,
+          "h": 13,
+          "origin": [
+            4,
+            6
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "biomech": {
+        "note": "Art thread biomech_anim v1 2026-12-13 (awaiting creator OK): 4-frame idle / walk / attack strips per Mk, 64x64, feet y61; mount_offsets move the items with the upper body.",
+        "sheet": "assets/units/mechs_v1/anim/biomech_mk%d_%s.png",
+        "ms": {
+          "idle": [
+            300,
+            240,
+            300,
+            240
+          ],
+          "walk": [
+            170,
+            130,
+            170,
+            130
+          ],
+          "attack": [
+            160,
+            90,
+            120,
+            200
+          ]
+        },
+        "mount_offsets": {
+          "idle": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "walk": [
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "attack": [
+            [
+              0,
+              1
+            ],
+            [
+              -2,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "muzzle": {
+          "sheet": "assets/units/mechs_v1/anim/muzzle_flash.png",
+          "w": 17,
+          "h": 13,
+          "origin": [
+            4,
+            6
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "angular": {
+        "note": "Art thread angular_anim v1 2026-12-13 (awaiting creator OK): 4-frame idle / walk / attack strips per Mk, 64x64, feet y61; mount_offsets move the items with the upper body.",
+        "sheet": "assets/units/mechs_v1/anim/angular_mk%d_%s.png",
+        "ms": {
+          "idle": [
+            300,
+            240,
+            300,
+            240
+          ],
+          "walk": [
+            170,
+            130,
+            170,
+            130
+          ],
+          "attack": [
+            160,
+            90,
+            120,
+            200
+          ]
+        },
+        "mount_offsets": {
+          "idle": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "walk": [
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "attack": [
+            [
+              0,
+              1
+            ],
+            [
+              -2,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        },
+        "muzzle": {
+          "sheet": "assets/units/mechs_v1/anim/muzzle_flash.png",
+          "w": 17,
+          "h": 13,
+          "origin": [
+            4,
+            6
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
       }
     }
   },

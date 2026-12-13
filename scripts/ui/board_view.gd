@@ -632,6 +632,37 @@ func _draw_hatch_burst(u: RefCounted, feet: Vector2, p: float) -> void:
 		draw_rect(Rect2(q, Vector2(6, 4)), Color(0.85, 0.75, 0.6, 1.0 - p))
 
 
+## v0.14.2 droid / support animation strips (art thread units_anim_v1) plus a muzzle flash for gun units.
+func _draw_unit_anim(u: RefCounted, spr: Dictionary, act: Dictionary, feet: Vector2, ms: float, flip: float, mod: Color) -> bool:
+	var anims: Dictionary = spr.get("anims", {})
+	var kind: String = str(act.get("kind", "idle")) if not act.is_empty() else "idle"
+	var an: Dictionary = anims.get(kind, anims.get("idle", {}))
+	if an.is_empty():
+		return false
+	var ft: float = float(act["t"]) if not act.is_empty() and anims.has(kind) else anim_clock + u.id * 0.37
+	var fi: int = _anim_frame(an, ft)
+	if not _draw_strip(an, fi, feet, Vector2(32, 61), ms, flip, MechDraw.tint(u.paint, "body", mod)):
+		return false
+	var mz: Dictionary = spr.get("muzzle", {})
+	if kind == "attack" and not mz.is_empty():
+		var on: Array = []
+		for o in mz.get("on_frames", []):
+			on.append(int(o))
+		var k: int = on.find(fi)
+		var ftex: Texture2D = tex(str(mz.get("sheet", "")))
+		if k >= 0 and ftex != null:
+			var at: Array = mz.get("at", [32, 40])
+			var dx: Array = mz.get("dx", [0, 0, 0, 0])
+			var org: Array = mz.get("origin", [0, 0])
+			var w: float = float(mz.get("w", 15))
+			var h: float = float(mz.get("h", 11))
+			var p := Vector2(float(at[0]) + float(dx[fi % dx.size()]) - 32.0, float(at[1]) - 61.0)
+			draw_set_transform(feet.round(), 0.0, Vector2(flip * ms, ms))
+			draw_texture_rect_region(ftex, Rect2(p - Vector2(float(org[0]), float(org[1])), Vector2(w, h)), Rect2(k * w, 0, w, h))
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return true
+
+
 ## Empty-hand mech plus its arsenal items and paint (scripts/ui/mech_draw.gd).
 func _draw_loadout_mech(u: RefCounted, parts: Array, feet: Vector2, ms: float, flip: float, mod: Color) -> bool:
 	var act: Dictionary = current_action(u.id)
@@ -741,7 +772,10 @@ func _draw_unit(u: RefCounted) -> void:
 		height_px = 61.0 * ms
 		var flip2: float = -1.0 if u.owner == 1 else 1.0
 		var parts: Array = _mech_parts(u.asset)
-		if parts.is_empty() or u.loadout.is_empty() or not _draw_loadout_mech(u, parts, feet, ms, flip2, mod):
+		var anims5: Dictionary = spr.get("anims", {})
+		if parts.is_empty() and not anims5.is_empty() and _draw_unit_anim(u, spr, act, feet, ms, flip2, mod):
+			pass
+		elif parts.is_empty() or u.loadout.is_empty() or not _draw_loadout_mech(u, parts, feet, ms, flip2, mod):
 			draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
 			draw_texture(t, Vector2(-32, -61), MechDraw.tint(u.paint, "body", mod))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
