@@ -59,7 +59,8 @@
     "district_structure_hp": 2,
     "devour_by": "kaiju_commanders",
     "city_income": 4,
-    "city_note": "Andre 2026-12-11: a city center is captured like a node and counts as a Crown; it pays city_income, produces nothing. Kaiju commanders devour adjacent intact blocks once each for devour_district_income Biomass (1 action); the block becomes devoured ground. Numbers provisional."
+    "city_note": "Andre 2026-12-11: a city center is captured like a node and counts as a Crown; it pays city_income, produces nothing. Kaiju commanders devour adjacent intact blocks once each for devour_district_income Biomass (1 action); the block becomes devoured ground. Numbers provisional.",
+    "adaptive_note": "v0.14.0 (PROVISIONAL): a gray node pays normal income but produces nothing until its owner attunes it (adaptive_conversion_cost, ready after adaptive_conversion_turns own turns, no income meanwhile). Re-attuning costs the same. Capturing it cancels an attunement in progress; it keeps the element it had. Water needs a shoreline dock."
   },
   "combat": {
     "ap": 2,
@@ -877,6 +878,11 @@
       "id": "city_siege",
       "name": "City Siege (36-hex city test map)",
       "file": "res://data/city_siege_scenario.json"
+    },
+    {
+      "id": "gray_frontier",
+      "name": "Gray Frontier (adaptive nodes)",
+      "file": "res://data/gray_frontier_scenario.json"
     }
   ],
   "deferred_catalog": {

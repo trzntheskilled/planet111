@@ -72,9 +72,13 @@ func test_kaiju_stage_anims() -> void:
 	for a in ln.get("stage_assets", []):
 		check(_tex(str(a)) != null, "stage art exists: " + str(a))
 	var sa: Array = ln.get("stage_anims", [])
-	check(sa.size() == 3 and (sa[2] as Dictionary).has("walk") and (sa[2] as Dictionary).has("attack"), "Stage III has fly and fire blast")
-	for k in ["walk", "attack"]:
-		_check_strip(sa[2][k], "Stage III " + k)
+	check(sa.size() == 3, "anims for all three stages")
+	for st in sa.size():
+		for k in ["idle", "walk", "attack"]:
+			check((sa[st] as Dictionary).has(k), "Stage %d has %s" % [st + 1, k])
+			if (sa[st] as Dictionary).has(k):
+				_check_strip(sa[st][k], "Stage %d %s" % [st + 1, k])
+				check(int(sa[st][k]["h"]) == int(ln["stage_native"][st]["size"]), "Stage %d %s frames match the stage cell" % [st + 1, k])
 
 
 func test_arsenal() -> void:

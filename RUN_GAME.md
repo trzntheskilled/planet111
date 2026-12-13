@@ -97,6 +97,16 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.0: three more birds and gray nodes
+
+- On the main menu, the **Kaiju:** button picks which bird leads the Kaiju side: **Ashwing** (fire), **Tidewing** (water), **Galewing** (wind) or **Stonewing** (earth). Each evolves through 3 stages with its own art. (Names and powers are placeholders until the creator decides.)
+  - Tidewing walks and swims through shallow and deep water, and heals 2 HP at the start of its turn on or next to water.
+  - Galewing gets +1 move, and every hex it can cross costs only 1 move.
+  - Stonewing gets +2 armor.
+- **Gray nodes:** pick the map **Gray Frontier**. A gray node (G) pays income but builds nothing until you attune it. Click it, then press **ATTUNE TO EARTH / FIRE / WIND / WATER** (5 EP or Biomass). It is ready at your next turn and earns nothing in between. Water needs a shoreline. The Map Builder has a **Gray node** tool too.
+- Ashwing is animated at every stage (breathing idle, hover flap when it moves, open-beak fire blast when it attacks).
+- Support units use the art thread's new crisp redraws.
+
 ### New in 0.13.0: the TERA TEK Hangar
 
 - Main menu: **TERA TEK HANGAR**. Pick a pilot on the left. The big preview shows their mech.

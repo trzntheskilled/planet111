@@ -337,6 +337,8 @@ func reachable(u: UnitState) -> Dictionary:
 			if not in_bounds(nb):
 				continue
 			var c: int = rules.move_cost(u.domain, terrain_at(nb), u.swim_deep)
+			if u.flat_move and c > 1:
+				c = 1   # wind bird (v0.14): rides the wind over rough ground
 			if c <= 0 or d + c > u.move:
 				continue
 			if not _can_pass(u, nb):
@@ -437,8 +439,8 @@ func income_for(pi: int) -> int:
 	var per: int = rules.get_int(["economy", "node_income"], 3)
 	var total: int = 0
 	for n in nodes:
-		if n.owner != pi or is_contested(n):
-			continue
+		if n.owner != pi or is_contested(n) or n.converting_to != "":
+			continue   # gray nodes earn nothing while they attune
 		if n.is_hq:
 			total += rules.get_int(["economy", "hq_income"], 0)
 		elif n.element == "city":
@@ -643,6 +645,10 @@ func recruit_error(node_id: String, unit_id: String) -> String:
 		return "You must own this node to recruit here."
 	if is_contested(n):
 		return "This node is contested by an enemy unit."
+	if n.converting_to != "":
+		return "This node is attuning to %s and cannot produce until it finishes." % n.converting_to.capitalize()
+	if n.element == "adaptive":
+		return "A gray adaptive node must be attuned to an element before it can produce."
 	var entry: Dictionary = rules.catalog_entry(n.element, p.faction, unit_id)
 	if entry.is_empty():
 		return "A %s node cannot produce that unit." % n.element.capitalize()
@@ -1078,6 +1084,22 @@ func _hive_heals() -> Array[String]:
 
 
 ## At the start of a city owner's turn, its turrets hit every enemy unit inside the district.
+## Water bird (v0.14): heals tide_regen HP at the start of its turn on or next to water.
+func _tide_heals() -> Array[String]:
+	var ev: Array[String] = []
+	for u in units_of(active):
+		if u.tide_regen <= 0 or u.hp >= u.max_hp or u.is_egg():
+			continue
+		var wet: bool = rules.is_water(terrain_at(u.cell))
+		for nb in Hex.neighbors(u.cell):
+			wet = wet or (in_bounds(nb) and rules.is_water(terrain_at(nb)))
+		if wet:
+			var h: int = mini(u.tide_regen, u.max_hp - u.hp)
+			u.hp += h
+			ev.append(_log("%s drinks the tide (+%d HP)." % [u.display_name, h]))
+	return ev
+
+
 func _fire_city_turrets() -> Array[String]:
 	var ev: Array[String] = []
 	var dmg: int = rules.get_int(["cities", "turret_damage"], 3)
@@ -1095,6 +1117,49 @@ func _fire_city_turrets() -> Array[String]:
 				if is_over():
 					return ev
 	return ev
+
+
+# ------------------------------------------------------------------ gray adaptive nodes (v0.14)
+# A gray node pays income like any node but produces nothing until its owner attunes it to an
+# element (economy.adaptive_conversion_cost resource, ready after adaptive_conversion_turns own
+# turns, no income meanwhile). It may be re-attuned later for the same price. A capture cancels an
+# attunement in progress; the node keeps the element it already had.
+
+func attune_error(node_id: String, element: String) -> String:
+	if is_over():
+		return "The battle is over."
+	var n: NodeState = node_by_id(node_id)
+	if n == null or not n.adaptive:
+		return "Only gray adaptive nodes can be attuned."
+	if n.owner != active:
+		return "You must own this node to attune it."
+	if is_contested(n):
+		return "This node is contested by an enemy unit."
+	if n.converting_to != "":
+		return "Already attuning to %s." % n.converting_to.capitalize()
+	if not (element in rules.get_value(["economy", "adaptive_conversion_elements"], [])):
+		return "A node cannot be attuned to %s." % element
+	if element == n.element:
+		return "It already is a %s node." % element.capitalize()
+	if element == "water" and not n.has_dock():
+		return "Only a node with a shoreline dock can become a Water node."
+	var cost: int = rules.get_int(["economy", "adaptive_conversion_cost"], 5)
+	if players[active].resource < cost:
+		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, players[active].resource]
+	return ""
+
+
+func cmd_attune(node_id: String, element: String) -> Dictionary:
+	var err: String = attune_error(node_id, element)
+	if err != "":
+		return _fail(err)
+	var n: NodeState = node_by_id(node_id)
+	var p: PlayerState = players[active]
+	var cost: int = rules.get_int(["economy", "adaptive_conversion_cost"], 5)
+	p.resource -= cost
+	n.converting_to = element
+	n.convert_ready = p.own_turns + rules.get_int(["economy", "adaptive_conversion_turns"], 1)
+	return {"ok": true, "error": "", "events": [_log("%s began attuning %s to %s for %d %s." % [p.label, _node_name(n), element.capitalize(), cost, resource_label(active)])]}
 
 
 func cmd_wait(uid: int) -> Dictionary:
@@ -1453,11 +1518,22 @@ func _start_turn() -> Array[String]:
 		var prev: int = n.owner
 		n.owner = active
 		n.clear_pending()
+		if n.converting_to != "":
+			n.converting_to = ""   # the attunement the previous owner paid for is lost
+			n.convert_ready = -1
 		if n.is_hq:
 			ev.append(_log("%s captured the enemy HQ!" % occ.display_name))
 			_set_winner(active, "%s captured %s's HQ." % [p.label, players[prev].label])
 			return ev
 		ev.append(_log("%s captured %s." % [p.label, _node_name(n)]))
+
+	# 1b. Gray adaptive nodes finish attuning.
+	for n in nodes:
+		if n.owner == active and n.converting_to != "" and p.own_turns >= n.convert_ready:
+			n.element = n.converting_to
+			n.converting_to = ""
+			n.convert_ready = -1
+			ev.append(_log("%s is now a %s node." % [_node_name(n), n.element.capitalize()]))
 
 	# 2. Income, once per own turn, from owned, uncontested nodes.
 	var first_turn_skip: bool = p.own_turns == 1 and not rules.get_bool(["starting", "income_on_first_turn"], false)
@@ -1471,6 +1547,7 @@ func _start_turn() -> Array[String]:
 		return ev
 	ev.append_array(_fortress_repairs())
 	ev.append_array(_hive_heals())
+	ev.append_array(_tide_heals())
 
 	# 2c. Fire: this side's own fires go out; enemy fires burn this side's units standing in them.
 	for c in burning.keys():
@@ -1589,6 +1666,17 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 		u.line = str(slot["line"])
 		u.fireproof = bool(ld.get("fireproof", false))
 		u.scorch = bool(ld.get("scorch", false))
+		# Element bird powers (v0.14, PROVISIONAL): see scenario kaiju_lines.<line>.powers.
+		var pw: Dictionary = ld.get("powers", {})
+		if pw.has("domain"):
+			u.domain = str(pw["domain"])
+		u.swim_deep = bool(pw.get("swim_deep", u.swim_deep))
+		u.flat_move = bool(pw.get("flat_move", false))
+		u.move = maxi(1, u.move + int(pw.get("move", 0)))
+		u.armor = maxi(0, u.armor + int(pw.get("armor", 0)))
+		u.max_hp = maxi(1, u.max_hp + int(pw.get("hp", 0)))
+		u.hp = u.max_hp
+		u.tide_regen = int(pw.get("tide_regen", 0))
 	u.reserve_slot_id = str(slot["id"])
 	u.ap = ap
 	slot["state"] = "active"
@@ -1750,6 +1838,8 @@ func _node_name(n: NodeState) -> String:
 		return "%s HQ" % str(rules.faction(players[n.home_player].faction).get("short", ""))
 	if n.element == "city":
 		return "city center (%s)" % n.id
+	if n.element == "adaptive":
+		return "gray node (%s)" % n.id
 	return "%s node (%s)" % [n.element.capitalize(), n.id]
 
 
@@ -1879,7 +1969,7 @@ func snapshot() -> String:
 	for p in players:
 		parts.append("p%d r%d o%d i%d d%d %s %s" % [p.index, p.resource, p.own_turns, p.income_paid_turn, p.dp_spent, str(p.reserve), str(p.research)])
 	for n in nodes:
-		parts.append("n%s o%d pp%d pu%d u%d w%s t%s f%s b%s" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets, n.fortress, n.fortress_built])
+		parts.append("n%s o%d pp%d pu%d u%d w%s t%s f%s b%s %s>%s@%d" % [n.id, n.owner, n.pending_player, n.pending_unit, n.production_used_turn, n.walls, n.turrets, n.fortress, n.fortress_built, n.element, n.converting_to, n.convert_ready])
 	parts.append(str(remains))
 	var bk: Array = burning.keys()
 	bk.sort()
@@ -1891,5 +1981,5 @@ func snapshot() -> String:
 	ids.sort()
 	for k in ids:
 		var u: UnitState = units[k]
-		parts.append("u%d %s o%d %s %s hp%d/%d at%d ar%d ap%d m%d a%d rv%d t%d %s%d>%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.max_hp, u.attack, u.armor, u.ap, u.moves_made, u.attacks_made, u.revealed_until, u.tier, u.status, u.status_target, u.status_ready] + " %s f%s s%s h%d" % [u.line, u.fireproof, u.scorch, u.hatch_turn] + " " + str(u.loadout) + str(u.paint))
+		parts.append("u%d %s o%d %s %s hp%d/%d at%d ar%d ap%d m%d a%d rv%d t%d %s%d>%d" % [u.id, u.def_id, u.owner, str(u.cell), u.layer, u.hp, u.max_hp, u.attack, u.armor, u.ap, u.moves_made, u.attacks_made, u.revealed_until, u.tier, u.status, u.status_target, u.status_ready] + " %s f%s s%s h%d %s%d" % [u.line, u.fireproof, u.scorch, u.hatch_turn, u.flat_move, u.tide_regen] + " " + str(u.loadout) + str(u.paint))
 	return "\n".join(parts)

@@ -18,6 +18,7 @@ const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
 const SavePanel = preload("res://scripts/ui/save_panel.gd")
 const Hangar = preload("res://scripts/front_end/hangar.gd")
+const BroodPick = preload("res://scripts/front_end/brood_pick.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -137,6 +138,9 @@ func _build_menu() -> void:
 		if slot != "":
 			_load_slot(slot))
 	menu.load_pressed.connect(func() -> void: save_panel.open(false))
+	menu.brood_pressed.connect(func() -> void:
+		BroodPick.cycle(Rules.load_default())
+		_update_scenario_btn())
 	menu.hangar_pressed.connect(func() -> void:
 		menu_root.visible = false
 		hangar.open())
@@ -760,7 +764,11 @@ func _start(p_mode: String) -> void:
 		_toast("That custom map has a problem. Open it in the Map Builder. Playing the standard map instead.")
 		scenario_id = "standard"
 		match_rules = CustomMaps.rules_for(scenario_id)
-	var r: Dictionary = game.new_match(match_rules, ai_players, PilotRoster.battle_presets(match_rules))
+	var presets: Dictionary = PilotRoster.battle_presets(match_rules)
+	var kp: Dictionary = BroodPick.preset(match_rules, BroodPick.current())
+	if not kp.is_empty():
+		presets["kaiju"] = kp
+	var r: Dictionary = game.new_match(match_rules, ai_players, presets)
 	if not r["ok"]:
 		push_error(r["error"])
 		_toast("Could not start: " + str(r["error"]))
@@ -1528,7 +1536,10 @@ func _fill_info() -> void:
 			info_label.text = _node_header(n)
 		else:
 			_section(_node_header(n))
-		_fill_node_recruit(n)
+		if n.adaptive:
+			_fill_attune(n)
+		if n.element != "adaptive" and n.converting_to == "":
+			_fill_node_recruit(n)
 		shown = true
 	if shown:
 		_place_popup.call_deferred(cell)
@@ -1662,7 +1673,32 @@ func _fill_city_upgrades(n) -> void:
 			_do(game.cmd_city_upgrade(n.id, k)))
 
 
+## Gray adaptive node (v0.14): ATTUNE buttons, one per element.
+func _fill_attune(n) -> void:
+	var res: String = game.resource_label(game.active)
+	var cost: int = game.rules.get_int(["economy", "adaptive_conversion_cost"], 5)
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", TEXT_DIM)
+	if n.converting_to != "":
+		l.text = "Attuning to %s: ready at the start of your next turn. No income or production until then." % n.converting_to.capitalize()
+		actions_box.add_child(l)
+		return
+	l.text = "ATTUNE: give this gray node an element (%d %s, ready next turn, no income meanwhile). It then produces that element's units." % [cost, res]
+	actions_box.add_child(l)
+	for el in game.rules.get_value(["economy", "adaptive_conversion_elements"], []):
+		var e: String = str(el)
+		if e == n.element:
+			continue
+		var err: String = game.attune_error(n.id, e)
+		_action_button("ATTUNE TO %s  (%d %s)" % [e.to_upper(), cost, res], err, func() -> void: _do(game.cmd_attune(n.id, e)))
+
+
 func _node_header(n) -> String:
+	if n.element == "adaptive" or n.converting_to != "":
+		return "[font_size=19][b]%s[/b][/font_size]  (%s)\nYours. %s" % ["Gray adaptive node" if n.element == "adaptive" else n.element.capitalize() + " node (attuning)", n.id,
+			"Attuning: no income this turn." if n.converting_to != "" else "Pays %d per turn. Attune it to produce units." % game.rules.get_int(["economy", "node_income"], 3)]
 	var bonus: int = game.research_income_bonus(n.owner, n.element)
 	var used: bool = n.production_used_turn == game.turn
 	return "[font_size=19][b]%s node[/b][/font_size]  (%s)\nYours. Pays %d%s per turn.  %s" % [n.element.capitalize(), n.id,
@@ -1884,7 +1920,7 @@ func _node_text(n) -> String:
 		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass. Devour every block and the city becomes a Hive.[/color]\n"
 		sc += "TERA holding the center can rebuild devoured blocks (%d DP each; spent DP can no longer deploy commanders) and research walls and turrets.\n" % game.rules.get_int(["cities", "rebuild_cost_dp"], 1)
 		return sc
-	var s2: String = "[b]%s node[/b]   owner: %s\n" % [n.element.capitalize(), owner]
+	var s2: String = "[b]%s node[/b]   owner: %s\n" % [("Gray adaptive" if n.element == "adaptive" else n.element.capitalize()), owner]
 	s2 += "Pays %d %s at the start of its owner's turn.\n" % [game.rules.get_int(["economy", "node_income"], 3), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
 	if game.is_contested(n):
 		s2 += "[color=#ff6a6a]Contested: no income or production.[/color]\n"

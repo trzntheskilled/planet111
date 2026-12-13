@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0, 2026-12-13: water, wind and earth birds, gray adaptive nodes
+
+- Roadmap v0.14.0 (approved by the creator 2026-12-13).
+- **Bird commanders** (scenario kaiju_lines, art = approved kaiju_v2 birds at 96/128/160 px, 3 stages each). Names and powers PROVISIONAL, creator to decide: **Tidewing** (water: amphibious incl. deep water, heals 2 HP per own turn on/next to water), **Galewing** (wind: +1 move, every crossable hex costs 1), **Stonewing** (earth: +2 armor). Data: kaiju_lines.<id>.powers (domain, swim_deep, flat_move, move, armor, hp, tide_regen).
+- **Kaiju brood pick** on the main menu (scripts/front_end/brood_pick.gd, remembered in user://settings.json): the chosen bird leads the Kaiju formation with its element as deploy affinity; Ashwing keeps the scenario's own formation.
+- **Support units**: the art thread's native redraws (support_v1: crusher, stinger, tide serpent, sentinel, bulldog, hornet, neptune sub, plus crawler) replace the old 256 px drafts and the missing B1 stand-ins, at 2x like mechs and droids. Art awaiting creator OK.
+- **Gray adaptive nodes** (PROVISIONAL rules from GAME_DESIGN.md): pay income but produce nothing until attuned; owner attunes to Earth/Fire/Wind/Water for economy.adaptive_conversion_cost (5) and it is ready after adaptive_conversion_turns (1) own turn, no income meanwhile; can be re-attuned for the same price; a capture cancels an attunement in progress; Water needs a shoreline dock. GameEngine.attune_error / cmd_attune, node popup ATTUNE buttons, grey facility + "> ELEMENT" tag on the board, AI attunes to Earth, Map Builder "Gray node" tool, new map **Gray Frontier** (data/gray_frontier_scenario.json).
+- **Ashwing animated at all stages**: the art thread's v3 sheets (idle / fly / open-beak blast for Stages I-III) folded in from the v0.10.9 branch (57fff43), in this build's stage_anims schema.
+- Tests: tests/run_elements_tests.gd (90: lines, art, 3-stage evolution, each power, brood pick, gray node rules, atomic refusals, AI soaks for every bird on two maps); save round trips now include Gray Frontier.
+
 ## 0.13.0, 2026-12-13: TERA TEK Hangar
 
 - Roadmap v0.13.0 (approved by the creator 2026-12-13). New main-menu screen **TERA TEK HANGAR** (scripts/front_end/hangar.gd): pilot list, big empty-hand mech preview at 5x with its arsenal and paint, Mk I-III finish preview, mech line choice within the chassis' weight class, 4 arsenal slots (16 items + None), per-piece paint (mech, backpack, shoulder, shield, rifle; 12 colours), named saved loadouts (Keep / Apply / Delete, up to 8, user://hangar/loadouts.json). SAVE HANGAR writes the pilot roster, so every new battle uses it; Pilot Foundry and Hangar edit the same roster.

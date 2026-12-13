@@ -346,9 +346,12 @@ func _draw_node(n: RefCounted) -> void:
 		draw_circle(p, 11.0, Color(0.05, 0.07, 0.12, 0.9))
 		draw_circle(p, 8.5, elem_col)
 		draw_arc(p, 11.0, 0, TAU, 24, owner_col, 2.5)
-		var letter: String = {"earth": "E", "fire": "F", "wind": "Wi", "water": "Wa", "energy": "En", "void": "V", "city": "C"}.get(n.element, "?")
+		var letter: String = {"earth": "E", "fire": "F", "wind": "Wi", "water": "Wa", "energy": "En", "void": "V", "city": "C", "adaptive": "G"}.get(n.element, "?")
 		var lw: float = _font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 		draw_string(_font, p + Vector2(-lw * 0.5, 4), letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.05, 0.05, 0.08))
+		if n.converting_to != "":
+			var tc: Color = Color(str(game.rules.scenario.get("element_colors", {}).get(n.converting_to, "#ffffff")))
+			draw_string(_font, p + Vector2(13, 5), "> " + n.converting_to.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tc)
 	if game.is_contested(n):
 		_hex_outline(n.cell, Color(1, 0.15, 0.15), 3.5, HEX_SIZE - 6.0)
 	if n.pending_player >= 0:
@@ -373,7 +376,8 @@ func _draw_structure(n: RefCounted) -> void:
 		path = "assets/city/city_center.png"
 		width = HEX_SIZE * Hex.SQRT3 * 0.95
 	else:
-		path = "assets/structures/node_%s_%s.png" % [side, n.element]
+		# Gray adaptive nodes (v0.14) borrow the Earth facility, drawn in grey until attuned.
+		path = "assets/structures/node_%s_%s.png" % [side, "earth" if n.element == "adaptive" else n.element]
 		width = HEX_SIZE * Hex.SQRT3 * 1.05
 	var t: Texture2D = tex(path)
 	if t == null:
@@ -382,6 +386,8 @@ func _draw_structure(n: RefCounted) -> void:
 	var center: Vector2 = cell_center(n.cell)
 	var bottom: float = center.y + HEX_SIZE * 0.62
 	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
+	if n.element == "adaptive":
+		tint = Color(0.55, 0.57, 0.62) if n.owner < 0 else Color(0.75, 0.77, 0.82)
 	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, bottom - sz.y).round(), sz), false, tint)
 
 

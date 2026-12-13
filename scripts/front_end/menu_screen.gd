@@ -10,6 +10,7 @@ signal map_cycle_pressed
 signal continue_pressed
 signal load_pressed
 signal hangar_pressed
+signal brood_pressed
 
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
@@ -17,6 +18,7 @@ const CustomMaps = preload("res://scripts/front_end/custom_maps.gd")
 const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
 const MapCanvas = preload("res://scripts/front_end/map_canvas.gd")
 const S = preload("res://scripts/front_end/fe_style.gd")
+const BroodPick = preload("res://scripts/front_end/brood_pick.gd")
 
 var map_button: Button
 var roster_title: Label
@@ -28,6 +30,7 @@ var version_label: Label
 var continue_btn: Button
 var load_btn: Button
 var hangar_btn: Button
+var brood_button: Button
 
 
 func _ready() -> void:
@@ -103,9 +106,20 @@ func _ready() -> void:
 	a2.pressed.connect(func() -> void: play_pressed.emit("ai_tera"))
 	ai_row.add_child(a2)
 	left.add_child(ai_row)
-	map_button = S.plate_button("", 430, 46)
+	var pick_row := HBoxContainer.new()
+	pick_row.add_theme_constant_override("separation", 8)
+	map_button = S.plate_button("", 211, 46)
+	map_button.add_theme_font_size_override("font_size", 13)
+	map_button.clip_text = true
 	map_button.pressed.connect(func() -> void: map_cycle_pressed.emit())
-	left.add_child(map_button)
+	pick_row.add_child(map_button)
+	brood_button = S.plate_button("", 211, 46)
+	brood_button.add_theme_font_size_override("font_size", 13)
+	brood_button.clip_text = true
+	brood_button.tooltip_text = "Which bird leads the Kaiju side. Click to change."
+	brood_button.pressed.connect(func() -> void: brood_pressed.emit())
+	pick_row.add_child(brood_button)
+	left.add_child(pick_row)
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(0, 6)
 	left.add_child(gap2)
@@ -214,7 +228,9 @@ func set_continue(slot_label: String) -> void:
 
 
 func refresh(scenario_id: String, scenario_name: String) -> void:
-	map_button.text = "Map: %s   (click to change)" % scenario_name
+	map_button.text = "Map: %s" % scenario_name
+	map_button.tooltip_text = "Click to change the map."
+	brood_button.text = "Kaiju: " + BroodPick.label(Rules.load_default(), BroodPick.current())
 	var rules: Rules = CustomMaps.rules_for(scenario_id)
 	if rules == null:
 		rules = Rules.load_default()

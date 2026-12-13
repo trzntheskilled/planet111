@@ -59,9 +59,19 @@ func take_turn(g: RefCounted) -> Array[String]:
 	if g.is_over():
 		return ev
 	ev.append_array(_engineering(g, pi))
+	ev.append_array(_attune(g, pi))
 	ev.append_array(_produce(g, pi))
 	ev.append_array(_research(g, pi))
 	ev.append_array(g.cmd_end_turn()["events"])
+	return ev
+
+
+## Gray adaptive nodes (v0.14): attune each one it owns to Earth (every side can build there).
+func _attune(g: RefCounted, pi: int) -> Array[String]:
+	var ev: Array[String] = []
+	for n in g.nodes:
+		if n.owner == pi and n.element == "adaptive" and g.attune_error(n.id, "earth") == "":
+			ev.append_array(g.cmd_attune(n.id, "earth")["events"])
 	return ev
 
 

@@ -402,12 +402,23 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/sentinel.png",
+      "asset": "assets/units/support_v1/sentinel.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Tough frontline walker."
+      "role": "Tough frontline walker.",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_fire_1": {
       "hp": 12,
@@ -415,12 +426,23 @@
       "armor": 1,
       "move": 2,
       "range": 2,
-      "asset": "assets/units/bulldog.png",
+      "asset": "assets/units/support_v1/bulldog.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Ranged assault."
+      "role": "Ranged assault.",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_earth_1": {
       "hp": 18,
@@ -428,12 +450,23 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/crusher.png",
+      "asset": "assets/units/support_v1/crusher.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Tough frontline beast."
+      "role": "Tough frontline beast.",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_fire_1": {
       "hp": 12,
@@ -511,12 +544,23 @@
       "armor": 3,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/sentinel.png",
+      "asset": "assets/units/support_v1/sentinel.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Heavily armored. Tunneling arrives in a later milestone."
+      "role": "Heavily armored. Tunneling arrives in a later milestone.",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_earth_2": {
       "hp": 20,
@@ -524,12 +568,23 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/crusher.png",
+      "asset": "assets/units/support_v1/crusher.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Armored brute. Burrowing arrives in a later milestone."
+      "role": "Armored brute. Burrowing arrives in a later milestone.",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_fire_2": {
       "hp": 10,
@@ -537,7 +592,7 @@
       "armor": 0,
       "move": 1,
       "range": 3,
-      "asset": "assets/units/bulldog.png",
+      "asset": "assets/units/support_v1/bulldog.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -545,7 +600,18 @@
       "role": "Long-range siege gun: indirect fire, range 2-3, never retaliates.",
       "retaliates": false,
       "los": "indirect",
-      "range_min": 2
+      "range_min": 2,
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_fire_2": {
       "hp": 11,
@@ -635,9 +701,20 @@
       "can_land": true,
       "landed_move": 2,
       "asset": "assets/units/b1/skyscout.png",
-      "fallback_asset": "assets/units/stinger.png",
+      "fallback_asset": "assets/units/support_v1/stinger.png",
       "role": "Aerial scout/interceptor. Talons hit air only. Lands (1 action) to capture.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_water_1": {
       "hp": 8,
@@ -652,9 +729,20 @@
         "surface"
       ],
       "asset": "assets/units/b1/shoalfin.png",
-      "fallback_asset": "assets/units/tide_serpent.png",
+      "fallback_asset": "assets/units/support_v1/tide_serpent.png",
       "role": "Water patrol. Hits surface and shore targets. Captures Water nodes from their dock.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_wind_1": {
       "hp": 7,
@@ -671,9 +759,20 @@
         "surface"
       ],
       "asset": "assets/units/b1/kestrel.png",
-      "fallback_asset": "assets/units/hornet.png",
+      "fallback_asset": "assets/units/support_v1/hornet.png",
       "role": "Absalom Industries VTOL air patrol (model assignment proposed). Conventional pilot. Cannot land or capture in B1.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_water_1": {
       "hp": 10,
@@ -690,9 +789,20 @@
         "surface"
       ],
       "asset": "assets/units/b1/breakwater.png",
-      "fallback_asset": "assets/units/neptune_sub.png",
+      "fallback_asset": "assets/units/support_v1/neptune_sub.png",
       "role": "Absalom Industries patrol boat (model assignment proposed). Anti-air escort. Captures Water nodes from their dock.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_wind_2": {
       "hp": 13,
@@ -705,9 +815,20 @@
         "air",
         "surface"
       ],
-      "asset": "assets/units/stinger.png",
+      "asset": "assets/units/support_v1/stinger.png",
       "role": "Mobile harassment from the air (name from the Four Kaiju Factions draft). Cannot land in B1.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_wind_2": {
       "hp": 12,
@@ -720,9 +841,20 @@
         "air",
         "surface"
       ],
-      "asset": "assets/units/hornet.png",
+      "asset": "assets/units/support_v1/hornet.png",
       "role": "Air superiority fighter. Placeholder.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_water_2": {
       "hp": 16,
@@ -734,9 +866,20 @@
       "targets": [
         "surface"
       ],
-      "asset": "assets/units/tide_serpent.png",
+      "asset": "assets/units/support_v1/tide_serpent.png",
       "role": "Walks on land and through shallow water. Can capture.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_water_2": {
       "hp": 20,
@@ -749,9 +892,20 @@
         "surface",
         "air"
       ],
-      "asset": "assets/units/neptune_sub.png",
+      "asset": "assets/units/support_v1/neptune_sub.png",
       "role": "Heavy warship with anti-air. Placeholder.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_droid_a": {
       "hp": 10,
@@ -834,7 +988,8 @@
     "energy": "#ffe14a",
     "void": "#8a4aff",
     "hq": "#ffffff",
-    "engineering": "#f2c14e"
+    "engineering": "#f2c14e",
+    "adaptive": "#8a8f99"
   },
   "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed.",
   "deferred_support_stats": {
@@ -933,10 +1088,124 @@
         ]
       },
       "stage_anims": [
-        {},
-        {},
         {
-          "note": "Art thread v2 2026-12-13 (fewer tail plumes, open beak while blasting). walk = hover flap, lifted 16 px with a ground shadow.",
+          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
+          "idle": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              260,
+              200,
+              260,
+              200
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_fly.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              110,
+              150,
+              110
+            ],
+            "loop": true,
+            "lift": 14
+          },
+          "attack": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_blast.png",
+            "w": 148,
+            "h": 96,
+            "row": 0,
+            "frames": 10,
+            "ms": [
+              180,
+              140,
+              60,
+              60,
+              110,
+              100,
+              110,
+              90,
+              80,
+              200
+            ]
+          }
+        },
+        {
+          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
+          "idle": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_idle.png",
+            "w": 128,
+            "h": 128,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              260,
+              200,
+              260,
+              200
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_fly.png",
+            "w": 128,
+            "h": 128,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              110,
+              150,
+              110
+            ],
+            "loop": true,
+            "lift": 14
+          },
+          "attack": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_blast.png",
+            "w": 204,
+            "h": 128,
+            "row": 0,
+            "frames": 10,
+            "ms": [
+              180,
+              140,
+              60,
+              60,
+              110,
+              100,
+              110,
+              90,
+              80,
+              200
+            ]
+          }
+        },
+        {
+          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
+          "idle": {
+            "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_idle.png",
+            "w": 160,
+            "h": 160,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              260,
+              200,
+              260,
+              200
+            ],
+            "loop": true
+          },
           "walk": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_fly.png",
             "w": 160,
@@ -950,7 +1219,7 @@
               110
             ],
             "loop": true,
-            "lift": 16
+            "lift": 14
           },
           "attack": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_blast.png",
@@ -972,7 +1241,134 @@
             ]
           }
         }
-      ]
+      ],
+      "powers": {}
+    },
+    "tidewing": {
+      "name": "Tidewing",
+      "element": "water",
+      "faction_name": "Tidewing Shoal",
+      "provisional": "Name and powers are PROVISIONAL (creator to decide), v0.14.0.",
+      "stage_assets": [
+        "assets/units/kaiju_v2/ashwing_s1_water.png",
+        "assets/units/kaiju_v2/ashwing_s2_water.png",
+        "assets/units/kaiju_v2/ashwing_s3_water.png"
+      ],
+      "text": "Scaled, fish-like water bird. Amphibious: walks and swims through shallow and deep water. Heals 2 HP at the start of its turn on or next to water.",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
+      ],
+      "powers": {
+        "domain": "amphibious",
+        "swim_deep": true,
+        "tide_regen": 2
+      }
+    },
+    "galewing": {
+      "name": "Galewing",
+      "element": "wind",
+      "faction_name": "Galewing Flight",
+      "provisional": "Name and powers are PROVISIONAL (creator to decide), v0.14.0.",
+      "stage_assets": [
+        "assets/units/kaiju_v2/ashwing_s1_wind.png",
+        "assets/units/kaiju_v2/ashwing_s2_wind.png",
+        "assets/units/kaiju_v2/ashwing_s3_wind.png"
+      ],
+      "text": "Majestic feathered wind bird. +1 move, and every hex it can cross costs only 1 move.",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
+      ],
+      "powers": {
+        "move": 1,
+        "flat_move": true
+      }
+    },
+    "stonewing": {
+      "name": "Stonewing",
+      "element": "earth",
+      "faction_name": "Stonewing Grove",
+      "provisional": "Name and powers are PROVISIONAL (creator to decide), v0.14.0.",
+      "stage_assets": [
+        "assets/units/kaiju_v2/ashwing_s1_earth.png",
+        "assets/units/kaiju_v2/ashwing_s2_earth.png",
+        "assets/units/kaiju_v2/ashwing_s3_earth.png"
+      ],
+      "text": "Ancient carved-stone tree bird. +2 armor at every stage.",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
+      ],
+      "powers": {
+        "armor": 2
+      }
     }
   }
 }
