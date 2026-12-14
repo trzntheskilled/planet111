@@ -23,6 +23,8 @@ const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 const RitualChamber = preload("res://scripts/front_end/ritual_chamber.gd")
 const BroodPick = preload("res://scripts/front_end/brood_pick.gd")
 const Storage = preload("res://scripts/front_end/storage.gd")
+const LabCombat = preload("res://scripts/lab/lab_combat.gd")
+const EncounterView = preload("res://scripts/lab/encounter_view.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -95,6 +97,13 @@ var action_btns: Dictionary = {}   # "move"/"attack"/"skill"/"radar"/"support" -
 var roster_box: HBoxContainer
 var minimap: Minimap
 var grid_btn: Button = null
+# COMBAT LAB (experiment, 2026-12-14): style A / B / C of the same small fight. null = normal game.
+var lab: LabCombat = null
+var encounter: EncounterView
+var lab_moves_box: VBoxContainer
+var lab_move_btns: Dictionary = {}   # test hooks: move id -> Button
+var lab_banner: Label
+var lab_busy: bool = false
 var handoff: Control
 var handoff_label: Label
 var handoff_btn: Button
@@ -179,6 +188,8 @@ func _build_menu() -> void:
 	chamber.visible = false
 	add_child(chamber)
 	chamber.closed.connect(_show_menu)
+	menu.lab_pressed.connect(_start_lab)
+	_build_lab_ui()
 	map_builder.play_requested.connect(func(id: String, play_mode: String) -> void:
 		scenario_id = id
 		map_builder.visible = false
@@ -753,7 +764,7 @@ func _build_save_panel() -> void:
 # ------------------------------------------------------------------ save & resume (v0.11.0)
 
 func _autosave() -> void:
-	if autosave_enabled and game != null and not game.is_over():
+	if autosave_enabled and game != null and not game.is_over() and lab == null:
 		SaveGame.save(game, SaveGame.AUTO, scenario_id, mode)
 
 
@@ -766,6 +777,7 @@ func _refresh_continue() -> void:
 ## Opens a saved battle. Pass & Play saves go through the hand-off screen first, so whoever loads
 ## never sees the other side's view by accident.
 func _load_slot(slot: String) -> void:
+	lab = null
 	var r: Dictionary = SaveGame.load_slot(slot)
 	if not r["ok"]:
 		_toast(str(r["error"]))
@@ -802,6 +814,10 @@ func _show_menu() -> void:
 	map_builder.visible = false
 	hangar.visible = false
 	chamber.visible = false
+	if encounter != null:
+		encounter.visible = false
+		lab_moves_box.visible = false
+		lab_banner.visible = false
 	_update_scenario_btn()
 	_refresh_continue()
 	save_panel.visible = false
@@ -812,6 +828,7 @@ func _show_menu() -> void:
 
 
 func _start(p_mode: String) -> void:
+	lab = null
 	mode = p_mode
 	var ai_players: Array = []
 	if mode == "ai_kaiju":
@@ -913,6 +930,9 @@ func _after_turn_change() -> void:
 
 
 func _run_ai() -> void:
+	if lab != null and lab.style != "A":
+		_run_lab_ai()
+		return
 	ai_running = true
 	board.input_enabled = false
 	_refresh()
@@ -1095,6 +1115,14 @@ func _confirm_attack() -> void:
 
 
 func _attack(uid: int, tid: int) -> void:
+	if lab != null and lab.style == "C":
+		_open_encounter(uid, tid)
+		return
+	if lab != null and lab.style == "B" and not lab.moves_for(game.get_unit(uid)).is_empty():
+		var t = game.get_unit(tid)
+		if t != null:
+			_lab_use(uid, _lab_current_move(game.get_unit(uid)), t.cell)
+		return
 	_apply(game.cmd_attack(uid, tid))
 	if game.is_over():
 		_show_gameover()
@@ -1259,6 +1287,8 @@ func _refresh() -> void:
 			if not target_uid.has(t.cell) or dmg > int(board.targets[t.cell]):
 				board.targets[t.cell] = dmg
 				target_uid[t.cell] = t.id
+		_lab_targets(sel)
+	_lab_refresh_moves(sel)
 	board.queue_redraw()
 
 	var p = game.players[game.active]
@@ -2058,3 +2088,227 @@ func _fill_reserve() -> void:
 			names.append(str(game.rules.tech(tid).get("name", tid)))
 		s += "\nResearched: " + ", ".join(names)
 	reserve_label.text = s
+
+
+# ------------------------------------------------------------------ COMBAT LAB (experiment)
+
+func _start_lab(style: String, p_mode: String) -> void:
+	mode = p_mode
+	var ai_players: Array = [1] if mode == "ai_kaiju" else ([0] if mode == "ai_tera" else [])
+	game = GameEngine.new()
+	lab = LabCombat.new(style)
+	# The lab's panels sit above the battle screen (built before it).
+	for c in [lab_moves_box, lab_banner, encounter]:
+		move_child(c, get_child_count() - 1)
+	var r: Dictionary = lab.start(game, ai_players)
+	if not r["ok"]:
+		push_error(r["error"])
+		_toast("Could not start the lab: " + str(r["error"]))
+	_enter_battle()
+	_toast("COMBAT LAB %s: %s. Everything here is a test, numbers provisional." % [style, LabCombat.STYLES[style]])
+	_after_turn_change()
+
+
+func _build_lab_ui() -> void:
+	lab_moves_box = VBoxContainer.new()
+	lab_moves_box.add_theme_constant_override("separation", 4)
+	lab_moves_box.visible = false
+	lab_moves_box.custom_minimum_size = Vector2(250, 0)
+	add_child(lab_moves_box)
+	lab_banner = Label.new()
+	lab_banner.add_theme_font_size_override("font_size", 30)
+	lab_banner.add_theme_color_override("font_color", Color("#f2c14e"))
+	lab_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	lab_banner.add_theme_constant_override("outline_size", 8)
+	lab_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	lab_banner.offset_top = TOP_H + 26
+	lab_banner.visible = false
+	lab_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(lab_banner)
+	encounter = EncounterView.new()
+	add_child(encounter)
+
+
+## The move a commander will use (style B): the one picked in the panel, else its first ready move.
+func _lab_current_move(u: RefCounted) -> String:
+	if u == null:
+		return ""
+	var pk: String = str(lab.picked.get(u.id, ""))
+	if pk != "" and lab.turns_left(u, pk) == 0:
+		return pk
+	for mv in lab.moves_for(u):
+		if lab.turns_left(u, str(mv["id"])) == 0:
+			return str(mv["id"])
+	return ""
+
+
+## Style B: a commander's red hexes are those of its chosen move.
+func _lab_targets(sel: RefCounted) -> void:
+	if lab == null or lab.style != "B" or lab.moves_for(sel).is_empty():
+		return
+	board.targets.clear()
+	target_uid.clear()
+	var mv: Dictionary = lab.move_def(sel, _lab_current_move(sel))
+	var ts: Dictionary = lab.targets_for(sel, mv)
+	for c in ts.keys():
+		for o in game.units_at(c):
+			if o.owner != sel.owner:
+				board.targets[c] = int(ts[c])
+				target_uid[c] = o.id
+
+
+func _lab_refresh_moves(sel: RefCounted) -> void:
+	for c in lab_moves_box.get_children():
+		c.queue_free()
+	lab_move_btns.clear()
+	var show: bool = lab != null and lab.style == "B" and sel != null and sel.owner == game.active and not ai_running \
+			and not game.players[game.active].is_ai and not lab.moves_for(sel).is_empty()
+	lab_moves_box.visible = show
+	if not show:
+		return
+	lab_moves_box.position = Vector2(size.x - 268, TOP_H + 10)
+	var head := Label.new()
+	head.clip_text = true
+	head.custom_minimum_size = Vector2(250, 0)
+	head.text = "%s MOVES  (attacks left %d)" % [_strip_placeholder(sel.display_name).to_upper(), maxi(0, sel.max_attacks - sel.attacks_made) if sel.ap > 0 else 0]
+	head.add_theme_font_size_override("font_size", 13)
+	head.add_theme_color_override("font_color", Color("#f2c14e"))
+	head.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	head.add_theme_constant_override("outline_size", 5)
+	lab_moves_box.add_child(head)
+	var cur: String = _lab_current_move(sel)
+	for mv in lab.moves_for(sel):
+		var b := Button.new()
+		var id: String = str(mv["id"])
+		var wait: int = lab.turns_left(sel, id)
+		var rg: Array = mv.get("range", [1, 1])
+		var rtxt: String = "around" if mv.has("burst") else ("r%d" % int(rg[1]) if int(rg[0]) == int(rg[1]) or int(rg[0]) <= 1 else "r%d-%d" % [int(rg[0]), int(rg[1])])
+		var pw: int = int(mv.get("power", 0))
+		b.text = "%s   %s%s%s" % [mv["name"], rtxt, ("  +%d" % pw) if pw > 0 else "", ("   wait %d" % wait) if wait > 0 else ("   cd %d" % int(mv["cooldown"]) if int(mv.get("cooldown", 0)) > 0 else "")]
+		b.tooltip_text = str(mv.get("text", ""))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(250, 36)
+		b.add_theme_font_size_override("font_size", 14)
+		b.toggle_mode = true
+		b.button_pressed = id == cur
+		b.disabled = wait > 0
+		b.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
+		b.pressed.connect(func() -> void:
+			lab.picked[sel.id] = id
+			pending_attack = []
+			_refresh())
+		lab_moves_box.add_child(b)
+		lab_move_btns[id] = b
+
+
+## Style B: use a move with a short camera focus on the clash.
+func _lab_use(uid: int, move_id: String, cell: Vector2i) -> void:
+	var r: Dictionary = lab.use_move(uid, move_id, cell)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		_refresh()
+		return
+	lab_busy = true
+	board.input_enabled = false
+	var old_zoom: float = board_zoom
+	var lv: Array = _zoom_levels()
+	board_zoom = float(lv[lv.size() - 1])
+	_layout_board()
+	_follow_cell(cell, true)
+	lab_banner.text = "%s used %s!" % [_strip_placeholder(str(r["user"])).to_upper(), str(r["name"]).to_upper()]
+	lab_banner.visible = true
+	_refresh()
+	var secs: float = float(lab.data.get("focus_seconds", 1.1))
+	if secs > 0.0:
+		await get_tree().create_timer(secs).timeout
+	lab_banner.visible = false
+	board_zoom = old_zoom
+	_layout_board()
+	_follow_cell(cell, true)
+	lab_busy = false
+	board.input_enabled = not ai_running
+	if game != null and game.is_over():
+		_show_gameover()
+		return
+	_refresh()
+
+
+## Style C: open the encounter screen and wait for it to close.
+func _open_encounter(uid: int, tid: int) -> void:
+	var a = game.get_unit(uid)
+	var t = game.get_unit(tid)
+	if a == null or t == null or game.target_error(a, t) != "" or not game.can_attack(a):
+		_toast("That target cannot be engaged.")
+		return
+	pending_attack = []
+	encounter.open(lab, a, t)
+	await encounter.finished
+	if game != null and game.is_over():
+		_show_gameover()
+		return
+	_refresh()
+
+
+## The computer's turn in lab styles B and C: move toward the enemy, then fight with moves
+## (B) or by starting an encounter (C). Supports in B keep their basic attack.
+func _run_lab_ai() -> void:
+	ai_running = true
+	board.input_enabled = false
+	_refresh()
+	_toast("Computer is thinking...")
+	await get_tree().create_timer(0.5).timeout
+	if game == null or not ai_running:
+		return
+	for u in game.units_of(game.active):
+		if game == null or game.is_over():
+			break
+		if not game.units.has(u.id) or u.status != "":
+			continue
+		await _lab_ai_fight(u)
+		if game == null or game.is_over():
+			break
+		if game.units.has(u.id) and game.can_move(u):
+			var dest: Vector2i = ai._choose_move(game, u)
+			if dest != u.cell:
+				game.cmd_move(u.id, dest)
+				_refresh()
+				await get_tree().create_timer(0.3).timeout
+		if game != null and game.units.has(u.id):
+			await _lab_ai_fight(u)
+	if game == null:
+		return
+	if not game.is_over():
+		game.cmd_end_turn()
+	ai_running = false
+	board.input_enabled = true
+	_toast("")
+	_after_turn_change()
+
+
+func _lab_ai_fight(u: RefCounted) -> void:
+	for _i in 2:
+		if game == null or game.is_over() or not game.units.has(u.id) or not game.can_attack(u):
+			return
+		if lab.style == "B" and not lab.moves_for(u).is_empty():
+			var pk: Dictionary = lab.ai_pick(u)
+			if pk.is_empty():
+				return
+			await _lab_use(u.id, str(pk["move"]), pk["cell"])
+			continue
+		var best = null
+		var best_sc: float = -INF
+		for t in game.attack_targets(u):
+			var d: int = game.damage_preview(u, t)
+			var sc: float = float(d) + (100.0 if d >= t.hp else 0.0) + (20.0 if t.is_commander() else 0.0)
+			if sc > best_sc:
+				best_sc = sc
+				best = t
+		if best == null:
+			return
+		if lab.style == "C":
+			await _open_encounter(u.id, best.id)
+		else:
+			game.cmd_attack(u.id, best.id)
+			_refresh()
+			await get_tree().create_timer(0.35).timeout

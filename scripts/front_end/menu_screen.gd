@@ -11,6 +11,7 @@ signal continue_pressed
 signal load_pressed
 signal hangar_pressed
 signal chamber_pressed
+signal lab_pressed(style: String, lab_mode: String)   # COMBAT LAB experiment (2026-12-14)
 signal brood_pressed
 
 const Rules = preload("res://scripts/core/rules.gd")
@@ -32,6 +33,8 @@ var continue_btn: Button
 var load_btn: Button
 var hangar_btn: Button
 var chamber_btn: Button
+var lab_side: String = "ai_kaiju"     # lab: you play TERA (ai_kaiju) or Kaiju (ai_tera)
+var lab_buttons: Dictionary = {}
 var brood_button: Button
 
 
@@ -148,6 +151,30 @@ func _ready() -> void:
 	builder.pressed.connect(func() -> void: builder_pressed.emit())
 	row_b.add_child(builder)
 	left.add_child(row_b)
+	# COMBAT LAB (experiment): the same small fight in three combat styles, to feel which one to keep.
+	var lab_row := HBoxContainer.new()
+	lab_row.add_theme_constant_override("separation", 6)
+	var tips: Dictionary = {
+		"A": "COMBAT LAB A: today's combat (the control).",
+		"B": "COMBAT LAB B: commanders pick 1 of 4 moves on the map; the camera focuses on the clash.",
+		"C": "COMBAT LAB C: fights open a turn-based encounter screen; allies next to each side join.",
+	}
+	for st in ["A", "B", "C"]:
+		var lb := S.plate_button("LAB " + st, 100, 40)
+		lb.add_theme_font_size_override("font_size", 14)
+		lb.tooltip_text = tips[st] + " Ashwing Stage III vs Atlas Mk III, 2 supports each. Experimental, numbers provisional."
+		lb.pressed.connect(func() -> void: lab_pressed.emit(st, lab_side))
+		lab_row.add_child(lb)
+		lab_buttons[st] = lb
+	var side_btn := S.plate_button("You: TERA", 116, 40)
+	side_btn.add_theme_font_size_override("font_size", 14)
+	side_btn.tooltip_text = "Which side you play in the Combat Lab (the computer plays the other)."
+	side_btn.pressed.connect(func() -> void:
+		lab_side = "ai_tera" if lab_side == "ai_kaiju" else "ai_kaiju"
+		side_btn.text = "You: Kaiju" if lab_side == "ai_tera" else "You: TERA")
+	lab_row.add_child(side_btn)
+	lab_buttons["side"] = side_btn
+	left.add_child(lab_row)
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 8)
 	var how := S.plate_button("How to Play", 211, 44)

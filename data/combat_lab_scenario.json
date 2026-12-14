@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "status": "EXPERIMENT (combat lab, 2026-12-14)",
+  "base": "res://data/milestone_a_scenario.json",
+  "id": "combat_lab",
+  "title": "Combat Lab",
+  "briefing": "Ashwing Stage III and two Fire supports against Atlas Mk III and two TERA supports. One small city, a forest, one Fire production node.",
+  "notes": "Creator picked 'Readability fix, then test all 3' (2026-12-14): one small map to feel combat styles A (today's), B (map moves) and C (encounter screen). Layout provisional.",
+  "map": {
+    "rows": [
+      "w...bbb...w",
+      "f..lbub..f.",
+      "....bbb....",
+      "...........",
+      "....fff....",
+      "...ff.ff...",
+      "w.fff..ff.w"
+    ],
+    "hq": [
+      {
+        "player": 0,
+        "id": "hq_tera",
+        "cell": [
+          0,
+          3
+        ]
+      },
+      {
+        "player": 1,
+        "id": "hq_kaiju",
+        "cell": [
+          10,
+          3
+        ]
+      }
+    ],
+    "nodes": [
+      {
+        "id": "fire_lab",
+        "element": "fire",
+        "cell": [
+          5,
+          5
+        ],
+        "owner": -1
+      }
+    ],
+    "cities": [
+      {
+        "id": "lab_city",
+        "center": [
+          5,
+          1
+        ],
+        "radius": 1,
+        "owner": -1
+      }
+    ],
+    "set_pieces": [],
+    "starting_units": [
+      {
+        "player": 0,
+        "kind": "commander",
+        "cell": [
+          2,
+          3
+        ]
+      },
+      {
+        "player": 1,
+        "kind": "commander",
+        "cell": [
+          8,
+          3
+        ]
+      }
+    ]
+  },
+  "presets": {
+    "tera": {
+      "id": "lab_tera",
+      "name": "Lab Strike Team",
+      "active_slot": "tera_atlas",
+      "slots": [
+        {
+          "id": "tera_atlas",
+          "pilot": "Vanguard (placeholder Oni pilot)",
+          "chassis": "heavy",
+          "frame": "atlas",
+          "affinity": "earth"
+        }
+      ]
+    },
+    "kaiju": {
+      "id": "lab_brood",
+      "name": "Ashwing Brood",
+      "active_slot": "kaiju_alpha",
+      "slots": [
+        {
+          "id": "kaiju_alpha",
+          "name": "Ashwing",
+          "size": "medium",
+          "affinity": "fire",
+          "line": "ashwing"
+        }
+      ]
+    }
+  }
+}

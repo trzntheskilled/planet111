@@ -97,6 +97,12 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.11: COMBAT LAB (a test, not the real game yet)
+
+- Main menu > **LAB A / LAB B / LAB C** plays the same small fight three ways (Ashwing Stage III vs Atlas Mk III, 2 helpers each). **You: TERA** switches which side you play.
+- **A** is today's combat. **B**: select your commander and pick one of its 4 moves on the right, then click a red hex; the camera zooms in on the hit. **C**: attacking opens a battle screen where both sides (and helpers standing next to them) take turns picking moves.
+- Play all three and tell us which feels best. Every move and number is a first guess.
+
 ### New in 0.14.10: calmer battlefield
 
 - The ground is darker and calmer so units, nodes and buildings stand out. Press **Grid** (under the legend) or **G** to switch hex lines: Immersive (none), Normal (faint) or Full.

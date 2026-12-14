@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.14.11, 2026-12-14: COMBAT LAB (experiment)
+
+- Creator picked "Readability fix, then test all 3" (after asking for Pokemon-style move battles on contact, Age of Wonders-style allies joining). Main menu > LAB A / LAB B / LAB C (+ "You: TERA / Kaiju") plays the same small fight on data/combat_lab_scenario.json (11x7: a small city, a forest, a Fire production node): Ashwing Stage III + Emberkin + Ashbellow vs Atlas Mk III + Assault Tank + Droid B. Normal battles are unchanged; the lab lives in scripts/lab/ and data/combat_lab.json, and never auto-saves.
+  - A: today's combat (the control).
+  - B: map moves. A commander picks 1 of 4 moves in a panel (Ashwing: Talon Strike r1 +2, Inferno Breath r1-2 + Scorch, Phoenix Dive r2-3 dash +1 cd 2, Solar Eruption hits every enemy around cd 3; Atlas: Piston Fist r1 +2, Rail Rifle r1-3, Shield Charge r2-3 dash +1 cd 2, Missile Salvo r2-3 + splash -2 cd 3). Camera zooms on the clash with a "X used Y!" banner. Allies next to the target add +1 each (max +2). Supports keep their basic attack. Moves per Stage / Mk: 2 / 3 / 4.
+  - C: encounter screen. Any attack opens a turn-based screen: attacker and defender plus allies next to each (up to 3 a side) alternate picking moves for 3 rounds or until a side falls; HP, fallen units (remains / Ash Egg) and Scorch go back to the map.
+  - The computer uses moves (B) and starts encounters (C) too. ALL moves and numbers PROVISIONAL.
+- Tests: new tests/run_lab_tests.gd (46). All 15 suites pass.
+
 ## 0.14.10, 2026-12-14: battlefield readability
 
 - Creator playtest: "the hexes are way better but on screen they are very bright and when a certain amount of hexes are displayed they kind of blend together". Values from the ChatGPT review, all PROVISIONAL (ui.grid in prototype_rules.json):
