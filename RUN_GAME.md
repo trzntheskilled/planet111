@@ -97,6 +97,11 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.6: colour schemes
+
+- TERA TEK HANGAR > PILOT MECHS: pick a colour scheme (or your own armour, stripe and light colours) for each pilot's mech.
+- TERA TEK HANGAR > UNIT COLOURS: pick a scheme for each unit type, or press "Use on every unit type". SAVE HANGAR keeps it for every battle.
+
 ### New in 0.14.5: new pilot faces and terrain
 
 - The Pilot Foundry has 8 new pilot faces; pick hair colour, skin tone, background and extras like a scar or earpiece.

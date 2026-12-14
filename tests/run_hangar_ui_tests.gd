@@ -19,6 +19,15 @@ func check(cond: bool, msg: String) -> void:
 
 
 func press(b: Control) -> void:
+	# Scroll the button into view first, like a player would.
+	var n: Node = b.get_parent()
+	while n != null:
+		if n is ScrollContainer:
+			(n as ScrollContainer).ensure_control_visible(b)
+			await process_frame
+			await process_frame
+			break
+		n = n.get_parent()
 	var pos: Vector2 = root.get_final_transform() * b.get_global_rect().get_center()
 	for pressed in [true, false]:
 		var ev := InputEventMouseButton.new()
@@ -52,6 +61,14 @@ func _init() -> void:
 	await press(h.buttons["piece:shield"])
 	await press(h.buttons["swatch:6"])
 	check(h.paint_of(h._pilot()).has("shield"), "click a piece, then a colour, to paint it")
+	await press(h.buttons["scheme:night_ops"])
+	check(h.paint_of(h._pilot()).has("primary"), "click a colour scheme for the pilot's mech")
+	await press(h.buttons["mode:units"])
+	check(h.mode == "units" and h.buttons.has("unit:tera_droid_a"), "UNIT COLOURS tab lists the unit types")
+	await press(h.buttons["unit:tera_droid_a"])
+	await press(h.buttons["scheme:arctic"])
+	check(h.unit_schemes.has("tera_droid_a"), "click a scheme for a unit type")
+	await press(h.buttons["mode:pilots"])
 	await press(h.buttons["save"])
 	var saved: Dictionary = PilotRoster.load_saved()
 	check(not saved.is_empty() and str(saved["pilots"][1]["loadout"]["rifle"]) == "rifle_shotgun", "SAVE HANGAR click saves")

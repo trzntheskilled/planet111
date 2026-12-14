@@ -11,9 +11,12 @@ const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const Storage = preload("res://scripts/front_end/storage.gd")
 const MechDraw = preload("res://scripts/ui/mech_draw.gd")
+const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 const S = preload("res://scripts/front_end/fe_style.gd")
 
 const LOADOUTS_FILE: String = "hangar/loadouts.json"
+const UNIT_SCHEMES_FILE: String = "hangar/unit_schemes.json"
+const SCHEME_NAMES: Dictionary = {"primary": "ARMOUR", "accent": "STRIPES", "lights": "LIGHTS"}
 const SLOT_NAMES: Dictionary = {"rifle": "RIFLE (front hand)", "shield": "SHIELD (back hand)", "backpack": "BACKPACK", "shoulder": "SHOULDER MOUNT"}
 const PIECE_NAMES: Dictionary = {"body": "Mech", "backpack": "Backpack", "shoulder": "Shoulder", "shield": "Shield", "rifle": "Rifle"}
 
@@ -26,6 +29,9 @@ class MechPreview extends Control:
 	var loadout: Dictionary = {}
 	var paint: Dictionary = {}
 	var zoom: float = 5.0
+	## Unit colours mode: a support / droid sprite (64 cell, feet 32,61) with a scheme.
+	var unit_path: String = ""
+	var scheme: Dictionary = {}
 
 	func _ready() -> void:
 		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -37,6 +43,15 @@ class MechPreview extends Control:
 			return
 		var feet := Vector2(round(size.x * 0.5), round(size.y - 24.0))
 		draw_line(feet + Vector2(-150, 1), feet + Vector2(150, 1), Color(0.37, 0.88, 1.0, 0.3), 2.0)
+		if unit_path != "":
+			var t: Texture2D = PaintSwap.swap(MechDraw.tex(unit_path), scheme)
+			if t != null:
+				var z: float = 4.0 if t.get_width() <= 64 else 1.0
+				var anchor := Vector2(32, 61) if t.get_width() <= 64 else Vector2(t.get_width() * 0.5, t.get_height() * 0.95)
+				draw_set_transform(feet, 0.0, Vector2(z, z))
+				draw_texture(t, -anchor)
+				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return
 		MechDraw.draw(self, rules, frame, mk, loadout, paint, feet, zoom, 1.0)
 
 
@@ -47,6 +62,17 @@ var sel: int = 0
 var paint_piece: String = "body"
 var preview_mk: int = 1
 var dirty: bool = false
+## "pilots" (pilot mechs) or "units" (army colour schemes for TERA support units and droids).
+var mode: String = "pilots"
+var unit_schemes: Dictionary = {}
+var sel_unit: String = ""
+var scheme_part: String = "primary"
+var mkr: HBoxContainer
+var arsenal_head: Control
+var loadout_head: Control
+var keep_row: HBoxContainer
+var list_head: Label
+var mode_row: HBoxContainer
 
 var pilot_list: VBoxContainer
 var preview: MechPreview
@@ -93,6 +119,9 @@ func _build() -> void:
 	sub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(sub)
+	mode_row = HBoxContainer.new()
+	mode_row.add_theme_constant_override("separation", 6)
+	top.add_child(mode_row)
 
 	var cols := HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -106,7 +135,8 @@ func _build() -> void:
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 5)
 	lp.add_child(lv)
-	lv.add_child(S.heading("PILOTS", 17))
+	list_head = S.heading("PILOTS", 17)
+	lv.add_child(list_head)
 	pilot_list = VBoxContainer.new()
 	pilot_list.add_theme_constant_override("separation", 4)
 	lv.add_child(pilot_list)
@@ -124,7 +154,7 @@ func _build() -> void:
 	line_row = HBoxContainer.new()
 	line_row.add_theme_constant_override("separation", 6)
 	mv.add_child(line_row)
-	var mkr := HBoxContainer.new()
+	mkr = HBoxContainer.new()
 	mkr.add_theme_constant_override("separation", 6)
 	var mkp := S.plate_button("<", 40, 34)
 	mkp.pressed.connect(func() -> void: _step_mk(-1))
@@ -155,7 +185,8 @@ func _build() -> void:
 	rv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rv.add_theme_constant_override("separation", 6)
 	rs.add_child(rv)
-	rv.add_child(S.heading("ARSENAL", 17))
+	arsenal_head = S.heading("ARSENAL", 17)
+	rv.add_child(arsenal_head)
 	slots_box = VBoxContainer.new()
 	slots_box.add_theme_constant_override("separation", 3)
 	rv.add_child(slots_box)
@@ -163,8 +194,10 @@ func _build() -> void:
 	paint_box = VBoxContainer.new()
 	paint_box.add_theme_constant_override("separation", 4)
 	rv.add_child(paint_box)
-	rv.add_child(S.heading("SAVED LOADOUTS", 17))
+	loadout_head = S.heading("SAVED LOADOUTS", 17)
+	rv.add_child(loadout_head)
 	var kr := HBoxContainer.new()
+	keep_row = kr
 	kr.add_theme_constant_override("separation", 6)
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = "Loadout name"
@@ -208,6 +241,10 @@ func open() -> void:
 	var saved: Dictionary = PilotRoster.load_saved()
 	roster = saved.duplicate(true) if not saved.is_empty() else PilotRoster.default_roster(rules)
 	saved_loadouts = Storage.load_json(LOADOUTS_FILE).get("loadouts", [])
+	unit_schemes = load_unit_schemes()
+	mode = "pilots"
+	var ids: Array = unit_ids()
+	sel_unit = str(ids[0]) if not ids.is_empty() else ""
 	sel = 0
 	paint_piece = "body"
 	preview_mk = 1
@@ -338,6 +375,110 @@ func delete_loadout(i: int) -> void:
 	refresh()
 
 
+## Army colour schemes saved in the Hangar, by TERA unit id (board_view.unit_schemes).
+static func load_unit_schemes() -> Dictionary:
+	var d: Variant = Storage.load_json(UNIT_SCHEMES_FILE).get("units", {})
+	return d if d is Dictionary else {}
+
+
+## TERA support units and droids the player can colour: one entry per piece of art (unit tiers that
+## share a sprite share a scheme), in catalog order.
+func unit_ids() -> Array:
+	var ids: Array = []
+	var seen: Dictionary = {}
+	var all: Dictionary = rules.scenario.get("support_stats", {})
+	for id in all.keys():
+		if not str(id).begins_with("tera_"):
+			continue
+		var art: String = str(all[id].get("asset", id))
+		if seen.has(art):
+			continue
+		seen[art] = true
+		ids.append(str(id))
+	return ids
+
+
+## All TERA ids drawn with the same art as this one.
+func _same_unit(id: String) -> Array:
+	var out: Array = []
+	var all: Dictionary = rules.scenario.get("support_stats", {})
+	var art: String = str(all.get(id, {}).get("asset", id))
+	for k in all.keys():
+		if str(k).begins_with("tera_") and str(all[k].get("asset", k)) == art:
+			out.append(str(k))
+	return out
+
+
+func set_mode(m: String) -> void:
+	mode = m
+	refresh()
+
+
+func pick_unit(id: String) -> void:
+	sel_unit = id
+	refresh()
+
+
+## The scheme being edited: the pilot's mech paint or the selected unit type's army scheme.
+func current_scheme() -> Dictionary:
+	if mode == "units":
+		return PaintSwap.scheme_of(unit_schemes.get(sel_unit, {}))
+	return PaintSwap.scheme_of(paint_of(_pilot()))
+
+
+## Puts a whole scheme ({primary, accent, lights}; "" = as drawn) on the pilot or the unit type.
+func set_scheme(sc: Dictionary) -> void:
+	if mode == "units":
+		for id in _same_unit(sel_unit):
+			unit_schemes[id] = PaintSwap.scheme_of(sc)
+		_touch("Colour scheme set for %s." % _unit_name(sel_unit))
+		return
+	var p: Dictionary = _pilot()
+	var pt: Dictionary = paint_of(p).duplicate()
+	for k in PaintSwap.KEYS:
+		pt.erase(k)
+	pt.merge(PaintSwap.scheme_of(sc), true)
+	p["paint"] = pt
+	_touch("Colour scheme set for %s." % str(p.get("callsign", "")))
+
+
+## One colour of the scheme ("" = as drawn).
+func set_scheme_color(part: String, color_hex: String) -> void:
+	var sc: Dictionary = current_scheme().duplicate()
+	if color_hex == "":
+		sc.erase(part)
+	else:
+		sc[part] = color_hex
+	set_scheme(sc)
+
+
+## The current scheme on every TERA unit type at once.
+func scheme_all_units() -> void:
+	var sc: Dictionary = current_scheme()
+	for id in unit_ids():
+		for k in _same_unit(str(id)):
+			unit_schemes[k] = sc.duplicate()
+	_touch("Colour scheme put on every unit type.")
+
+
+func _unit_name(id: String) -> String:
+	var names: Array = []
+	for k in _same_unit(id):
+		var nm: String = _catalog_name(str(k))
+		if not (nm in names):
+			names.append(nm)
+	return " / ".join(names)
+
+
+func _catalog_name(id: String) -> String:
+	var cat: Dictionary = rules.get_value(["catalog"], {})
+	for el in cat.keys():
+		for e in (cat[el] as Dictionary).get("tera", []):
+			if str(e.get("id", "")) == id:
+				return str(e.get("name", id))
+	return id.replace("tera_", "").capitalize()
+
+
 func _write_loadouts() -> void:
 	Storage.save_json(LOADOUTS_FILE, {"schema_version": 1, "loadouts": saved_loadouts})
 
@@ -347,7 +488,7 @@ func save_hangar() -> bool:
 	if not v["ok"]:
 		status_label.text = "Cannot save: " + str(v["errors"][0])
 		return false
-	if PilotRoster.save(roster):
+	if PilotRoster.save(roster) and Storage.save_json(UNIT_SCHEMES_FILE, {"schema_version": 1, "units": unit_schemes}):
 		dirty = false
 		status_label.text = "Hangar saved. Every new battle uses these mechs."
 		return true
@@ -358,6 +499,91 @@ func save_hangar() -> bool:
 func _step_mk(d: int) -> void:
 	preview_mk = clampi(preview_mk + d, 1, 3)
 	refresh()
+
+
+## UNIT COLOURS mode: unit type list, big sprite preview, scheme picker.
+func _refresh_units() -> void:
+	for id in unit_ids():
+		var b := S.row_button(_unit_name(str(id)), str(id) == sel_unit, 40)
+		b.add_theme_font_size_override("font_size", 13)
+		b.clip_text = true
+		b.tooltip_text = _unit_name(str(id))
+		b.pressed.connect(pick_unit.bind(str(id)))
+		pilot_list.add_child(b)
+		buttons["unit:" + str(id)] = b
+	var st: Dictionary = rules.scenario.get("support_stats", {}).get(sel_unit, {})
+	preview.rules = rules
+	preview.unit_path = str(st.get("asset", ""))
+	preview.scheme = current_scheme()
+	preview.queue_redraw()
+	stats_label.text = "[b]%s[/b]\n[color=#b6c4d2][font_size=12]Army colour scheme: every %s you field uses it in battle. Colours only, no stat change.[/font_size][/color]" % [_unit_name(sel_unit), _unit_name(sel_unit)]
+	for c in paint_box.get_children():
+		c.queue_free()
+	_scheme_section(paint_box)
+	var all := S.plate_button("Use on every unit type", 220, 34)
+	all.add_theme_font_size_override("font_size", 13)
+	all.pressed.connect(scheme_all_units)
+	paint_box.add_child(all)
+	buttons["scheme_all"] = all
+
+
+## Scheme presets (three colour bars each) plus one colour row per part of the scheme.
+func _scheme_section(box: VBoxContainer) -> void:
+	var cur: Dictionary = current_scheme()
+	box.add_child(S.label("COLOUR SCHEME", 13, S.GOLD))
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	for sc in rules.get_value(["hangar", "schemes"], []):
+		var on: bool = PaintSwap.scheme_of(sc) == cur
+		var b := S.row_button(str(sc.get("name", "")), on, 34)
+		b.custom_minimum_size.x = 118
+		b.add_theme_font_size_override("font_size", 12)
+		b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var bars := HBoxContainer.new()
+		bars.add_theme_constant_override("separation", 0)
+		bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bars.position = Vector2(6, 27)
+		for k in PaintSwap.KEYS:
+			var cr := ColorRect.new()
+			var hx: String = str(sc.get(k, ""))
+			cr.color = Color(hx) if hx != "" else Color({"primary": "#6a6e78", "accent": "#e0b030", "lights": "#5fe0ff"}[k])
+			cr.custom_minimum_size = Vector2(35, 4)
+			cr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			bars.add_child(cr)
+		b.add_child(bars)
+		b.pressed.connect(set_scheme.bind(sc))
+		grid.add_child(b)
+		buttons["scheme:" + str(sc.get("id", ""))] = b
+	box.add_child(grid)
+	for part in PaintSwap.KEYS:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		var lb := S.label(SCHEME_NAMES[part], 12, S.TEXT_DIM)
+		lb.custom_minimum_size.x = 70
+		row.add_child(lb)
+		var cols: Array = rules.get_value(["hangar", "scheme_colors", part], [""])
+		for i in cols.size():
+			var hx: String = str(cols[i])
+			var cb := Button.new()
+			cb.custom_minimum_size = Vector2(28, 28)
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(hx) if hx != "" else Color("#20232c")
+			var on: bool = str(cur.get(part, "")).to_lower() == hx.to_lower()
+			sb.border_color = S.GOLD if on else Color("#3a3d4a")
+			sb.set_border_width_all(3 if on else 1)
+			for st in ["normal", "hover", "pressed", "focus"]:
+				cb.add_theme_stylebox_override(st, sb)
+			if hx == "":
+				cb.text = "×"
+				cb.tooltip_text = "As drawn"
+			else:
+				cb.tooltip_text = hx
+			cb.pressed.connect(set_scheme_color.bind(part, hx))
+			row.add_child(cb)
+			buttons["scheme_color:%s:%d" % [part, i]] = cb
+		box.add_child(row)
 
 
 func _keep_loadout() -> void:
@@ -377,8 +603,25 @@ func refresh() -> void:
 	var lo: Dictionary = loadout_of(p)
 	var pt: Dictionary = paint_of(p)
 
+	for c in mode_row.get_children():
+		c.queue_free()
+	for m in [["pilots", "PILOT MECHS"], ["units", "UNIT COLOURS"]]:
+		var mb := S.row_button(m[1], mode == m[0], 40)
+		mb.custom_minimum_size.x = 160
+		mb.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		mb.pressed.connect(set_mode.bind(m[0]))
+		mode_row.add_child(mb)
+		buttons["mode:" + m[0]] = mb
+	var units: bool = mode == "units"
+	for n in [line_row, mkr, arsenal_head, slots_box, loadout_head, keep_row, loadouts_box]:
+		n.visible = not units
+	list_head.text = "UNIT TYPES" if units else "PILOTS"
 	for c in pilot_list.get_children():
 		c.queue_free()
+	if units:
+		_refresh_units()
+		return
+	preview.unit_path = ""
 	var ps: Array = roster.get("pilots", [])
 	for i in ps.size():
 		var pp: Dictionary = ps[i]
@@ -454,6 +697,8 @@ func refresh() -> void:
 
 	for c in paint_box.get_children():
 		c.queue_free()
+	_scheme_section(paint_box)
+	paint_box.add_child(S.label("PER-PIECE TINT", 13, S.GOLD))
 	var pr := HBoxContainer.new()
 	pr.add_theme_constant_override("separation", 4)
 	for piece in rules.get_value(["hangar", "paint_pieces"], ["body"]):

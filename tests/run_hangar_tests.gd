@@ -10,6 +10,7 @@ const Storage = preload("res://scripts/front_end/storage.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const Hangar = preload("res://scripts/front_end/hangar.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
+const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 
 var passed: int = 0
 var failed: int = 0
@@ -20,7 +21,7 @@ func _init() -> void:
 	Storage.root = "user://test_hangar"
 	_wipe()
 	var tests: Array[String] = ["test_default_loadout_changes_nothing", "test_swaps_change_stats", "test_floors",
-		"test_validation", "test_hangar_screen_flow", "test_battle_uses_hangar", "test_saved_battle_keeps_loadout"]
+		"test_validation", "test_hangar_screen_flow", "test_battle_uses_hangar", "test_saved_battle_keeps_loadout", "test_colour_schemes"]
 	for t in tests:
 		current = t
 		var before: int = failed
@@ -166,3 +167,63 @@ func test_saved_battle_keeps_loadout() -> void:
 	SaveGame.save(g, "slot_1", "standard", "hotseat")
 	var res: Dictionary = SaveGame.load_slot("slot_1")
 	check(res["ok"] and (res["game"] as GameEngine).snapshot() == g.snapshot(), "loadouts and paint survive save/load")
+
+
+func test_colour_schemes() -> void:
+	_wipe()
+	var h := Hangar.new()
+	root.add_child(h)
+	h.open()
+	var schemes: Array = h.rules.get_value(["hangar", "schemes"], [])
+	check(schemes.size() >= 6, "scheme presets in data")
+	var crimson: Dictionary = {}
+	for sc in schemes:
+		if str(sc["id"]) == "crimson_guard":
+			crimson = sc
+	h.pick_pilot(0)
+	h.roster["active"] = str(h._pilot()["id"])
+	h.set_scheme(crimson)
+	var pt: Dictionary = h.paint_of(h._pilot())
+	check(str(pt.get("primary", "")) == str(crimson["primary"]) and str(pt.get("lights", "")) == str(crimson["lights"]), "pilot mech wears the scheme")
+	h.set_scheme_color("accent", "")
+	check(not h.paint_of(h._pilot()).has("accent") and h.paint_of(h._pilot()).has("primary"), "one part back to as drawn")
+	h.set_mode("units")
+	var ids: Array = h.unit_ids()
+	check(ids.size() >= 6 and not ("tera_earth_2" in ids and "tera_earth_1" in ids), "one entry per TERA unit type")
+	h.pick_unit("tera_earth_1")
+	h.set_scheme(crimson)
+	check(h.unit_schemes.has("tera_earth_1") and h.unit_schemes.has("tera_earth_2"), "both Sentinel tiers take the scheme")
+	h.scheme_all_units()
+	check(h.unit_schemes.has("tera_droid_a") and str(h.unit_schemes["tera_droid_a"]["primary"]) == str(crimson["primary"]), "use on every unit type")
+	check(h.save_hangar(), "save")
+	check(Hangar.load_unit_schemes().has("tera_droid_b"), "unit schemes on disk")
+	var r: Rules = Rules.load_default()
+	var g := GameEngine.new()
+	g.new_match(r, [], PilotRoster.battle_presets(r))
+	var cmd = null
+	for u in g.units_of(0):
+		if u.is_commander():
+			cmd = u
+	check(str(cmd.paint.get("primary", "")) == str(crimson["primary"]), "the battle mech carries its scheme")
+	# Recolour itself: hazard gold changes, transparent stays transparent, cached.
+	var t: Texture2D = load("res://assets/units/droids_v1/droid_a.png")
+	var t2: Texture2D = PaintSwap.swap(t, {"accent": "#40a0ff", "primary": "#7a2a30"})
+	check(t2 != t and PaintSwap.swap(t, {"accent": "#40a0ff", "primary": "#7a2a30"}) == t2, "swapped texture cached")
+	check(PaintSwap.swap(t, {}) == t, "no scheme = original art")
+	var a: Image = t.get_image()
+	var b: Image = t2.get_image()
+	a.convert(Image.FORMAT_RGBA8)
+	var gold_before: int = 0
+	var gold_after: int = 0
+	var alpha_same: bool = true
+	for y in a.get_height():
+		for x in a.get_width():
+			var ca: Color = a.get_pixel(x, y)
+			var cb: Color = b.get_pixel(x, y)
+			alpha_same = alpha_same and is_equal_approx(ca.a, cb.a)
+			if ca.a > 0 and ca.h > 0.07 and ca.h < 0.18 and ca.s > 0.45 and ca.v > 0.3:
+				gold_before += 1
+			if cb.a > 0 and cb.h > 0.07 and cb.h < 0.18 and cb.s > 0.45 and cb.v > 0.3:
+				gold_after += 1
+	check(gold_before > 10 and gold_after == 0 and alpha_same, "gold stripes recoloured, shape unchanged (%d -> %d)" % [gold_before, gold_after])
+	h.free()

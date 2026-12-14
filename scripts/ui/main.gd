@@ -779,6 +779,7 @@ func _start(p_mode: String) -> void:
 ## Resets the battle screen for the match in `game` (new or loaded).
 func _enter_battle() -> void:
 	board.game = game
+	board.unit_schemes = Hangar.load_unit_schemes()
 	board._last_viewer = -1
 	board.floaters.clear()
 	show_research = false

@@ -5,6 +5,7 @@ signal cell_clicked(cell: Vector2i)
 
 const Hex = preload("res://scripts/core/hex.gd")
 const MechDraw = preload("res://scripts/ui/mech_draw.gd")
+const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 
 ## v0.10.5 crisp pixels: one hex is exactly as wide as the 128 x 148 terrain tiles, so terrain draws 1:1.
 ## (v0.10.4 used 56, Milestone A 37.) Unit sprites are drawn at whole-number zoom only.
@@ -13,6 +14,8 @@ const OWNER_COLORS: Array[Color] = [Color("#3fb8e0"), Color("#e0465a")]
 const NEUTRAL: Color = Color("#9aa0a8")
 
 var game: RefCounted = null
+## v0.14.6 Hangar colour schemes for TERA support units and droids, by unit id (set by main).
+var unit_schemes: Dictionary = {}
 var selected_uid: int = -1
 var focus_cell: Vector2i = Vector2i(-99, -99)
 var hover_cell: Vector2i = Vector2i(-99, -99)
@@ -616,8 +619,17 @@ func _anim_frame(an: Dictionary, t: float) -> int:
 
 
 ## Draws one frame of a strip with its feet on `feet` (whole-pixel zoom, facing the enemy).
-func _draw_strip(an: Dictionary, frame: int, feet: Vector2, anchor: Vector2, scale: float, flip: float, mod: Color) -> bool:
-	var t: Texture2D = tex(str(an.get("sheet", "")))
+## Colour scheme for a unit: a commander's own paint, or the Hangar scheme of a TERA unit type.
+func unit_scheme(u: RefCounted) -> Dictionary:
+	if u.is_commander():
+		return u.paint
+	if game != null and str(game.players[u.owner].faction) == "tera":
+		return unit_schemes.get(u.def_id, {})
+	return {}
+
+
+func _draw_strip(an: Dictionary, frame: int, feet: Vector2, anchor: Vector2, scale: float, flip: float, mod: Color, scheme: Dictionary = {}) -> bool:
+	var t: Texture2D = PaintSwap.swap(tex(str(an.get("sheet", ""))), scheme)
 	if t == null:
 		return false
 	var w: float = float(an.get("w", 96))
@@ -707,7 +719,7 @@ func _draw_unit_anim(u: RefCounted, spr: Dictionary, act: Dictionary, feet: Vect
 		return false
 	var ft: float = float(act["t"]) if not act.is_empty() and anims.has(kind) else anim_clock + u.id * 0.37
 	var fi: int = _anim_frame(an, ft)
-	if not _draw_strip(an, fi, feet, Vector2(32, 61), ms, flip, MechDraw.tint(u.paint, "body", mod)):
+	if not _draw_strip(an, fi, feet, Vector2(32, 61), ms, flip, MechDraw.tint(u.paint, "body", mod), unit_scheme(u)):
 		return false
 	var mz: Dictionary = spr.get("muzzle", {})
 	if kind == "attack" and not mz.is_empty():
@@ -843,7 +855,7 @@ func _draw_unit(u: RefCounted) -> void:
 			pass
 		elif parts.is_empty() or u.loadout.is_empty() or not _draw_loadout_mech(u, parts, feet, ms, flip2, mod):
 			draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
-			draw_texture(t, Vector2(-32, -61), MechDraw.tint(u.paint, "body", mod))
+			draw_texture(PaintSwap.swap(t, unit_scheme(u)), Vector2(-32, -61), MechDraw.tint(u.paint, "body", mod))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	elif t != null:
 		# Old 256 px draft art: exact 1/2 or 1/4 so every source pixel lands the same size.
@@ -851,7 +863,7 @@ func _draw_unit(u: RefCounted) -> void:
 		height_px = 244.0 * s
 		var flip: float = -1.0 if u.owner == 1 else 1.0
 		draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
-		draw_texture(t, Vector2(-128, -244), mod)
+		draw_texture(PaintSwap.swap(t, unit_scheme(u)), Vector2(-128, -244), mod)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	else:
 		draw_circle(feet + Vector2(0, -20), 16, col)

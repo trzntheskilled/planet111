@@ -1727,6 +1727,97 @@
       "move": 1,
       "range": 1,
       "detect": 0
+    },
+    "schemes_note": "v0.14.6 colour schemes (creator 2026-12-14: 'build the hangar and colour schemes for units'). A scheme recolours the art itself (scripts/ui/paint_swap.gd): primary = gunmetal armour, accent = hazard gold stripes, lights = cyan lamps; empty = as drawn. Pilots wear one on their mech and arsenal; every TERA support unit type and droid gets its own army scheme. Preset names and colours are PROVISIONAL.",
+    "schemes": [
+      {
+        "id": "standard",
+        "name": "TERA Standard",
+        "primary": "",
+        "accent": "",
+        "lights": ""
+      },
+      {
+        "id": "crimson_guard",
+        "name": "Crimson Guard",
+        "primary": "#7a2a30",
+        "accent": "#ffd040",
+        "lights": "#ff4050"
+      },
+      {
+        "id": "arctic",
+        "name": "Arctic",
+        "primary": "#d8dce6",
+        "accent": "#40a0ff",
+        "lights": "#60e0ff"
+      },
+      {
+        "id": "jungle",
+        "name": "Jungle",
+        "primary": "#3a5a32",
+        "accent": "#c8a040",
+        "lights": "#70ff80"
+      },
+      {
+        "id": "night_ops",
+        "name": "Night Ops",
+        "primary": "#24242c",
+        "accent": "#e04040",
+        "lights": "#ff3040"
+      },
+      {
+        "id": "desert",
+        "name": "Desert Storm",
+        "primary": "#a08058",
+        "accent": "#ff8a20",
+        "lights": "#ffd040"
+      },
+      {
+        "id": "royal",
+        "name": "Royal",
+        "primary": "#3a3070",
+        "accent": "#ffd040",
+        "lights": "#c070ff"
+      },
+      {
+        "id": "oni_white",
+        "name": "Oni White",
+        "primary": "#e8e8ee",
+        "accent": "#e04040",
+        "lights": "#ff4060"
+      }
+    ],
+    "scheme_colors": {
+      "primary": [
+        "",
+        "#3a4a6a",
+        "#7a2a30",
+        "#3a5a32",
+        "#d8dce6",
+        "#24242c",
+        "#a08058",
+        "#3a3070",
+        "#5a5a64"
+      ],
+      "accent": [
+        "",
+        "#e04040",
+        "#40a0ff",
+        "#40e080",
+        "#ffffff",
+        "#ff8a20",
+        "#c060ff",
+        "#ff60c0"
+      ],
+      "lights": [
+        "",
+        "#ff3040",
+        "#40ff80",
+        "#ffd040",
+        "#ff60e0",
+        "#ffffff",
+        "#8060ff"
+      ]
     }
   }
 }

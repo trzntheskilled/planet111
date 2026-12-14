@@ -3,6 +3,8 @@ extends RefCounted
 ## Everything is in the mech's 64x64 cell: feet anchor (32, 61). Draw order: backpack, mech,
 ## shoulder, shield, rifle. Paint multiplies a colour into one piece ("body" is the mech itself).
 
+const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
+
 static var _tex: Dictionary = {}
 
 
@@ -49,11 +51,12 @@ static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, load
 	var mounts: Dictionary = ars.get("mounts", {}).get(frame, {})
 	if body == null or mounts.is_empty():
 		return false
+	body = PaintSwap.swap(body, paint)
 	var la: Dictionary = ars.get("line_anims", {}).get(frame, {})
 	var strip: Texture2D = null
 	var shift := Vector2.ZERO
 	if kind != "" and anim_i >= 0 and not la.is_empty():
-		strip = tex(str(la.get("sheet", "")) % [clampi(mk, 1, 3), kind])
+		strip = PaintSwap.swap(tex(str(la.get("sheet", "")) % [clampi(mk, 1, 3), kind]), paint)
 		var offs: Array = la.get("mount_offsets", {}).get(kind, [])
 		if strip != null and anim_i < offs.size():
 			shift = Vector2(float(offs[anim_i][0]), float(offs[anim_i][1]))
@@ -70,7 +73,7 @@ static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, load
 		var item: String = str(loadout.get(slot, ""))
 		if item == "":
 			continue
-		var it: Texture2D = tex(str(rules.arsenal_item(item).get("asset", "")))
+		var it: Texture2D = PaintSwap.swap(tex(str(rules.arsenal_item(item).get("asset", ""))), paint)
 		if it == null or not mounts.has(slot):
 			continue
 		var anc: Array = ars.get("anchors", {}).get(slot, [0.5, 0.5])

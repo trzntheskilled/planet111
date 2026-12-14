@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.6, 2026-12-14: Hangar colour schemes
+
+- Creator: "build the hangar and colour schemes for units". Colour schemes recolour the art itself (scripts/ui/paint_swap.gd): ARMOUR replaces the gunmetal grey, STRIPES the hazard gold, LIGHTS the cyan lamps, keeping all shading; "x" keeps the drawn colour. 8 PROVISIONAL presets (TERA Standard, Crimson Guard, Arctic, Jungle, Night Ops, Desert Storm, Royal, Oni White) plus free picks per part (hangar.schemes / scheme_colors in prototype_rules.json).
+- Hangar PILOT MECHS tab: a scheme on each pilot's mech and arsenal (stored in the pilot's paint as primary / accent / lights; per-piece tint still works on top).
+- Hangar UNIT COLOURS tab: an army scheme per TERA unit type (droids A/B/C, Armored Walker, Assault Tank, Kestrel, Breakwater, Fighter, Warship...; tiers that share art share a scheme), "Use on every unit type", saved to user://hangar/unit_schemes.json and drawn in every battle (board_view.unit_schemes).
+- Tests: run_hangar_tests 62, run_hangar_ui_tests 9. All 13 suites pass.
+
 ## 0.14.5, 2026-12-14: pilot kit v2, terrain v3
 
 - Pilot kit v2 (creator-approved): 8 hand-made pilot heads with hair and skin recolour ramps, 5 backgrounds and 4 extras (earpiece, scar, bandage, warpaint) in the Pilot Foundry and on every pilot portrait (battle cards, roster, menu). scripts/ui/pilot_kit.gd composes and caches each portrait (mask + percentile luminance ramp, as in the kit's recolor.py). data/pilot_kit_v2.json, assets/pilots_v2. Pilots saved with the old v1 layers get one fixed v2 look from their old values. Known v1 limits: braided looks 3 and 6 recolour only the hair highlights; extras are simple drawings.
