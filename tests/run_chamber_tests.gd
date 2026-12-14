@@ -63,6 +63,22 @@ func _init() -> void:
 	check(str(ch.look().get("wings", "")) == "water" and ch.dais.tex.get_width() == 160, "water wings on Ashwing")
 	ch.set_wings("fire")
 	check(not ch.look().has("wings"), "its own wings again")
+	ch.set_mutation("horns", "2")
+	ch.set_color("horns_color", "#ffd040")
+	ch.set_mutation("spikes", "3")
+	ch.set_mutation("scars", "1")
+	check(str(ch.look().get("horns", "")) == "2" and ch.buttons.has("color:horns_color:1"), "horns grow, with their own colour row")
+	var plain: Dictionary = {"wings": "fire"}
+	var muts: Dictionary = {"horns": "2", "spikes": "3", "scars": "1"}
+	check(KaijuLook.compose("fire", 2, muts).get_image().get_data() != KaijuLook.compose("fire", 2, plain).get_image().get_data(), "mutations change the Kaiju")
+	var gold: Dictionary = muts.duplicate()
+	gold["horns_color"] = "#ffd040"
+	check(KaijuLook.compose("fire", 2, gold).get_image().get_data() != KaijuLook.compose("fire", 2, muts).get_image().get_data(), "horn colour recolours the horns")
+	for kind in KaijuLook.MUTATIONS:
+		for t in 3:
+			for o in ["1", "2", "3"]:
+				var mp: String = KaijuLook.mutation_path(kind, t, o)
+				check(ResourceLoader.exists("res://" + mp), "%s exists" % mp)
 	ch.set_wings("wind")
 	ch.pick_line("stonewing")
 	ch.set_color("hide", "#d8d8e0")

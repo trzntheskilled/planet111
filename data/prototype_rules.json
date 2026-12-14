@@ -1897,7 +1897,46 @@
         "#c060ff",
         "#ffffff",
         "#2a2a3a"
+      ],
+      "mutation": [
+        "",
+        "#e8dcc0",
+        "#2a2a3a",
+        "#ff3020",
+        "#ff8a20",
+        "#ffd040",
+        "#40a0ff",
+        "#40e0ff",
+        "#60ff80",
+        "#c060ff",
+        "#ffffff"
       ]
+    },
+    "mutations": {
+      "order": [
+        "scars",
+        "spikes",
+        "horns"
+      ],
+      "names": {
+        "horns": [
+          "Swept-back pair",
+          "Three-spike crown",
+          "Forward brow horns"
+        ],
+        "spikes": [
+          "Bone spines",
+          "Crimson blade fins",
+          "Crystal shards"
+        ],
+        "scars": [
+          "Claw slashes",
+          "Jagged scar",
+          "Stitched X"
+        ]
+      },
+      "path": "assets/units/kaiju_v2/mutations/%s_s%d_%d.png",
+      "note": "v0.14.9 art thread mutation overlays (full-cell, same registration as body/wings layers). Draw order body, scars, wings, spikes, horns. Each piece has its own colour (luminance ramp recolour)."
     }
   }
 }

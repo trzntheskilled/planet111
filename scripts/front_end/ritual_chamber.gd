@@ -16,7 +16,8 @@ const S = preload("res://scripts/front_end/fe_style.gd")
 
 const BG: String = "assets/ui/chamber/ritual_chamber_640x360.png"
 const FEET_640: Vector2 = Vector2(320, 264)
-const PART_NAMES: Dictionary = {"hide": "HIDE", "glow": "GLOW (flames, lava, light)", "wing_color": "WINGS"}
+const PART_NAMES: Dictionary = {"hide": "HIDE", "glow": "GLOW (flames, lava, light)", "wing_color": "WINGS",
+	"horns_color": "HORNS", "spikes_color": "SPIKES", "scars_color": "SCARS"}
 
 
 ## The chamber backdrop at 2x with the Kaiju standing on the dais at whole-pixel zoom.
@@ -61,6 +62,7 @@ var dirty: bool = false
 var dais: Dais
 var brood_box: VBoxContainer
 var stage_row: HBoxContainer
+var mut_box: VBoxContainer
 var wings_row: HBoxContainer
 var color_box: VBoxContainer
 var title_label: Label
@@ -118,6 +120,10 @@ func _build() -> void:
 	stage_row = HBoxContainer.new()
 	stage_row.add_theme_constant_override("separation", 4)
 	lv.add_child(stage_row)
+	lv.add_child(S.heading("MUTATIONS", 17))
+	mut_box = VBoxContainer.new()
+	mut_box.add_theme_constant_override("separation", 3)
+	lv.add_child(mut_box)
 	note_label = S.label("", 12, S.TEXT_DIM, true)
 	note_label.custom_minimum_size = Vector2(210, 0)
 	lv.add_child(note_label)
@@ -225,6 +231,22 @@ func set_color(part: String, hex: String) -> void:
 	_put(lk, "%s colour changed." % PART_NAMES.get(part, part).capitalize())
 
 
+## Grow a mutation option ("1".."3") or remove it ("").
+func set_mutation(kind: String, option: String) -> void:
+	var lk: Dictionary = look().duplicate()
+	if option == "":
+		lk.erase(kind)
+	else:
+		lk[kind] = option
+	_put(lk, ("%s removed." % kind.capitalize()) if option == "" else "%s grow." % _mut_name(kind, option))
+
+
+func _mut_name(kind: String, option: String) -> String:
+	var names: Array = rules.get_value(["chamber", "mutations", "names", kind], [])
+	var i: int = int(option) - 1
+	return str(names[i]) if i >= 0 and i < names.size() else kind.capitalize() + " " + option
+
+
 func reset_look() -> void:
 	_put({}, "Back to its natural form.")
 
@@ -291,6 +313,23 @@ func refresh() -> void:
 		buttons["stage:%d" % t] = sb
 	var lk: Dictionary = look()
 	var el: String = own_element()
+	for c in mut_box.get_children():
+		c.queue_free()
+	for kind in ["horns", "spikes", "scars"]:
+		mut_box.add_child(S.label(kind.to_upper(), 12, S.GOLD))
+		var mr := HBoxContainer.new()
+		mr.add_theme_constant_override("separation", 3)
+		var cur: String = str(lk.get(kind, ""))
+		for opt in ["", "1", "2", "3"]:
+			var mb := S.row_button("None" if opt == "" else opt, opt == cur, 32)
+			mb.custom_minimum_size.x = 46 if opt != "" else 60
+			mb.add_theme_font_size_override("font_size", 13)
+			mb.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			mb.tooltip_text = "No %s" % kind if opt == "" else _mut_name(kind, opt)
+			mb.pressed.connect(set_mutation.bind(kind, opt))
+			mr.add_child(mb)
+			buttons["mut:%s:%s" % [kind, opt]] = mb
+		mut_box.add_child(mr)
 	note_label.text = "One look for every stage. Looks only, no stat change." + ("\nNew or coloured wings show the standing pose in battle (wing animations come later)." if KaijuLook.needs_layers(lk, el) and line == "ashwing" else "")
 	for c in wings_row.get_children():
 		c.queue_free()
@@ -307,11 +346,16 @@ func refresh() -> void:
 	for c in color_box.get_children():
 		c.queue_free()
 	var pal: Dictionary = rules.get_value(["chamber", "colors"], {})
-	for part in ["hide", "glow", "wing_color"]:
+	var parts: Array = ["hide", "glow", "wing_color"]
+	for kind in ["horns", "spikes", "scars"]:
+		if str(lk.get(kind, "")) != "":
+			parts.append(kind + "_color")
+	for part in parts:
 		color_box.add_child(S.label(PART_NAMES[part], 12, S.GOLD))
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 3)
-		var cols: Array = pal.get("wings" if part == "wing_color" else part, [""])
+		var key: String = "wings" if part == "wing_color" else ("mutation" if part.ends_with("_color") else part)
+		var cols: Array = pal.get(key, [""])
 		for i in cols.size():
 			var hx: String = str(cols[i])
 			var cb := Button.new()
