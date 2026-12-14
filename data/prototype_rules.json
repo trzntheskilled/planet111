@@ -1819,5 +1819,45 @@
         "#8060ff"
       ]
     }
+  },
+  "fx": {
+    "note": "v0.14.7 Kaiju element attack effects (creator 2026-12-14: 'we need the different element effects from the different kaiju'). Art thread fx_v1: 5-frame 64x64 strips drawn at 2x. A Kaiju attack (commander line element, or the element in a support id such as kaiju_water_2) fires the stream from the attacker to the target, then the impact plays on the target. TERA guns keep their muzzle flashes.",
+    "cell": 64,
+    "frames": 5,
+    "scale": 2,
+    "stream_origin": [
+      0,
+      32
+    ],
+    "impact_origin": [
+      32,
+      32
+    ],
+    "elements": {
+      "fire": {
+        "stream": "assets/fx_v1/fire_stream.png",
+        "impact": "assets/fx_v1/fire_impact.png",
+        "stream_ms": 70,
+        "impact_ms": 80
+      },
+      "water": {
+        "stream": "assets/fx_v1/water_stream.png",
+        "impact": "assets/fx_v1/water_impact.png",
+        "stream_ms": 70,
+        "impact_ms": 80
+      },
+      "wind": {
+        "stream": "assets/fx_v1/wind_stream.png",
+        "impact": "assets/fx_v1/wind_impact.png",
+        "stream_ms": 60,
+        "impact_ms": 70
+      },
+      "earth": {
+        "stream": "assets/fx_v1/earth_stream.png",
+        "impact": "assets/fx_v1/earth_impact.png",
+        "stream_ms": 80,
+        "impact_ms": 90
+      }
+    }
   }
 }

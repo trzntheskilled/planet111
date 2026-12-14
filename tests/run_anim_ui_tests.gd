@@ -55,10 +55,24 @@ func _init() -> void:
 	g.active = 0
 	main._refresh()
 	check(r["ok"] and main.board.current_action(em.id).get("kind", "") == "attack", "an attack plays the attack strip")
+	check(main.board.fx.size() == 1 and str(main.board.fx[0]["el"]) == "fire" and main.board.fx[0]["to"] == cmd.cell, "a fire Kaiju attack shoots a fire stream at its target")
+	check(main.board.unit_element(cmd) == "", "TERA units have no element effect (muzzle flash instead)")
+	if OS.get_environment("FX_SHOT") != "":
+		main.board.fx[0]["t"] = 0.2
+		await process_frame
+		root.get_texture().get_image().save_png(OS.get_environment("FX_SHOT"))
+		main.board.fx[0]["t"] = 0.4
+		await process_frame
+		root.get_texture().get_image().save_png(OS.get_environment("FX_SHOT").replace(".png", "_b.png"))
 	var dur: float = float(main.board.current_action(em.id).get("dur", 0))
 	check(absf(dur - 0.86) < 0.01, "attack lasts as long as its frames (0.86 s)")
 	await create_timer(dur + 0.2).timeout
 	check(main.board.current_action(em.id).is_empty(), "then it returns to idle")
+	check(main.board.fx.is_empty(), "the effect ends after its impact")
+	for pair in [["kaiju_water_2", "water"], ["kaiju_wind_1", "wind"], ["kaiju_earth_1", "earth"]]:
+		var k = g._new_unit(1, "support", pair[0], pair[0], dest + Vector2i(-1, 1), g.rules.support_stats(pair[0]))
+		check(main.board.unit_element(k) == pair[1], "%s attacks with %s effects" % [pair[0], pair[1]])
+		g.units.erase(k.id)
 
 	# v0.14.1 evolution cocoon: an evolving Kaiju shows its egg, then hatches.
 	var kc = null

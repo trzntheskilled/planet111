@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.7: element effects
+
+- Kaiju attacks now shoot fire, water, wind or earth at their target, with a burst on impact.
+
 ### New in 0.14.6: colour schemes
 
 - TERA TEK HANGAR > PILOT MECHS: pick a colour scheme (or your own armour, stripe and light colours) for each pilot's mech.

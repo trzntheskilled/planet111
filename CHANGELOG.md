@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.7, 2026-12-14: Kaiju element effects
+
+- Creator: "we need the different element effects from the different kaiju". Every Kaiju attack now fires its element: a fire, water, wind or earth stream flies from the attacker to the unit it hit, then bursts on impact (art thread fx_v1, 5-frame strips at 2x; data fx in prototype_rules.json). Element = the commander line's element (Ashwing fire, Tidewing water, Galewing wind, Stonewing earth) or the element of a support unit (kaiju_water_2 -> water). Streams mirror for left-facing shots. TERA guns keep their muzzle flashes. Energy and void effects come when those Kaiju exist.
+- Tests: run_anim_ui_tests 18 (stream aimed at the target, effect ends, elements per unit).
+
 ## 0.14.6, 2026-12-14: Hangar colour schemes
 
 - Creator: "build the hangar and colour schemes for units". Colour schemes recolour the art itself (scripts/ui/paint_swap.gd): ARMOUR replaces the gunmetal grey, STRIPES the hazard gold, LIGHTS the cyan lamps, keeping all shading; "x" keeps the drawn colour. 8 PROVISIONAL presets (TERA Standard, Crimson Guard, Arctic, Jungle, Night Ops, Desert Storm, Royal, Oni White) plus free picks per part (hangar.schemes / scheme_colors in prototype_rules.json).

@@ -28,6 +28,8 @@ var _tex: Dictionary = {}
 var _font: Font
 ## Floating combat numbers: {pos: Vector2, text: String, color: Color, age: float}
 var floaters: Array[Dictionary] = []
+## v0.14.7 element attack effects in flight: {el, from, to, t, stream, impact} (times in seconds).
+var fx: Array[Dictionary] = []
 const FLOAT_TIME: float = 1.0
 var _last_hp: Dictionary = {}     # unit id -> [hp, cell] as last seen by the current viewer
 var _last_viewer: int = -1
@@ -62,10 +64,14 @@ func sync_hp() -> void:
 				_last_hp[u.id] = [u.hp, u.cell, u.attacks_made, u.status]
 		return
 	var now: Dictionary = {}
+	var fx_attackers: Array = []
+	var fx_hit: Array = []
 	for u in game.units.values():
 		if not game.is_visible_to(u, viewer):
 			continue
 		now[u.id] = [u.hp, u.cell, u.attacks_made, u.status]
+		if animate and _last_hp.has(u.id) and u.hp < int(_last_hp[u.id][0]):
+			fx_hit.append([u.id, u.cell])
 		if _last_hp.has(u.id):
 			var d: int = u.hp - int(_last_hp[u.id][0])
 			if d != 0:
@@ -79,9 +85,14 @@ func sync_hp() -> void:
 				_queue_action(u.id, {"kind": "hatch", "t": 0.0, "dur": float(game.rules.get_value(["evolution", "cocoon", "hatch_time"], 0.7))})
 			if animate and was.size() > 2 and u.attacks_made > int(was[2]):
 				_queue_action(u.id, {"kind": "attack", "t": 0.0, "dur": _attack_time(u)})
+				fx_attackers.append(u)
 	for uid in _last_hp.keys():
 		if not now.has(uid) and not game.units.has(uid):
 			add_floater(_last_hp[uid][1], -int(_last_hp[uid][0]))
+			if animate:
+				fx_hit.append([uid, _last_hp[uid][1]])
+	for a in fx_attackers:
+		_spawn_attack_fx(a, fx_hit)
 	_last_hp = now
 
 
@@ -142,6 +153,11 @@ func _process(delta: float) -> void:
 		busy = true
 		if q.is_empty():
 			actions.erase(uid)
+	if not fx.is_empty():
+		for f in fx:
+			f["t"] = float(f["t"]) + delta
+		fx = fx.filter(func(f): return float(f["t"]) < float(f["stream"]) + float(f["impact"]))
+		busy = true
 	var tick: int = int(anim_clock * 20.0)
 	if busy or (tick != _anim_tick and game != null):
 		_anim_tick = tick
@@ -345,6 +361,8 @@ func _draw() -> void:
 		draw_string(_font, p, "-%d" % int(targets[c]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.45, 0.45))
 
 	# Floating combat numbers rise and fade.
+	for f in fx:
+		_draw_fx(f)
 	for f in floaters:
 		if float(f["age"]) < 0.0:
 			continue
@@ -619,6 +637,80 @@ func _anim_frame(an: Dictionary, t: float) -> int:
 
 
 ## Draws one frame of a strip with its feet on `feet` (whole-pixel zoom, facing the enemy).
+## The element of a Kaiju unit's attacks: its line's element, or the one in a support id
+## (kaiju_water_2 -> water). "" for TERA units and elements without effect art.
+func unit_element(u: RefCounted) -> String:
+	if game == null or str(game.players[u.owner].faction) != "kaiju":
+		return ""
+	var el: String = ""
+	if u.line != "":
+		el = str(game.rules.kaiju_line(u.line).get("element", ""))
+	elif u.def_id.begins_with("kaiju_"):
+		el = u.def_id.split("_")[1]
+	return el if game.rules.get_value(["fx", "elements"], {}).has(el) else ""
+
+
+## Fire the attacker's element stream at the nearest unit it just hurt, then burst on impact.
+func _spawn_attack_fx(a: RefCounted, hit: Array) -> void:
+	var el: String = unit_element(a)
+	if el == "" or hit.is_empty():
+		return
+	var best: Array = []
+	var bd: int = 1 << 30
+	for h in hit:
+		if int(h[0]) == a.id:
+			continue
+		var d: int = Hex.distance(a.cell, h[1])
+		if d < bd:
+			bd = d
+			best = h
+	if best.is_empty():
+		return
+	var e: Dictionary = game.rules.get_value(["fx", "elements", el], {})
+	var n: int = int(game.rules.get_value(["fx", "frames"], 5))
+	fx.append({"el": el, "from": a.cell, "to": best[1], "t": -0.12,
+		"stream": n * float(e.get("stream_ms", 70)) / 1000.0, "impact": n * float(e.get("impact_ms", 80)) / 1000.0})
+	set_process(true)
+
+
+func _draw_fx(f: Dictionary) -> void:
+	var t: float = float(f["t"])
+	if t < 0.0:
+		return
+	var e: Dictionary = game.rules.get_value(["fx", "elements", str(f["el"])], {})
+	var n: int = int(game.rules.get_value(["fx", "frames"], 5))
+	var sc: float = float(game.rules.get_value(["fx", "scale"], 2))
+	var lift := Vector2(0, -HEX_SIZE * 0.35)
+	var a: Vector2 = cell_center(f["from"]) + lift
+	var b: Vector2 = cell_center(f["to"]) + lift
+	var ts: float = float(f["stream"])
+	if t < ts:
+		# Stream: starts at the attacker and travels so its head reaches the target.
+		var st: Texture2D = tex(str(e.get("stream", "")))
+		if st == null:
+			return
+		var p: float = t / ts
+		var fi: int = mini(n - 1, int(p * n))
+		var dir: Vector2 = (b - a).normalized() if a.distance_to(b) > 1.0 else Vector2.RIGHT
+		var reach: float = maxf(0.0, a.distance_to(b) - 64.0 * sc * 0.9)
+		var at: Vector2 = a + dir * reach * p
+		# Art flows left to right: mirror for left-facing shots so flames never fly upside down.
+		var flip: bool = dir.x < 0.0
+		var ang: float = atan2(dir.y, -dir.x) * -1.0 if flip else atan2(dir.y, dir.x)
+		draw_set_transform(at.round(), ang, Vector2(-sc if flip else sc, sc))
+		draw_texture_rect_region(st, Rect2(Vector2(0, -32), Vector2(64, 64)), Rect2(fi * 64, 0, 64, 64))
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		return
+	var it: Texture2D = tex(str(e.get("impact", "")))
+	if it == null:
+		return
+	var q: float = (t - ts) / maxf(0.01, float(f["impact"]))
+	var fj: int = mini(n - 1, int(q * n))
+	draw_set_transform(b.round(), 0.0, Vector2(sc, sc))
+	draw_texture_rect_region(it, Rect2(Vector2(-32, -32), Vector2(64, 64)), Rect2(fj * 64, 0, 64, 64))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
 ## Colour scheme for a unit: a commander's own paint, or the Hangar scheme of a TERA unit type.
 func unit_scheme(u: RefCounted) -> Dictionary:
 	if u.is_commander():
