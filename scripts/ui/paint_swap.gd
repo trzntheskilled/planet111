@@ -29,6 +29,8 @@ static func is_empty(d: Dictionary) -> bool:
 static func swap(t: Texture2D, d: Dictionary) -> Texture2D:
 	if t == null:
 		return null
+	if d.has("hide") or d.has("glow"):
+		return swap_kaiju(t, d)
 	var sc: Dictionary = scheme_of(d)
 	if sc.is_empty():
 		return t
@@ -79,6 +81,56 @@ static func swap(t: Texture2D, d: Dictionary) -> Texture2D:
 				changed = true
 			if changed:
 				out = (int(round(nc.r * 255.0)) << 16) | (int(round(nc.g * 255.0)) << 8) | int(round(nc.b * 255.0))
+			memo[rgb] = out
+		if out != rgb:
+			data[o] = (out >> 16) & 255
+			data[o + 1] = (out >> 8) & 255
+			data[o + 2] = out & 255
+	var res := ImageTexture.create_from_image(Image.create_from_data(img.get_width(), img.get_height(), false, Image.FORMAT_RGBA8, data))
+	_cache[key] = res
+	return res
+
+
+## Kaiju colours (v0.14.8 Hollow Earth chamber): "hide" recolours the dark skin and plates, "glow"
+## the bright saturated parts (flames, lava cracks, glowing water, eyes). "" keeps the drawn colour.
+static func swap_kaiju(t: Texture2D, d: Dictionary) -> Texture2D:
+	var hide_hex: String = str(d.get("hide", ""))
+	var glow_hex: String = str(d.get("glow", ""))
+	var has_h: bool = hide_hex != "" and Color.html_is_valid(hide_hex)
+	var has_g: bool = glow_hex != "" and Color.html_is_valid(glow_hex)
+	if t == null or (not has_h and not has_g):
+		return t
+	var key: String = "k%d|%s|%s" % [t.get_rid().get_id(), hide_hex if has_h else "", glow_hex if has_g else ""]
+	if _cache.has(key):
+		return _cache[key]
+	var img: Image = t.get_image()
+	if img == null:
+		return t
+	img = img.duplicate()
+	if img.is_compressed():
+		img.decompress()
+	img.convert(Image.FORMAT_RGBA8)
+	var data: PackedByteArray = img.get_data()
+	var hc: Color = Color(hide_hex) if has_h else Color.WHITE
+	var gc: Color = Color(glow_hex) if has_g else Color.WHITE
+	var memo: Dictionary = {}
+	for i in data.size() / 4:
+		var o: int = i * 4
+		if data[o + 3] == 0:
+			continue
+		var rgb: int = (data[o] << 16) | (data[o + 1] << 8) | data[o + 2]
+		var out: int = rgb
+		if memo.has(rgb):
+			out = memo[rgb]
+		else:
+			var c := Color8(data[o], data[o + 1], data[o + 2])
+			var nc: Color = c
+			if c.s > 0.5 and c.v > 0.55:
+				if has_g:
+					nc = Color.from_hsv(gc.h, clampf(lerpf(c.s, gc.s, 0.6), 0.0, 1.0), clampf(c.v * (0.75 + 0.3 * gc.v), 0.0, 1.0))
+			elif c.v > 0.07 and has_h:
+				nc = Color.from_hsv(hc.h, clampf(lerpf(c.s, hc.s, 0.75), 0.0, 1.0), clampf(c.v * (0.55 + 0.9 * hc.v), 0.0, 1.0))
+			out = (int(round(nc.r * 255.0)) << 16) | (int(round(nc.g * 255.0)) << 8) | int(round(nc.b * 255.0))
 			memo[rgb] = out
 		if out != rgb:
 			data[o] = (out >> 16) & 255

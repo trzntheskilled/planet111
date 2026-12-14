@@ -10,6 +10,7 @@ signal map_cycle_pressed
 signal continue_pressed
 signal load_pressed
 signal hangar_pressed
+signal chamber_pressed
 signal brood_pressed
 
 const Rules = preload("res://scripts/core/rules.gd")
@@ -30,6 +31,7 @@ var version_label: Label
 var continue_btn: Button
 var load_btn: Button
 var hangar_btn: Button
+var chamber_btn: Button
 var brood_button: Button
 
 
@@ -134,9 +136,18 @@ func _ready() -> void:
 	hangar_btn.pressed.connect(func() -> void: hangar_pressed.emit())
 	crew_row.add_child(hangar_btn)
 	left.add_child(crew_row)
-	var builder := S.gold_button("MAP BUILDER", 430, 52)
+	var row_b := HBoxContainer.new()
+	row_b.add_theme_constant_override("separation", 8)
+	chamber_btn = S.gold_button("HOLLOW EARTH", 211, 52)
+	chamber_btn.add_theme_font_size_override("font_size", 17)
+	chamber_btn.tooltip_text = "Ritual chamber: change your Kaiju's wings and colours."
+	chamber_btn.pressed.connect(func() -> void: chamber_pressed.emit())
+	row_b.add_child(chamber_btn)
+	var builder := S.gold_button("MAP BUILDER", 211, 52)
+	builder.add_theme_font_size_override("font_size", 17)
 	builder.pressed.connect(func() -> void: builder_pressed.emit())
-	left.add_child(builder)
+	row_b.add_child(builder)
+	left.add_child(row_b)
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 8)
 	var how := S.plate_button("How to Play", 211, 44)

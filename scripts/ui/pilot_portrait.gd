@@ -44,6 +44,13 @@ func show_sprite(asset: String) -> void:
 	queue_redraw()
 
 
+## A ready texture drawn like a sprite (e.g. a Kaiju in its chamber look).
+func show_texture(t: Texture2D) -> void:
+	_layers.clear()
+	_sprite = t
+	queue_redraw()
+
+
 func clear_view() -> void:
 	_layers.clear()
 	_sprite = null

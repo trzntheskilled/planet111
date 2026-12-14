@@ -6,6 +6,7 @@ signal cell_clicked(cell: Vector2i)
 const Hex = preload("res://scripts/core/hex.gd")
 const MechDraw = preload("res://scripts/ui/mech_draw.gd")
 const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
+const KaijuLook = preload("res://scripts/ui/kaiju_look.gd")
 
 ## v0.10.5 crisp pixels: one hex is exactly as wide as the 128 x 148 terrain tiles, so terrain draws 1:1.
 ## (v0.10.4 used 56, Milestone A 37.) Unit sprites are drawn at whole-number zoom only.
@@ -16,6 +17,8 @@ const NEUTRAL: Color = Color("#9aa0a8")
 var game: RefCounted = null
 ## v0.14.6 Hangar colour schemes for TERA support units and droids, by unit id (set by main).
 var unit_schemes: Dictionary = {}
+## v0.14.8 Hollow Earth chamber looks for Kaiju commanders, by line (set by main).
+var kaiju_looks: Dictionary = {}
 var selected_uid: int = -1
 var focus_cell: Vector2i = Vector2i(-99, -99)
 var hover_cell: Vector2i = Vector2i(-99, -99)
@@ -906,13 +909,24 @@ func _draw_unit(u: RefCounted) -> void:
 		var flip3: float = -1.0 if u.owner == 1 else 1.0
 		var anims3: Dictionary = unit_anims(u)
 		var an3: Dictionary = anims3.get(str(act.get("kind", "")), {}) if not act.is_empty() else anims3.get("idle", {})
+		var look3: Dictionary = kaiju_looks.get(u.line, {}) if str(game.players[u.owner].faction) == "kaiju" else {}
+		var own_el: String = str(game.rules.kaiju_line(u.line).get("element", "fire"))
+		if not look3.is_empty():
+			if KaijuLook.needs_layers(look3, own_el):
+				# New wings or separately coloured wings: the layered standing sprite.
+				var lt: Texture2D = KaijuLook.compose(own_el, u.tier, look3)
+				if lt != null:
+					t = lt
+					an3 = {}
+			else:
+				t = PaintSwap.swap(t, look3)
 		var drawn3: bool = false
 		if not an3.is_empty():
 			var lift: float = float(an3.get("lift", 0)) * ks
 			if lift > 0.0:
 				_ground_shadow(feet, 34.0, 9.0)
 			var ft: float = float(act["t"]) if not act.is_empty() else anim_clock
-			drawn3 = _draw_strip(an3, _anim_frame(an3, ft), feet + Vector2(0, -lift), Vector2(float(kf[0]), float(kf[1])), ks, flip3, mod)
+			drawn3 = _draw_strip(an3, _anim_frame(an3, ft), feet + Vector2(0, -lift), Vector2(float(kf[0]), float(kf[1])), ks, flip3, mod, look3)
 		if not drawn3:
 			draw_set_transform(feet.round(), 0.0, Vector2(flip3 * ks, ks))
 			draw_texture(t, Vector2(-float(kf[0]), -float(kf[1])), mod)

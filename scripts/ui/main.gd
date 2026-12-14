@@ -18,6 +18,9 @@ const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const SaveGame = preload("res://scripts/core/save_game.gd")
 const SavePanel = preload("res://scripts/ui/save_panel.gd")
 const Hangar = preload("res://scripts/front_end/hangar.gd")
+const KaijuLook = preload("res://scripts/ui/kaiju_look.gd")
+const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
+const RitualChamber = preload("res://scripts/front_end/ritual_chamber.gd")
 const BroodPick = preload("res://scripts/front_end/brood_pick.gd")
 
 const BG: Color = Color("#14151c")
@@ -98,6 +101,7 @@ var gameover_label: Label
 var toast_label: Label
 var save_panel: SavePanel
 var hangar: Hangar
+var chamber: RitualChamber
 var save_btn: Button
 var autosave_enabled: bool = true   # tests may switch it off
 
@@ -144,6 +148,9 @@ func _build_menu() -> void:
 	menu.hangar_pressed.connect(func() -> void:
 		menu_root.visible = false
 		hangar.open())
+	menu.chamber_pressed.connect(func() -> void:
+		menu_root.visible = false
+		chamber.open())
 	menu.pilots_pressed.connect(func() -> void:
 		menu_root.visible = false
 		pilot_creator.open())
@@ -165,6 +172,11 @@ func _build_menu() -> void:
 	hangar.visible = false
 	add_child(hangar)
 	hangar.closed.connect(_show_menu)
+	chamber = RitualChamber.new()
+	chamber.set_anchors_preset(Control.PRESET_FULL_RECT)
+	chamber.visible = false
+	add_child(chamber)
+	chamber.closed.connect(_show_menu)
 	map_builder.play_requested.connect(func(id: String, play_mode: String) -> void:
 		scenario_id = id
 		map_builder.visible = false
@@ -734,6 +746,20 @@ func _load_slot(slot: String) -> void:
 	_after_turn_change()
 
 
+## A unit's card picture; Kaiju commanders show their Hollow Earth chamber look.
+func _card_sprite(pic: PilotPortrait, u: RefCounted) -> void:
+	var lk: Dictionary = board.kaiju_looks.get(u.line, {}) if u.line != "" and u.is_commander() else {}
+	if lk.is_empty() or not ResourceLoader.exists("res://" + u.asset):
+		pic.show_sprite(u.asset)
+		return
+	var el: String = str(game.rules.kaiju_line(u.line).get("element", "fire"))
+	var t: Texture2D = KaijuLook.compose(el, u.tier, lk) if KaijuLook.needs_layers(lk, el) else PaintSwap.swap(load("res://" + u.asset), lk)
+	if t == null:
+		pic.show_sprite(u.asset)
+	else:
+		pic.show_texture(t)
+
+
 # ------------------------------------------------------------------ flow
 
 func _show_menu() -> void:
@@ -742,6 +768,7 @@ func _show_menu() -> void:
 	pilot_creator.visible = false
 	map_builder.visible = false
 	hangar.visible = false
+	chamber.visible = false
 	_update_scenario_btn()
 	_refresh_continue()
 	save_panel.visible = false
@@ -780,6 +807,7 @@ func _start(p_mode: String) -> void:
 func _enter_battle() -> void:
 	board.game = game
 	board.unit_schemes = Hangar.load_unit_schemes()
+	board.kaiju_looks = KaijuLook.load_all()
 	board._last_viewer = -1
 	board.floaters.clear()
 	show_research = false
@@ -1313,7 +1341,7 @@ func _fill_card() -> void:
 	elif u.is_commander():
 		var slot2: Dictionary = p.slot(u.reserve_slot_id)
 		card_portrait.frame_color = Color(col)
-		card_portrait.show_sprite(u.asset)
+		_card_sprite(card_portrait, u)
 		card_mech.clear_view()
 		s += "[font_size=10][color=#b6c4d2]KAIJU COMMANDER[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
 		s += "%s size, %s affinity  [color=#e0284a][b]%s[/b][/color]\n" % [str(slot2.get("cls", "")).capitalize(), str(slot2.get("affinity", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
@@ -1322,13 +1350,13 @@ func _fill_card() -> void:
 			s += "[color=#ff8a3d]Fireproof. Scorch. Rises from ash.[/color]\n"
 	elif u.is_egg():
 		card_portrait.frame_color = Color(col)
-		card_portrait.show_sprite(u.asset)
+		_card_sprite(card_portrait, u)
 		card_mech.clear_view()
 		s += "[font_size=10][color=#b6c4d2]ASH EGG[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % u.display_name.to_upper()
 		s += "[color=#ff8a3d]Hatches in %d of its side's turns unless destroyed. Cannot act.[/color]\n" % game.egg_turns_left(u)
 	else:
 		card_portrait.frame_color = Color(col)
-		card_portrait.show_sprite(u.asset)
+		_card_sprite(card_portrait, u)
 		card_mech.clear_view()
 		s += "[font_size=10][color=#b6c4d2]%s[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % ["SCOUT" if u.kind == "scout" else "SUPPORT UNIT", u.display_name.to_upper()]
 		s += "%s layer, %s\n" % [_layer_name(u.layer).capitalize(), p.label]
@@ -1413,7 +1441,10 @@ func _fill_roster() -> void:
 			mech.show_sprite(unit.asset if unit != null else asset)
 			h.add_child(mech)
 		else:
-			por.show_sprite(unit.asset if unit != null else asset)
+			if unit != null:
+				_card_sprite(por, unit)
+			else:
+				por.show_sprite(asset)
 		var nm := Label.new()
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		nm.add_theme_font_size_override("font_size", 13)

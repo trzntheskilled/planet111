@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.8: Hollow Earth ritual chamber
+
+- Main menu > HOLLOW EARTH: pick a Kaiju, give it another element's wings and new hide, glow and wing colours, then BIND THE RITUAL. Your battles use that look.
+
 ### New in 0.14.7: element effects
 
 - Kaiju attacks now shoot fire, water, wind or earth at their target, with a burst on impact.

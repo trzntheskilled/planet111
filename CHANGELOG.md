@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.8, 2026-12-14: Hollow Earth ritual chamber
+
+- Creator: "a hollow earth ritual chamber cave like place where we can customize the kaiju". New main-menu screen HOLLOW EARTH (scripts/front_end/ritual_chamber.gd) on the art thread's ritual chamber backdrop (assets/ui/chamber, 640x360 at 2x): pick a brood and stage, grow another element's wings on it (the bird rig's swappable module, from the approved body / wings layers in assets/units/kaiju_v2/layers), and recolour HIDE, GLOW (flames, lava, water light) and WINGS. BIND THE RITUAL saves one look per Kaiju line (user://chamber/kaiju_looks.json, scripts/ui/kaiju_look.gd), used at every stage in battle and on the unit cards. Looks only, no stats. Colour-only looks keep the animations; new or separately coloured wings draw the standing pose until per-wing animations exist. Colour lists PROVISIONAL (chamber in prototype_rules.json). Horns, spikes and scars wait for mutation overlay art.
+- Tests: new tests/run_chamber_tests.gd (26 UI checks). All 14 suites pass.
+
 ## 0.14.7, 2026-12-14: Kaiju element effects
 
 - Creator: "we need the different element effects from the different kaiju". Every Kaiju attack now fires its element: a fire, water, wind or earth stream flies from the attacker to the unit it hit, then bursts on impact (art thread fx_v1, 5-frame strips at 2x; data fx in prototype_rules.json). Element = the commander line's element (Ashwing fire, Tidewing water, Galewing wind, Stonewing earth) or the element of a support unit (kaiju_water_2 -> water). Streams mirror for left-facing shots. TERA guns keep their muzzle flashes. Energy and void effects come when those Kaiju exist.

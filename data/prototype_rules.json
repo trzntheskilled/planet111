@@ -1859,5 +1859,45 @@
         "impact_ms": 90
       }
     }
+  },
+  "chamber": {
+    "note": "v0.14.8 Hollow Earth ritual chamber (creator 2026-12-14). Kaiju looks per line: wings module (any of the 4 bird elements) plus hide / glow / wing colours. Looks only, no stats. Colour lists PROVISIONAL; '' = natural. Horns, spikes and scars wait for mutation overlay art.",
+    "colors": {
+      "hide": [
+        "",
+        "#2a2a3a",
+        "#3a1a4a",
+        "#1a3a4a",
+        "#4a3a1a",
+        "#d8d8e0",
+        "#141418",
+        "#3a4a2a",
+        "#5a1a1a"
+      ],
+      "glow": [
+        "",
+        "#ff3020",
+        "#ff8a20",
+        "#ffd040",
+        "#40a0ff",
+        "#40e0ff",
+        "#60ff80",
+        "#c060ff",
+        "#ff60c0",
+        "#ffffff"
+      ],
+      "wings": [
+        "",
+        "#ff3020",
+        "#ff8a20",
+        "#ffd040",
+        "#40a0ff",
+        "#40e0ff",
+        "#60ff80",
+        "#c060ff",
+        "#ffffff",
+        "#2a2a3a"
+      ]
+    }
   }
 }
