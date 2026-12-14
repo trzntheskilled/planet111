@@ -11,6 +11,7 @@ signal closed
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
+const PilotKit = preload("res://scripts/ui/pilot_kit.gd")
 const S = preload("res://scripts/front_end/fe_style.gd")
 
 var rules: Rules
@@ -291,6 +292,9 @@ func _refresh_pilot() -> void:
 	if p.is_empty():
 		return
 	var o: Dictionary = PilotRoster.options()
+	if not PilotKit.is_v2(p.get("look", {})):
+		# Pilots saved before kit v2 get a fixed v2 look picked from their old one.
+		p["look"] = PilotKit.normalize(p.get("look", {}), str(p.get("id", "")))
 	portrait.frame_color = S.GOLD
 	portrait.show_look(p.get("look", {}))
 	mech.show_sprite(rules.mech_asset(str(p.get("chassis", "light")), 0, str(p.get("frame", ""))))
@@ -305,6 +309,10 @@ func _refresh_pilot() -> void:
 		var cur: String = str(p["look"].get(part, choices[0]))
 		look_box.add_child(S.label(part.to_upper(), 11, S.TEXT_DIM))
 		look_box.add_child(_swatch_row(p, part, choices, cur))
+	var extras: Array = o.get("portrait_extras", [])
+	if not extras.is_empty():
+		look_box.add_child(S.label("EXTRAS (click to add or remove)", 11, S.TEXT_DIM))
+		look_box.add_child(_extras_row(p, extras))
 
 	for c in details_box.get_children():
 		c.queue_free()
@@ -349,9 +357,10 @@ func _refresh_pilot() -> void:
 
 ## Which part of the 128 px portrait each swatch zooms on (whole background at half size).
 const SWATCH_SRC: Dictionary = {
-	"background": Rect2(0, 0, 96, 96), "clothing": Rect2(40, 80, 48, 48), "face": Rect2(40, 34, 48, 48),
-	"eyes": Rect2(40, 26, 48, 48), "brows": Rect2(40, 26, 48, 48), "hair": Rect2(40, 12, 48, 48),
+	"face": Rect2(16, 0, 104, 104), "hair": Rect2(24, 0, 80, 80), "skin": Rect2(48, 16, 64, 64),
+	"background": Rect2(0, 0, 128, 128), "extras": Rect2(40, 20, 56, 56),
 }
+const SWATCH_TIP: Dictionary = {"none": "as drawn", "s1": "light", "s2": "medium", "s3": "brown", "s4": "deep"}
 
 
 ## One clickable thumbnail per choice: the current look with that option swapped in.
@@ -361,8 +370,8 @@ func _swatch_row(p: Dictionary, part: String, choices: Array, cur: String) -> HB
 	for ch in choices:
 		var c: String = str(ch)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(52, 52)
-		b.tooltip_text = "%s style %s" % [part.capitalize(), c.to_upper()]
+		b.custom_minimum_size = Vector2(40, 40)
+		b.tooltip_text = "%s: %s" % [part.capitalize(), str(SWATCH_TIP.get(c, c.replace("_", " ")))]
 		b.name = "%s_%s" % [part, c]
 		var on: bool = c == cur
 		var sb := StyleBoxFlat.new()
@@ -378,7 +387,7 @@ func _swatch_row(p: Dictionary, part: String, choices: Array, cur: String) -> HB
 		var pv := PilotPortrait.new()
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pv.position = Vector2(2, 2)
-		pv.size = Vector2(48, 48)
+		pv.size = Vector2(36, 36)
 		pv.frame_color = Color(0, 0, 0, 0)
 		pv.src_rect = SWATCH_SRC.get(part, Rect2(40, 26, 48, 48))
 		var look: Dictionary = (p["look"] as Dictionary).duplicate()
@@ -387,6 +396,50 @@ func _swatch_row(p: Dictionary, part: String, choices: Array, cur: String) -> HB
 		b.add_child(pv)
 		b.pressed.connect(func() -> void:
 			p["look"][part] = c
+			_refresh_pilot())
+		row.add_child(b)
+	return row
+
+
+## Extras toggle row: each thumbnail shows the look with that extra; gold border = worn.
+func _extras_row(p: Dictionary, extras: Array) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var worn: Array = p["look"].get("extras", [])
+	for ex in extras:
+		var e: String = str(ex)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(40, 40)
+		b.tooltip_text = e.capitalize()
+		b.name = "extras_" + e
+		var on: bool = e in worn
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#0d0f16")
+		sb.border_color = S.GOLD if on else Color("#2a3040")
+		sb.set_border_width_all(3 if on else 2)
+		var sh: StyleBoxFlat = sb.duplicate()
+		sh.border_color = S.GOLD if on else Color("#5fe0ff")
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("focus", sb)
+		b.add_theme_stylebox_override("hover", sh)
+		b.add_theme_stylebox_override("pressed", sh)
+		var pv := PilotPortrait.new()
+		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pv.position = Vector2(2, 2)
+		pv.size = Vector2(36, 36)
+		pv.frame_color = Color(0, 0, 0, 0)
+		pv.src_rect = SWATCH_SRC["extras"]
+		var look: Dictionary = (p["look"] as Dictionary).duplicate(true)
+		look["extras"] = [e]
+		pv.show_look(look)
+		b.add_child(pv)
+		b.pressed.connect(func() -> void:
+			var cur: Array = (p["look"].get("extras", []) as Array).duplicate()
+			if e in cur:
+				cur.erase(e)
+			else:
+				cur.append(e)
+			p["look"]["extras"] = cur
 			_refresh_pilot())
 		row.add_child(b)
 	return row

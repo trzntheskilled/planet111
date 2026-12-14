@@ -237,7 +237,8 @@ func _draw() -> void:
 	for c in cells:
 		var center: Vector2 = cell_center(c)
 		var td: Dictionary = game.rules.terrain_def(game.terrain_at(c))
-		var t: Texture2D = tex_smooth(str(td.get("asset", "")))
+		# v0.14.5 terrain v3 is true pixel art on a 2x grid: nearest, drawn 1:1 (exact at 0.5x too).
+		var t: Texture2D = tex(str(td.get("asset", "")))
 		if t != null:
 			# Seamless ground tiles at their native size (128 x 148 = one hex), on whole pixels.
 			var tint: Color = Color(str(td.get("tint", "#ffffff")))

@@ -97,6 +97,11 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.5: new pilot faces and terrain
+
+- The Pilot Foundry has 8 new pilot faces; pick hair colour, skin tone, background and extras like a scar or earpiece.
+- The battlefield uses the new clean pixel terrain.
+
 ### New in 0.14.4: clean terrain and clearer nodes
 
 - The terrain has no more speckle; it is cut in high detail from the approved sheet.

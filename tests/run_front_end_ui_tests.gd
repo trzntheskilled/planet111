@@ -151,7 +151,10 @@ func _init() -> void:
 	check(str(pc.roster["pilots"][0]["callsign"]) == "Kestrel", "typed callsign: " + str(pc.roster["pilots"][0]["callsign"]))
 	var hair_before: String = str(pc.roster["pilots"][0]["look"]["hair"])
 	var rows: Array = pc.look_box.get_children()
-	var hair_row: Node = rows[rows.size() - 1]
+	var hair_row: Node = null
+	for r in rows:
+		if r.get_child_count() > 0 and str(r.get_child(0).name).begins_with("hair_"):
+			hair_row = r
 	var pick: Button = null
 	for sw in hair_row.get_children():
 		if not str(sw.name).ends_with("_" + hair_before):
@@ -159,6 +162,9 @@ func _init() -> void:
 			break
 	var pick_name: String = str(pick.name)
 	await click(pick.get_global_rect().get_center())
+	if OS.get_environment("FOUNDRY_SHOT") != "":
+		await process_frame
+		root.get_texture().get_image().save_png(OS.get_environment("FOUNDRY_SHOT"))
 	check(str(pc.roster["pilots"][0]["look"]["hair"]) != hair_before and pick_name.ends_with("_" + str(pc.roster["pilots"][0]["look"]["hair"])), "clicking a hair swatch changes the portrait layer")
 	var chassis_before: String = str(pc.roster["pilots"][0]["chassis"])
 	await click((chassis_row(pc).get_child(3) as Button).get_global_rect().get_center())

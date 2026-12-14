@@ -30,6 +30,8 @@ static func new_pilot(rng: RandomNumberGenerator, callsign: String = "") -> Dict
 	for layer in o.get("portrait_layers", []):
 		var choices: Array = layer[1]
 		look[str(layer[0])] = choices[rng.randi() % choices.size()]
+	var extras: Array = o.get("portrait_extras", [])
+	look["extras"] = [extras[rng.randi() % extras.size()]] if not extras.is_empty() and rng.randf() < 0.3 else []
 	var classes: Array = o.get("oni_classes", [])
 	var attrs: Array = o.get("attributes", ["earth"])
 	var attr: String = str(attrs[rng.randi() % attrs.size()])

@@ -1,3 +1,4 @@
+# v0.14.5: the 9 ground tiles now come from tools/cut_terrain_v3.py (approved terrain v3 pixel art); use this script only for the set pieces (setpiece_mountain, setpiece_forest).
 # Cuts the approved terrain sheet (docs/art_reference/terrain_v2_seamless.png) into HD game tiles:
 # full-resolution cut, 3x3 median to remove AI/JPEG speckle, Lanczos down to the 128x148 game hex
 # (no 2x2 pixelizing), light unsharp mask, anti-aliased pointy-hex alpha and a thin dark rim.

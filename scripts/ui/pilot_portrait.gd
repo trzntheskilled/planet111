@@ -1,11 +1,10 @@
 extends Control
-## A human Oni pilot portrait built from the Foundry kit layers (assets/pilots, rig pilot_front_v1).
-## Draw order: background, clothing, face, eyes, brows, hair. Pilots made in the pilot creator
-## show the look the player picked; other pilots get a fixed look picked from their roster id.
+## A human Oni pilot portrait from pilot kit v2 (scripts/ui/pilot_kit.gd): background, recoloured
+## face, extras. Pilots made in the pilot creator show the look the player picked; other pilots get
+## a fixed look picked from their roster id.
 ## Non-pilot units (Kaiju, droids, support) show their own sprite instead.
 
-const LAYERS: Array = [["background", 4], ["clothing", 4], ["face", 4], ["eyes", 4], ["brows", 4], ["hair", 6]]
-const LETTERS: String = "abcdef"
+const PilotKit = preload("res://scripts/ui/pilot_kit.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 
 var _layers: Array[Texture2D] = []
@@ -26,28 +25,16 @@ func show_pilot(pilot_id: String) -> void:
 	if not custom.is_empty():
 		show_look(custom)
 		return
-	_sprite = null
-	_layers.clear()
-	var h: int = abs(pilot_id.hash())
-	for i in LAYERS.size():
-		var part: String = LAYERS[i][0]
-		var count: int = LAYERS[i][1]
-		var pick: int = (h >> (i * 3)) % count
-		var path: String = "res://assets/pilots/%s_%s.png" % [part, LETTERS[pick]]
-		if ResourceLoader.exists(path):
-			_layers.append(load(path))
-	queue_redraw()
+	show_look(PilotKit.from_hash(pilot_id))
 
 
-## Show an exact look: { "background": "a", "clothing": "c", "face": "b", ... }.
+## Show an exact look (v2 { face, hair, skin, background, extras }; v1 layer looks are mapped).
 func show_look(look: Dictionary) -> void:
 	_sprite = null
 	_layers.clear()
-	for entry in LAYERS:
-		var part: String = entry[0]
-		var path: String = "res://assets/pilots/%s_%s.png" % [part, str(look.get(part, "a"))]
-		if ResourceLoader.exists(path):
-			_layers.append(load(path))
+	var t: Texture2D = PilotKit.compose(look)
+	if t != null:
+		_layers.append(t)
 	queue_redraw()
 
 

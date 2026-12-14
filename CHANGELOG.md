@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.5, 2026-12-14: pilot kit v2, terrain v3
+
+- Pilot kit v2 (creator-approved): 8 hand-made pilot heads with hair and skin recolour ramps, 5 backgrounds and 4 extras (earpiece, scar, bandage, warpaint) in the Pilot Foundry and on every pilot portrait (battle cards, roster, menu). scripts/ui/pilot_kit.gd composes and caches each portrait (mask + percentile luminance ramp, as in the kit's recolor.py). data/pilot_kit_v2.json, assets/pilots_v2. Pilots saved with the old v1 layers get one fixed v2 look from their old values. Known v1 limits: braided looks 3 and 6 recolour only the hair highlights; extras are simple drawings.
+- Terrain v3 (creator-approved): the 9 ground tiles are the art thread's clean pixel redraw (64x74 logical at exact 2x, rim and bevel baked in), drawn nearest 1:1. tools/cut_terrain_v3.py, source docs/art_reference/terrain_v3_sheet.png. The mountain and forest set pieces keep the HD v2 art for now.
+
 ## 0.14.4, 2026-12-13: speckle-free HD terrain, UniWar-style nodes
 
 - Creator: remove the speckle, look like the original UI mockup. Terrain (9 ground tiles + mountain and forest set pieces) recut with tools/cut_terrain_hd.py: full-resolution cut, 3x3 median, Lanczos to 128x148, light unsharp, anti-aliased hex alpha, thin dark rim (replaces the 2x2 pixelize + hex_rim chain). Node/HQ buildings recut the same way (tools/cut_structures_hd.py). Terrain, set pieces and buildings draw with linear filtering + mipmaps (board_view.tex_smooth); unit sprites stay nearest.
