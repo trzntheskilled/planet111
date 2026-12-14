@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.9, 2026-12-14: Kaiju mutations, map tiles v3
+
+- Creator on mutations: "The pieces should be better fitted ... we can change the color of them correct?" Ritual chamber MUTATIONS: horns, spikes, scars (Off / 1 / 2 / 3), art thread's refitted overlays (assets/units/kaiju_v2/mutations/{kind}_s{stage}_{n}.png, full cell, draw order body, scars, wings, spikes, horns; horns grow from the head crest, spikes run down the neck). Each kind has its own colour (horns_color / spikes_color / scars_color) via a 3-stop luminance ramp (KaijuLook.ramp_recolour), saved with the look and drawn in battle. Mutation colour list PROVISIONAL (chamber.colors.mutation, chamber.mutations in prototype_rules.json).
+- Creator approved the redrawn map art ("the maps look way better"; remains keep their dirt patch). Wired the art thread's tiles_v3_clean: city blocks + city centre (assets/city), nodes + HQs (assets/structures), remains (assets/remains, wreck_2 now 150 wide), mountain + forest set pieces (assets/terrain/v2). All whole-pixel art drawn 1:1, nearest, anchored bottom-centre so buildings and peaks rise above the hex. Owner-coloured node pads stay under nodes.
+- Tests: run_chamber_tests 56. All 14 suites pass.
+
 ## 0.14.8, 2026-12-14: Hollow Earth ritual chamber
 
 - Creator: "a hollow earth ritual chamber cave like place where we can customize the kaiju". New main-menu screen HOLLOW EARTH (scripts/front_end/ritual_chamber.gd) on the art thread's ritual chamber backdrop (assets/ui/chamber, 640x360 at 2x): pick a brood and stage, grow another element's wings on it (the bird rig's swappable module, from the approved body / wings layers in assets/units/kaiju_v2/layers), and recolour HIDE, GLOW (flames, lava, water light) and WINGS. BIND THE RITUAL saves one look per Kaiju line (user://chamber/kaiju_looks.json, scripts/ui/kaiju_look.gd), used at every stage in battle and on the unit cards. Looks only, no stats. Colour-only looks keep the animations; new or separately coloured wings draw the standing pose until per-wing animations exist. Colour lists PROVISIONAL (chamber in prototype_rules.json). Horns, spikes and scars wait for mutation overlay art.

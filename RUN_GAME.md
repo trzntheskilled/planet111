@@ -97,6 +97,11 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.9: mutations and the redrawn map
+
+- HOLLOW EARTH now has MUTATIONS: horns, spikes and scars (3 of each, per stage). Each piece has its own colour row, like hide, glow and wings.
+- The map is redrawn: city blocks, nodes, HQs, the mountain and the remains (carcasses and wrecks now lie on a small dirt patch). Buildings and the mountain rise above their hexes.
+
 ### New in 0.14.8: Hollow Earth ritual chamber
 
 - Main menu > HOLLOW EARTH: pick a Kaiju, give it another element's wings and new hide, glow and wing colours, then BIND THE RITUAL. Your battles use that look.

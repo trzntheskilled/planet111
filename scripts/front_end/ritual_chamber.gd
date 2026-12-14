@@ -321,7 +321,7 @@ func refresh() -> void:
 		mr.add_theme_constant_override("separation", 3)
 		var cur: String = str(lk.get(kind, ""))
 		for opt in ["", "1", "2", "3"]:
-			var mb := S.row_button("None" if opt == "" else opt, opt == cur, 32)
+			var mb := S.row_button("Off" if opt == "" else opt, opt == cur, 32)
 			mb.custom_minimum_size.x = 46 if opt != "" else 60
 			mb.add_theme_font_size_override("font_size", 13)
 			mb.alignment = HORIZONTAL_ALIGNMENT_CENTER

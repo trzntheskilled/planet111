@@ -470,19 +470,15 @@ func _draw_structure(n: RefCounted) -> void:
 		# Gray adaptive nodes (v0.14) borrow the Earth facility, drawn in grey until attuned.
 		path = "assets/structures/node_%s_%s.png" % [side, "earth" if n.element == "adaptive" else n.element]
 		width = HEX_SIZE * Hex.SQRT3 * 1.05
-	var hd: bool = path.begins_with("assets/structures/")
-	var t: Texture2D = tex_smooth(path) if hd else tex(path)
+	# v3 tiles (2026-12-14): whole-pixel art drawn 1:1, anchored bottom-centre; it rises above the hex.
+	var t: Texture2D = tex(path)
 	if t == null:
 		return
-	if hd and not n.is_hq:
+	if not n.is_hq and n.element != "city":
 		_draw_node_pad(n)
-		width = HEX_SIZE * Hex.SQRT3 * 0.92
-	elif hd:
-		width = HEX_SIZE * Hex.SQRT3 * 1.3
-	# HD art scales smoothly; older pixel art keeps whole / half-pixel sizes.
-	var sz: Vector2 = t.get_size() * (width / float(t.get_width())) if hd else _crisp_size(t, width)
+	var sz: Vector2 = t.get_size()
 	var center: Vector2 = cell_center(n.cell)
-	var bottom: float = center.y + HEX_SIZE * 0.62
+	var bottom: float = center.y + HEX_SIZE * (0.78 if n.is_hq else 0.66)
 	var tint: Color = Color(1, 1, 1) if n.owner >= 0 else Color(0.62, 0.62, 0.68)
 	if n.element == "adaptive":
 		tint = Color(0.55, 0.57, 0.62) if n.owner < 0 else Color(0.75, 0.77, 0.82)
@@ -522,7 +518,8 @@ func _draw_remains(r: Dictionary) -> void:
 	if t == null:
 		return
 	var center: Vector2 = cell_center(r["cell"])
-	var sz: Vector2 = _crisp_size(t, HEX_SIZE * Hex.SQRT3 * (1.15 if bool(r["big"]) else 0.75))
+	# v3: remains sit on their own small dirt patch, drawn 1:1 (big bodies are the bigger files).
+	var sz: Vector2 = t.get_size()
 	var tint: Color = Color(1, 1, 1) if stage != 1 else Color(0.85, 0.8, 0.78)
 	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, center.y + HEX_SIZE * 0.55 - sz.y).round(), sz), false, tint)
 	var tag: String = "READY" if stage == 2 else str(game.remains_rounds_left(r))
@@ -582,9 +579,9 @@ func _draw_block(c: Vector2i) -> void:
 	var t: Texture2D = tex("assets/city/block_%s_%d.png" % [state, v])
 	if t == null:
 		return
-	var sz: Vector2 = _crisp_size(t, HEX_SIZE * Hex.SQRT3 * 0.92)
+	var sz: Vector2 = t.get_size()
 	var center: Vector2 = cell_center(c)
-	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, center.y + HEX_SIZE * 0.6 - sz.y).round(), sz), false)
+	draw_texture_rect(t, Rect2(Vector2(center.x - sz.x * 0.5, center.y + HEX_SIZE * 0.62 - sz.y).round(), sz), false)
 
 
 ## Anchor marker on a Water node's dock hex, in the node owner's colour.
@@ -1034,7 +1031,7 @@ func set_pieces() -> Array:
 
 ## A set piece is scaled to its footprint's width (one hex = HEX_SIZE * sqrt3) and stands on its lowest hexes.
 func _draw_set_piece(sp: Dictionary) -> void:
-	var t: Texture2D = tex_smooth(str(sp.get("asset", "")))
+	var t: Texture2D = tex(str(sp.get("asset", "")))
 	var cs: Array = sp.get("cells", [])
 	if t == null or cs.is_empty():
 		return
@@ -1045,8 +1042,9 @@ func _draw_set_piece(sp: Dictionary) -> void:
 		lo = lo.min(p)
 		hi = hi.max(p)
 	var hw: float = HEX_SIZE * Hex.SQRT3
-	var sz: Vector2 = _crisp_size(t, hi.x - lo.x + hw * 1.04)
-	var bottom: float = hi.y + HEX_SIZE
+	# v3 set pieces are drawn 1:1 for this footprint; the bottom zig-zag matches the lowest hex row.
+	var sz: Vector2 = t.get_size() if t.get_width() <= int(hi.x - lo.x + hw * 1.25) else _crisp_size(t, hi.x - lo.x + hw * 1.04)
+	var bottom: float = hi.y + HEX_SIZE * 0.95
 	draw_texture_rect(t, Rect2(Vector2((lo.x + hi.x) * 0.5 - sz.x * 0.5, bottom - sz.y).round(), sz), false)
 
 
