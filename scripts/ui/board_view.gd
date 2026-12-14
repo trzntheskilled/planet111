@@ -26,6 +26,11 @@ var threat: Dictionary = {}    # RADAR overlay: cells enemies could hit next tur
 var reach: Dictionary = {}
 var targets: Dictionary = {}   # cell -> damage preview
 var input_enabled: bool = true
+## v0.14.10 readability: hex grid mode "immersive" (no lines), "normal" (faint, hidden when
+## zoomed out) or "full" (always, stronger). zoom = the board's scale, set by main.
+var grid_mode: String = "normal"
+var zoom: float = 1.0
+const GRID_MODES: Array[String] = ["immersive", "normal", "full"]
 var viewer: int = 0            # whose eyes the map is drawn through (hidden units stay hidden)
 var _tex: Dictionary = {}
 var _font: Font
@@ -272,8 +277,7 @@ func _draw() -> void:
 	# Multi-hex set pieces (the giant mountain, forest groves), then the ghost grid over everything.
 	for sp in set_pieces():
 		_draw_set_piece(sp)
-	for c in cells:
-		_hex_outline(c, GHOST_GRID, 1.0, HEX_SIZE)
+	_draw_grid(cells)
 	# City districts: Hive tint, walls along the edge (Andre, 2026-12-11).
 	for n in game.nodes:
 		if n.element == "city":
@@ -287,12 +291,15 @@ func _draw() -> void:
 		_draw_structure(n)
 
 	# Movement / attack overlays
+	# v0.14.10: move range = soft fill + one outline around its edge; attack = subtle red + clear edge.
 	for c in reach.keys():
-		_hex_fill(c, Color(0.25, 0.85, 1.0, 0.33))
-		_hex_outline(c, Color(0.4, 0.95, 1.0, 0.9), 1.5)
+		_hex_fill(c, Color(0.3, 0.85, 1.0, 0.17))
+	_draw_perimeter(reach, Color(0.02, 0.05, 0.1, 0.7), 5.0)
+	_draw_perimeter(reach, Color(0.45, 0.95, 1.0, 0.95), 2.5)
 	for c in targets.keys():
-		_hex_fill(c, Color(1.0, 0.2, 0.25, 0.35))
-		_hex_outline(c, Color(1.0, 0.3, 0.3, 1.0), 2.5)
+		_hex_fill(c, Color(1.0, 0.18, 0.22, 0.2))
+	_draw_perimeter(targets, Color(0.1, 0.0, 0.02, 0.75), 5.0)
+	_draw_perimeter(targets, Color(1.0, 0.32, 0.32, 1.0), 2.5)
 	# Burning hexes stay readable on top of the move overlay.
 	for c in game.burning.keys():
 		_draw_fire(c)
@@ -305,7 +312,8 @@ func _draw() -> void:
 
 	# Focus / hover
 	if game.in_bounds(focus_cell):
-		_hex_outline(focus_cell, Color(1.0, 0.85, 0.2), 3.0)
+		_hex_outline(focus_cell, Color(0.05, 0.03, 0.0, 0.85), 7.0, HEX_SIZE - 3.0)
+		_hex_outline(focus_cell, Color(1.0, 0.85, 0.2), 3.5, HEX_SIZE - 3.0)
 	if game.in_bounds(hover_cell) and input_enabled:
 		_hex_outline(hover_cell, Color(1, 1, 1, 0.55), 1.5)
 
@@ -738,7 +746,13 @@ func _ground_shadow(at: Vector2, rx: float, ry: float) -> void:
 	for i in 16:
 		var a0: float = TAU * i / 16.0
 		sh.append(at + Vector2(cos(a0) * rx, sin(a0) * ry))
-	draw_colored_polygon(sh, Color(0, 0, 0, 0.35))
+	# v0.14.10: stronger contact shadow (soft outer ring + darker core) so units sit on the ground.
+	draw_colored_polygon(sh, Color(0, 0, 0, 0.32))
+	var core := PackedVector2Array()
+	for i in 16:
+		var a1: float = TAU * i / 16.0
+		core.append(at + Vector2(cos(a1) * rx * 0.68, sin(a1) * ry * 0.62))
+	draw_colored_polygon(core, Color(0, 0, 0, 0.38))
 
 
 ## Mech line and Mk number from an approved mech sprite path, e.g. ["atlas", 2]; [] otherwise.
@@ -1046,6 +1060,33 @@ func _draw_set_piece(sp: Dictionary) -> void:
 	var sz: Vector2 = t.get_size() if t.get_width() <= int(hi.x - lo.x + hw * 1.25) else _crisp_size(t, hi.x - lo.x + hw * 1.04)
 	var bottom: float = hi.y + HEX_SIZE * 0.95
 	draw_texture_rect(t, Rect2(Vector2((lo.x + hi.x) * 0.5 - sz.x * 0.5, bottom - sz.y).round(), sz), false)
+
+
+## Hex grid lines per grid_mode (rules ui.grid). Dark and faint so the ground reads as one surface.
+func _draw_grid(cells: Array) -> void:
+	if grid_mode == "immersive":
+		return
+	var g: Dictionary = game.rules.get_value(["ui", "grid"], {})
+	var a: float = float(g.get("full_alpha", 0.3)) if grid_mode == "full" else float(g.get("normal_alpha", 0.16))
+	if grid_mode == "normal" and zoom < float(g.get("hide_below_zoom", 1.0)):
+		return
+	var col := Color(0.0, 0.02, 0.04, a)
+	for c in cells:
+		_hex_outline(c, col, 1.5 if grid_mode == "full" else 1.0, HEX_SIZE)
+
+
+## One outline around the outer edge of a set of hexes (the inner borders stay clean).
+func _draw_perimeter(area: Dictionary, color: Color, width: float) -> void:
+	for c in area.keys():
+		var center: Vector2 = cell_center(c)
+		var pts: PackedVector2Array = Hex.corners(center, HEX_SIZE - 2.0)
+		for d in Hex.DIRECTIONS:
+			if area.has(c + d):
+				continue
+			var mid: Vector2 = center + (cell_center(c + d) - center) * 0.5
+			var near: Array = Array(pts)
+			near.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_to(mid) < q.distance_to(mid))
+			draw_line(near[0], near[1], color, width)
 
 
 func _hex_fill(c: Vector2i, color: Color) -> void:

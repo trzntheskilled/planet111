@@ -1037,7 +1037,14 @@
       2.0
     ],
     "zoom_default": 1.0,
-    "note": "v0.10.5 crisp pixels: the battlefield only uses whole-number zoom levels (0.5 = overview, 1 = native terrain pixels, 2 = close-up) so pixel art never blurs. Mouse wheel / + - step between levels, drag or WASD / arrows scroll, Home = overview."
+    "note": "v0.10.5 crisp pixels: the battlefield only uses whole-number zoom levels (0.5 = overview, 1 = native terrain pixels, 2 = close-up) so pixel art never blurs. Mouse wheel / + - step between levels, drag or WASD / arrows scroll, Home = overview.",
+    "grid": {
+      "default": "normal",
+      "normal_alpha": 0.16,
+      "full_alpha": 0.3,
+      "hide_below_zoom": 1.0,
+      "note": "v0.14.10 readability (creator playtest: hexes too bright, blend together; values from the ChatGPT review, PROVISIONAL). Grid lines are dark and faint; Normal hides them at the 0.5x overview, Full always shows them, Immersive never. Ground tiles are 17% darker and 13% less saturated with a 60% weaker bevel (tools/soften_terrain_v3.py from docs/art_reference/terrain_v3_tiles_src). Move range = soft fill + outline round its edge."
+    }
   },
   "arsenal": {
     "note": "v0.12.0: the art thread's arsenal_v1 (16 items) on empty-hand mechs (mechs_v1/empty_hands). Pixel mount points per mech line from mounts_v1.json, the same for Mk I-III. Draw order: backpack, mech, shoulder, shield, rifle. Default loadouts = the art thread's preview loadouts (PROVISIONAL). Item stats come in v0.13 (hangar). v0.13.0: item stats are PROVISIONAL (creator to decide). A mech's stats change by (its loadout) minus (its line's default loadout), so every default loadout plays exactly like before; swaps trade one stat for another. All 16 items unlocked from the start (PROVISIONAL).",

@@ -22,6 +22,7 @@ const KaijuLook = preload("res://scripts/ui/kaiju_look.gd")
 const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 const RitualChamber = preload("res://scripts/front_end/ritual_chamber.gd")
 const BroodPick = preload("res://scripts/front_end/brood_pick.gd")
+const Storage = preload("res://scripts/front_end/storage.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -93,6 +94,7 @@ var card_label: RichTextLabel
 var action_btns: Dictionary = {}   # "move"/"attack"/"skill"/"radar"/"support" -> Button
 var roster_box: HBoxContainer
 var minimap: Minimap
+var grid_btn: Button = null
 var handoff: Control
 var handoff_label: Label
 var handoff_btn: Button
@@ -556,7 +558,17 @@ func _build_bottom_hud() -> void:
 	legend.add_theme_font_size_override("normal_font_size", 12)
 	legend.custom_minimum_size = Vector2(124, 0)
 	legend.text = "[img=16x16]%slegend_tera.png[/img] [color=#3fb8e0]Player 1[/color]\n[img=16x16]%slegend_kaiju.png[/img] [color=#e0465a]Player 2[/color]\n[img=16x16]%snode_hex.png[/img] Node\n[img=18x15]%scrown.png[/img] Crown\n[color=#5fe0ff]⬡[/color] Move  [color=#ff6b78]⬡[/color] Attack" % [k, k, k, k]
-	row.add_child(legend)
+	# v0.14.10: legend + GRID setting (immersive / normal / full, also the G key).
+	var lcol := VBoxContainer.new()
+	lcol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lcol.add_child(legend)
+	grid_btn = _bar_button("Grid: Normal", 118)
+	grid_btn.add_theme_font_size_override("font_size", 13)
+	grid_btn.custom_minimum_size = Vector2(124, 32)
+	grid_btn.tooltip_text = "Hex grid lines: Immersive (none), Normal (faint, hidden when zoomed out), Full. Key: G"
+	grid_btn.pressed.connect(cycle_grid)
+	lcol.add_child(grid_btn)
+	row.add_child(lcol)
 	var mframe := PanelContainer.new()
 	mframe.add_theme_stylebox_override("panel", UiKit.box("minimap_frame"))
 	mframe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -630,6 +642,27 @@ func _box(bg: Color, border: Color, l: int, t: int, r: int, b: int) -> StyleBoxF
 	sb.content_margin_top = 6
 	sb.content_margin_bottom = 6
 	return sb
+
+
+## Hex grid lines setting, remembered in user://settings.json ("grid").
+static func load_grid_mode() -> String:
+	var m: String = str(Storage.load_json("settings.json").get("grid", "normal"))
+	return m if m in BoardView.GRID_MODES else "normal"
+
+
+func cycle_grid() -> void:
+	var ms: Array[String] = BoardView.GRID_MODES
+	board.grid_mode = ms[(ms.find(board.grid_mode) + 1) % ms.size()]
+	var d: Dictionary = Storage.load_json("settings.json")
+	d["grid"] = board.grid_mode
+	Storage.save_json("settings.json", d)
+	_update_grid_btn()
+	board.queue_redraw()
+
+
+func _update_grid_btn() -> void:
+	if grid_btn != null:
+		grid_btn.text = "Grid: " + board.grid_mode.capitalize()
 
 
 func _bar_button(text: String, w: float) -> Button:
@@ -808,6 +841,8 @@ func _enter_battle() -> void:
 	board.game = game
 	board.unit_schemes = Hangar.load_unit_schemes()
 	board.kaiju_looks = KaijuLook.load_all()
+	board.grid_mode = load_grid_mode()
+	_update_grid_btn()
 	board._last_viewer = -1
 	board.floaters.clear()
 	show_research = false
@@ -939,6 +974,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_S, KEY_DOWN: step = Vector2(0, -80)
 			KEY_EQUAL, KEY_KP_ADD: _zoom_board(1.15, board_holder.size * 0.5)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom_board(1.0 / 1.15, board_holder.size * 0.5)
+			KEY_G: cycle_grid()
 			KEY_HOME:
 				board_zoom = float(_zoom_levels()[0])
 				board_pan = Vector2.ZERO
@@ -1148,6 +1184,8 @@ func _layout_board() -> void:
 	var bs: Vector2 = board.pixel_size()
 	var s: float = board_zoom
 	board.scale = Vector2(s, s)
+	board.zoom = s
+	board.queue_redraw()
 	var shown: Vector2 = bs * s
 	var pos: Vector2 = (avail - shown) * 0.5 + board_pan
 	# Keep the map on screen: when it is bigger than the view it can scroll edge to edge, never past.

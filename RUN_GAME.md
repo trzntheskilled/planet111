@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.10: calmer battlefield
+
+- The ground is darker and calmer so units, nodes and buildings stand out. Press **Grid** (under the legend) or **G** to switch hex lines: Immersive (none), Normal (faint) or Full.
+
 ### New in 0.14.9: mutations and the redrawn map
 
 - HOLLOW EARTH now has MUTATIONS: horns, spikes and scars (3 of each, per stage). Each piece has its own colour row, like hide, glow and wings.

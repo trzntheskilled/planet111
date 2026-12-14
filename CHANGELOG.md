@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.10, 2026-12-14: battlefield readability
+
+- Creator playtest: "the hexes are way better but on screen they are very bright and when a certain amount of hexes are displayed they kind of blend together". Values from the ChatGPT review, all PROVISIONAL (ui.grid in prototype_rules.json):
+  - Ground tiles 17% darker, 13% less saturated, bevel 60% weaker, baked rim softened (tools/soften_terrain_v3.py, sources kept in docs/art_reference/terrain_v3_tiles_src). Buildings, nodes, set pieces and units keep full contrast.
+  - Grid lines are dark and faint (16%); Normal hides them at the 0.5x overview. New GRID setting under the legend (Immersive / Normal / Full, key G), saved in user://settings.json.
+  - Move range = soft fill plus one outline around its edge; attack range = subtle red with a clear edge; the selected hex has a strong double outline; stronger unit contact shadows.
+- Tests: run_camera_ui_tests 22 (grid setting). All 14 suites pass.
+
 ## 0.14.9, 2026-12-14: Kaiju mutations, map tiles v3
 
 - Creator on mutations: "The pieces should be better fitted ... we can change the color of them correct?" Ritual chamber MUTATIONS: horns, spikes, scars (Off / 1 / 2 / 3), art thread's refitted overlays (assets/units/kaiju_v2/mutations/{kind}_s{stage}_{n}.png, full cell, draw order body, scars, wings, spikes, horns; horns grow from the head crest, spikes run down the neck). Each kind has its own colour (horns_color / spikes_color / scars_color) via a 3-stop luminance ramp (KaijuLook.ramp_recolour), saved with the look and drawn in battle. Mutation colour list PROVISIONAL (chamber.colors.mutation, chamber.mutations in prototype_rules.json).

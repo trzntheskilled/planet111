@@ -143,5 +143,15 @@ func _init() -> void:
 	var sizes: Array = nat.map(func(n: Dictionary) -> int: return int(n["size"]) * int(n.get("scale", 1)))
 	check(sizes.size() == 3 and sizes[0] < sizes[1] and sizes[1] < sizes[2], "Ashwing stage sizes grow: %s" % str(sizes))
 	check(sizes == [96, 128, 160], "birds drawn 1:1 at their approved sizes: %s px" % str(sizes))
+	# v0.14.10 readability: grid setting cycles immersive / normal / full and is remembered.
+	var m0: String = main.board.grid_mode
+	main.cycle_grid()
+	var m1: String = main.board.grid_mode
+	check(m1 != m0 and main.grid_btn.text == "Grid: " + m1.capitalize(), "Grid button cycles the mode (%s -> %s)" % [m0, m1])
+	check(main.load_grid_mode() == m1, "grid mode is saved in settings")
+	main.cycle_grid()
+	main.cycle_grid()
+	check(main.board.grid_mode == m0, "three presses come back round")
+	check(main.board.zoom == main.board.scale.x, "board knows its zoom (grid hides at the overview)")
 	print("\n%d UI checks passed, %d failed." % [passed, failed])
 	quit(0 if failed == 0 else 1)
