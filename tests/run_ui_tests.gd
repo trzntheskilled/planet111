@@ -67,6 +67,8 @@ func _init() -> void:
 	for b in main.menu_root.find_children("*", "Button", true, false):
 		if (b as Button).text.begins_with("Pass & Play"):
 			hotseat_btn = b
+	main.menu_root.show_new_battle()   # menu v1: play buttons live on the NEW BATTLE page
+	await process_frame
 	var before: String = main.scenario_btn.text
 	await click(main.scenario_btn.get_global_rect().get_center())
 	check(main.scenario_id == "twin_shores" and main.scenario_btn.text != before, "map button switches to Twin Shores")

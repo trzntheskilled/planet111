@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.12, 2026-12-15: main menu v1
+
+- Creator approved the art thread's new main menu ("Yes"; spec docs/art_reference/menu_v1_README.md, mock menu_v1_menu_mock_1280.png). Key art (assets/ui/menu_v1/menu_bg_640x360.png, whole pixels at 2x) with a dark gradient, the KAIJU NOIDS logo, and one column of 9-slice buttons: CONTINUE, NEW BATTLE (gold), LOAD GAME, HANGAR & PILOTS, HOLLOW EARTH, MAP BUILDER, HOW TO PLAY, QUIT.
+- NEW BATTLE opens a setup page with today's choices: Pass & Play / vs computer, map, Kaiju brood, CREATE PILOTS, roster and map preview, Back.
+- HOW TO PLAY now scrolls and has SETTINGS: hex grid mode, and the developer toggle for the COMBAT LAB buttons (hidden by default; also F9 or double-click the version line).
+- Tests: front-end UI 36, lab 48. All 15 suites pass.
+
 ## 0.14.11, 2026-12-14: COMBAT LAB (experiment)
 
 - Creator picked "Readability fix, then test all 3" (after asking for Pokemon-style move battles on contact, Age of Wonders-style allies joining). Main menu > LAB A / LAB B / LAB C (+ "You: TERA / Kaiju") plays the same small fight on data/combat_lab_scenario.json (11x7: a small city, a forest, a Fire production node): Ashwing Stage III + Emberkin + Ashbellow vs Atlas Mk III + Assault Tank + Droid B. Normal battles are unchanged; the lab lives in scripts/lab/ and data/combat_lab.json, and never auto-saves.

@@ -124,13 +124,16 @@ func _init() -> void:
 	await process_frame
 
 	# ---------------- main menu
-	check(find_button(main.menu_root, "CREATE PILOTS") != null and find_button(main.menu_root, "MAP BUILDER") != null, "menu shows CREATE PILOTS and MAP BUILDER")
-	await press(main.menu_root, "How to Play")
+	check(find_button(main.menu_root, "NEW BATTLE") != null and find_button(main.menu_root, "MAP BUILDER") != null and find_button(main.menu_root, "HANGAR & PILOTS") != null, "menu v1 shows NEW BATTLE, HANGAR & PILOTS and MAP BUILDER")
+	check(not main.menu_root.lab_row.visible, "Combat Lab buttons are hidden behind the developer toggle")
+	await press(main.menu_root, "HOW TO PLAY")
 	check(main.menu_root.howto.visible, "How to Play opens")
 	await press(main.menu_root.howto, "Got it")
 	check(not main.menu_root.howto.visible, "How to Play closes")
 
 	# ---------------- pilot foundry
+	await press(main.menu_root, "NEW BATTLE")
+	check(main.menu_root.page_new.visible and find_button(main.menu_root, "Pass & Play") != null, "NEW BATTLE opens the setup page")
 	await press(main.menu_root, "CREATE PILOTS")
 	var pc = main.pilot_creator
 	check(pc.visible and not main.menu_root.visible, "CREATE PILOTS opens the Pilot Foundry")

@@ -97,6 +97,11 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.12: new main menu
+
+- The menu has new key art and one column of buttons. **NEW BATTLE** opens the setup page (who plays, map, Kaiju, your pilots). **HOW TO PLAY** has the settings at the bottom.
+- The Combat Lab buttons are now hidden: press **F9** on the menu (or How to Play > Developer) to show them.
+
 ### New in 0.14.11: COMBAT LAB (a test, not the real game yet)
 
 - Main menu > **LAB A / LAB B / LAB C** plays the same small fight three ways (Ashwing Stage III vs Atlas Mk III, 2 helpers each). **You: TERA** switches which side you play.

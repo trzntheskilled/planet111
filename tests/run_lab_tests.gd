@@ -201,6 +201,11 @@ func test_ui() -> void:
 	await process_frame
 	main.autosave_enabled = false
 	check((main.menu_root as MenuScreen).lab_buttons.has("B"), "main menu has the COMBAT LAB buttons")
+	var mr := main.menu_root as MenuScreen
+	mr.set_dev_lab(true)
+	check(mr.lab_row.visible and MenuScreen.dev_lab(), "the developer toggle shows the lab buttons")
+	mr.set_dev_lab(false)
+	check(not mr.lab_row.visible, "and hides them again")
 	main._start_lab("B", "ai_kaiju")
 	await process_frame
 	var g = main.game

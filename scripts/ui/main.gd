@@ -829,6 +829,7 @@ func _show_menu() -> void:
 
 func _start(p_mode: String) -> void:
 	lab = null
+	(menu_root as MenuScreen).show_main()   # after the battle the menu opens on its main page
 	mode = p_mode
 	var ai_players: Array = []
 	if mode == "ai_kaiju":
@@ -2094,6 +2095,7 @@ func _fill_reserve() -> void:
 
 func _start_lab(style: String, p_mode: String) -> void:
 	mode = p_mode
+	(menu_root as MenuScreen).show_main()
 	var ai_players: Array = [1] if mode == "ai_kaiju" else ([0] if mode == "ai_tera" else [])
 	game = GameEngine.new()
 	lab = LabCombat.new(style)

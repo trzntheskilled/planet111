@@ -62,6 +62,8 @@ func _init() -> void:
 	for b in menu.find_children("*", "Button", true, false):
 		if (b as Button).text.begins_with("Pass & Play"):
 			hotseat = b
+	menu.show_new_battle()   # menu v1: play buttons live on the NEW BATTLE page
+	await process_frame
 	await press(hotseat)
 	check(main.game != null and SaveGame.has_save(SaveGame.AUTO), "a new battle auto-saves its first turn")
 	await press(main.handoff_btn)
