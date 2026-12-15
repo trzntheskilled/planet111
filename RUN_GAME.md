@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.13: sharper droids and Kaiju helpers
+
+- Droids A/B/C, Crusher, Stinger and Tide Serpent use their new, more detailed art. Their animations come back once they are redrawn from the new art.
+
 ### New in 0.14.12: new main menu
 
 - The menu has new key art and one column of buttons. **NEW BATTLE** opens the setup page (who plays, map, Kaiju, your pilots). **HOW TO PLAY** has the settings at the bottom.

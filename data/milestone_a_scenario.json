@@ -588,7 +588,7 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/support_v1/crusher.png",
+      "asset": "assets/units/units_v21/crusher.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -596,15 +596,17 @@
       "role": "Tough frontline beast.",
       "sprite": {
         "cell": [
-          64,
-          64
+          96,
+          96
         ],
         "feet": [
-          32,
-          61
+          48,
+          93
         ],
-        "scale": 2,
-        "anims": {
+        "scale": 1,
+        "anims": {},
+        "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK.",
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/crusher_idle.png",
             "w": 64,
@@ -648,8 +650,18 @@
             "loop": false
           }
         },
-        "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK."
-      }
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+      },
+      "asset_v1": "assets/units/support_v1/crusher.png"
     },
     "kaiju_fire_1": {
       "hp": 12,
@@ -820,7 +832,7 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/support_v1/crusher.png",
+      "asset": "assets/units/units_v21/crusher.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -828,15 +840,17 @@
       "role": "Armored brute. Burrowing arrives in a later milestone.",
       "sprite": {
         "cell": [
-          64,
-          64
+          96,
+          96
         ],
         "feet": [
-          32,
-          61
+          48,
+          93
         ],
-        "scale": 2,
-        "anims": {
+        "scale": 1,
+        "anims": {},
+        "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK.",
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/crusher_idle.png",
             "w": 64,
@@ -880,8 +894,18 @@
             "loop": false
           }
         },
-        "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK."
-      }
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+      },
+      "asset_v1": "assets/units/support_v1/crusher.png"
     },
     "tera_fire_2": {
       "hp": 10,
@@ -1181,20 +1205,22 @@
         "air",
         "surface"
       ],
-      "asset": "assets/units/support_v1/stinger.png",
+      "asset": "assets/units/units_v21/stinger.png",
       "role": "Mobile harassment from the air (name from the Four Kaiju Factions draft). Cannot land in B1.",
       "source": "placeholder",
       "sprite": {
         "cell": [
-          64,
-          64
+          96,
+          96
         ],
         "feet": [
-          32,
-          61
+          48,
+          93
         ],
-        "scale": 2,
-        "anims": {
+        "scale": 1,
+        "anims": {},
+        "anim_note": "Art thread units_anim_v1 stinger (flyer, bite), awaiting creator OK.",
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/stinger_idle.png",
             "w": 64,
@@ -1238,8 +1264,18 @@
             "loop": false
           }
         },
-        "anim_note": "Art thread units_anim_v1 stinger (flyer, bite), awaiting creator OK."
-      }
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+      },
+      "asset_v1": "assets/units/support_v1/stinger.png"
     },
     "tera_wind_2": {
       "hp": 12,
@@ -1346,20 +1382,22 @@
       "targets": [
         "surface"
       ],
-      "asset": "assets/units/support_v1/tide_serpent.png",
+      "asset": "assets/units/units_v21/tide_serpent.png",
       "role": "Walks on land and through shallow water. Can capture.",
       "source": "placeholder",
       "sprite": {
         "cell": [
-          64,
-          64
+          96,
+          96
         ],
         "feet": [
-          32,
-          61
+          48,
+          93
         ],
-        "scale": 2,
-        "anims": {
+        "scale": 1,
+        "anims": {},
+        "anim_note": "Art thread units_anim_v1 tide_serpent (water, bite), awaiting creator OK.",
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/tide_serpent_idle.png",
             "w": 64,
@@ -1403,8 +1441,18 @@
             "loop": false
           }
         },
-        "anim_note": "Art thread units_anim_v1 tide_serpent (water, bite), awaiting creator OK."
-      }
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+      },
+      "asset_v1": "assets/units/support_v1/tide_serpent.png"
     },
     "tera_water_2": {
       "hp": 20,
@@ -1507,7 +1555,7 @@
       "armor": 0,
       "move": 4,
       "range": 1,
-      "asset": "assets/units/droids_v1/droid_a.png",
+      "asset": "assets/units/units_v21/droid_a.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -1515,15 +1563,17 @@
       "role": "Fast pilotless scout droid (Frame A, light).",
       "sprite": {
         "cell": [
-          64,
-          64
+          96,
+          96
         ],
         "feet": [
-          32,
-          61
+          48,
+          93
         ],
-        "scale": 2,
-        "anims": {
+        "scale": 1,
+        "anims": {},
+        "anim_note": "Art thread units_anim_v1 droid_a (legs, gun), awaiting creator OK.",
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/droid_a_idle.png",
             "w": 64,
@@ -1567,7 +1617,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -1591,8 +1641,18 @@
             3
           ]
         },
-        "anim_note": "Art thread units_anim_v1 droid_a (legs, gun), awaiting creator OK."
-      }
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+      },
+      "asset_v1": "assets/units/droids_v1/droid_a.png"
     },
     "tera_droid_b": {
       "hp": 14,
@@ -1600,7 +1660,7 @@
       "armor": 1,
       "move": 3,
       "range": 2,
-      "asset": "assets/units/droids_v1/droid_b.png",
+      "asset": "assets/units/units_v21/droid_b.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -1608,15 +1668,17 @@
       "role": "Pilotless line droid (Frame B, balanced). Range 1-2.",
       "sprite": {
         "cell": [
-          64,
-          64
+          96,
+          96
         ],
         "feet": [
-          32,
-          61
+          48,
+          93
         ],
-        "scale": 2,
-        "anims": {
+        "scale": 1,
+        "anims": {},
+        "anim_note": "Art thread units_anim_v1 droid_b (tracks, gun), awaiting creator OK.",
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/droid_b_idle.png",
             "w": 64,
@@ -1660,7 +1722,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -1684,8 +1746,18 @@
             3
           ]
         },
-        "anim_note": "Art thread units_anim_v1 droid_b (tracks, gun), awaiting creator OK."
-      }
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+      },
+      "asset_v1": "assets/units/droids_v1/droid_b.png"
     },
     "tera_droid_c": {
       "hp": 20,
@@ -1693,7 +1765,7 @@
       "armor": 3,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/droids_v1/droid_c.png",
+      "asset": "assets/units/units_v21/droid_c.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -1701,15 +1773,17 @@
       "role": "Slow pilotless bulwark droid (Frame C, heavy).",
       "sprite": {
         "cell": [
-          64,
-          64
+          96,
+          96
         ],
         "feet": [
-          32,
-          61
+          48,
+          93
         ],
-        "scale": 2,
-        "anims": {
+        "scale": 1,
+        "anims": {},
+        "anim_note": "Art thread units_anim_v1 droid_c (legs, gun), awaiting creator OK.",
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/droid_c_idle.png",
             "w": 64,
@@ -1753,7 +1827,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -1777,8 +1851,18 @@
             3
           ]
         },
-        "anim_note": "Art thread units_anim_v1 droid_c (legs, gun), awaiting creator OK."
-      }
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+      },
+      "asset_v1": "assets/units/droids_v1/droid_c.png"
     }
   },
   "element_colors": {

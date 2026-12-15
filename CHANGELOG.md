@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.13, 2026-12-15: v2.1 redraws (droids and Kaiju support)
+
+- Creator loved the art thread's Art Standard v2.1 redraws of current units ("I love it"). Wired, same unit ids: droids A/B/C (tera_droid_a/b/c), Crusher (kaiju_earth_1/2), Stinger (kaiju_wind_2), Tide Serpent (kaiju_water_2) now use assets/units/units_v21/*.png, 96 cell, feet 93, drawn 1:1 (double the old pixel detail). Their old animation strips were made from the old art, so they are paused (kept as sprite.anims_v1 / muzzle_v1) until the art thread rebuilds them from v2.1; the units slide between hexes meanwhile.
+- Held: v2.1 mechs (need new weapon mount points for the 128 cell bodies), TERA support redraws (creator hasn't seen them), and the new v2.1 roster units (Juggernaut, Jackrabbit, Angular roster, Stone Titan, Storm Beast, Inferno, tentacle beast: ids, stats and names are the creator's call). Crawler copied but unused.
+
 ## 0.14.12, 2026-12-15: main menu v1
 
 - Creator approved the art thread's new main menu ("Yes"; spec docs/art_reference/menu_v1_README.md, mock menu_v1_menu_mock_1280.png). Key art (assets/ui/menu_v1/menu_bg_640x360.png, whole pixels at 2x) with a dark gradient, the KAIJU NOIDS logo, and one column of 9-slice buttons: CONTINUE, NEW BATTLE (gold), LOAD GAME, HANGAR & PILOTS, HOLLOW EARTH, MAP BUILDER, HOW TO PLAY, QUIT.

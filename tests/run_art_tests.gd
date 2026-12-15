@@ -62,8 +62,11 @@ func test_support_sprites() -> void:
 			for k in (sp.get("anims", {}) as Dictionary).keys():
 				_check_strip(sp["anims"][k], "%s %s" % [id, k])
 	check(str(ss["kaiju_fire_1"]["asset"]).ends_with("emberkin.png") and str(ss["kaiju_fire_2"]["asset"]).ends_with("ashbellow.png"), "Emberkin and Ashbellow use their own art")
-	for x in ["a", "b", "c"]:
-		check(str(ss["tera_droid_" + x]["asset"]).ends_with("droids_v1/droid_%s.png" % x) and int(ss["tera_droid_" + x]["sprite"]["scale"]) == 2, "droid %s: own sprite at 2x" % x)
+	# v0.14.13: creator-approved Art Standard v2.1 redraws, 96 cell drawn 1:1 (old anims kept as anims_v1).
+	for id in ["tera_droid_a", "tera_droid_b", "tera_droid_c", "kaiju_earth_1", "kaiju_earth_2", "kaiju_wind_2", "kaiju_water_2"]:
+		var sp: Dictionary = ss[id]["sprite"]
+		check(str(ss[id]["asset"]).begins_with("assets/units/units_v21/") and int(sp["scale"]) == 1 and int(sp["cell"][0]) == 96 and int(sp["feet"][1]) == 93, "%s: v2.1 sprite, 96 cell 1:1, feet 93" % id)
+		check((sp.get("anims", {}) as Dictionary).is_empty() and (sp.get("anims_v1", {}) as Dictionary).size() == 3, "%s: old-art strips paused until rebuilt from v2.1" % id)
 
 
 func test_kaiju_stage_anims() -> void:
@@ -141,7 +144,11 @@ func test_unit_anims() -> void:
 	var n: int = 0
 	for id in ["tera_droid_a", "tera_droid_b", "tera_droid_c", "tera_earth_1", "tera_fire_1", "kaiju_earth_1", "kaiju_wind_2", "tera_wind_2", "kaiju_water_2", "tera_water_2"]:
 		var sp: Dictionary = r.support_stats(id).get("sprite", {})
-		var an: Dictionary = sp.get("anims", {})
+		# v2.1 units keep their old strips in anims_v1 / muzzle_v1 until they are rebuilt.
+		var an: Dictionary = sp.get("anims", {}) if not (sp.get("anims", {}) as Dictionary).is_empty() else sp.get("anims_v1", {})
+		if sp.has("muzzle_v1"):
+			sp = sp.duplicate()
+			sp["muzzle"] = sp["muzzle_v1"]
 		for kind in ["idle", "walk", "attack"]:
 			var a: Dictionary = an.get(kind, {})
 			var t: Texture2D = _tex(str(a.get("sheet", "")))
