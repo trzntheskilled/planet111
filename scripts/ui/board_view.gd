@@ -825,7 +825,9 @@ func _draw_unit_anim(u: RefCounted, spr: Dictionary, act: Dictionary, feet: Vect
 		return false
 	var ft: float = float(act["t"]) if not act.is_empty() and anims.has(kind) else anim_clock + u.id * 0.37
 	var fi: int = _anim_frame(an, ft)
-	if not _draw_strip(an, fi, feet, Vector2(32, 61), ms, flip, MechDraw.tint(u.paint, "body", mod), unit_scheme(u)):
+	var fp: Array = spr.get("feet", [32, 61])   # v2.1 units: 96 cell, feet (48, 93)
+	var anchor := Vector2(float(fp[0]), float(fp[1]))
+	if not _draw_strip(an, fi, feet, anchor, ms, flip, MechDraw.tint(u.paint, "body", mod), unit_scheme(u)):
 		return false
 	var mz: Dictionary = spr.get("muzzle", {})
 	if kind == "attack" and not mz.is_empty():
@@ -840,7 +842,7 @@ func _draw_unit_anim(u: RefCounted, spr: Dictionary, act: Dictionary, feet: Vect
 			var org: Array = mz.get("origin", [0, 0])
 			var w: float = float(mz.get("w", 15))
 			var h: float = float(mz.get("h", 11))
-			var p := Vector2(float(at[0]) + float(dx[fi % dx.size()]) - 32.0, float(at[1]) - 61.0)
+			var p := Vector2(float(at[0]) + float(dx[fi % dx.size()]) - anchor.x, float(at[1]) - anchor.y)
 			draw_set_transform(feet.round(), 0.0, Vector2(flip * ms, ms))
 			draw_texture_rect_region(ftex, Rect2(p - Vector2(float(org[0]), float(org[1])), Vector2(w, h)), Rect2(k * w, 0, w, h))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

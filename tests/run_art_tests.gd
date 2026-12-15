@@ -66,7 +66,7 @@ func test_support_sprites() -> void:
 	for id in ["tera_droid_a", "tera_droid_b", "tera_droid_c", "kaiju_earth_1", "kaiju_earth_2", "kaiju_wind_2", "kaiju_water_2"]:
 		var sp: Dictionary = ss[id]["sprite"]
 		check(str(ss[id]["asset"]).begins_with("assets/units/units_v21/") and int(sp["scale"]) == 1 and int(sp["cell"][0]) == 96 and int(sp["feet"][1]) == 93, "%s: v2.1 sprite, 96 cell 1:1, feet 93" % id)
-		check((sp.get("anims", {}) as Dictionary).is_empty() and (sp.get("anims_v1", {}) as Dictionary).size() == 3, "%s: old-art strips paused until rebuilt from v2.1" % id)
+		check(str((sp.get("anims", {}) as Dictionary).get("idle", {}).get("sheet", "")).begins_with("assets/units/units_anim_v21/") and (sp.get("anims_v1", {}) as Dictionary).size() == 3, "%s: rebuilt v2.1 strips (old ones kept as anims_v1)" % id)
 
 
 func test_kaiju_stage_anims() -> void:
@@ -145,14 +145,12 @@ func test_unit_anims() -> void:
 	for id in ["tera_droid_a", "tera_droid_b", "tera_droid_c", "tera_earth_1", "tera_fire_1", "kaiju_earth_1", "kaiju_wind_2", "tera_wind_2", "kaiju_water_2", "tera_water_2"]:
 		var sp: Dictionary = r.support_stats(id).get("sprite", {})
 		# v2.1 units keep their old strips in anims_v1 / muzzle_v1 until they are rebuilt.
-		var an: Dictionary = sp.get("anims", {}) if not (sp.get("anims", {}) as Dictionary).is_empty() else sp.get("anims_v1", {})
-		if sp.has("muzzle_v1"):
-			sp = sp.duplicate()
-			sp["muzzle"] = sp["muzzle_v1"]
+		var an: Dictionary = sp.get("anims", {})
+		var cw: int = int(sp.get("cell", [64, 64])[0])
 		for kind in ["idle", "walk", "attack"]:
 			var a: Dictionary = an.get(kind, {})
 			var t: Texture2D = _tex(str(a.get("sheet", "")))
-			check(t != null and t.get_width() == 256 and t.get_height() == 64 and (a.get("ms", []) as Array).size() == 4, "%s %s strip: 4 frames of 64x64" % [id, kind])
+			check(t != null and t.get_width() == cw * 4 and t.get_height() == cw and int(a.get("w", 0)) == cw and (a.get("ms", []) as Array).size() == 4, "%s %s strip: 4 frames of %dx%d" % [id, kind, cw, cw])
 		check(not bool(an.get("attack", {}).get("loop", true)), "%s attack plays once" % id)
 		if sp.has("muzzle"):
 			n += 1

@@ -1689,6 +1689,242 @@
           ]
         }
       }
+    },
+    "v21": {
+      "note": "v0.14.14: creator-approved Art Standard v2.1 mech bodies (art thread units_v21), 128 cell, feet (64,125), drawn 1:1 = same screen size as the old 64 cell at 2x with twice the detail. Mounts per line and Mk from mounts_v21.json (auto-detected first pass; hand_r = rifle, hand_l = shield, back = backpack, shoulder_top = shoulder). Arsenal items stay 64-scale drawn 2x until their v2.1 redraws. The old animation strips are paused for v2.1 bodies until rebuilt. HELD (enabled false) 2026-12-15: with the old 64-scale items at 2x the slim v2.1 bodies look overloaded and the shoulder items float; waiting for the v2.1 arsenal redraws (screens/v0_14_14_mechs_v21_test_HELD.png).",
+      "enabled": false,
+      "body_path": "assets/units/mechs_v21/%s_mk%d.png",
+      "cell": 128,
+      "feet": [
+        64,
+        125
+      ],
+      "mounts": {
+        "droid": {
+          "mk1": {
+            "rifle": [
+              87,
+              101
+            ],
+            "shield": [
+              42,
+              90
+            ],
+            "backpack": [
+              44,
+              68
+            ],
+            "shoulder": [
+              52,
+              73
+            ]
+          },
+          "mk2": {
+            "rifle": [
+              87,
+              101
+            ],
+            "shield": [
+              42,
+              90
+            ],
+            "backpack": [
+              44,
+              68
+            ],
+            "shoulder": [
+              52,
+              73
+            ]
+          },
+          "mk3": {
+            "rifle": [
+              87,
+              100
+            ],
+            "shield": [
+              41,
+              89
+            ],
+            "backpack": [
+              43,
+              66
+            ],
+            "shoulder": [
+              51,
+              72
+            ]
+          }
+        },
+        "biomech": {
+          "mk1": {
+            "rifle": [
+              94,
+              74
+            ],
+            "shield": [
+              36,
+              65
+            ],
+            "backpack": [
+              37,
+              58
+            ],
+            "shoulder": [
+              49,
+              28
+            ]
+          },
+          "mk2": {
+            "rifle": [
+              94,
+              74
+            ],
+            "shield": [
+              34,
+              67
+            ],
+            "backpack": [
+              36,
+              58
+            ],
+            "shoulder": [
+              48,
+              28
+            ]
+          },
+          "mk3": {
+            "rifle": [
+              95,
+              73
+            ],
+            "shield": [
+              34,
+              67
+            ],
+            "backpack": [
+              36,
+              53
+            ],
+            "shoulder": [
+              48,
+              26
+            ]
+          }
+        },
+        "angular": {
+          "mk1": {
+            "rifle": [
+              87,
+              74
+            ],
+            "shield": [
+              42,
+              65
+            ],
+            "backpack": [
+              41,
+              34
+            ],
+            "shoulder": [
+              50,
+              25
+            ]
+          },
+          "mk2": {
+            "rifle": [
+              88,
+              74
+            ],
+            "shield": [
+              42,
+              65
+            ],
+            "backpack": [
+              41,
+              34
+            ],
+            "shoulder": [
+              50,
+              27
+            ]
+          },
+          "mk3": {
+            "rifle": [
+              90,
+              73
+            ],
+            "shield": [
+              43,
+              64
+            ],
+            "backpack": [
+              39,
+              33
+            ],
+            "shoulder": [
+              49,
+              23
+            ]
+          }
+        },
+        "atlas": {
+          "mk1": {
+            "rifle": [
+              100,
+              79
+            ],
+            "shield": [
+              28,
+              60
+            ],
+            "backpack": [
+              31,
+              38
+            ],
+            "shoulder": [
+              45,
+              11
+            ]
+          },
+          "mk2": {
+            "rifle": [
+              101,
+              78
+            ],
+            "shield": [
+              28,
+              59
+            ],
+            "backpack": [
+              31,
+              34
+            ],
+            "shoulder": [
+              46,
+              9
+            ]
+          },
+          "mk3": {
+            "rifle": [
+              103,
+              69
+            ],
+            "shield": [
+              25,
+              58
+            ],
+            "backpack": [
+              27,
+              25
+            ],
+            "shoulder": [
+              44,
+              7
+            ]
+          }
+        }
+      }
     }
   },
   "hangar": {

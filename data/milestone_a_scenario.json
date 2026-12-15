@@ -604,7 +604,50 @@
           93
         ],
         "scale": 1,
-        "anims": {},
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/crusher_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/crusher_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/crusher_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
         "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK.",
         "anims_v1": {
           "idle": {
@@ -659,7 +702,7 @@
           61
         ],
         "scale_v1": 2,
-        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
       },
       "asset_v1": "assets/units/support_v1/crusher.png"
     },
@@ -848,7 +891,50 @@
           93
         ],
         "scale": 1,
-        "anims": {},
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/crusher_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/crusher_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/crusher_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
         "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK.",
         "anims_v1": {
           "idle": {
@@ -903,7 +989,7 @@
           61
         ],
         "scale_v1": 2,
-        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
       },
       "asset_v1": "assets/units/support_v1/crusher.png"
     },
@@ -1218,7 +1304,50 @@
           93
         ],
         "scale": 1,
-        "anims": {},
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/stinger_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              160,
+              200,
+              160
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/stinger_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              110,
+              110,
+              110,
+              110
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/stinger_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
         "anim_note": "Art thread units_anim_v1 stinger (flyer, bite), awaiting creator OK.",
         "anims_v1": {
           "idle": {
@@ -1273,7 +1402,7 @@
           61
         ],
         "scale_v1": 2,
-        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
       },
       "asset_v1": "assets/units/support_v1/stinger.png"
     },
@@ -1395,7 +1524,50 @@
           93
         ],
         "scale": 1,
-        "anims": {},
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/tide_serpent_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              300,
+              240,
+              300,
+              240
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/tide_serpent_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              140,
+              160,
+              140
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/tide_serpent_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
         "anim_note": "Art thread units_anim_v1 tide_serpent (water, bite), awaiting creator OK.",
         "anims_v1": {
           "idle": {
@@ -1450,7 +1622,7 @@
           61
         ],
         "scale_v1": 2,
-        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
       },
       "asset_v1": "assets/units/support_v1/tide_serpent.png"
     },
@@ -1571,7 +1743,50 @@
           93
         ],
         "scale": 1,
-        "anims": {},
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/droid_a_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/droid_a_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/droid_a_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
         "anim_note": "Art thread units_anim_v1 droid_a (legs, gun), awaiting creator OK.",
         "anims_v1": {
           "idle": {
@@ -1650,7 +1865,31 @@
           61
         ],
         "scale_v1": 2,
-        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1.",
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            72,
+            61
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
       },
       "asset_v1": "assets/units/droids_v1/droid_a.png"
     },
@@ -1676,7 +1915,50 @@
           93
         ],
         "scale": 1,
-        "anims": {},
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/droid_b_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/droid_b_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/droid_b_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
         "anim_note": "Art thread units_anim_v1 droid_b (tracks, gun), awaiting creator OK.",
         "anims_v1": {
           "idle": {
@@ -1755,7 +2037,31 @@
           61
         ],
         "scale_v1": 2,
-        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1.",
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            84,
+            59
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
       },
       "asset_v1": "assets/units/droids_v1/droid_b.png"
     },
@@ -1781,7 +2087,50 @@
           93
         ],
         "scale": 1,
-        "anims": {},
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/droid_c_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/droid_c_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/droid_c_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
         "anim_note": "Art thread units_anim_v1 droid_c (legs, gun), awaiting creator OK.",
         "anims_v1": {
           "idle": {
@@ -1860,7 +2209,31 @@
           61
         ],
         "scale_v1": 2,
-        "note_v21": "v0.14.13: creator-approved Art Standard v2.1 redraw (96 cell, feet 93, 1:1). Animation strips were made from the old art and are paused (kept as anims_v1) until the art thread rebuilds them from v2.1."
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1.",
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            70,
+            61
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
       },
       "asset_v1": "assets/units/droids_v1/droid_c.png"
     }

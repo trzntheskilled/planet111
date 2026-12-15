@@ -795,6 +795,11 @@ func _load_slot(slot: String) -> void:
 func _card_sprite(pic: PilotPortrait, u: RefCounted) -> void:
 	var lk: Dictionary = board.kaiju_looks.get(u.line, {}) if u.line != "" and u.is_commander() else {}
 	if lk.is_empty() or not ResourceLoader.exists("res://" + u.asset):
+		# v0.14.14: mechs show their Art Standard v2.1 body on the cards too.
+		var v21: String = u.asset.replace("mechs_v1/", "mechs_v21/")
+		if v21 != u.asset and bool(game.rules.get_value(["arsenal", "v21", "enabled"], false)) and ResourceLoader.exists("res://" + v21):
+			pic.show_sprite(v21)
+			return
 		pic.show_sprite(u.asset)
 		return
 	var el: String = str(game.rules.kaiju_line(u.line).get("element", "fire"))

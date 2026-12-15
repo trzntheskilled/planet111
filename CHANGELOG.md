@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.14, 2026-12-15: v2.1 unit animations
+
+- The art thread rebuilt idle / walk / attack strips from the approved v2.1 art (assets/units/units_anim_v21, 96 cell, feet 48,93, 1:1, droid muzzle points in 96 space): droids A/B/C, Crusher, Stinger and Tide Serpent animate again. Strip anchors now come from each unit's sprite feet (was fixed at 32,61).
+- v2.1 mech bodies are in (assets/units/mechs_v21, arsenal.v21 with per-Mk mounts from mounts_v21.json, scripts/ui/mech_draw.gd _draw_v21, cards too) but switched OFF (arsenal.v21.enabled false): with the old 64-scale weapons at 2x the slimmer v2.1 bodies looked overloaded and shoulder items floated. Turns on when the v2.1 arsenal redraws arrive.
+- Tests: art 439. All 15 suites pass.
+
 ## 0.14.13, 2026-12-15: v2.1 redraws (droids and Kaiju support)
 
 - Creator loved the art thread's Art Standard v2.1 redraws of current units ("I love it"). Wired, same unit ids: droids A/B/C (tera_droid_a/b/c), Crusher (kaiju_earth_1/2), Stinger (kaiju_wind_2), Tide Serpent (kaiju_water_2) now use assets/units/units_v21/*.png, 96 cell, feet 93, drawn 1:1 (double the old pixel detail). Their old animation strips were made from the old art, so they are paused (kept as sprite.anims_v1 / muzzle_v1) until the art thread rebuilds them from v2.1; the units slide between hexes meanwhile.

@@ -47,6 +47,14 @@ static func anim_frame(rules: RefCounted, frame: String, kind: String, t: float)
 ## kind "" or a line without strips draws the still empty-hand sprite.
 static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, loadout: Dictionary, paint: Dictionary, feet: Vector2, scale: float, flip: float, mod: Color = Color.WHITE, kind: String = "", anim_i: int = -1) -> bool:
 	var ars: Dictionary = rules.get_value(["arsenal"], {})
+	# v0.14.14: Art Standard v2.1 bodies (128 cell, 1:1) when the line has them.
+	var v21: Dictionary = ars.get("v21", {})
+	if bool(v21.get("enabled", false)):
+		var mv: Dictionary = v21.get("mounts", {}).get(frame, {}).get("mk%d" % clampi(mk, 1, 3), {})
+		var b21: Texture2D = tex(str(v21.get("body_path", "")) % [frame, clampi(mk, 1, 3)])
+		if b21 != null and not mv.is_empty():
+			_draw_v21(ci, rules, ars, v21, b21, mv, loadout, paint, feet, scale, flip, mod)
+			return true
 	var body: Texture2D = tex(str(ars.get("empty_path", "")) % [frame, clampi(mk, 1, 3)])
 	var mounts: Dictionary = ars.get("mounts", {}).get(frame, {})
 	if body == null or mounts.is_empty():
@@ -93,3 +101,28 @@ static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, load
 			ci.draw_texture_rect_region(ft, Rect2(muzzle - Vector2(float(o[0]), float(o[1])), Vector2(float(mz["w"]), float(mz["h"]))), Rect2(fi * float(mz["w"]), 0, float(mz["w"]), float(mz["h"])))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
+
+
+## v2.1 body at 1:1 in its 128 cell (feet 64,125); the 64-scale arsenal items are drawn 2x at the
+## v2.1 mount points, so `scale` (made for the old 64 cell) is halved for the whole mech.
+static func _draw_v21(ci: CanvasItem, rules: RefCounted, ars: Dictionary, v21: Dictionary, body: Texture2D, mounts: Dictionary, loadout: Dictionary, paint: Dictionary, feet: Vector2, scale: float, flip: float, mod: Color) -> void:
+	var fp: Array = v21.get("feet", [64, 125])
+	var origin := Vector2(-float(fp[0]), -float(fp[1]))
+	var s: float = scale * 0.5
+	ci.draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
+	for slot in ["backpack", "body", "shoulder", "shield", "rifle"]:
+		if slot == "body":
+			ci.draw_texture(PaintSwap.swap(body, paint), origin, tint(paint, "body", mod))
+			continue
+		var item: String = str(loadout.get(slot, ""))
+		if item == "" or not mounts.has(slot):
+			continue
+		var it: Texture2D = PaintSwap.swap(tex(str(rules.arsenal_item(item).get("asset", ""))), paint)
+		if it == null:
+			continue
+		var sz: Vector2 = it.get_size() * 2.0
+		var anc: Array = ars.get("anchors", {}).get(slot, [0.5, 0.5])
+		var m: Array = mounts[slot]
+		var pos := Vector2(float(m[0]) - floorf(sz.x * float(anc[0]) / 2.0) * 2.0, float(m[1]) - floorf(sz.y * float(anc[1]) / 2.0) * 2.0)
+		ci.draw_texture_rect(it, Rect2(origin + pos, sz), false, tint(paint, slot, mod))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

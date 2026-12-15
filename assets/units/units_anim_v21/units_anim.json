@@ -1,0 +1,320 @@
+{
+ "cell": [
+  96,
+  96
+ ],
+ "feet": [
+  48,
+  93
+ ],
+ "scale": 1,
+ "units": {
+  "droid_a": {
+   "kind": "legs",
+   "attack": "gun",
+   "durations": {
+    "idle": [
+     280,
+     220,
+     280,
+     220
+    ],
+    "move": [
+     150,
+     120,
+     150,
+     120
+    ],
+    "attack": [
+     160,
+     90,
+     120,
+     200
+    ]
+   },
+   "muzzle": [
+    72,
+    61
+   ],
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "droid_b": {
+   "kind": "tracks",
+   "attack": "gun",
+   "durations": {
+    "idle": [
+     120,
+     120,
+     120,
+     120
+    ],
+    "move": [
+     90,
+     90,
+     90,
+     90
+    ],
+    "attack": [
+     160,
+     90,
+     120,
+     200
+    ]
+   },
+   "muzzle": [
+    84,
+    59
+   ],
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "droid_c": {
+   "kind": "legs",
+   "attack": "gun",
+   "durations": {
+    "idle": [
+     280,
+     220,
+     280,
+     220
+    ],
+    "move": [
+     150,
+     120,
+     150,
+     120
+    ],
+    "attack": [
+     160,
+     90,
+     120,
+     200
+    ]
+   },
+   "muzzle": [
+    70,
+    61
+   ],
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "sentinel": {
+   "kind": "legs",
+   "attack": "gun",
+   "durations": {
+    "idle": [
+     280,
+     220,
+     280,
+     220
+    ],
+    "move": [
+     150,
+     120,
+     150,
+     120
+    ],
+    "attack": [
+     160,
+     90,
+     120,
+     200
+    ]
+   },
+   "muzzle": [
+    73,
+    70
+   ],
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "hornet": {
+   "kind": "flyer",
+   "attack": "gun",
+   "durations": {
+    "idle": [
+     200,
+     160,
+     200,
+     160
+    ],
+    "move": [
+     110,
+     110,
+     110,
+     110
+    ],
+    "attack": [
+     160,
+     90,
+     120,
+     200
+    ]
+   },
+   "muzzle": [
+    70,
+    88
+   ],
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "bulldog": {
+   "kind": "tracks",
+   "attack": "gun",
+   "durations": {
+    "idle": [
+     120,
+     120,
+     120,
+     120
+    ],
+    "move": [
+     90,
+     90,
+     90,
+     90
+    ],
+    "attack": [
+     160,
+     90,
+     120,
+     200
+    ]
+   },
+   "muzzle": [
+    94,
+    55
+   ],
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "neptune_sub": {
+   "kind": "water",
+   "attack": "gun",
+   "durations": {
+    "idle": [
+     300,
+     240,
+     300,
+     240
+    ],
+    "move": [
+     160,
+     140,
+     160,
+     140
+    ],
+    "attack": [
+     160,
+     90,
+     120,
+     200
+    ]
+   },
+   "muzzle": [
+    75,
+    75
+   ],
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "crawler": {
+   "kind": "legs",
+   "attack": "bite",
+   "durations": {
+    "idle": [
+     280,
+     220,
+     280,
+     220
+    ],
+    "move": [
+     150,
+     120,
+     150,
+     120
+    ],
+    "attack": [
+     200,
+     90,
+     140,
+     200
+    ]
+   },
+   "muzzle": null,
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "stinger": {
+   "kind": "flyer",
+   "attack": "bite",
+   "durations": {
+    "idle": [
+     200,
+     160,
+     200,
+     160
+    ],
+    "move": [
+     110,
+     110,
+     110,
+     110
+    ],
+    "attack": [
+     200,
+     90,
+     140,
+     200
+    ]
+   },
+   "muzzle": null,
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "crusher": {
+   "kind": "legs",
+   "attack": "bite",
+   "durations": {
+    "idle": [
+     280,
+     220,
+     280,
+     220
+    ],
+    "move": [
+     150,
+     120,
+     150,
+     120
+    ],
+    "attack": [
+     200,
+     90,
+     140,
+     200
+    ]
+   },
+   "muzzle": null,
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  },
+  "tide_serpent": {
+   "kind": "water",
+   "attack": "bite",
+   "durations": {
+    "idle": [
+     300,
+     240,
+     300,
+     240
+    ],
+    "move": [
+     160,
+     140,
+     160,
+     140
+    ],
+    "attack": [
+     200,
+     90,
+     140,
+     200
+    ]
+   },
+   "muzzle": null,
+   "note": "gun: draw muzzle_flash_small.png frames 0-2 (origin 3,5) at muzzle+attack dx over attack frames 1-3"
+  }
+ }
+}
