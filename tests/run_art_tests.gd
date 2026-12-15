@@ -87,7 +87,7 @@ func test_kaiju_stage_anims() -> void:
 func test_arsenal() -> void:
 	var r: Rules = Rules.load_default()
 	var items: Dictionary = r.get_value(["arsenal", "items"], {})
-	check(items.size() == 16, "16 arsenal items")
+	check(items.size() == 20, "20 arsenal items (16 + 4 swords, v2.1 art)")
 	for id in items.keys():
 		check(_tex(str(items[id]["asset"])) != null, "item art " + id)
 		check(str(items[id]["slot"]) in r.get_value(["arsenal", "slots"], []), "item slot " + id)

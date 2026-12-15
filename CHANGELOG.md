@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.17, 2026-12-15: LOCKDOWN TEST + arsenal v2.1
+
+- LOCKDOWN TEST (NEW BATTLE page: TERA vs AI / Kaiju vs AI / 2 Players), from design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md and ChatGPT's stricter defaults. All rules and numbers in data/lockdown_test.json, PROVISIONAL. scripts/lab/lockdown.gd + main.gd _ld_* + board_view ring/pylons.
+  - An attack with or against a commander drops Containment Pylons (placeholder name): radius 3 around the defender, outside darkened, camera fits the ring. Every unit inside is locked in. Sides alternate rounds (max 4); each unit may step up to 2 hexes inside the ring and use one move at range 1-3. Grunt vs grunt stays normal map combat. One lockdown at a time; a unit that fought in one this turn is not pulled into another.
+  - Move lists: commanders 3 / 4 / 5 by Stage or Mk (per line), grunts 2; TERA gear adds moves (rifle Precision Shot, sword Blade Rush, shield Guard, backpack Boost Jump, shoulder Barrage); Kaiju chamber mutations add moves (horns Gore, spikes Spine Volley, scars Scarred Rage).
+  - RETREAT: pick a rearguard (a commander may volunteer); the others get out once it survives one enemy round. A lone unit cannot retreat.
+  - Economy (engine, game.v2): node unit cap 3 (+1 per upgrade, 3 upgrades, max 6, costs 5/10/15) with pips on the map; commanders deploy only from the HQ (Barracks / Brood Nest); Kaiju evolution paid from each commander's own Evolution Biomass (kill unit +3, kill commander +8, eat carcass +3/+8, devour own unit +2; a body never pays twice; Stage II 20, Stage III 40); TERA salvage ripe wrecks (instead of EP harvest) to unlock gear research (6 EP, at the Barracks), researched gear gives its move to every TERA commander.
+  - Computer plays its lockdown rounds (steps, best move, retreats when badly behind) and its main turns in the test.
+- Arsenal v2.1 (creator approved "Perfect"): assets/arsenal_v21 drawn 1:1 on the v2.1 mechs (arsenal.v21.enabled true), fist redrawn over the grip; 4 swords (Cleaver, Katana, Chain, Plasma) in the hand slot with PLACEHOLDER stats. Hangar weapon rows wrap.
+- Tests: run_lockdown_tests (64), run_lockdown_ui_tests (24), art 447. All 17 suites pass.
+
 ## 0.14.16, 2026-12-15: v2.1 recut (black outlines back)
 
 - Creator spotted the v2.1 units had lost their black: the art thread's cutter keyed every near-black pixel as background. Recut with edge-connected background only: all units_v21, mechs_v21 (+ mounts_v21.json, arsenal.v21.mounts regenerated) and units_anim_v21 strips recopied; muzzle points and frame times updated from units_anim.json.

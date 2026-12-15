@@ -27,6 +27,10 @@ var win_reason: String = ""
 var log_lines: Array[String] = []
 var log_private: Array[int] = []    # per log line: -1 = everyone may read it, else only that player
 var next_unit_id: int = 1
+## Lockdown test economy (v0.15-lab): data/lockdown_test.json "economy". Empty = the normal game.
+## Sections: node_cap, evo_bio, salvage, commanders_hq_only. All PROVISIONAL.
+var v2: Dictionary = {}
+var _paid_bodies: Dictionary = {}    # unit ids whose death already paid kill Biomass (not saved: only used at death)
 
 
 # ------------------------------------------------------------------ setup
@@ -507,6 +511,8 @@ func upgrade_research_for(to_tier: int) -> String:
 func upgrade_cost(to_tier: int, pi: int = -1) -> int:
 	var key: String = "kaiju_costs" if _is_kaiju(pi) else "tera_upgrade_costs"
 	var costs: Array = rules.get_value(["evolution", key], [])
+	if _is_kaiju(pi) and v2.has("evo_bio"):
+		costs = v2["evo_bio"].get("costs", costs)
 	return int(costs[to_tier - 1]) if to_tier - 1 < costs.size() else 999
 
 
@@ -570,6 +576,10 @@ func upgrade_error(uid: int) -> String:
 	if tid != "" and not (tid in p.research):
 		return "Research %s first." % str(rules.tech(tid).get("name", tid))
 	var cost: int = upgrade_cost(to_tier)
+	if kaiju and v2.has("evo_bio"):
+		if u.evo_bio < cost:
+			return "Needs %d Evolution Biomass (has %d). Earn it by killing, eating carcasses or devouring your own units." % [cost, u.evo_bio]
+		return ""
 	if p.resource < cost:
 		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, p.resource]
 	return ""
@@ -587,7 +597,10 @@ func cmd_upgrade(uid: int) -> Dictionary:
 	var cost: int = upgrade_cost(to_tier)
 	var kaiju: bool = p.faction == "kaiju"
 	var wait: int = maxi(0, rules.get_int(["evolution", "kaiju_evolve_turns" if kaiju else "tera_install_turns"], 1))
-	p.resource -= cost
+	if kaiju and v2.has("evo_bio"):
+		u.evo_bio -= cost
+	else:
+		p.resource -= cost
 	u.status = "upgrading"
 	u.status_target = to_tier
 	u.status_ready = p.own_turns + wait + 1
@@ -668,6 +681,8 @@ func recruit_error(node_id: String, unit_id: String) -> String:
 		return "Support cap reached."
 	if n.production_used_turn == turn:
 		return "This node already produced a unit this turn."
+	if v2.has("node_cap") and node_units(n) >= node_cap(n):
+		return "This node supports %d units and all %d are alive. Upgrade the node or lose a unit." % [node_cap(n), node_units(n)]
 	if unit_at(slot["cell"], slot["layer"]) != null or has_enemy_in_hex(slot["cell"], active):
 		return "No valid deployment space: the %s %s slot is occupied. Move the unit off first." % ["dock" if slot["cell"] != n.cell else "node", slot["layer"]]
 	var cost: int = int(entry.get("cost", 999))
@@ -715,7 +730,10 @@ func deploy_error(node_id: String, slot_id: String) -> String:
 	var n: NodeState = node_by_id(node_id)
 	if n == null:
 		return "No such node."
-	if n.is_hq:
+	var hq_only: bool = bool(v2.get("commanders_hq_only", false))
+	if hq_only and (not n.is_hq or n.home_player != active):
+		return "Commanders come only from your own %s (HQ)." % hq_name(active)
+	if n.is_hq and not hq_only:
 		return "Reserves deploy at a captured node, not the HQ."
 	if n.owner != active:
 		return "You must own this node to deploy here."
@@ -727,7 +745,7 @@ func deploy_error(node_id: String, slot_id: String) -> String:
 	if s["state"] != "reserved":
 		return "That commander is already %s." % ("deployed" if s["state"] == "active" else "destroyed")
 	var allowed: Array = rules.get_value(["deployment", "reserve_spawn_elements"], ["earth"])
-	var ok_elem: bool = n.element in allowed or ("matching_affinity" in allowed and n.element == str(s["affinity"]))
+	var ok_elem: bool = hq_only or n.element in allowed or ("matching_affinity" in allowed and n.element == str(s["affinity"]))
 	if not ok_elem:
 		return "Needs an Earth node or a %s node." % str(s["affinity"]).capitalize()
 	if n.production_used_turn == turn:
@@ -1288,6 +1306,7 @@ func cmd_attack(uid: int, target_id: int) -> Dictionary:
 	var t_cell: Vector2i = t.cell
 	var t_layer: String = t.layer
 	if t.hp <= 0:
+		ev.append_array(credit_kill(u, t))
 		ev.append_array(_remove_unit(t, true))
 		ev.append_array(_check_defeat_all())
 	elif can_retaliate(t, u):
@@ -1297,6 +1316,7 @@ func cmd_attack(uid: int, target_id: int) -> Dictionary:
 		u.hp -= back
 		ev.append(_log("%s retaliated against %s for %d damage." % [t.display_name, u.display_name, back]))
 		if u.hp <= 0:
+			ev.append_array(credit_kill(t, u))
 			ev.append_array(_remove_unit(u, true))
 			ev.append_array(_check_defeat_all())
 	if u.scorch and t_layer == "surface" and not is_over() and units.has(u.id):
@@ -1327,6 +1347,7 @@ func cmd_recruit(node_id: String, unit_id: String) -> Dictionary:
 	p.resource -= int(entry["cost"])
 	n.production_used_turn = turn
 	var u := _new_unit(active, "support", unit_id, str(entry["name"]), slot["cell"], st)
+	u.home_node = n.id
 	u.ap = rules.get_int(["economy", "new_unit_ap"], 0)
 	var ev: Array[String] = []
 	if u.layer == "submerged":
@@ -1389,6 +1410,8 @@ func _leave_remains(u: UnitState) -> void:
 		"ripe_rounds": rules.get_int(["remains", "ripe_rounds"], 3) + lvl * rules.get_int(["remains", "extra_rounds_per_level"], 1),
 		"value": int(vals.get("value", 3)),
 		"heal": int(vals.get("heal", 4)),
+		"gear": _wreck_gear(u),
+		"paid": u.id in _paid_bodies,
 	})
 	next_remains_id += 1
 
@@ -1451,7 +1474,11 @@ func _remains_common_error(u: UnitState, r: Dictionary) -> String:
 
 
 func harvest_error(uid: int, rid: int) -> String:
-	return _remains_common_error(get_unit(uid), get_remains(rid))
+	var u: UnitState = get_unit(uid)
+	var r: Dictionary = get_remains(rid)
+	if v2.has("salvage") and u != null and not r.is_empty() and players[u.owner].faction == "tera" and str(r["kind"]) == "wreck":
+		return "TERA salvage wrecks for gear research instead (Salvage)."
+	return _remains_common_error(u, r)
 
 
 ## Feeding heals: Kaiju eat carcasses, TERA units repair from wreck scrap.
@@ -1464,7 +1491,7 @@ func feed_error(uid: int, rid: int) -> String:
 	var want: String = "carcass" if players[u.owner].faction == "kaiju" else "wreck"
 	if str(r["kind"]) != want:
 		return "Kaiju heal from carcasses; mechs repair from wreck scrap."
-	if u.hp >= u.max_hp:
+	if u.hp >= u.max_hp and not (v2.has("evo_bio") and players[u.owner].faction == "kaiju"):
 		return "Already at full health."
 	return ""
 
@@ -1494,8 +1521,14 @@ func cmd_feed(uid: int, rid: int) -> Dictionary:
 	remains.erase(r)
 	u.ap -= 1
 	var verb: String = "feeds on the carcass of" if r["kind"] == "carcass" else "repairs itself with scrap from"
-	var ev: String = _log("%s %s %s: +%d HP." % [u.display_name, verb, str(r["name"]), healed])
-	return {"ok": true, "error": "", "events": [ev]}
+	var evs: Array[String] = [_log("%s %s %s: +%d HP." % [u.display_name, verb, str(r["name"]), healed])]
+	if v2.has("evo_bio") and players[u.owner].faction == "kaiju":
+		if bool(r.get("paid", false)):
+			evs.append(_log("That body already paid for its kill: no Evolution Biomass."))
+		else:
+			var eb: Dictionary = v2["evo_bio"]
+			evs.append_array(_add_evo_bio(u, int(eb.get("eat_commander" if bool(r.get("big", false)) else "eat_unit", 3)), "eating"))
+	return {"ok": true, "error": "", "events": evs}
 
 
 # ------------------------------------------------------------------ turn flow
@@ -1891,6 +1924,229 @@ static func _apply_props(o: Object, d: Dictionary) -> void:
 			o.set(pr["name"], v)
 
 
+# ------------------------------------------------------------------ Lockdown test economy (v0.15-lab)
+# ONI's 2026-12-15 direction (design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md). Only active when v2 has
+# the section. Every number lives in data/lockdown_test.json and is PROVISIONAL.
+
+func hq_name(pi: int) -> String:
+	return str(v2.get("hq_names", {}).get(players[pi].faction, "HQ"))
+
+
+## Units a node can support alive at once (Polytopia-style): base + 1 per upgrade level.
+func node_cap(n: NodeState) -> int:
+	var c: Dictionary = v2.get("node_cap", {})
+	return int(c.get("base", 3)) + n.level * int(c.get("per_level", 1))
+
+
+func node_units(n: NodeState) -> int:
+	var c: int = 0
+	for u in units.values():
+		if u.home_node == n.id:
+			c += 1
+	return c
+
+
+func node_upgrade_cost(n: NodeState) -> int:
+	var costs: Array = v2.get("node_cap", {}).get("upgrade_costs", [])
+	return int(costs[n.level]) if n.level < costs.size() else -1
+
+
+func node_upgrade_error(node_id: String) -> String:
+	if is_over():
+		return "The battle is over."
+	if not v2.has("node_cap"):
+		return "Node upgrades are not part of this game."
+	var n: NodeState = node_by_id(node_id)
+	if n == null or n.is_hq or n.element == "city":
+		return "Only production nodes can be upgraded."
+	if n.owner != active:
+		return "You must own this node."
+	if n.level >= int(v2["node_cap"].get("max_level", 3)):
+		return "This node is fully upgraded (%d units)." % node_cap(n)
+	var cost: int = node_upgrade_cost(n)
+	if cost < 0:
+		return "No upgrade cost set."
+	if players[active].resource < cost:
+		return "Not enough %s (need %d, have %d)." % [resource_label(active), cost, players[active].resource]
+	return ""
+
+
+func cmd_node_upgrade(node_id: String) -> Dictionary:
+	var err: String = node_upgrade_error(node_id)
+	if err != "":
+		return _fail(err)
+	var n: NodeState = node_by_id(node_id)
+	var cost: int = node_upgrade_cost(n)
+	players[active].resource -= cost
+	n.level += 1
+	return {"ok": true, "error": "", "events": [_log("%s upgraded %s to level %d: it now supports %d units (%d %s)." % [players[active].label, _node_name(n), n.level, node_cap(n), cost, resource_label(active)])]}
+
+
+## The Kaiju commander whose Evolution Biomass a unit's deeds feed: itself, or the nearest own commander.
+func evo_commander_for(u: UnitState) -> UnitState:
+	if u == null:
+		return null
+	if u.is_commander():
+		return u
+	var best: UnitState = null
+	var bd: int = 9999
+	for o in units.values():
+		if o.owner == u.owner and o.is_commander():
+			var d: int = Hex.distance(o.cell, u.cell)
+			if d < bd:
+				bd = d
+				best = o
+	return best
+
+
+func _add_evo_bio(u: UnitState, amount: int, why: String) -> Array[String]:
+	var c: UnitState = evo_commander_for(u)
+	if c == null or amount <= 0:
+		return []
+	c.evo_bio += amount
+	return [_log("%s gains +%d Evolution Biomass from %s (%d banked)." % [c.display_name, amount, why, c.evo_bio])]
+
+
+## Kaiju kill rewards (call before the victim is removed, so its carcass knows it already paid).
+func credit_kill(killer: UnitState, victim: UnitState) -> Array[String]:
+	if not v2.has("evo_bio") or killer == null or victim == null or killer.owner == victim.owner:
+		return []
+	if players[killer.owner].faction != "kaiju":
+		return []
+	_paid_bodies[victim.id] = true
+	var eb: Dictionary = v2["evo_bio"]
+	var big: bool = victim.is_commander() or victim.is_egg()
+	return _add_evo_bio(killer, int(eb.get("kill_commander" if big else "kill_unit", 3)), "killing %s" % victim.display_name)
+
+
+## Kaiju commanders may devour an own support next to them (a sacrifice): no body is left.
+func ally_devour_targets(u: UnitState) -> Array:
+	var out: Array = []
+	if u == null or not v2.has("evo_bio"):
+		return out
+	for o in units.values():
+		if o.owner == u.owner and o.kind == "support" and Hex.distance(o.cell, u.cell) == 1:
+			out.append(o)
+	return out
+
+
+func ally_devour_error(uid: int, tid: int) -> String:
+	if is_over():
+		return "The battle is over."
+	if not v2.has("evo_bio"):
+		return "Not part of this game."
+	var u: UnitState = get_unit(uid)
+	var t: UnitState = get_unit(tid)
+	if u == null or t == null:
+		return "No such unit."
+	if u.owner != active:
+		return "That unit belongs to the other side."
+	if players[u.owner].faction != "kaiju" or not u.is_commander():
+		return "Only Kaiju commanders devour their own kind."
+	if u.status != "":
+		return "This unit is busy."
+	if t.owner != u.owner or t.kind != "support" or Hex.distance(t.cell, u.cell) != 1:
+		return "Pick one of your own units next to it."
+	if u.ap <= 0:
+		return "No actions left."
+	return ""
+
+
+func cmd_devour_ally(uid: int, tid: int) -> Dictionary:
+	var err: String = ally_devour_error(uid, tid)
+	if err != "":
+		return _fail(err)
+	var u: UnitState = get_unit(uid)
+	var t: UnitState = get_unit(tid)
+	_clear_capture_by(t)
+	units.erase(t.id)
+	u.ap -= 1
+	var ev: Array[String] = [_log("%s devoured its own %s." % [u.display_name, t.display_name])]
+	ev.append_array(_add_evo_bio(u, int(v2["evo_bio"].get("devour_ally", 2)), "the sacrifice"))
+	return {"ok": true, "error": "", "events": ev}
+
+
+## Gear a TERA wreck can teach when salvaged: a commander's loadout, a support's basic gear.
+func _wreck_gear(u: UnitState) -> Array:
+	if not v2.has("salvage") or players[u.owner].faction != "tera":
+		return []
+	var out: Array = []
+	if u.is_commander():
+		for k in u.loadout.keys():
+			if str(u.loadout[k]) != "":
+				out.append(str(u.loadout[k]))
+	else:
+		for lst in v2["salvage"].get("support_gear", {}).values():
+			for it in lst:
+				out.append(str(it))
+	return out
+
+
+func salvage_error(uid: int, rid: int) -> String:
+	if not v2.has("salvage"):
+		return "Not part of this game."
+	var u: UnitState = get_unit(uid)
+	var r: Dictionary = get_remains(rid)
+	var err: String = _remains_common_error(u, r)
+	if err != "":
+		return err
+	if players[u.owner].faction != "tera":
+		return "Only TERA salvage gear."
+	if str(r["kind"]) != "wreck":
+		return "Only mech wrecks hold gear."
+	var p: PlayerState = players[u.owner]
+	for it in r.get("gear", []):
+		if not (str(it) in p.salvaged) and not (str(it) in p.gear):
+			return ""
+	return "Nothing new to learn from this wreck."
+
+
+func cmd_salvage(uid: int, rid: int) -> Dictionary:
+	var err: String = salvage_error(uid, rid)
+	if err != "":
+		return _fail(err)
+	var u: UnitState = get_unit(uid)
+	var r: Dictionary = get_remains(rid)
+	var p: PlayerState = players[u.owner]
+	var names: Array[String] = []
+	for it in r.get("gear", []):
+		var s: String = str(it)
+		if not (s in p.salvaged) and not (s in p.gear):
+			p.salvaged.append(s)
+			names.append(str(rules.arsenal_item(s).get("name", s)))
+	remains.erase(r)
+	u.ap -= 1
+	return {"ok": true, "error": "", "events": [_log("%s salvaged the wreck of %s: %s can now be researched." % [u.display_name, str(r["name"]), ", ".join(names)])]}
+
+
+func gear_research_cost() -> int:
+	return int(v2.get("salvage", {}).get("research_cost", 6))
+
+
+func gear_research_error(item_id: String) -> String:
+	if is_over():
+		return "The battle is over."
+	var p: PlayerState = players[active]
+	if item_id in p.gear:
+		return "Already researched."
+	if not (item_id in p.salvaged):
+		return "Salvage a wreck that carried it first."
+	if p.resource < gear_research_cost():
+		return "Not enough %s (need %d, have %d)." % [resource_label(active), gear_research_cost(), p.resource]
+	return ""
+
+
+func cmd_gear_research(item_id: String) -> Dictionary:
+	var err: String = gear_research_error(item_id)
+	if err != "":
+		return _fail(err)
+	var p: PlayerState = players[active]
+	p.resource -= gear_research_cost()
+	p.salvaged.erase(item_id)
+	p.gear.append(item_id)
+	return {"ok": true, "error": "", "events": [_log("%s researched %s from salvage." % [p.label, str(rules.arsenal_item(item_id).get("name", item_id))])]}
+
+
 func save_state() -> Dictionary:
 	var nd: Array = []
 	for n in nodes:
@@ -1916,6 +2172,7 @@ func save_state() -> Dictionary:
 		"winner": winner, "win_reason": win_reason,
 		"log_lines": log_lines.duplicate(), "log_private": log_private.duplicate(),
 		"next_unit_id": next_unit_id,
+		"v2": v2.duplicate(true),
 	}
 
 
@@ -1956,6 +2213,7 @@ func load_state(p_rules: Rules, d: Dictionary, ai_players: Array = []) -> Dictio
 	log_lines.assign(d.get("log_lines", []))
 	log_private.assign(d.get("log_private", []))
 	next_unit_id = int(d.get("next_unit_id", 1))
+	v2 = (d.get("v2", {}) as Dictionary).duplicate(true)
 	return {"ok": true, "error": "", "events": []}
 
 

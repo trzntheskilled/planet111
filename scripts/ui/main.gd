@@ -25,6 +25,7 @@ const BroodPick = preload("res://scripts/front_end/brood_pick.gd")
 const Storage = preload("res://scripts/front_end/storage.gd")
 const LabCombat = preload("res://scripts/lab/lab_combat.gd")
 const EncounterView = preload("res://scripts/lab/encounter_view.gd")
+const Lockdown = preload("res://scripts/lab/lockdown.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -104,6 +105,9 @@ var lab_moves_box: VBoxContainer
 var lab_move_btns: Dictionary = {}   # test hooks: move id -> Button
 var lab_banner: Label
 var lab_busy: bool = false
+var lockdown: Lockdown = null        # LOCKDOWN TEST (2026-12-15): null = normal game
+var ld_old_zoom: float = 1.0
+var ld_main_ai: bool = false         # the main turn belongs to the computer (it started or is in the fight)
 var handoff: Control
 var handoff_label: Label
 var handoff_btn: Button
@@ -764,7 +768,7 @@ func _build_save_panel() -> void:
 # ------------------------------------------------------------------ save & resume (v0.11.0)
 
 func _autosave() -> void:
-	if autosave_enabled and game != null and not game.is_over() and lab == null:
+	if autosave_enabled and game != null and not game.is_over() and lab == null and lockdown == null:
 		SaveGame.save(game, SaveGame.AUTO, scenario_id, mode)
 
 
@@ -778,6 +782,7 @@ func _refresh_continue() -> void:
 ## never sees the other side's view by accident.
 func _load_slot(slot: String) -> void:
 	lab = null
+	lockdown = null
 	var r: Dictionary = SaveGame.load_slot(slot)
 	if not r["ok"]:
 		_toast(str(r["error"]))
@@ -832,8 +837,9 @@ func _show_menu() -> void:
 	gameover.visible = false
 
 
-func _start(p_mode: String) -> void:
+func _start(p_mode: String, p_lockdown: bool = false) -> void:
 	lab = null
+	lockdown = null
 	(menu_root as MenuScreen).show_main()   # after the battle the menu opens on its main page
 	mode = p_mode
 	var ai_players: Array = []
@@ -855,7 +861,14 @@ func _start(p_mode: String) -> void:
 	if not r["ok"]:
 		push_error(r["error"])
 		_toast("Could not start: " + str(r["error"]))
+	if p_lockdown:
+		lockdown = Lockdown.new(KaijuLook.load_all())
+		lockdown.attach(game)
+		for c in [lab_moves_box, lab_banner]:
+			move_child(c, get_child_count() - 1)
 	_enter_battle()
+	if p_lockdown:
+		_toast("LOCKDOWN TEST: attack with or against a commander to start a lockdown battle. Numbers provisional.")
 	_after_turn_change()
 
 
@@ -936,6 +949,9 @@ func _after_turn_change() -> void:
 
 
 func _run_ai() -> void:
+	if lockdown != null:
+		_run_ld_ai()
+		return
 	if lab != null and lab.style != "A":
 		_run_lab_ai()
 		return
@@ -980,6 +996,9 @@ func _show_gameover() -> void:
 
 func _on_end_turn() -> void:
 	if game == null or ai_running or game.is_over():
+		return
+	if lockdown != null and lockdown.active():
+		_toast("Finish the lockdown first (END ROUND in the lockdown panel).")
 		return
 	var r: Dictionary = game.cmd_end_turn()
 	if not r["ok"]:
@@ -1078,7 +1097,14 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	show_research = false
 	research_btn.set_pressed_no_signal(false)
 	var sel = game.get_unit(board.selected_uid)
-	if sel != null and sel.owner == game.active:
+	var acting: int = _acting_side()
+	if sel != null and sel.owner == acting:
+		if board.reach.has(cell) and lockdown != null and lockdown.active():
+			pending_attack = []
+			_apply(lockdown.cmd_step(sel.id, cell))
+			board.focus_cell = cell
+			_refresh()
+			return
 		if board.reach.has(cell):
 			pending_attack = []
 			_apply(game.cmd_move(sel.id, cell))
@@ -1100,7 +1126,7 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	# Clicking the same hex again cycles through them.
 	var mine: Array = []
 	for u in game.units_at(cell):
-		if u.owner == game.active:
+		if u.owner == acting:
 			mine.append(u)
 	if mine.is_empty():
 		board.selected_uid = -1
@@ -1121,6 +1147,16 @@ func _confirm_attack() -> void:
 
 
 func _attack(uid: int, tid: int) -> void:
+	if lockdown != null:
+		var la = game.get_unit(uid)
+		var lt = game.get_unit(tid)
+		if la != null and lt != null:
+			if lockdown.active():
+				_ld_use(uid, lockdown.current_move(la), lt.cell)
+				return
+			if lockdown.should_lock(la, lt) and game.target_error(la, lt) == "" and game.can_attack(la):
+				_ld_begin(la, lt)
+				return
 	if lab != null and lab.style == "C":
 		_open_encounter(uid, tid)
 		return
@@ -1294,7 +1330,14 @@ func _refresh() -> void:
 				board.targets[t.cell] = dmg
 				target_uid[t.cell] = t.id
 		_lab_targets(sel)
-	_lab_refresh_moves(sel)
+	if lockdown != null and lockdown.active():
+		_ld_targets(sel)
+		_ld_refresh_panel(sel)
+	else:
+		_lab_refresh_moves(sel)
+	board.lock_cells = lockdown.fight["cells"] if lockdown != null and lockdown.active() else {}
+	board.lock_center = lockdown.fight["center"] if lockdown != null and lockdown.active() else Vector2i(-99, -99)
+	board.lock_radius = int(lockdown.fight["radius"]) if lockdown != null and lockdown.active() else 0
 	board.queue_redraw()
 
 	var p = game.players[game.active]
@@ -1644,8 +1687,17 @@ func _fill_info() -> void:
 			_section(_node_header(n))
 		if n.adaptive:
 			_fill_attune(n)
+		if game.v2.has("node_cap"):
+			_ld_node_upgrade_button(n)
 		if n.element != "adaptive" and n.converting_to == "":
 			_fill_node_recruit(n)
+		shown = true
+	if n != null and n.is_hq and n.home_player == game.active and n.owner == game.active and human and bool(game.v2.get("commanders_hq_only", false)) and not shown:
+		info_label.text = "[font_size=19][b]%s[/b][/font_size]  (your HQ)\nCommanders deploy only from here." % game.hq_name(game.active)
+		recruit_tab = "commanders"
+		_fill_node_recruit(n, true)
+		if game.v2.has("salvage") and game.players[game.active].faction == "tera":
+			_ld_gear_section()
 		shown = true
 	if shown:
 		_place_popup.call_deferred(cell)
@@ -1724,6 +1776,9 @@ func _unit_header(u) -> String:
 	s += "[color=#62e6a2]HP %d/%d[/color]   ACTIONS %d/%d   %s\n" % [u.hp, u.max_hp, u.ap, u.actions, _layer_name(u.layer).to_upper()]
 	if u.is_commander():
 		s += ("Engineering tier %s\n" if game.players[u.owner].faction == "tera" else "Evolution: %s\n") % game.tier_name(u.tier, u.owner)
+		if game.v2.has("evo_bio") and game.players[u.owner].faction == "kaiju":
+			var nxt: int = game.upgrade_cost(u.tier + 1, u.owner) if u.tier < game.max_tier(u.owner) else 0
+			s += "[color=#e07040]Evolution Biomass %d%s[/color]\n" % [u.evo_bio, (" / %d" % nxt) if nxt > 0 else ""]
 	if u.status == "upgrading":
 		s += "[color=#e0b030]%s[/color]\n" % _busy_text(u, true)
 	if show_details:
@@ -1744,6 +1799,17 @@ func _fill_unit_actions(sel) -> void:
 		var heal_txt: String = "Feed on the carcass" if game.players[sel.owner].faction == "kaiju" else "Repair with scrap"
 		_action_button("%s: heal up to %d HP" % [heal_txt, int(r["heal"])], game.feed_error(sel.id, rid), func() -> void:
 			_do(game.cmd_feed(sel.id, rid)))
+	if game.v2.has("salvage") and game.players[sel.owner].faction == "tera":
+		for r2 in game.remains_near(sel):
+			if str(r2["kind"]) != "wreck":
+				continue
+			var rid2: int = int(r2["id"])
+			_action_button("Salvage the wreck of %s (unlocks gear research)" % str(r2["name"]), game.salvage_error(sel.id, rid2), func() -> void:
+				_do(game.cmd_salvage(sel.id, rid2)))
+	for o in game.ally_devour_targets(sel) if sel.is_commander() and game.players[sel.owner].faction == "kaiju" else []:
+		var oid: int = o.id
+		_action_button("Devour your own %s: +%d Evolution Biomass" % [_strip_placeholder(o.display_name), int(game.v2["evo_bio"].get("devour_ally", 2))], game.ally_devour_error(sel.id, oid), func() -> void:
+			_do(game.cmd_devour_ally(sel.id, oid)))
 	var devourer: bool = game.players[sel.owner].faction == "kaiju" and sel.is_commander()
 	for c in (game.devour_targets(sel) if devourer else []):
 		var cell: Vector2i = c
@@ -1807,18 +1873,19 @@ func _node_header(n) -> String:
 			"Attuning: no income this turn." if n.converting_to != "" else "Pays %d per turn. Attune it to produce units." % game.rules.get_int(["economy", "node_income"], 3)]
 	var bonus: int = game.research_income_bonus(n.owner, n.element)
 	var used: bool = n.production_used_turn == game.turn
-	return "[font_size=19][b]%s node[/b][/font_size]  (%s)\nYours. Pays %d%s per turn.  %s" % [n.element.capitalize(), n.id,
+	var capt: String = ("\nUnits alive %d / %d (level %d)" % [game.node_units(n), game.node_cap(n), n.level]) if game.v2.has("node_cap") else ""
+	return "[font_size=19][b]%s node[/b][/font_size]  (%s)%s\nYours. Pays %d%s per turn.  %s" % [n.element.capitalize(), n.id, capt,
 		game.rules.get_int(["economy", "node_income"], 3) + bonus, " (research +%d)" % bonus if bonus > 0 else "",
 		"[color=#ff8a8a]Already produced this turn.[/color]" if used else ("[color=#ff8a8a]Contested: no production.[/color]" if game.is_contested(n) else "[color=#62e6a2]Ready to produce.[/color]")]
 
 
 ## Node recruit menu: Units / Commanders tabs, one row per option (picking a row never buys),
 ## then a RECRUIT or DEPLOY button at the bottom that runs the engine's own checks.
-func _fill_node_recruit(n) -> void:
+func _fill_node_recruit(n, commanders_only: bool = false) -> void:
 	var p = game.players[game.active]
 	var res: String = game.resource_label(game.active)
 	var tabs := HBoxContainer.new()
-	for tab in ["units", "commanders"]:
+	for tab in (["commanders"] if commanders_only else ["units", "commanders"]):
 		var tb := Button.new()
 		tb.text = "Units" if tab == "units" else "Commanders"
 		tb.toggle_mode = true
@@ -1863,7 +1930,8 @@ func _fill_node_recruit(n) -> void:
 			any = true
 			var sid: String = str(sl["id"])
 			var err2: String = game.deploy_error(n.id, sid)
-			var txt2: String = "%s   %d %s\n%s, %d DP, deploys at Earth or %s nodes\n%s" % [str(sl["name"]), int(sl["cost"]), res, str(sl["cls"]).capitalize(), int(sl["dp"]), str(sl["affinity"]).capitalize(), "Ready" if err2 == "" else err2]
+			var where: String = ("deploys from your %s" % game.hq_name(game.active)) if bool(game.v2.get("commanders_hq_only", false)) else ("deploys at Earth or %s nodes" % str(sl["affinity"]).capitalize())
+			var txt2: String = "%s   %d %s\n%s, %d DP, %s\n%s" % [str(sl["name"]), int(sl["cost"]), res, str(sl["cls"]).capitalize(), int(sl["dp"]), where, "Ready" if err2 == "" else err2]
 			_row_button(txt2, "", recruit_pick == sid, err2 == "", func() -> void:
 				recruit_pick = sid
 				_refresh())
@@ -1931,6 +1999,8 @@ func _add_upgrade_button(sel) -> void:
 	var to_tier: int = sel.tier + 1
 	var turns: int = game.rules.get_int(["evolution", "kaiju_evolve_turns" if kaiju else "tera_install_turns"], 1)
 	var label: String = ("Evolve to %s in your HQ nest (%d %s)" if kaiju else "Upgrade to %s in the HQ hangar (%d %s)") % [game.tier_name(to_tier, sel.owner), game.upgrade_cost(to_tier, sel.owner), game.resource_label(sel.owner)]
+	if kaiju and game.v2.has("evo_bio"):
+		label = "Evolve to %s in your %s (%d / %d Evolution Biomass)" % [game.tier_name(to_tier, sel.owner), game.hq_name(sel.owner), sel.evo_bio, game.upgrade_cost(to_tier, sel.owner)]
 	_action_button(label, game.upgrade_error(sel.id), func() -> void: _do(game.cmd_upgrade(sel.id)))
 	var bkey: String = "kaiju_stage_bonus" if kaiju else "tera_tier_bonus"
 	var b: Dictionary = game.rules.get_value(["evolution", bkey], [])[to_tier]
@@ -2099,6 +2169,9 @@ func _fill_reserve() -> void:
 # ------------------------------------------------------------------ COMBAT LAB (experiment)
 
 func _start_lab(style: String, p_mode: String) -> void:
+	if style == "L":
+		_start(p_mode, true)
+		return
 	mode = p_mode
 	(menu_root as MenuScreen).show_main()
 	var ai_players: Array = [1] if mode == "ai_kaiju" else ([0] if mode == "ai_tera" else [])
@@ -2319,3 +2392,409 @@ func _lab_ai_fight(u: RefCounted) -> void:
 			game.cmd_attack(u.id, best.id)
 			_refresh()
 			await get_tree().create_timer(0.35).timeout
+
+
+# ------------------------------------------------------------------ LOCKDOWN TEST (2026-12-15)
+# ONI's combat direction: attacks with a commander lock every nearby unit inside a pylon ring.
+# Rules live in scripts/lab/lockdown.gd and data/lockdown_test.json (all provisional).
+
+## Whose units the player is commanding right now: the side whose lockdown round it is, else the turn.
+func _acting_side() -> int:
+	if lockdown != null and lockdown.active():
+		return int(lockdown.fight["side"])
+	return game.active
+
+
+func _ld_targets(sel) -> void:
+	board.reach = {}
+	board.targets = {}
+	target_uid = {}
+	if sel == null or not lockdown.can_act(sel) or game.players[sel.owner].is_ai:
+		return
+	board.reach = lockdown.step_cells(sel)
+	var mv: Dictionary = lockdown.move_def(sel, lockdown.current_move(sel))
+	if mv.is_empty() or lockdown.is_self(mv):
+		return
+	var ts: Dictionary = lockdown.targets_for(sel, mv)
+	for c in ts.keys():
+		for o in game.units_at(c):
+			if o.owner != sel.owner and lockdown.is_locked(o):
+				board.targets[c] = int(ts[c])
+				target_uid[c] = o.id
+
+
+func _ld_label(text: String, size_px: int, col: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(250, 0)
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 5)
+	return l
+
+
+## The lockdown panel: round, the picked unit's moves, RETREAT and END ROUND.
+func _ld_refresh_panel(sel) -> void:
+	for c in lab_moves_box.get_children():
+		c.queue_free()
+	lab_move_btns.clear()
+	lab_moves_box.visible = true
+	lab_moves_box.position = Vector2(size.x - 268, TOP_H + 10)
+	var side: int = int(lockdown.fight["side"])
+	var human: bool = not game.players[side].is_ai
+	lab_moves_box.add_child(_ld_label("LOCKDOWN  round %d / %d\n%s's round" % [mini(int(lockdown.fight["round"]), lockdown.max_rounds()), lockdown.max_rounds(), game.players[side].label], 15, Color("#f2c14e")))
+	if not human:
+		lab_moves_box.add_child(_ld_label("Computer is fighting...", 13, TEXT_DIM))
+		return
+	if sel == null or not lockdown.is_locked(sel) or sel.owner != side:
+		lab_moves_box.add_child(_ld_label("Pick one of your units inside the ring. Blue: step (up to %d). Red: targets of its move." % int(lockdown.ring_cfg("step", 2)), 13, TEXT))
+	elif lockdown.withdrawing(sel):
+		lab_moves_box.add_child(_ld_label("%s is withdrawing." % _strip_placeholder(sel.display_name), 13, TEXT))
+	else:
+		lab_moves_box.add_child(_ld_label("%s  HP %d/%d%s" % [_strip_placeholder(sel.display_name).to_upper(), sel.hp, sel.max_hp, "  (move used)" if not lockdown.can_act(sel) or lockdown._acted(sel)["move"] else ""], 13, Color("#5fe0ff")))
+		var cur: String = lockdown.current_move(sel)
+		for mv in lockdown.moves_for(sel):
+			var id: String = str(mv["id"])
+			var wait: int = lockdown.turns_left(sel, id)
+			var rg: Array = lockdown.move_range(sel, mv)
+			var rtxt: String = "self" if lockdown.is_self(mv) else ("around" if mv.has("burst") else ("r%d" % int(rg[1]) if int(rg[0]) == int(rg[1]) else "r%d-%d" % [int(rg[0]), int(rg[1])]))
+			var pw: int = int(mv.get("power", 0))
+			var b := Button.new()
+			b.text = "%s   %s%s%s" % [mv["name"], rtxt, ("  %+d" % pw) if pw != 0 else "", ("   wait %d" % wait) if wait > 0 else ("   cd %d" % int(mv["cooldown"]) if int(mv.get("cooldown", 0)) > 0 else "")]
+			b.tooltip_text = str(mv.get("text", ""))
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.clip_text = true
+			b.custom_minimum_size = Vector2(250, 34)
+			b.add_theme_font_size_override("font_size", 13)
+			b.toggle_mode = true
+			b.button_pressed = id == cur
+			b.disabled = wait > 0 or lockdown._acted(sel)["move"]
+			b.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
+			var sid: int = sel.id
+			var self_move: bool = lockdown.is_self(mv)
+			b.pressed.connect(func() -> void:
+				lockdown.picked[sid] = id
+				pending_attack = []
+				if self_move:
+					_ld_use(sid, id, game.get_unit(sid).cell)
+				else:
+					_refresh())
+			lab_moves_box.add_child(b)
+			lab_move_btns[id] = b
+	var rear_id: int = sel.id if sel != null else -1
+	var rerr: String = lockdown.retreat_error(side, rear_id)
+	var rb := Button.new()
+	rb.text = "RETREAT  (%s stays behind)" % (_strip_placeholder(sel.display_name) if sel != null and lockdown.is_locked(sel) else "picked unit")
+	rb.clip_text = true
+	rb.custom_minimum_size = Vector2(250, 36)
+	rb.add_theme_font_size_override("font_size", 13)
+	rb.disabled = rerr != ""
+	rb.tooltip_text = rerr if rerr != "" else "The others get out of the ring once the rearguard survives the next enemy round."
+	rb.pressed.connect(func() -> void:
+		var r: Dictionary = lockdown.retreat(side, rear_id)
+		if not r["ok"]:
+			_toast(str(r["error"]))
+		_refresh())
+	lab_moves_box.add_child(rb)
+	lab_move_btns["retreat"] = rb
+	if rerr != "" and sel != null and lockdown.is_locked(sel):
+		lab_moves_box.add_child(_ld_label(rerr, 11, TEXT_DIM))
+	var eb := Button.new()
+	eb.text = "END ROUND"
+	eb.custom_minimum_size = Vector2(250, 40)
+	eb.add_theme_font_size_override("font_size", 15)
+	eb.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
+	eb.pressed.connect(func() -> void: _ld_end_side())
+	lab_moves_box.add_child(eb)
+	lab_move_btns["end_round"] = eb
+
+
+func _ld_show_banner(text: String, secs: float) -> void:
+	lab_banner.text = text
+	lab_banner.visible = true
+	if secs > 0.0:
+		await get_tree().create_timer(secs).timeout
+	if lab_banner.text == text:
+		lab_banner.visible = false
+
+
+## Pylons down: zoom on the ring, then the attacking side plays its first round.
+func _ld_begin(a, t) -> void:
+	pending_attack = []
+	ld_main_ai = game.players[game.active].is_ai
+	var r: Dictionary = lockdown.begin(a, t)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		return
+	ld_old_zoom = board_zoom
+	# The biggest zoom level that shows the whole ring left of the lockdown panel.
+	var rad: int = int(lockdown.fight["radius"])
+	var ring: Vector2 = Vector2((2 * rad + 1) * board.HEX_SIZE * Hex.SQRT3, (2 * rad + 1) * board.HEX_SIZE * 1.5 + board.HEX_SIZE)
+	var room: Vector2 = board_holder.size - Vector2(280, 0)
+	var lv: Array = _zoom_levels()
+	board_zoom = float(lv[0])
+	for z in lv:
+		if float(z) <= float(lockdown.ring_cfg("zoom", 1.0)) and ring.x * float(z) <= room.x and ring.y * float(z) <= room.y * 1.02:
+			board_zoom = float(z)
+	_layout_board()
+	_follow_cell(lockdown.fight["center"], true)
+	board_pan.x -= 140.0
+	_layout_board()
+	board.selected_uid = a.id if not game.players[a.owner].is_ai else -1
+	_refresh()
+	await _ld_show_banner("LOCKDOWN!  %s" % str(lockdown.ring_cfg("name", "Containment Pylons")).to_upper(), 1.2 if animate_ui() else 0.0)
+	_ld_start_side()
+
+
+func animate_ui() -> bool:
+	return board.animate
+
+
+## Start of a side's round: the computer plays it, a person gets the controls.
+func _ld_start_side() -> void:
+	if lockdown == null or not lockdown.active():
+		return
+	var side: int = int(lockdown.fight["side"])
+	if game.players[side].is_ai:
+		_ld_ai_round()
+		return
+	ai_running = false
+	board.input_enabled = true
+	var first = null
+	for u in lockdown.locked(side):
+		if lockdown.can_act(u):
+			first = u
+			break
+	board.selected_uid = first.id if first != null else -1
+	_toast("%s: pick a unit in the ring, step (blue) and use a move (red), then END ROUND." % game.players[side].label)
+	_refresh()
+
+
+func _ld_use(uid: int, move_id: String, cell: Vector2i) -> void:
+	var r: Dictionary = lockdown.use_move(uid, move_id, cell)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		_refresh()
+		return
+	pending_attack = []
+	_refresh()
+	await _ld_show_banner("%s used %s!" % [_strip_placeholder(str(r["user"])).to_upper(), str(r["name"]).to_upper()], 0.7 if animate_ui() else 0.0)
+	if game == null:
+		return
+	if game.is_over() or lockdown.end_reason() != "":
+		_ld_finish()
+		return
+	# A person's round ends by itself once nobody on their side can still use a move.
+	var side: int = int(lockdown.fight["side"])
+	if not game.players[side].is_ai:
+		var left: bool = false
+		for u in lockdown.locked(side):
+			if lockdown.can_act(u) and not lockdown._acted(u)["move"]:
+				left = true
+		if not left:
+			_ld_end_side()
+			return
+		var sel = game.get_unit(board.selected_uid)
+		if sel == null or not lockdown.can_act(sel) or lockdown._acted(sel)["move"]:
+			for u in lockdown.locked(side):
+				if lockdown.can_act(u) and not lockdown._acted(u)["move"]:
+					board.selected_uid = u.id
+					break
+		_refresh()
+
+
+func _ld_end_side() -> void:
+	if lockdown == null or not lockdown.active():
+		return
+	var r: Dictionary = lockdown.end_side()
+	if bool(r["over"]) or game.is_over():
+		_ld_finish()
+		return
+	_refresh()
+	_ld_start_side()
+
+
+func _ld_finish() -> void:
+	lockdown.finish()
+	lab_banner.visible = false
+	lab_moves_box.visible = false
+	board_zoom = ld_old_zoom
+	_layout_board()
+	ai_running = ld_main_ai
+	board.input_enabled = not ld_main_ai
+	if game.is_over():
+		ai_running = false
+		_show_gameover()
+		return
+	_refresh()
+
+
+## The computer's lockdown round: maybe retreat, then each unit steps and uses its best move.
+func _ld_ai_round() -> void:
+	ai_running = true
+	board.input_enabled = false
+	_refresh()
+	if animate_ui():
+		await get_tree().create_timer(0.5).timeout
+	if game == null or lockdown == null or not lockdown.active():
+		return
+	var side: int = int(lockdown.fight["side"])
+	var rp: int = lockdown.ai_retreat_pick(side)
+	if rp >= 0:
+		lockdown.retreat(side, rp)
+		await _ld_show_banner("%s RETREATS!" % game.players[side].label.to_upper(), 0.8 if animate_ui() else 0.0)
+	for u in lockdown.locked(side):
+		if game == null or game.is_over() or not lockdown.active():
+			break
+		if not game.units.has(u.id) or not lockdown.can_act(u):
+			continue
+		var plan: Dictionary = lockdown.ai_plan(u)
+		var none := Vector2i(-999, -999)
+		if plan["step"] != none:
+			lockdown.cmd_step(u.id, plan["step"])
+			_refresh()
+			if animate_ui():
+				await get_tree().create_timer(0.3).timeout
+		var pk: Dictionary = lockdown._ai_best(u)
+		if not pk.is_empty():
+			var r: Dictionary = lockdown.use_move(u.id, str(pk["move"]), pk["cell"])
+			if r["ok"]:
+				_refresh()
+				await _ld_show_banner("%s used %s!" % [_strip_placeholder(str(r["user"])).to_upper(), str(r["name"]).to_upper()], 0.7 if animate_ui() else 0.0)
+		if lockdown.active() and lockdown.end_reason() != "":
+			break
+	if game == null or lockdown == null or not lockdown.active():
+		return
+	if game.is_over() or lockdown.end_reason() != "":
+		_ld_finish()
+		return
+	_ld_end_side()
+
+
+## The computer's main turn in the test: commanders from the HQ, fights start lockdowns.
+func _run_ld_ai() -> void:
+	ai_running = true
+	board.input_enabled = false
+	_refresh()
+	_toast("Computer is thinking...")
+	if animate_ui():
+		await get_tree().create_timer(0.5).timeout
+	if game == null or not ai_running:
+		return
+	var pi: int = game.active
+	var p = game.players[pi]
+	var hq = game.hq_of(pi)
+	for s in p.reserve:
+		if s["state"] == "reserved" and hq != null and game.deploy_error(hq.id, s["id"]) == "":
+			if game.commanders_on_map(pi) == 0 or p.resource >= int(s["cost"]) + 5:
+				game.cmd_deploy_reserve(hq.id, s["id"])
+				break
+	for u in game.units_of(pi):
+		if game == null or game.is_over():
+			break
+		if not game.units.has(u.id) or u.status != "":
+			continue
+		if u.is_commander() and game.upgrade_error(u.id) == "":
+			game.cmd_upgrade(u.id)
+			continue
+		await _ld_ai_fight(u)
+		if game == null or game.is_over():
+			break
+		if game.units.has(u.id) and game.can_move(u):
+			var dest: Vector2i = ai._choose_move(game, u)
+			if dest != u.cell:
+				game.cmd_move(u.id, dest)
+				_refresh()
+				if animate_ui():
+					await get_tree().create_timer(0.25).timeout
+		if game != null and game.units.has(u.id):
+			await _ld_ai_fight(u)
+		if game == null or game.is_over() or not game.units.has(u.id) or u.ap <= 0:
+			continue
+		for rm in game.remains_near(u):
+			var rid: int = int(rm["id"])
+			if game.salvage_error(u.id, rid) == "":
+				game.cmd_salvage(u.id, rid)
+				break
+			if game.feed_error(u.id, rid) == "":
+				game.cmd_feed(u.id, rid)
+				break
+			if game.harvest_error(u.id, rid) == "":
+				game.cmd_harvest(u.id, rid)
+				break
+	if game == null:
+		return
+	if not game.is_over():
+		ai._engineering(game, pi)
+		ai._attune(game, pi)
+		ai._produce(game, pi)
+		ai._research(game, pi)
+		for it in game.players[pi].salvaged.duplicate():
+			if game.gear_research_error(it) == "" and game.players[pi].resource >= game.gear_research_cost() + 6:
+				game.cmd_gear_research(it)
+		for n in game.nodes:
+			if n.owner == pi and game.node_upgrade_error(n.id) == "" and game.players[pi].resource >= game.node_upgrade_cost(n) + 8:
+				game.cmd_node_upgrade(n.id)
+				break
+		game.cmd_end_turn()
+	ai_running = false
+	board.input_enabled = true
+	_toast("")
+	_after_turn_change()
+
+
+func _ld_ai_fight(u) -> void:
+	for _i in 2:
+		if game == null or game.is_over() or not game.units.has(u.id) or not game.can_attack(u):
+			return
+		var best = null
+		var best_sc: float = -INF
+		for t in game.attack_targets(u):
+			var d: int = game.damage_preview(u, t)
+			var sc: float = float(d) + (100.0 if d >= t.hp else 0.0) + (20.0 if t.is_commander() else 0.0)
+			if sc > best_sc:
+				best_sc = sc
+				best = t
+		if best == null:
+			return
+		if lockdown.should_lock(u, best):
+			await _ld_begin(u, best)
+			while game != null and lockdown != null and lockdown.active():
+				await get_tree().create_timer(0.1).timeout
+			ai_running = true
+			board.input_enabled = false
+			continue
+		game.cmd_attack(u.id, best.id)
+		_refresh()
+		if animate_ui():
+			await get_tree().create_timer(0.35).timeout
+
+
+## LOCKDOWN TEST: node upgrade button (+1 unit per level, Polytopia-style).
+func _ld_node_upgrade_button(n) -> void:
+	var cost: int = game.node_upgrade_cost(n)
+	var txt: String = "UPGRADE NODE to level %d: supports %d units (%d %s)" % [n.level + 1, game.node_cap(n) + 1, cost, game.resource_label(game.active)] if cost >= 0 else "Node fully upgraded (%d units)" % game.node_cap(n)
+	_action_button(txt, game.node_upgrade_error(n.id), func() -> void: _do(game.cmd_node_upgrade(n.id)))
+
+
+## LOCKDOWN TEST: gear learned from salvaged wrecks, researched at the Barracks.
+func _ld_gear_section() -> void:
+	var p = game.players[game.active]
+	var have: Array = []
+	for it in p.gear:
+		have.append(str(game.rules.arsenal_item(it).get("name", it)))
+	_section("[b]GEAR RESEARCH[/b] (from salvaged wrecks)\nResearched: %s" % (", ".join(have) if not have.is_empty() else "none yet"))
+	if p.salvaged.is_empty():
+		var l := Label.new()
+		l.text = "Salvage ripe mech wrecks (next to a TERA unit, SUPPORT menu) to unlock gear for research."
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_color_override("font_color", TEXT_DIM)
+		actions_box.add_child(l)
+	for it in p.salvaged:
+		var iid: String = str(it)
+		var d: Dictionary = game.rules.arsenal_item(iid)
+		_action_button("Research %s (%s): %d %s. Its move goes to every TERA commander." % [str(d.get("name", iid)), str(d.get("slot", "")), game.gear_research_cost(), game.resource_label(game.active)], game.gear_research_error(iid), func() -> void:
+			_do(game.cmd_gear_research(iid)))

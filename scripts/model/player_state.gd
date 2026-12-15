@@ -14,6 +14,8 @@ var preset_name: String = ""
 ## Reserve slots: { id, name, cls, dp, cost, affinity, state }
 ## state is "reserved", "active" or "destroyed".
 var reserve: Array[Dictionary] = []
+var salvaged: Array[String] = []   # Lockdown test: gear item ids unlocked for research by salvaging wrecks
+var gear: Array[String] = []       # Lockdown test: gear item ids researched this match
 var dp_spent: int = 0   # DP spent on rebuilding cities (Andre 2026-12-11); no longer available for deployment
 
 

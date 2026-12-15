@@ -17,7 +17,7 @@ const S = preload("res://scripts/front_end/fe_style.gd")
 const LOADOUTS_FILE: String = "hangar/loadouts.json"
 const UNIT_SCHEMES_FILE: String = "hangar/unit_schemes.json"
 const SCHEME_NAMES: Dictionary = {"primary": "ARMOUR", "accent": "STRIPES", "lights": "LIGHTS"}
-const SLOT_NAMES: Dictionary = {"rifle": "RIFLE (front hand)", "shield": "SHIELD (back hand)", "backpack": "BACKPACK", "shoulder": "SHOULDER MOUNT"}
+const SLOT_NAMES: Dictionary = {"rifle": "HAND WEAPON (rifle or sword)", "shield": "SHIELD (back hand)", "backpack": "BACKPACK", "shoulder": "SHOULDER MOUNT"}
 const PIECE_NAMES: Dictionary = {"body": "Mech", "backpack": "Backpack", "shoulder": "Shoulder", "shield": "Shield", "rifle": "Rifle"}
 
 
@@ -667,8 +667,9 @@ func refresh() -> void:
 	var items: Dictionary = rules.get_value(["arsenal", "items"], {})
 	for slot in ["rifle", "shield", "backpack", "shoulder"]:
 		slots_box.add_child(S.label(SLOT_NAMES[slot], 13, S.GOLD))
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 4)
+		var row := HFlowContainer.new()   # wraps: the hand slot holds rifles and swords (v0.15-lab)
+		row.add_theme_constant_override("h_separation", 4)
+		row.add_theme_constant_override("v_separation", 4)
 		var none := S.row_button("None", str(lo.get(slot, "")) == "", 54)
 		none.custom_minimum_size.x = 66
 		none.add_theme_font_size_override("font_size", 13)

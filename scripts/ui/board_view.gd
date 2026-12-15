@@ -25,6 +25,9 @@ var hover_cell: Vector2i = Vector2i(-99, -99)
 var threat: Dictionary = {}    # RADAR overlay: cells enemies could hit next turn
 var reach: Dictionary = {}
 var targets: Dictionary = {}   # cell -> damage preview
+var lock_cells: Dictionary = {}    # LOCKDOWN TEST: hexes inside the pylon ring ({} = no lockdown)
+var lock_center: Vector2i = Vector2i(-99, -99)
+var lock_radius: int = 0
 var input_enabled: bool = true
 ## v0.14.10 readability: hex grid mode "immersive" (no lines), "normal" (faint, hidden when
 ## zoomed out) or "full" (always, stronger). zoom = the board's scale, set by main.
@@ -289,6 +292,14 @@ func _draw() -> void:
 		_draw_remains(r)
 	for n in game.nodes:
 		_draw_structure(n)
+	# LOCKDOWN TEST: everything outside the pylon ring goes dark, the ring edge glows.
+	if not lock_cells.is_empty():
+		for c in cells:
+			if not lock_cells.has(c):
+				_hex_fill(c, Color(0.0, 0.0, 0.03, 0.55))
+		_draw_perimeter(lock_cells, Color(0.05, 0.02, 0.0, 0.9), 9.0)
+		_draw_perimeter(lock_cells, Color(1.0, 0.72, 0.1, 0.95), 4.0)
+		_draw_pylons(true)
 
 	# Movement / attack overlays
 	# v0.14.10: move range = soft fill + one outline around its edge; attack = subtle red + clear edge.
@@ -331,6 +342,8 @@ func _draw() -> void:
 		return int(lorder.get(a.layer, 1)) < int(lorder.get(b.layer, 1)))
 	for u in us:
 		_draw_unit(u)
+	if not lock_cells.is_empty():
+		_draw_pylons(false)
 
 	# RADAR: enemy threat zone outline
 	for c in threat.keys():
@@ -404,6 +417,17 @@ func _draw_node(n: RefCounted) -> void:
 		if n.converting_to != "":
 			var tc: Color = Color(str(game.rules.scenario.get("element_colors", {}).get(n.converting_to, "#ffffff")))
 			draw_string(_font, p + Vector2(16, 5), "> " + n.converting_to.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, tc)
+	if game.v2.has("node_cap") and not n.is_hq and n.element != "city" and n.owner >= 0:
+		# LOCKDOWN TEST, Polytopia-style: one pip per unit the node supports, lit while alive.
+		var cap: int = game.node_cap(n)
+		var alive: int = game.node_units(n)
+		var x0: float = center.x - (cap - 1) * 5.0
+		for i in cap:
+			var pp := Vector2(x0 + i * 10.0, center.y + HEX_SIZE * 0.62)
+			draw_circle(pp, 4.5, Color(0.02, 0.03, 0.06, 0.95))
+			draw_circle(pp, 3.2, owner_col if i < alive else Color(0.35, 0.38, 0.45))
+		if n.level > 0:
+			draw_string(_font, Vector2(x0 + cap * 10.0 - 2.0, center.y + HEX_SIZE * 0.62 + 4.0), "L%d" % n.level, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color("#f2c14e"))
 	if game.is_contested(n):
 		_hex_outline(n.cell, Color(1, 0.15, 0.15), 3.5, HEX_SIZE - 6.0)
 	if n.pending_player >= 0:
@@ -1089,6 +1113,42 @@ func _draw_perimeter(area: Dictionary, color: Color, width: float) -> void:
 			var near: Array = Array(pts)
 			near.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.distance_to(mid) < q.distance_to(mid))
 			draw_line(near[0], near[1], color, width)
+
+
+## LOCKDOWN TEST: six Containment Pylons at the corners of the ring, joined by energy beams.
+## back = the pylons behind the ring centre (drawn under units), else the front ones.
+func _draw_pylons(back: bool) -> void:
+	var cc: Vector2 = cell_center(lock_center)
+	var tops: Array = []
+	var pts: Array = []
+	for i in 6:
+		var corner: Vector2i = lock_center + Hex.DIRECTIONS[i] * lock_radius
+		var cp: Vector2 = cell_center(corner)
+		var dir: Vector2 = (cp - cc).normalized() if cp != cc else Vector2.UP
+		var base: Vector2 = (cp + dir * HEX_SIZE * 0.95).round()
+		pts.append(base)
+		tops.append(base + Vector2(0, -96))
+	if back:
+		for i in 6:
+			var a: Vector2 = tops[i]
+			var b: Vector2 = tops[(i + 1) % 6]
+			draw_line(a, b, Color(1.0, 0.75, 0.2, 0.25), 7.0)
+			draw_line(a, b, Color(1.0, 0.9, 0.5, 0.7), 2.0)
+	for i in 6:
+		var base: Vector2 = pts[i]
+		if (base.y < cc.y) != back:
+			continue
+		draw_colored_polygon(PackedVector2Array([base + Vector2(-16, 4), base + Vector2(16, 4), base + Vector2(10, -4), base + Vector2(-10, -4)]), Color(0, 0, 0, 0.45))
+		var r := Rect2(base + Vector2(-8, -96), Vector2(16, 96))
+		draw_rect(r, Color("#2b2f36"))
+		draw_rect(Rect2(r.position, Vector2(5, r.size.y)), Color("#4a505a"))
+		for k in 4:
+			var y: float = r.position.y + 20 + k * 18
+			draw_colored_polygon(PackedVector2Array([Vector2(r.position.x, y), Vector2(r.end.x, y - 6), Vector2(r.end.x, y), Vector2(r.position.x, y + 6)]), Color("#e0b030"))
+		draw_rect(r, Color("#0b0d10"), false, 2.0)
+		draw_rect(Rect2(base + Vector2(-11, -104), Vector2(22, 10)), Color("#3a3f48"))
+		draw_circle(base + Vector2(0, -108), 5.0, Color(1.0, 0.8, 0.3))
+		draw_circle(base + Vector2(0, -108), 9.0, Color(1.0, 0.7, 0.2, 0.3))
 
 
 func _hex_fill(c: Vector2i, color: Color) -> void:

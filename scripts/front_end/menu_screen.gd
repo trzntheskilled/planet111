@@ -50,6 +50,7 @@ var page_new: Control               # NEW BATTLE setup: mode, map, Kaiju, roster
 var new_battle_btn: Button
 var pilots_btn: Button
 var lab_row: HBoxContainer
+var lockdown_btns: Dictionary = {}   # mode -> Button (LOCKDOWN TEST, test hooks)
 var main_buttons: Dictionary = {}   # label -> Button (tests)
 
 
@@ -294,6 +295,18 @@ func _build_new_battle_page() -> void:
 	pilots_btn.tooltip_text = "Pilot Foundry: design your Oni pilots and pick who starts on the field."
 	pilots_btn.pressed.connect(func() -> void: pilots_pressed.emit())
 	left.add_child(pilots_btn)
+	# LOCKDOWN TEST (2026-12-15): ONI's new combat direction, playable on the picked map.
+	left.add_child(S.label("TEST: LOCKDOWN BATTLE (new combat + economy, numbers provisional)", 13, S.TEXT_DIM))
+	var ld_row := HBoxContainer.new()
+	ld_row.add_theme_constant_override("separation", 6)
+	for pair in [["TERA vs AI", "ai_kaiju"], ["Kaiju vs AI", "ai_tera"], ["2 Players", "hotseat"]]:
+		var lb := S.plate_button(str(pair[0]), 139, 42)
+		lb.add_theme_font_size_override("font_size", 13)
+		var lm: String = str(pair[1])
+		lb.pressed.connect(func() -> void: lab_pressed.emit("L", lm))
+		ld_row.add_child(lb)
+		lockdown_btns[lm] = lb
+	left.add_child(ld_row)
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	left.add_child(spacer)

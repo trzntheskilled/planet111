@@ -155,3 +155,15 @@ Source: the creator's ChatGPT project "KAIJU NOIDS | Game Development" (threads 
 - Provisional (Claude's proposals for playtest, not creator-locked): Kaiju evolution at own HQ with no research (TERA needs research because engineering is a separate program); cocoon armor 0; Scorch 2 damage, lasts until the attacker's next turn, surface layer only; Ash Egg 10 HP, hatches at its side's 2nd turn after, once per battle, one stage lost, half HP.
 - Proposed names awaiting the creator: Emberkin and Ashbellow (fire node units), Ash Egg. Open card: is "Ashwing" the whole bird rig or only the fire bird.
 - Not built yet: element versions of the bird, Kaiju part swapping, campaign part unlocks, true stage III art.
+
+## 2026-12-15 LOCKDOWN TEST (v0.14.17), provisional interpretations
+Source: ONI's message (spec design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md) plus ChatGPT's stricter defaults, none approved yet. All in data/lockdown_test.json.
+- Trigger: only attacks involving a commander. Ring radius 3 (on the 12x8 standard map this covers about 40% of the map), max 4 rounds, step 2 hexes, one move per unit per side-round.
+- After a lockdown the attacking side's fighters have no actions left this turn.
+- A lone unit cannot retreat; rearguard releases the others after surviving one enemy round.
+- Gear moves are added on top of the 3/4/5 tier moves, so a fully geared Mk I has 7 moves.
+- Kills by supports feed the nearest own Kaiju commander's Evolution Biomass. Kaiju may eat carcasses at full HP in the test.
+- Support wrecks teach a basic rifle (rifle_assault) when salvaged.
+- Node-cap units are counted by the node that recruited them; starting units count for no node.
+- No private handoff during lockdown rounds in 2-player mode (both players watch the fight).
+- Sword stats are placeholders.

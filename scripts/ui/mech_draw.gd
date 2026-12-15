@@ -81,7 +81,8 @@ static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, load
 		var item: String = str(loadout.get(slot, ""))
 		if item == "":
 			continue
-		var it: Texture2D = PaintSwap.swap(tex(str(rules.arsenal_item(item).get("asset", ""))), paint)
+		var idef: Dictionary = rules.arsenal_item(item)
+		var it: Texture2D = PaintSwap.swap(tex(str(idef.get("asset_v1", idef.get("asset", "")))), paint)
 		if it == null or not mounts.has(slot):
 			continue
 		var anc: Array = ars.get("anchors", {}).get(slot, [0.5, 0.5])
@@ -103,26 +104,45 @@ static func draw(ci: CanvasItem, rules: RefCounted, frame: String, mk: int, load
 	return true
 
 
-## v2.1 body at 1:1 in its 128 cell (feet 64,125); the 64-scale arsenal items are drawn 2x at the
-## v2.1 mount points, so `scale` (made for the old 64 cell) is halved for the whole mech.
+## v2.1 body and v2.1 arsenal, all 1:1 in the 128 cell (feet 64,125); `scale` was made for the old
+## 64 cell, so it is halved. Placement follows the art thread's README (arsenal_v21): the hand item
+## (rifle or sword) is drawn, then the fist (the body's own pixels) on top so it wraps the grip.
 static func _draw_v21(ci: CanvasItem, rules: RefCounted, ars: Dictionary, v21: Dictionary, body: Texture2D, mounts: Dictionary, loadout: Dictionary, paint: Dictionary, feet: Vector2, scale: float, flip: float, mod: Color) -> void:
 	var fp: Array = v21.get("feet", [64, 125])
 	var origin := Vector2(-float(fp[0]), -float(fp[1]))
 	var s: float = scale * 0.5
+	var sbody: Texture2D = PaintSwap.swap(body, paint)
 	ci.draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
-	for slot in ["backpack", "body", "shoulder", "shield", "rifle"]:
+	for slot in ["backpack", "body", "rifle", "shoulder", "shield"]:
 		if slot == "body":
-			ci.draw_texture(PaintSwap.swap(body, paint), origin, tint(paint, "body", mod))
+			ci.draw_texture(sbody, origin, tint(paint, "body", mod))
 			continue
 		var item: String = str(loadout.get(slot, ""))
 		if item == "" or not mounts.has(slot):
 			continue
-		var it: Texture2D = PaintSwap.swap(tex(str(rules.arsenal_item(item).get("asset", ""))), paint)
+		var it: Texture2D = PaintSwap.swap(tex(str(v21.get("item_path", "assets/arsenal_v21/%s.png")) % item), paint)
 		if it == null:
 			continue
-		var sz: Vector2 = it.get_size() * 2.0
-		var anc: Array = ars.get("anchors", {}).get(slot, [0.5, 0.5])
-		var m: Array = mounts[slot]
-		var pos := Vector2(float(m[0]) - floorf(sz.x * float(anc[0]) / 2.0) * 2.0, float(m[1]) - floorf(sz.y * float(anc[1]) / 2.0) * 2.0)
-		ci.draw_texture_rect(it, Rect2(origin + pos, sz), false, tint(paint, slot, mod))
+		var w: int = it.get_width()
+		var h: int = it.get_height()
+		var mx: int = int(mounts[slot][0])
+		var my: int = int(mounts[slot][1])
+		var pos := Vector2.ZERO
+		match slot:
+			"backpack":
+				pos = Vector2(mx - (w >> 1) - 4, my - (h >> 1))
+			"shoulder":
+				pos = Vector2(mx - (w >> 1), my - h + 4)
+			"shield":
+				pos = Vector2(mx - (w >> 1), my - (h >> 1))
+			"rifle":
+				if str(rules.arsenal_item(item).get("kind", "")) == "melee":
+					pos = Vector2(mx - 6 - int(0.22 * w), my - (h >> 1))
+				else:
+					pos = Vector2(mx - 4 - int(0.25 * w), my + 1 - int(0.75 * h))
+		ci.draw_texture(it, origin + pos, tint(paint, slot, mod))
+		if slot == "rifle":
+			# The fist wraps the grip: redraw the body's hand pixels over the item.
+			var fr := Rect2(mx - 10, my - 6, 11, 13)
+			ci.draw_texture_rect_region(sbody, Rect2(origin + fr.position, fr.size), fr, tint(paint, "body", mod))
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

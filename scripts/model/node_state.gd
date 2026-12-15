@@ -19,6 +19,7 @@ var city_radius: int = 0        # Cities only: hexes from the center that belong
 var walls: bool = false         # Cities only: TERA city upgrade (Andre, 2026-12-11)
 var turrets: bool = false       # Cities only: TERA city upgrade, needs walls
 var fortress: bool = false      # Cities only: currently a Fortress (no income, buffs units)
+var level: int = 0             # Lockdown test (v0.15-lab): node upgrades, each +1 unit cap
 var fortress_built: bool = false   # Cities only: Fortress paid for once; later switches cost DP
 
 

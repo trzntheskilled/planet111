@@ -1047,7 +1047,7 @@
     }
   },
   "arsenal": {
-    "note": "v0.12.0: the art thread's arsenal_v1 (16 items) on empty-hand mechs (mechs_v1/empty_hands). Pixel mount points per mech line from mounts_v1.json, the same for Mk I-III. Draw order: backpack, mech, shoulder, shield, rifle. Default loadouts = the art thread's preview loadouts (PROVISIONAL). Item stats come in v0.13 (hangar). v0.13.0: item stats are PROVISIONAL (creator to decide). A mech's stats change by (its loadout) minus (its line's default loadout), so every default loadout plays exactly like before; swaps trade one stat for another. All 16 items unlocked from the start (PROVISIONAL).",
+    "note": "v0.12.0: the art thread's arsenal_v1 (16 items) on empty-hand mechs (mechs_v1/empty_hands). Pixel mount points per mech line from mounts_v1.json, the same for Mk I-III. Draw order: backpack, mech, shoulder, shield, rifle. Default loadouts = the art thread's preview loadouts (PROVISIONAL). Item stats come in v0.13 (hangar). v0.13.0: item stats are PROVISIONAL (creator to decide). A mech's stats change by (its loadout) minus (its line's default loadout), so every default loadout plays exactly like before; swaps trade one stat for another. All 16 items unlocked from the start (PROVISIONAL). v0.15-lab: items now point to assets/arsenal_v21 (old art in asset_v1); 4 swords added in the rifle slot, stats PLACEHOLDER.",
     "empty_path": "assets/units/mechs_v1/empty_hands/%s_mk%d_empty.png",
     "slots": [
       "backpack",
@@ -1151,139 +1151,199 @@
       "bp_jumpjet": {
         "name": "Jump Jet",
         "slot": "backpack",
-        "asset": "assets/arsenal_v1/bp_jumpjet.png",
+        "asset": "assets/arsenal_v21/bp_jumpjet.png",
         "stats": {
           "move": 1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/bp_jumpjet.png"
       },
       "bp_missile_rack": {
         "name": "Missile Rack",
         "slot": "backpack",
-        "asset": "assets/arsenal_v1/bp_missile_rack.png",
+        "asset": "assets/arsenal_v21/bp_missile_rack.png",
         "stats": {
           "attack": 1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/bp_missile_rack.png"
       },
       "bp_power_drum": {
         "name": "Power Drum",
         "slot": "backpack",
-        "asset": "assets/arsenal_v1/bp_power_drum.png",
+        "asset": "assets/arsenal_v21/bp_power_drum.png",
         "stats": {
           "hp": 4
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/bp_power_drum.png"
       },
       "bp_shield_gen": {
         "name": "Shield Generator",
         "slot": "backpack",
-        "asset": "assets/arsenal_v1/bp_shield_gen.png",
+        "asset": "assets/arsenal_v21/bp_shield_gen.png",
         "stats": {
           "armor": 1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/bp_shield_gen.png"
       },
       "sh_rocket_pod": {
         "name": "Rocket Pod",
         "slot": "shoulder",
-        "asset": "assets/arsenal_v1/sh_rocket_pod.png",
+        "asset": "assets/arsenal_v21/sh_rocket_pod.png",
         "stats": {
           "attack": 1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/sh_rocket_pod.png"
       },
       "sh_minigun": {
         "name": "Shoulder Minigun",
         "slot": "shoulder",
-        "asset": "assets/arsenal_v1/sh_minigun.png",
+        "asset": "assets/arsenal_v21/sh_minigun.png",
         "stats": {
           "attack": 1,
           "hp": -2
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/sh_minigun.png"
       },
       "sh_radar": {
         "name": "Radar Dish",
         "slot": "shoulder",
-        "asset": "assets/arsenal_v1/sh_radar.png",
+        "asset": "assets/arsenal_v21/sh_radar.png",
         "stats": {
           "detect": 2
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/sh_radar.png"
       },
       "sh_mortar": {
         "name": "Shoulder Mortar",
         "slot": "shoulder",
-        "asset": "assets/arsenal_v1/sh_mortar.png",
+        "asset": "assets/arsenal_v21/sh_mortar.png",
         "stats": {
           "range": 1,
           "armor": -1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/sh_mortar.png"
       },
       "shield_buckler": {
         "name": "Buckler",
         "slot": "shield",
-        "asset": "assets/arsenal_v1/shield_buckler.png",
+        "asset": "assets/arsenal_v21/shield_buckler.png",
         "stats": {
           "armor": 1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/shield_buckler.png"
       },
       "shield_tower": {
         "name": "Tower Shield",
         "slot": "shield",
-        "asset": "assets/arsenal_v1/shield_tower.png",
+        "asset": "assets/arsenal_v21/shield_tower.png",
         "stats": {
           "armor": 2,
           "move": -1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/shield_tower.png"
       },
       "shield_spiked_ram": {
         "name": "Spiked Ram",
         "slot": "shield",
-        "asset": "assets/arsenal_v1/shield_spiked_ram.png",
+        "asset": "assets/arsenal_v21/shield_spiked_ram.png",
         "stats": {
           "armor": 1,
           "attack": 1,
           "hp": -2
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/shield_spiked_ram.png"
       },
       "shield_deploy_wall": {
         "name": "Deploy Wall",
         "slot": "shield",
-        "asset": "assets/arsenal_v1/shield_deploy_wall.png",
+        "asset": "assets/arsenal_v21/shield_deploy_wall.png",
         "stats": {
           "armor": 3,
           "move": -1,
           "attack": -1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/shield_deploy_wall.png"
       },
       "rifle_assault": {
         "name": "Assault Rifle",
         "slot": "rifle",
-        "asset": "assets/arsenal_v1/rifle_assault.png",
+        "asset": "assets/arsenal_v21/rifle_assault.png",
         "stats": {
           "attack": 1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/rifle_assault.png"
       },
       "rifle_rail_sniper": {
         "name": "Rail Sniper",
         "slot": "rifle",
-        "asset": "assets/arsenal_v1/rifle_rail_sniper.png",
+        "asset": "assets/arsenal_v21/rifle_rail_sniper.png",
         "stats": {
           "range": 1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/rifle_rail_sniper.png"
       },
       "rifle_shotgun": {
         "name": "Shotgun",
         "slot": "rifle",
-        "asset": "assets/arsenal_v1/rifle_shotgun.png",
+        "asset": "assets/arsenal_v21/rifle_shotgun.png",
         "stats": {
           "attack": 2,
           "hp": -2
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/rifle_shotgun.png"
       },
       "rifle_plasma": {
         "name": "Plasma Rifle",
         "slot": "rifle",
-        "asset": "assets/arsenal_v1/rifle_plasma.png",
+        "asset": "assets/arsenal_v21/rifle_plasma.png",
         "stats": {
           "attack": 2,
           "armor": -1
-        }
+        },
+        "asset_v1": "assets/arsenal_v1/rifle_plasma.png"
+      },
+      "sword_cleaver": {
+        "name": "Cleaver Sword",
+        "slot": "rifle",
+        "kind": "melee",
+        "asset": "assets/arsenal_v21/sword_cleaver.png",
+        "stats": {
+          "attack": 2,
+          "move": -1
+        },
+        "note": "PLACEHOLDER stats (creator to decide)"
+      },
+      "sword_katana": {
+        "name": "Katana",
+        "slot": "rifle",
+        "kind": "melee",
+        "asset": "assets/arsenal_v21/sword_katana.png",
+        "stats": {
+          "attack": 1,
+          "move": 1
+        },
+        "note": "PLACEHOLDER stats (creator to decide)"
+      },
+      "sword_chain": {
+        "name": "Chain Sword",
+        "slot": "rifle",
+        "kind": "melee",
+        "asset": "assets/arsenal_v21/sword_chain.png",
+        "stats": {
+          "attack": 2,
+          "armor": -1
+        },
+        "note": "PLACEHOLDER stats (creator to decide)"
+      },
+      "sword_plasma": {
+        "name": "Plasma Blade",
+        "slot": "rifle",
+        "kind": "melee",
+        "asset": "assets/arsenal_v21/sword_plasma.png",
+        "stats": {
+          "attack": 3,
+          "hp": -4
+        },
+        "note": "PLACEHOLDER stats (creator to decide)"
       }
     },
     "default_loadout": {
@@ -1691,8 +1751,8 @@
       }
     },
     "v21": {
-      "note": "v0.14.14: creator-approved Art Standard v2.1 mech bodies (art thread units_v21), 128 cell, feet (64,125), drawn 1:1 = same screen size as the old 64 cell at 2x with twice the detail. Mounts per line and Mk from mounts_v21.json (auto-detected first pass; hand_r = rifle, hand_l = shield, back = backpack, shoulder_top = shoulder). Arsenal items stay 64-scale drawn 2x until their v2.1 redraws. The old animation strips are paused for v2.1 bodies until rebuilt. HELD (enabled false) 2026-12-15: with the old 64-scale items at 2x the slim v2.1 bodies look overloaded and the shoulder items float; waiting for the v2.1 arsenal redraws (screens/v0_14_14_mechs_v21_test_HELD.png).",
-      "enabled": false,
+      "note": "v0.14.14 v2.1 bodies (128 cell, 1:1). v0.15-lab: arsenal v2.1 (creator approved 'Perfect') drawn 1:1. Placement (art thread README): rifle top-left (hx-4-int(0.25w), hy+1-int(0.75h)); melee (swords) (hx-6-int(0.22w), hy-h//2); then the fist = body pixels (hx-10,hy-6)-(hx+1,hy+7) redrawn on top; backpack centre at back minus 4 px x; shoulder bottom at shoulder_top+4; shield centred on hand_l. Swords replace the rifle in hand_r (slot rifle, kind melee).",
+      "enabled": true,
       "body_path": "assets/units/mechs_v21/%s_mk%d.png",
       "cell": 128,
       "feet": [
@@ -1924,7 +1984,8 @@
             ]
           }
         }
-      }
+      },
+      "item_path": "assets/arsenal_v21/%s.png"
     }
   },
   "hangar": {

@@ -1,0 +1,802 @@
+{
+  "note": "LOCKDOWN TEST (v0.15-lab, 2026-12-15) from design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md. ONI's direction; every number, move name and the rules marked proposal are PROVISIONAL placeholders for ONI to change.",
+  "scenario": "standard",
+  "ring": {
+    "radius": 3,
+    "max_rounds": 4,
+    "step": 2,
+    "zoom": 2.0,
+    "lone_retreat": false,
+    "spend_actions": true,
+    "name": "Containment Pylons",
+    "note": "Defaults from ChatGPT's review where stricter (ONI not yet approved): only attacks involving a commander start a lockdown (others are normal map combat); radius 3 around the defender (attacker always inside); a round = each side acts once; max 4 rounds, then survivors keep positions and damage, nothing is captured; one lockdown at a time and a unit that already fought in one this turn is not pulled into another; each unit per side-round may step up to 2 hexes inside the ring and use one move; RETREAT: you pick a rearguard (a commander may volunteer), the others withdraw once the rearguard survives one enemy round; a lone unit cannot retreat. Afterwards the attacking side's units that fought have no actions left this turn. Income, capture, evolution and decay timers cannot tick during a lockdown (it runs inside one turn).",
+    "trigger": "commander"
+  },
+  "moves_per_tier": [
+    3,
+    4,
+    5
+  ],
+  "grunt": {
+    "tera": [
+      {
+        "id": "basic",
+        "name": "Fire",
+        "range": "unit",
+        "power": 0,
+        "cooldown": 0,
+        "text": "Its normal attack (its own range)."
+      },
+      {
+        "id": "suppress",
+        "name": "Suppressing Fire",
+        "range": [
+          2,
+          3
+        ],
+        "power": -1,
+        "cooldown": 1,
+        "text": "Covering fire at range."
+      }
+    ],
+    "kaiju": [
+      {
+        "id": "basic",
+        "name": "Attack",
+        "range": "unit",
+        "power": 0,
+        "cooldown": 0,
+        "text": "Its normal attack (its own range)."
+      },
+      {
+        "id": "lunge",
+        "name": "Lunge",
+        "range": [
+          1,
+          2
+        ],
+        "power": 1,
+        "cooldown": 1,
+        "text": "Leaps next to the target and bites.",
+        "dash": true
+      }
+    ]
+  },
+  "gear_moves": {
+    "rifle": {
+      "id": "precision_shot",
+      "name": "Precision Shot",
+      "range": [
+        2,
+        3
+      ],
+      "power": 2,
+      "cooldown": 1,
+      "text": "Rifle gear: an aimed long shot."
+    },
+    "shield": {
+      "id": "guard",
+      "name": "Guard",
+      "range": [
+        0,
+        0
+      ],
+      "power": 0,
+      "cooldown": 2,
+      "text": "Shield gear: +3 armour until your side's next round.",
+      "guard": 3
+    },
+    "backpack": {
+      "id": "boost_jump",
+      "name": "Boost Jump",
+      "range": [
+        2,
+        3
+      ],
+      "power": 1,
+      "cooldown": 2,
+      "text": "Backpack gear: jump next to a far target and strike.",
+      "dash": true
+    },
+    "shoulder": {
+      "id": "barrage",
+      "name": "Barrage",
+      "range": [
+        2,
+        3
+      ],
+      "power": 0,
+      "cooldown": 2,
+      "text": "Shoulder gear: the target and every enemy next to it (those at -1).",
+      "splash": 1,
+      "splash_power": -1
+    },
+    "melee": {
+      "id": "blade_rush",
+      "name": "Blade Rush",
+      "range": [
+        1,
+        2
+      ],
+      "power": 3,
+      "cooldown": 1,
+      "dash": true,
+      "text": "Sword gear: close in and cut."
+    }
+  },
+  "mutation_moves": {
+    "horns": {
+      "id": "gore",
+      "name": "Gore",
+      "range": [
+        1,
+        1
+      ],
+      "power": 3,
+      "cooldown": 1,
+      "text": "Horn mutation: a goring charge."
+    },
+    "spikes": {
+      "id": "spine_volley",
+      "name": "Spine Volley",
+      "range": [
+        2,
+        3
+      ],
+      "power": 1,
+      "cooldown": 1,
+      "text": "Spike mutation: fires spines."
+    },
+    "scars": {
+      "id": "scarred_rage",
+      "name": "Scarred Rage",
+      "range": [
+        1,
+        1
+      ],
+      "power": 1,
+      "cooldown": 0,
+      "text": "Scar mutation: hits harder the more it is hurt (+1 per 4 HP missing).",
+      "rage": 4
+    }
+  },
+  "economy": {
+    "node_cap": {
+      "base": 3,
+      "per_level": 1,
+      "max_level": 3,
+      "upgrade_costs": [
+        5,
+        10,
+        15
+      ],
+      "note": "Polytopia-style: a node supports 3 of its own units alive; each upgrade +1 (max 6); upgrades cost 5/10/15 (ChatGPT review). proposal: a dead unit frees its slot."
+    },
+    "commanders_hq_only": true,
+    "evo_bio": {
+      "costs": [
+        20,
+        40
+      ],
+      "kill_unit": 3,
+      "kill_commander": 8,
+      "eat_unit": 3,
+      "eat_commander": 8,
+      "devour_ally": 2,
+      "note": "Two pools (ChatGPT review): faction Biomass (nodes, Devour) pays recruiting and research; each Kaiju commander has its own Evolution Biomass earned only from combat and sacrifice. Kills by a support feed the nearest own commander (proposal). Eating your own unit pays +2; a body that already paid a kill does not pay again when eaten."
+    },
+    "salvage": {
+      "research_cost": 6,
+      "support_gear": {
+        "rifle": [
+          "rifle_assault"
+        ]
+      },
+      "note": "proposal: TERA salvage ripe wrecks (replaces EP harvest of wrecks) to unlock gear research; a commander wreck gives its loadout items, a support wreck a basic rifle. Research costs 6 EP; researched gear gives its move to every TERA commander."
+    },
+    "hq_names": {
+      "tera": "Barracks",
+      "kaiju": "Brood Nest"
+    }
+  },
+  "moves": {
+    "ashwing": [
+      {
+        "id": "talon_strike",
+        "name": "Talon Strike",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "Rake a neighbour with burning talons."
+      },
+      {
+        "id": "inferno_breath",
+        "name": "Inferno Breath",
+        "range": [
+          1,
+          2
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "Breathe fire; the target's hex burns (Scorch).",
+        "scorch": true
+      },
+      {
+        "id": "phoenix_dive",
+        "name": "Phoenix Dive",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Dive onto a far target: land next to it, then strike.",
+        "dash": true
+      },
+      {
+        "id": "solar_eruption",
+        "name": "Solar Eruption",
+        "range": [
+          0,
+          0
+        ],
+        "power": 1,
+        "cooldown": 3,
+        "text": "Explode with heat: hits every enemy around Ashwing.",
+        "burst": 1
+      },
+      {
+        "id": "sunfall",
+        "name": "Sunfall",
+        "range": [
+          1,
+          3
+        ],
+        "power": 4,
+        "cooldown": 4,
+        "text": "A falling star of flame on one target.",
+        "scorch": true
+      }
+    ],
+    "tidewing": [
+      {
+        "id": "tide_claw",
+        "name": "Tide Claw",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "Scaled claws rake a neighbour."
+      },
+      {
+        "id": "brine_jet",
+        "name": "Brine Jet",
+        "range": [
+          1,
+          3
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "A high-pressure water jet."
+      },
+      {
+        "id": "riptide_lunge",
+        "name": "Riptide Lunge",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Surge through the air onto a far target.",
+        "dash": true
+      },
+      {
+        "id": "undertow",
+        "name": "Undertow",
+        "range": [
+          0,
+          0
+        ],
+        "power": 1,
+        "cooldown": 3,
+        "text": "A crushing wave hits every enemy around it.",
+        "burst": 1
+      },
+      {
+        "id": "leviathan_crush",
+        "name": "Leviathan Crush",
+        "range": [
+          1,
+          1
+        ],
+        "power": 5,
+        "cooldown": 4,
+        "text": "All its weight on one neighbour."
+      }
+    ],
+    "galewing": [
+      {
+        "id": "gale_talon",
+        "name": "Gale Talon",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "Wind-sharpened talons."
+      },
+      {
+        "id": "razor_feathers",
+        "name": "Razor Feathers",
+        "range": [
+          1,
+          3
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "Flings blade-like feathers."
+      },
+      {
+        "id": "cyclone_dive",
+        "name": "Cyclone Dive",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Spirals onto a far target.",
+        "dash": true
+      },
+      {
+        "id": "downburst",
+        "name": "Downburst",
+        "range": [
+          2,
+          3
+        ],
+        "power": 0,
+        "cooldown": 3,
+        "text": "A wind slam on the target and everything next to it (those at -2).",
+        "splash": 1,
+        "splash_power": -2
+      },
+      {
+        "id": "tempest_eye",
+        "name": "Tempest Eye",
+        "range": [
+          0,
+          0
+        ],
+        "power": 3,
+        "cooldown": 4,
+        "text": "A storm erupts around it: hits every enemy near it.",
+        "burst": 1
+      }
+    ],
+    "stonewing": [
+      {
+        "id": "stone_beak",
+        "name": "Stone Beak",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "A carved stone beak strikes."
+      },
+      {
+        "id": "rock_spit",
+        "name": "Rock Spit",
+        "range": [
+          1,
+          2
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "Spits a boulder."
+      },
+      {
+        "id": "rootquake",
+        "name": "Rootquake",
+        "range": [
+          0,
+          0
+        ],
+        "power": 1,
+        "cooldown": 3,
+        "text": "Roots tear the ground: hits every enemy around it.",
+        "burst": 1
+      },
+      {
+        "id": "bark_ward",
+        "name": "Bark Ward",
+        "range": [
+          0,
+          0
+        ],
+        "power": 0,
+        "cooldown": 2,
+        "text": "Stone bark closes: +3 armour until its side's next round.",
+        "guard": 3
+      },
+      {
+        "id": "monolith_drop",
+        "name": "Monolith Drop",
+        "range": [
+          2,
+          3
+        ],
+        "power": 3,
+        "cooldown": 4,
+        "text": "Leaps and lands like a falling temple.",
+        "dash": true
+      }
+    ],
+    "droid": [
+      {
+        "id": "burst_fire",
+        "name": "Burst Fire",
+        "range": [
+          1,
+          2
+        ],
+        "power": 1,
+        "cooldown": 0,
+        "text": "Short controlled bursts."
+      },
+      {
+        "id": "servo_kick",
+        "name": "Servo Kick",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "A fast mechanical kick."
+      },
+      {
+        "id": "overclock",
+        "name": "Overclock",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Servos redline: dash next to a far target and strike.",
+        "dash": true
+      },
+      {
+        "id": "flashbang",
+        "name": "Flashbang",
+        "range": [
+          0,
+          0
+        ],
+        "power": 0,
+        "cooldown": 3,
+        "text": "Stuns everything around it for light damage.",
+        "burst": 1
+      },
+      {
+        "id": "full_auto",
+        "name": "Full Auto",
+        "range": [
+          1,
+          3
+        ],
+        "power": 3,
+        "cooldown": 4,
+        "text": "Empties every magazine at one target."
+      }
+    ],
+    "biomech": [
+      {
+        "id": "sinew_lash",
+        "name": "Sinew Lash",
+        "range": [
+          1,
+          2
+        ],
+        "power": 1,
+        "cooldown": 0,
+        "text": "A whipping strike of grown muscle."
+      },
+      {
+        "id": "bio_cannon",
+        "name": "Bio Cannon",
+        "range": [
+          2,
+          3
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "A long-range organic round."
+      },
+      {
+        "id": "frenzy",
+        "name": "Frenzy",
+        "range": [
+          1,
+          1
+        ],
+        "power": 3,
+        "cooldown": 2,
+        "text": "The tissue core surges: a brutal close strike."
+      },
+      {
+        "id": "regrowth",
+        "name": "Regrowth",
+        "range": [
+          0,
+          0
+        ],
+        "power": 0,
+        "cooldown": 3,
+        "text": "Tissue knits shut: +3 armour until its side's next round.",
+        "guard": 3
+      },
+      {
+        "id": "wyrm_pulse",
+        "name": "Wyrm Pulse",
+        "range": [
+          0,
+          0
+        ],
+        "power": 3,
+        "cooldown": 4,
+        "text": "The Wyrm tissue core pulses: hits every enemy around it.",
+        "burst": 1
+      }
+    ],
+    "angular": [
+      {
+        "id": "edge_blade",
+        "name": "Edge Blade",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "Shoulder blades cut a neighbour."
+      },
+      {
+        "id": "visor_beam",
+        "name": "Visor Beam",
+        "range": [
+          1,
+          3
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "A focused beam from the wedge visor."
+      },
+      {
+        "id": "vector_dash",
+        "name": "Vector Dash",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Thrusters snap it next to a far target.",
+        "dash": true
+      },
+      {
+        "id": "arc_burst",
+        "name": "Arc Burst",
+        "range": [
+          2,
+          3
+        ],
+        "power": 0,
+        "cooldown": 3,
+        "text": "An energy arc on the target and everything next to it (those at -2).",
+        "splash": 1,
+        "splash_power": -2
+      },
+      {
+        "id": "singularity_lance",
+        "name": "Singularity Lance",
+        "range": [
+          1,
+          3
+        ],
+        "power": 4,
+        "cooldown": 4,
+        "text": "The brain core overloads one beam."
+      }
+    ],
+    "atlas": [
+      {
+        "id": "piston_fist",
+        "name": "Piston Fist",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "Hydraulic punch at a neighbour."
+      },
+      {
+        "id": "rail_rifle",
+        "name": "Rail Rifle",
+        "range": [
+          1,
+          3
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "Long-range shot."
+      },
+      {
+        "id": "shield_charge",
+        "name": "Shield Charge",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Thrusters drive Atlas next to a far target, shield first.",
+        "dash": true
+      },
+      {
+        "id": "missile_salvo",
+        "name": "Missile Salvo",
+        "range": [
+          2,
+          3
+        ],
+        "power": 0,
+        "cooldown": 3,
+        "text": "Hits the target and every enemy next to it (those at -2).",
+        "splash": 1,
+        "splash_power": -2
+      },
+      {
+        "id": "heart_of_the_wyrm",
+        "name": "Heart of the Wyrm",
+        "range": [
+          1,
+          2
+        ],
+        "power": 4,
+        "cooldown": 4,
+        "text": "The Wyrm heart reactor vents into one target."
+      }
+    ],
+    "kaiju": [
+      {
+        "id": "rend",
+        "name": "Rend",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "Claws and teeth."
+      },
+      {
+        "id": "spit",
+        "name": "Spit",
+        "range": [
+          1,
+          2
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "Spits bile or flame."
+      },
+      {
+        "id": "pounce",
+        "name": "Pounce",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Leaps next to a far target.",
+        "dash": true
+      },
+      {
+        "id": "roar",
+        "name": "Roar",
+        "range": [
+          0,
+          0
+        ],
+        "power": 1,
+        "cooldown": 3,
+        "text": "Hits every enemy around it.",
+        "burst": 1
+      },
+      {
+        "id": "rampage",
+        "name": "Rampage",
+        "range": [
+          1,
+          1
+        ],
+        "power": 5,
+        "cooldown": 4,
+        "text": "Everything on one target."
+      }
+    ],
+    "tera": [
+      {
+        "id": "strike",
+        "name": "Strike",
+        "range": [
+          1,
+          1
+        ],
+        "power": 2,
+        "cooldown": 0,
+        "text": "Close strike."
+      },
+      {
+        "id": "cannon",
+        "name": "Cannon",
+        "range": [
+          1,
+          3
+        ],
+        "power": 0,
+        "cooldown": 0,
+        "text": "Main gun."
+      },
+      {
+        "id": "thrust",
+        "name": "Thrust",
+        "range": [
+          2,
+          3
+        ],
+        "power": 1,
+        "cooldown": 2,
+        "text": "Boosts next to a far target.",
+        "dash": true
+      },
+      {
+        "id": "salvo",
+        "name": "Salvo",
+        "range": [
+          2,
+          3
+        ],
+        "power": 0,
+        "cooldown": 3,
+        "text": "Target and its neighbours (those at -2).",
+        "splash": 1,
+        "splash_power": -2
+      },
+      {
+        "id": "overload",
+        "name": "Overload",
+        "range": [
+          1,
+          2
+        ],
+        "power": 4,
+        "cooldown": 4,
+        "text": "Reactor overload into one target."
+      }
+    ]
+  }
+}
