@@ -167,3 +167,4 @@ Source: ONI's message (spec design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md) plus Chat
 - Node-cap units are counted by the node that recruited them; starting units count for no node.
 - No private handoff during lockdown rounds in 2-player mode (both players watch the fight).
 - Sword stats are placeholders.
+- APPROVED by ONI 2026-12-15 (ChatGPT's answers to the six questions, no longer provisional): only commander attacks trigger a lockdown; ring radius 3, at most 4 rounds; a commander may be the rearguard; the Kaiju HQ building is the Brood Nest (Hive = devoured city); two Biomass pools (faction + per-commander Evolution Biomass); node upgrades cost 5/10/15. Still awaiting ONI's playtest: lone unit cannot retreat, gear moves stack on tier moves, fighters spent for the turn, all other numbers.
