@@ -235,7 +235,15 @@ func arsenal_item(item_id: String) -> Dictionary:
 ## Default loadout of a mech line: { backpack, shoulder, shield, rifle } item ids.
 func default_loadout(frame: String) -> Dictionary:
 	var d: Dictionary = get_value(["arsenal", "default_loadout", frame], {})
-	return d.duplicate()
+	return fit_hands(d.duplicate())
+
+
+## Creator 2026-12-15: rifles take both hands. A loadout with a two-handed rifle has no shield
+## (a sword shares the rifle's hand slot, so it is never carried with one either).
+func fit_hands(lo: Dictionary) -> Dictionary:
+	if bool(arsenal_item(str(lo.get("rifle", ""))).get("two_handed", false)) and str(lo.get("shield", "")) != "":
+		lo["shield"] = ""
+	return lo
 
 
 ## Mech lines a chassis may use in the Hangar (v0.13).

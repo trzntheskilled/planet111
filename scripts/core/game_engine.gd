@@ -1691,7 +1691,7 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 	var u := _new_unit(p.index, "commander", def_id, str(slot["name"]), cell, st, asset)
 	if p.faction == "tera":
 		var lo: Variant = slot.get("loadout", null)
-		u.loadout = (lo as Dictionary).duplicate() if lo is Dictionary else rules.default_loadout(rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))
+		u.loadout = rules.fit_hands((lo as Dictionary).duplicate()) if lo is Dictionary else rules.default_loadout(rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))
 		var pt: Variant = slot.get("paint", null)
 		u.paint = (pt as Dictionary).duplicate() if pt is Dictionary else {}
 		_apply_loadout_stats(u, rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))

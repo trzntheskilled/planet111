@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.18: rifles take both hands
+
+- A mech with a rifle carries no shield. Want a shield? Pair it with a sword (Hangar).
+
 ### New in 0.14.17: LOCKDOWN TEST and new weapons
 
 - NEW BATTLE has a LOCKDOWN TEST row: attack with or against a commander and the pylons slam down; fight in rounds with moves, or RETREAT and leave a rearguard. Nodes hold 3 units (upgrade for more), commanders come from your HQ, Kaiju evolve with Biomass from kills, TERA salvage wrecks for gear. Everything is a test.

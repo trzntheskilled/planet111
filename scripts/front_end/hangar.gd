@@ -17,7 +17,7 @@ const S = preload("res://scripts/front_end/fe_style.gd")
 const LOADOUTS_FILE: String = "hangar/loadouts.json"
 const UNIT_SCHEMES_FILE: String = "hangar/unit_schemes.json"
 const SCHEME_NAMES: Dictionary = {"primary": "ARMOUR", "accent": "STRIPES", "lights": "LIGHTS"}
-const SLOT_NAMES: Dictionary = {"rifle": "HAND WEAPON (rifle or sword)", "shield": "SHIELD (back hand)", "backpack": "BACKPACK", "shoulder": "SHOULDER MOUNT"}
+const SLOT_NAMES: Dictionary = {"rifle": "WEAPON (rifle = both hands, or sword)", "shield": "SHIELD (only with a sword or empty hand)", "backpack": "BACKPACK", "shoulder": "SHOULDER MOUNT"}
 const PIECE_NAMES: Dictionary = {"body": "Mech", "backpack": "Backpack", "shoulder": "Shoulder", "shield": "Shield", "rifle": "Rifle"}
 
 
@@ -268,7 +268,7 @@ func frame_of(p: Dictionary) -> String:
 
 func loadout_of(p: Dictionary) -> Dictionary:
 	var lo: Variant = p.get("loadout", null)
-	return (lo as Dictionary) if lo is Dictionary else rules.default_loadout(frame_of(p))
+	return rules.fit_hands((lo as Dictionary).duplicate()) if lo is Dictionary else rules.default_loadout(frame_of(p))
 
 
 func paint_of(p: Dictionary) -> Dictionary:
@@ -306,10 +306,19 @@ func set_item(slot: String, item: String) -> void:
 	if item != "" and str(rules.arsenal_item(item).get("slot", "")) != slot:
 		return
 	lo[slot] = item
+	# Rifles take both hands: a rifle drops the shield, a shield drops a rifle (swords stay).
+	var two: bool = bool(rules.arsenal_item(str(lo.get("rifle", ""))).get("two_handed", false))
+	var note: String = ""
+	if two and slot == "rifle" and str(lo.get("shield", "")) != "":
+		lo["shield"] = ""
+		note = " Rifles take both hands, so the shield came off."
+	elif two and slot == "shield" and item != "":
+		lo["rifle"] = ""
+		note = " Rifles take both hands, so the rifle came off."
 	p["loadout"] = lo
 	p["frame"] = frame_of(p)
 	var nm: String = str(rules.arsenal_item(item).get("name", "nothing")) if item != "" else "nothing"
-	_touch("%s: %s now carries %s." % [str(p.get("callsign", "")), SLOT_NAMES[slot].split(" ")[0].to_lower(), nm])
+	_touch("%s: %s now carries %s.%s" % [str(p.get("callsign", "")), SLOT_NAMES[slot].split(" ")[0].to_lower(), nm, note])
 
 
 func set_paint(piece: String, color_hex: String) -> void:

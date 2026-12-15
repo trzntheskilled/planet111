@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.18, 2026-12-15: rifles take both hands
+
+- Creator: rifles are two-handed (arsenal items two_handed). Rules.fit_hands drops the shield from any loadout with a rifle (engine spawn, Hangar, saved rosters); default loadouts carry a rifle and no shield. Hangar: picking a rifle takes the shield off, picking a shield takes the rifle off; swords and shields go together. Until the art thread's two-handed stance sprites arrive, rifles keep the one-hand placement.
+- Tests: hangar 72, art 447. All 17 suites pass.
+
 ## 0.14.17, 2026-12-15: LOCKDOWN TEST + arsenal v2.1
 
 - LOCKDOWN TEST (NEW BATTLE page: TERA vs AI / Kaiju vs AI / 2 Players), from design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md and ChatGPT's stricter defaults. All rules and numbers in data/lockdown_test.json, PROVISIONAL. scripts/lab/lockdown.gd + main.gd _ld_* + board_view ring/pylons.

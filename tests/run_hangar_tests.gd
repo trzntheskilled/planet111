@@ -67,9 +67,13 @@ func test_swaps_change_stats() -> void:
 	lo["rifle"] = "rifle_plasma"
 	var b: Dictionary = r.loadout_bonus("biomech", lo)
 	check(int(b["attack"]) == 2 and int(b["armor"]) == -1 and int(b["range"]) == -1, "rail sniper -> plasma: +2 ATK, -1 ARM, -1 RNG")
-	lo["shield"] = ""
+	check(str(lo.get("shield", "x")) == "", "rifles take both hands: default loadouts carry no shield")
+	check(r.fit_hands({"rifle": "rifle_plasma", "shield": "shield_tower"})["shield"] == "", "a rifle drops the shield")
+	check(r.fit_hands({"rifle": "sword_katana", "shield": "shield_tower"})["shield"] == "shield_tower", "a sword keeps the shield")
+	lo["rifle"] = "sword_katana"
+	lo["shield"] = "shield_tower"
 	b = r.loadout_bonus("biomech", lo)
-	check(int(b["armor"]) == -3 and int(b["move"]) == 1, "dropping the tower shield: -2 ARM more, +1 MOV back")
+	check(int(b["armor"]) == 2 and int(b["move"]) == 0, "katana + tower shield: +2 ARM, MOV even (%s)" % str(b))
 	check(Rules.bonus_text({"attack": 2, "armor": -1}) == "+2 ATK, -1 ARM", "stat text")
 
 
@@ -116,6 +120,12 @@ func test_hangar_screen_flow() -> void:
 	h.set_item("rifle", "rifle_shotgun")
 	h.set_item("rifle", "shield_tower")
 	check(str(h.loadout_of(p)["rifle"]) == "rifle_shotgun", "wrong-slot item refused")
+	h.set_item("shield", "shield_buckler")
+	check(str(h.loadout_of(p)["rifle"]) == "" and str(h.loadout_of(p)["shield"]) == "shield_buckler", "a shield takes the rifle off (rifles need both hands)")
+	h.set_item("rifle", "sword_chain")
+	check(str(h.loadout_of(p)["shield"]) == "shield_buckler", "a sword goes with the shield")
+	h.set_item("rifle", "rifle_shotgun")
+	check(str(h.loadout_of(p)["shield"]) == "", "picking a rifle takes the shield off")
 	h.set_item("backpack", "")
 	h.set_paint("rifle", "#ff8a7a")
 	check(str(h.paint_of(p)["rifle"]) == "#ff8a7a" and h.dirty, "paint one piece")

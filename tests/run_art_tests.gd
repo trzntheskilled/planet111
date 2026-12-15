@@ -97,8 +97,10 @@ func test_arsenal() -> void:
 		check(r.get_value(["arsenal", "mounts", f], {}).size() == 4, "mount points for " + str(f))
 		var lo: Dictionary = r.default_loadout(str(f))
 		check(lo.size() == 4, "default loadout for " + str(f))
+		check(str(lo["shield"]) == "" and bool(r.arsenal_item(str(lo["rifle"])).get("two_handed", false)), "%s carries a two-handed rifle and no shield" % f)
 		for slot in lo.keys():
-			check(str(r.arsenal_item(str(lo[slot])).get("slot", "")) == slot, "%s %s fits its slot" % [f, slot])
+			if str(lo[slot]) != "":
+				check(str(r.arsenal_item(str(lo[slot])).get("slot", "")) == slot, "%s %s fits its slot" % [f, slot])
 
 
 func test_commander_loadouts() -> void:
