@@ -402,7 +402,7 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/support_v1/sentinel.png",
+      "asset": "assets/units/units_v21/sentinel.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -410,15 +410,93 @@
       "role": "Tough frontline walker.",
       "sprite": {
         "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/sentinel_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/sentinel_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/sentinel_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            73,
+            70
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 sentinel, approved by creator 2026-12-15.",
+        "cell_v1": [
           64,
           64
         ],
-        "feet": [
+        "feet_v1": [
           32,
           61
         ],
-        "scale": 2,
-        "anims": {
+        "scale_v1": 2,
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/sentinel_idle.png",
             "w": 64,
@@ -462,7 +540,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -485,9 +563,9 @@
             2,
             3
           ]
-        },
-        "anim_note": "Art thread units_anim_v1 sentinel (legs, gun), awaiting creator OK."
-      }
+        }
+      },
+      "asset_v1": "assets/units/support_v1/sentinel.png"
     },
     "tera_fire_1": {
       "hp": 12,
@@ -495,7 +573,7 @@
       "armor": 1,
       "move": 2,
       "range": 2,
-      "asset": "assets/units/support_v1/bulldog.png",
+      "asset": "assets/units/units_v21/bulldog.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -503,15 +581,93 @@
       "role": "Ranged assault.",
       "sprite": {
         "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/bulldog_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/bulldog_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/bulldog_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            94,
+            55
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 bulldog, approved by creator 2026-12-15.",
+        "cell_v1": [
           64,
           64
         ],
-        "feet": [
+        "feet_v1": [
           32,
           61
         ],
-        "scale": 2,
-        "anims": {
+        "scale_v1": 2,
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/bulldog_idle.png",
             "w": 64,
@@ -555,7 +711,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -578,9 +734,9 @@
             2,
             3
           ]
-        },
-        "anim_note": "Art thread units_anim_v1 bulldog (tracks, gun), awaiting creator OK."
-      }
+        }
+      },
+      "asset_v1": "assets/units/support_v1/bulldog.png"
     },
     "kaiju_earth_1": {
       "hp": 18,
@@ -782,7 +938,7 @@
       "armor": 3,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/support_v1/sentinel.png",
+      "asset": "assets/units/units_v21/sentinel.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -790,15 +946,93 @@
       "role": "Heavily armored. Tunneling arrives in a later milestone.",
       "sprite": {
         "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/sentinel_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/sentinel_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/sentinel_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            73,
+            70
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 sentinel, approved by creator 2026-12-15.",
+        "cell_v1": [
           64,
           64
         ],
-        "feet": [
+        "feet_v1": [
           32,
           61
         ],
-        "scale": 2,
-        "anims": {
+        "scale_v1": 2,
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/sentinel_idle.png",
             "w": 64,
@@ -842,7 +1076,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -865,9 +1099,9 @@
             2,
             3
           ]
-        },
-        "anim_note": "Art thread units_anim_v1 sentinel (legs, gun), awaiting creator OK."
-      }
+        }
+      },
+      "asset_v1": "assets/units/support_v1/sentinel.png"
     },
     "kaiju_earth_2": {
       "hp": 20,
@@ -999,7 +1233,7 @@
       "armor": 0,
       "move": 1,
       "range": 3,
-      "asset": "assets/units/support_v1/bulldog.png",
+      "asset": "assets/units/units_v21/bulldog.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -1010,15 +1244,93 @@
       "range_min": 2,
       "sprite": {
         "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/bulldog_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/bulldog_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/bulldog_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            94,
+            55
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 bulldog, approved by creator 2026-12-15.",
+        "cell_v1": [
           64,
           64
         ],
-        "feet": [
+        "feet_v1": [
           32,
           61
         ],
-        "scale": 2,
-        "anims": {
+        "scale_v1": 2,
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/bulldog_idle.png",
             "w": 64,
@@ -1062,7 +1374,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -1085,9 +1397,9 @@
             2,
             3
           ]
-        },
-        "anim_note": "Art thread units_anim_v1 bulldog (tracks, gun), awaiting creator OK."
-      }
+        }
+      },
+      "asset_v1": "assets/units/support_v1/bulldog.png"
     },
     "kaiju_fire_2": {
       "hp": 11,
@@ -1417,20 +1729,98 @@
         "air",
         "surface"
       ],
-      "asset": "assets/units/support_v1/hornet.png",
+      "asset": "assets/units/units_v21/hornet.png",
       "role": "Air superiority fighter. Placeholder.",
       "source": "placeholder",
       "sprite": {
         "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/hornet_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              160,
+              200,
+              160
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/hornet_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              110,
+              110,
+              110,
+              110
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/hornet_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            70,
+            88
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 hornet, approved by creator 2026-12-15.",
+        "cell_v1": [
           64,
           64
         ],
-        "feet": [
+        "feet_v1": [
           32,
           61
         ],
-        "scale": 2,
-        "anims": {
+        "scale_v1": 2,
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/hornet_idle.png",
             "w": 64,
@@ -1474,7 +1864,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -1497,9 +1887,9 @@
             2,
             3
           ]
-        },
-        "anim_note": "Art thread units_anim_v1 hornet (flyer, gun), awaiting creator OK."
-      }
+        }
+      },
+      "asset_v1": "assets/units/support_v1/hornet.png"
     },
     "kaiju_water_2": {
       "hp": 16,
@@ -1637,20 +2027,98 @@
         "surface",
         "air"
       ],
-      "asset": "assets/units/support_v1/neptune_sub.png",
+      "asset": "assets/units/units_v21/neptune_sub.png",
       "role": "Heavy warship with anti-air. Placeholder.",
       "source": "placeholder",
       "sprite": {
         "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/neptune_sub_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              300,
+              240,
+              300,
+              240
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/neptune_sub_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              140,
+              160,
+              140
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/neptune_sub_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            75,
+            75
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 neptune_sub, approved by creator 2026-12-15.",
+        "cell_v1": [
           64,
           64
         ],
-        "feet": [
+        "feet_v1": [
           32,
           61
         ],
-        "scale": 2,
-        "anims": {
+        "scale_v1": 2,
+        "anims_v1": {
           "idle": {
             "sheet": "assets/units/units_anim_v1/neptune_sub_idle.png",
             "w": 64,
@@ -1694,7 +2162,7 @@
             "loop": false
           }
         },
-        "muzzle": {
+        "muzzle_v1": {
           "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
           "w": 15,
           "h": 11,
@@ -1717,9 +2185,9 @@
             2,
             3
           ]
-        },
-        "anim_note": "Art thread units_anim_v1 neptune_sub (water, gun), awaiting creator OK."
-      }
+        }
+      },
+      "asset_v1": "assets/units/support_v1/neptune_sub.png"
     },
     "tera_droid_a": {
       "hp": 10,

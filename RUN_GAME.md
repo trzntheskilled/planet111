@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.15: sharper TERA helpers
+
+- Sentinel, Bulldog, Hornet and Neptune Sub use their new, more detailed art and animations.
+
 ### New in 0.14.14: the new droids and Kaiju helpers move again
 
 - Droids A/B/C, Crusher, Stinger and Tide Serpent have animations made from their new art.

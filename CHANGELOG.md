@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.15, 2026-12-15: v2.1 TERA support
+
+- Creator approved the v2.1 TERA support redraws: Sentinel (tera_earth_1/2), Bulldog (tera_fire_1/2), Hornet (tera_wind_2) and Neptune Sub (tera_water_2) now use assets/units/units_v21 + units_anim_v21 strips (96 cell, feet 48,93, 1:1, muzzle points from units_anim.json). Old values kept as asset_v1 / *_v1.
+- Tests: all 15 suites pass.
+
 ## 0.14.14, 2026-12-15: v2.1 unit animations
 
 - The art thread rebuilt idle / walk / attack strips from the approved v2.1 art (assets/units/units_anim_v21, 96 cell, feet 48,93, 1:1, droid muzzle points in 96 space): droids A/B/C, Crusher, Stinger and Tide Serpent animate again. Strip anchors now come from each unit's sprite feet (was fixed at 32,61).
