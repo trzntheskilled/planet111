@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.16, 2026-12-15: v2.1 recut (black outlines back)
+
+- Creator spotted the v2.1 units had lost their black: the art thread's cutter keyed every near-black pixel as background. Recut with edge-connected background only: all units_v21, mechs_v21 (+ mounts_v21.json, arsenal.v21.mounts regenerated) and units_anim_v21 strips recopied; muzzle points and frame times updated from units_anim.json.
+- Tests: all 15 suites pass.
+
 ## 0.14.15, 2026-12-15: v2.1 TERA support
 
 - Creator approved the v2.1 TERA support redraws: Sentinel (tera_earth_1/2), Bulldog (tera_fire_1/2), Hornet (tera_wind_2) and Neptune Sub (tera_water_2) now use assets/units/units_v21 + units_anim_v21 strips (96 cell, feet 48,93, 1:1, muzzle points from units_anim.json). Old values kept as asset_v1 / *_v1.

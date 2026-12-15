@@ -97,6 +97,10 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.16: solid black outlines
+
+- The new-style units have their black outlines and dark armour back (they had see-through holes).
+
 ### New in 0.14.15: sharper TERA helpers
 
 - Sentinel, Bulldog, Hornet and Neptune Sub use their new, more detailed art and animations.
