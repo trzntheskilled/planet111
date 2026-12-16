@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.35 • Better guns and shouldered holds for Lancer and Warden
+
+Creator ask: better guns for the sniper and assault rigs, and better holds.
+- Six guns redrawn as hand-placed pixel art in the arsenal palette (tools/draw_class_guns.py): Lancer Longshot (scope, cyan-vented shroud, muzzle brake, folded bipod), Anti-Materiel (slab body, hazard chevrons, huge brake), Rail Sniper (twin rails with a cyan charge); Warden Assault Rifle (sight rail, curved mag, foregrip), Shotgun (ribbed pump), Plasma Rifle (cyan coils). Grip / fore / muzzle points in data.
+- Arms now bend at the elbow for rifles: new baked "aim" poses (upper arm and forearm turned separately, offline, whole pixels). The rifle sits level at chest height with the stock at the shoulder, the grip hand on the pistol grip and the lead hand on the foregrip. Any leftover gap is split between the two hands.
+
 ## 0.14.34 • Each class fights its own way
 
 Creator ask: heavy only punches and fires missiles from back launchers; the assault class uses assault weapons and sword attacks; snipers kneel to shoot; melee gets the most animated slices and martial arts.

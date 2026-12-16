@@ -45,6 +45,10 @@ POSES = {
 # The game picks, per design, the lead / grip pair whose fists meet a rifle best.
 HOLD_LEAD = {f"hold{-a}": a for a in (-5, -15, -25, -35, -45, -55, -65)}
 HOLD_GRIP = {f"grip{-a}": a for a in (-30, -42, -54, -66, -78, -90)}
+# v0.14.35 shouldered aim: the arm bends at the elbow (upper arm angle, forearm angle), so
+# the rifle sits level at chest height with the stock at the shoulder and both hands on it.
+AIM_LEAD = {f"aimL{-a}_{-b}": [a, b] for a in (-15, -35, -55, -75) for b in (-95, -110, -125, -140)}
+AIM_GRIP = {f"aimR{-a}_{-b}": [a, b] for a in (15, 0, -20) for b in (-100, -120, -140)}
 # Sword: the lead hand raises the blade, then cuts.
 SWORD = {"left_arm": {"guard": -60, "raise": -125, "cut": -20}}
 
@@ -134,6 +138,44 @@ def posed(img, pivot, deg):
     return canvas.crop(box), (r - box[0] - (pivot[0] - int(pivot[0])), r - box[1] - (pivot[1] - int(pivot[1])))
 
 
+def posed2(img, pivot, a1, a2, elbow=0.5, overlap=3):
+    """Bend an arm at its elbow: the upper arm turns a1 about the shoulder, the forearm
+    turns a2 about the elbow (both from the rest pose, screen clockwise). Returns the image,
+    the pivot inside it and the fist relative to the pivot (source pixels)."""
+    fx, fy = fist(img, pivot, 0)
+    ln = math.hypot(fx, fy)
+    ux, uy = fx / ln, fy / ln
+    a = np.asarray(img).copy()
+    ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    proj = (xs - pivot[0]) * ux + (ys - pivot[1]) * uy
+    e = ln * elbow
+    up = a.copy(); up[proj > e + overlap] = 0
+    lo = a.copy(); lo[proj < e - overlap] = 0
+    upper, pu = posed(Image.fromarray(up, "RGBA"), pivot, a1)
+    elb = (pivot[0] + ux * e, pivot[1] + uy * e)
+    fore, pf = posed(Image.fromarray(lo, "RGBA"), elb, a2)
+    r1 = math.radians(a1)
+    # Where the elbow went when the upper arm turned (clockwise on screen, y down).
+    ex = ux * e * math.cos(r1) - uy * e * math.sin(r1)
+    ey = ux * e * math.sin(r1) + uy * e * math.cos(r1)
+    pad = int(ln * 2) + 8
+    canvas = Image.new("RGBA", (2 * pad, 2 * pad))
+    canvas.alpha_composite(upper, (int(round(pad - pu[0])), int(round(pad - pu[1]))))
+    canvas.alpha_composite(fore, (int(round(pad + ex - pf[0])), int(round(pad + ey - pf[1]))))
+    box = canvas.getbbox()
+    out = canvas.crop(box)
+    pv = (pad - box[0], pad - box[1])
+    # The fist: the forearm pixels farthest along the turned rest direction.
+    r2 = math.radians(a2)
+    dx, dy = ux * math.cos(r2) - uy * math.sin(r2), ux * math.sin(r2) + uy * math.cos(r2)
+    fa = np.asarray(fore)[..., 3] > 0
+    fys, fxs = np.nonzero(fa)
+    pr = (fxs - pf[0]) * dx + (fys - pf[1]) * dy
+    mm = pr >= pr.max() - 12
+    ffx, ffy = float(fxs[mm].mean() - pf[0]), float(fys[mm].mean() - pf[1])
+    return out, pv, (ex + ffx, ey + ffy)
+
+
 def main():
     src, project = sys.argv[1], sys.argv[2]
     role = sys.argv[3] if len(sys.argv) > 3 else "melee"
@@ -147,6 +189,8 @@ def main():
     poses["left_arm"].update(HOLD_LEAD)
     poses["left_arm"].update(SWORD["left_arm"])
     poses["right_arm"].update(HOLD_GRIP)
+    poses["left_arm"].update(AIM_LEAD)
+    poses["right_arm"].update(AIM_GRIP)
     manifest = {"role": role, "scale": {str(k): v for k, v in SCALE.items()}, "poses": poses, "frames": {}}
     for k in keys:
         mk = int(k.rsplit("_", 1)[1])
@@ -163,13 +207,17 @@ def main():
             pivot = (-ox, -oy)  # the socket inside the part image
             entry["parts"][sl] = {}
             for pose, deg in poses[sl].items():
-                im, pv = posed(img, pivot, deg)
+                bent = isinstance(deg, list)
+                if bent:
+                    im, pv, ff = posed2(img, pivot, deg[0], deg[1])
+                else:
+                    im, pv = posed(img, pivot, deg)
                 nat, org = reduce(im, pv, s, pal)
                 name = f"{k}_{sl}_{pose}.png"
                 nat.save(os.path.join(out_dir, name))
                 entry["parts"][sl][pose] = {"file": name, "origin": list(org)}
                 if sl in ("left_arm", "right_arm"):
-                    fx, fy = fist(im, pv, deg)
+                    fx, fy = ff if bent else fist(im, pv, deg)
                     entry["parts"][sl][pose]["fist"] = [round(fx * s), round(fy * s)]
         manifest["frames"][k] = entry
         print("baked", k)

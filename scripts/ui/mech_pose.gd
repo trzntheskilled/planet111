@@ -297,19 +297,33 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}, near: bool = 
 		var best := INF
 		var lp: Dictionary = arm_parts.call("left_arm")
 		var rp: Dictionary = arm_parts.call("right_arm")
+		# v0.14.35: bent-elbow "aim" poses shoulder the rifle (level at chest height, the
+		# stock back at the shoulder); the straight-arm holds are the fallback.
+		var bent: bool = false
 		for ln in lp:
-			if not str(ln).begins_with("hold") or not lp[ln].has("fist"):
+			if str(ln).begins_with("aimL"):
+				bent = true
+		var lead_pre: String = "aimL" if bent else "hold"
+		var grip_pre: String = "aimR" if bent else "grip"
+		var chest_y: float = float(socket.call("right_arm").y) + 9.0
+		for ln in lp:
+			if not str(ln).begins_with(lead_pre) or not lp[ln].has("fist"):
 				continue
 			for rn in rp:
-				if not str(rn).begins_with("grip") or not rp[rn].has("fist"):
+				if not str(rn).begins_with(grip_pre) or not rp[rn].has("fist"):
 					continue
 				var lf := Vector2(socket.call("left_arm")) + Vector2(lp[ln].fist[0], lp[ln].fist[1])
 				var gf := Vector2(socket.call("right_arm")) + Vector2(rp[rn].fist[0], rp[rn].fist[1])
 				var d: Vector2 = lf - gf
 				var score: float = absf(d.x - want.x) + 2.0 * absf(d.y - want.y)
+				if bent:
+					# Shouldered: the grip hand at chest height, the butt near the shoulder.
+					var butt_x: float = gf.x - grip.x
+					score = 1.5 * absf(d.x - want.x) + 4.0 * absf(d.y - want.y) + 0.6 * absf(gf.y - chest_y) + 0.3 * absf(butt_x - float(socket.call("right_arm").x))
 				if score < best:
 					best = score
-					hold = {"left_arm": ln, "right_arm": rn, "grip_at": gf}
+					# Split any mismatch between the two hands so both close on the gun.
+					hold = {"left_arm": ln, "right_arm": rn, "grip_at": (gf + (lf - fore + grip)) * 0.5 if bent else gf}
 	var out: Dictionary = {}
 	var clips: Dictionary = {}
 	var fist := Vector2.ZERO
