@@ -48,7 +48,7 @@ HOLD_GRIP = {f"grip{-a}": a for a in (-30, -42, -54, -66, -78, -90)}
 # v0.14.35 shouldered aim: the arm bends at the elbow (upper arm angle, forearm angle), so
 # the rifle sits level at chest height with the stock at the shoulder and both hands on it.
 AIM_LEAD = {f"aimL{-a}_{-b}": [a, b] for a in (-15, -35, -55, -75) for b in (-95, -110, -125, -140)}
-AIM_GRIP = {f"aimR{-a}_{-b}": [a, b] for a in (15, 0, -20) for b in (-100, -120, -140)}
+AIM_GRIP = {f"aimR{-a}_{-b}": [a, b] for a in (15, 0, -20, -40, -60) for b in (-100, -120, -140)}
 # Sword: the lead hand raises the blade, then cuts.
 SWORD = {"left_arm": {"guard": -60, "raise": -125, "cut": -20}}
 

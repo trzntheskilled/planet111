@@ -1275,18 +1275,18 @@
         "asset_v1": "assets/arsenal_v1/rifle_assault.png",
         "two_handed": true,
         "grip": [
-          17,
-          13
+          20,
+          16
         ],
         "fore": [
-          39,
-          13
+          47,
+          16
         ],
         "muzzle": [
-          56,
-          8
+          66,
+          10
         ],
-        "art_note": "v0.14.35 hand-placed pixel redraw (tools/draw_class_guns.py)"
+        "art_note": "v0.14.36 pixel redraw, shaded + worn (tools/draw_class_guns.py)"
       },
       "rifle_rail_sniper": {
         "name": "Rail Sniper",
@@ -1298,18 +1298,18 @@
         "asset_v1": "assets/arsenal_v1/rifle_rail_sniper.png",
         "two_handed": true,
         "grip": [
-          20,
-          15
+          25,
+          18
         ],
         "fore": [
-          47,
-          14
+          59,
+          17
         ],
         "muzzle": [
-          86,
-          9
+          104,
+          11
         ],
-        "art_note": "v0.14.35 hand-placed pixel redraw (tools/draw_class_guns.py)"
+        "art_note": "v0.14.36 pixel redraw, shaded + worn (tools/draw_class_guns.py)"
       },
       "rifle_shotgun": {
         "name": "Shotgun",
@@ -1322,18 +1322,18 @@
         "asset_v1": "assets/arsenal_v1/rifle_shotgun.png",
         "two_handed": true,
         "grip": [
-          16,
-          13
+          20,
+          17
         ],
         "fore": [
-          39,
-          13
+          47,
+          17
         ],
         "muzzle": [
-          54,
-          6
+          64,
+          7
         ],
-        "art_note": "v0.14.35 hand-placed pixel redraw (tools/draw_class_guns.py)"
+        "art_note": "v0.14.36 pixel redraw, shaded + worn (tools/draw_class_guns.py)"
       },
       "rifle_plasma": {
         "name": "Plasma Rifle",
@@ -1346,18 +1346,18 @@
         "asset_v1": "assets/arsenal_v1/rifle_plasma.png",
         "two_handed": true,
         "grip": [
-          16,
-          14
+          19,
+          18
         ],
         "fore": [
-          37,
-          13
+          44,
+          17
         ],
         "muzzle": [
-          52,
-          9
+          62,
+          12
         ],
-        "art_note": "v0.14.35 hand-placed pixel redraw (tools/draw_class_guns.py)"
+        "art_note": "v0.14.36 pixel redraw, shaded + worn (tools/draw_class_guns.py)"
       },
       "sword_cleaver": {
         "name": "Cleaver Sword",
@@ -1459,18 +1459,18 @@
         },
         "two_handed": true,
         "grip": [
-          25,
-          14
+          31,
+          17
         ],
         "fore": [
-          51,
-          13
+          65,
+          16
         ],
         "muzzle": [
-          100,
-          9
+          124,
+          11
         ],
-        "art_note": "v0.14.35 hand-placed pixel redraw (tools/draw_class_guns.py)"
+        "art_note": "v0.14.36 pixel redraw, shaded + worn (tools/draw_class_guns.py)"
       },
       "rifle_antimat": {
         "name": "Anti-Materiel Cannon",
@@ -1483,18 +1483,18 @@
         },
         "two_handed": true,
         "grip": [
-          22,
-          17
+          28,
+          21
         ],
         "fore": [
-          56,
-          14
+          71,
+          18
         ],
         "muzzle": [
-          92,
-          10
+          112,
+          12
         ],
-        "art_note": "v0.14.35 hand-placed pixel redraw (tools/draw_class_guns.py)"
+        "art_note": "v0.14.36 pixel redraw, shaded + worn (tools/draw_class_guns.py)"
       }
     },
     "default_loadout": {

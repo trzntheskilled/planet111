@@ -319,7 +319,7 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}, near: bool = 
 				if bent:
 					# Shouldered: the grip hand at chest height, the butt near the shoulder.
 					var butt_x: float = gf.x - grip.x
-					score = 1.5 * absf(d.x - want.x) + 4.0 * absf(d.y - want.y) + 0.6 * absf(gf.y - chest_y) + 0.3 * absf(butt_x - float(socket.call("right_arm").x))
+					score = 1.5 * absf(d.x - want.x) + 4.0 * absf(d.y - want.y) + 0.6 * absf(gf.y - chest_y) + 1.2 * maxf(0.0, float(socket.call("right_arm").x) - 6.0 - butt_x)
 				if score < best:
 					best = score
 					# Split any mismatch between the two hands so both close on the gun.
@@ -400,6 +400,11 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}, near: bool = 
 				if slot == "right_arm" and gun != null and gun_style:
 					# The rifle sits in front of the body, behind the grip arm.
 					var g_at: Vector2i = Vector2i((hold.grip_at as Vector2).round()) + av - Vector2i(grip)
+					# The butt never pokes far out behind the back: slide a long rifle forward
+					# so its stock ends just behind the near shoulder.
+					var min_x: int = socket.call("right_arm").x + av.x - 10
+					if g_at.x < min_x:
+						g_at.x = min_x
 					img.blend_rect(gun, Rect2i(Vector2i.ZERO, gun.get_size()), g_at)
 					if clip == "attack" and fist == Vector2.ZERO:
 						fist = Vector2(g_at + Vector2i(muzzle) - FEET)

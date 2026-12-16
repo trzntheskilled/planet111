@@ -1,5 +1,11 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.36 • Gun art and holds, second pass
+
+Creator: "still can use better work".
+- The six Lancer / Warden guns redrawn again, about 25% bigger: shaped (angled stocks, chamfered brakes, curved mag), every part shaded like a lit cylinder in 5 tones, panel seams, rivets, scope glints, gold trim plates and fixed battle-wear scuffs.
+- Holds: more bent-elbow grip poses (the grip hand can reach farther forward), and a long rifle's stock now ends just behind the near shoulder instead of poking out behind the back.
+
 ## 0.14.35 • Better guns and shouldered holds for Lancer and Warden
 
 Creator ask: better guns for the sniper and assault rigs, and better holds.

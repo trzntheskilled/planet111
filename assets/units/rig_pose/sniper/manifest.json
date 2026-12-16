@@ -139,6 +139,30 @@
    "aimR20_140": [
     -20,
     -140
+   ],
+   "aimR40_100": [
+    -40,
+    -100
+   ],
+   "aimR40_120": [
+    -40,
+    -120
+   ],
+   "aimR40_140": [
+    -40,
+    -140
+   ],
+   "aimR60_100": [
+    -60,
+    -100
+   ],
+   "aimR60_120": [
+    -60,
+    -120
+   ],
+   "aimR60_140": [
+    -60,
+    -140
    ]
   }
  },
@@ -704,6 +728,72 @@
       "fist": [
        14,
        7
+      ]
+     },
+     "aimR40_100": {
+      "file": "sniper_0_1_right_arm_aimR40_100.png",
+      "origin": [
+       -9,
+       -4
+      ],
+      "fist": [
+       21,
+       17
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_0_1_right_arm_aimR40_120.png",
+      "origin": [
+       -9,
+       -4
+      ],
+      "fist": [
+       21,
+       11
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_0_1_right_arm_aimR40_140.png",
+      "origin": [
+       -9,
+       -4
+      ],
+      "fist": [
+       19,
+       6
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_0_1_right_arm_aimR60_100.png",
+      "origin": [
+       -7,
+       -3
+      ],
+      "fist": [
+       25,
+       14
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_0_1_right_arm_aimR60_120.png",
+      "origin": [
+       -7,
+       -3
+      ],
+      "fist": [
+       25,
+       8
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_0_1_right_arm_aimR60_140.png",
+      "origin": [
+       -7,
+       -3
+      ],
+      "fist": [
+       24,
+       3
       ]
      }
     },
@@ -1280,6 +1370,72 @@
        16,
        10
       ]
+     },
+     "aimR40_100": {
+      "file": "sniper_0_2_right_arm_aimR40_100.png",
+      "origin": [
+       -15,
+       -5
+      ],
+      "fist": [
+       23,
+       20
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_0_2_right_arm_aimR40_120.png",
+      "origin": [
+       -15,
+       -5
+      ],
+      "fist": [
+       23,
+       14
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_0_2_right_arm_aimR40_140.png",
+      "origin": [
+       -15,
+       -5
+      ],
+      "fist": [
+       22,
+       8
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_0_2_right_arm_aimR60_100.png",
+      "origin": [
+       -13,
+       -4
+      ],
+      "fist": [
+       28,
+       17
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_0_2_right_arm_aimR60_120.png",
+      "origin": [
+       -13,
+       -4
+      ],
+      "fist": [
+       28,
+       11
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_0_2_right_arm_aimR60_140.png",
+      "origin": [
+       -13,
+       -4
+      ],
+      "fist": [
+       27,
+       5
+      ]
      }
     },
     "legs": {
@@ -1854,6 +2010,72 @@
       "fist": [
        18,
        9
+      ]
+     },
+     "aimR40_100": {
+      "file": "sniper_0_3_right_arm_aimR40_100.png",
+      "origin": [
+       -22,
+       -7
+      ],
+      "fist": [
+       26,
+       20
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_0_3_right_arm_aimR40_120.png",
+      "origin": [
+       -22,
+       -7
+      ],
+      "fist": [
+       26,
+       14
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_0_3_right_arm_aimR40_140.png",
+      "origin": [
+       -22,
+       -7
+      ],
+      "fist": [
+       24,
+       8
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_0_3_right_arm_aimR60_100.png",
+      "origin": [
+       -19,
+       -5
+      ],
+      "fist": [
+       32,
+       16
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_0_3_right_arm_aimR60_120.png",
+      "origin": [
+       -19,
+       -5
+      ],
+      "fist": [
+       32,
+       10
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_0_3_right_arm_aimR60_140.png",
+      "origin": [
+       -19,
+       -5
+      ],
+      "fist": [
+       30,
+       4
       ]
      }
     },
@@ -2430,6 +2652,72 @@
        14,
        7
       ]
+     },
+     "aimR40_100": {
+      "file": "sniper_1_1_right_arm_aimR40_100.png",
+      "origin": [
+       -8,
+       -5
+      ],
+      "fist": [
+       21,
+       15
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_1_1_right_arm_aimR40_120.png",
+      "origin": [
+       -8,
+       -5
+      ],
+      "fist": [
+       21,
+       10
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_1_1_right_arm_aimR40_140.png",
+      "origin": [
+       -8,
+       -5
+      ],
+      "fist": [
+       19,
+       5
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_1_1_right_arm_aimR60_100.png",
+      "origin": [
+       -7,
+       -4
+      ],
+      "fist": [
+       25,
+       12
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_1_1_right_arm_aimR60_120.png",
+      "origin": [
+       -7,
+       -4
+      ],
+      "fist": [
+       25,
+       7
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_1_1_right_arm_aimR60_140.png",
+      "origin": [
+       -7,
+       -4
+      ],
+      "fist": [
+       23,
+       2
+      ]
      }
     },
     "legs": {
@@ -3004,6 +3292,72 @@
       "fist": [
        16,
        9
+      ]
+     },
+     "aimR40_100": {
+      "file": "sniper_1_2_right_arm_aimR40_100.png",
+      "origin": [
+       -17,
+       -5
+      ],
+      "fist": [
+       23,
+       19
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_1_2_right_arm_aimR40_120.png",
+      "origin": [
+       -17,
+       -5
+      ],
+      "fist": [
+       23,
+       13
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_1_2_right_arm_aimR40_140.png",
+      "origin": [
+       -17,
+       -5
+      ],
+      "fist": [
+       21,
+       8
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_1_2_right_arm_aimR60_100.png",
+      "origin": [
+       -13,
+       -4
+      ],
+      "fist": [
+       28,
+       16
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_1_2_right_arm_aimR60_120.png",
+      "origin": [
+       -13,
+       -4
+      ],
+      "fist": [
+       28,
+       10
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_1_2_right_arm_aimR60_140.png",
+      "origin": [
+       -13,
+       -4
+      ],
+      "fist": [
+       26,
+       4
       ]
      }
     },
@@ -3580,6 +3934,72 @@
        18,
        10
       ]
+     },
+     "aimR40_100": {
+      "file": "sniper_1_3_right_arm_aimR40_100.png",
+      "origin": [
+       -22,
+       -7
+      ],
+      "fist": [
+       26,
+       21
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_1_3_right_arm_aimR40_120.png",
+      "origin": [
+       -22,
+       -7
+      ],
+      "fist": [
+       27,
+       15
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_1_3_right_arm_aimR40_140.png",
+      "origin": [
+       -22,
+       -7
+      ],
+      "fist": [
+       24,
+       8
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_1_3_right_arm_aimR60_100.png",
+      "origin": [
+       -18,
+       -5
+      ],
+      "fist": [
+       32,
+       18
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_1_3_right_arm_aimR60_120.png",
+      "origin": [
+       -18,
+       -5
+      ],
+      "fist": [
+       32,
+       11
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_1_3_right_arm_aimR60_140.png",
+      "origin": [
+       -18,
+       -5
+      ],
+      "fist": [
+       30,
+       5
+      ]
      }
     },
     "legs": {
@@ -4154,6 +4574,72 @@
       "fist": [
        17,
        8
+      ]
+     },
+     "aimR40_100": {
+      "file": "sniper_2_1_right_arm_aimR40_100.png",
+      "origin": [
+       -13,
+       -3
+      ],
+      "fist": [
+       26,
+       19
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_2_1_right_arm_aimR40_120.png",
+      "origin": [
+       -13,
+       -3
+      ],
+      "fist": [
+       25,
+       12
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_2_1_right_arm_aimR40_140.png",
+      "origin": [
+       -13,
+       -3
+      ],
+      "fist": [
+       23,
+       6
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_2_1_right_arm_aimR60_100.png",
+      "origin": [
+       -11,
+       -2
+      ],
+      "fist": [
+       31,
+       15
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_2_1_right_arm_aimR60_120.png",
+      "origin": [
+       -11,
+       -2
+      ],
+      "fist": [
+       31,
+       9
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_2_1_right_arm_aimR60_140.png",
+      "origin": [
+       -11,
+       -2
+      ],
+      "fist": [
+       28,
+       3
       ]
      }
     },
@@ -4730,6 +5216,72 @@
        19,
        9
       ]
+     },
+     "aimR40_100": {
+      "file": "sniper_2_2_right_arm_aimR40_100.png",
+      "origin": [
+       -19,
+       -5
+      ],
+      "fist": [
+       28,
+       21
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_2_2_right_arm_aimR40_120.png",
+      "origin": [
+       -19,
+       -5
+      ],
+      "fist": [
+       28,
+       14
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_2_2_right_arm_aimR40_140.png",
+      "origin": [
+       -19,
+       -5
+      ],
+      "fist": [
+       25,
+       7
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_2_2_right_arm_aimR60_100.png",
+      "origin": [
+       -15,
+       -4
+      ],
+      "fist": [
+       34,
+       17
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_2_2_right_arm_aimR60_120.png",
+      "origin": [
+       -15,
+       -4
+      ],
+      "fist": [
+       33,
+       10
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_2_2_right_arm_aimR60_140.png",
+      "origin": [
+       -15,
+       -4
+      ],
+      "fist": [
+       31,
+       4
+      ]
      }
     },
     "legs": {
@@ -5304,6 +5856,72 @@
       "fist": [
        21,
        11
+      ]
+     },
+     "aimR40_100": {
+      "file": "sniper_2_3_right_arm_aimR40_100.png",
+      "origin": [
+       -25,
+       -12
+      ],
+      "fist": [
+       31,
+       25
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_2_3_right_arm_aimR40_120.png",
+      "origin": [
+       -25,
+       -12
+      ],
+      "fist": [
+       31,
+       17
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_2_3_right_arm_aimR40_140.png",
+      "origin": [
+       -25,
+       -12
+      ],
+      "fist": [
+       29,
+       9
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_2_3_right_arm_aimR60_100.png",
+      "origin": [
+       -21,
+       -8
+      ],
+      "fist": [
+       38,
+       21
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_2_3_right_arm_aimR60_120.png",
+      "origin": [
+       -21,
+       -8
+      ],
+      "fist": [
+       38,
+       13
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_2_3_right_arm_aimR60_140.png",
+      "origin": [
+       -21,
+       -8
+      ],
+      "fist": [
+       35,
+       5
       ]
      }
     },
@@ -5880,6 +6498,72 @@
        14,
        7
       ]
+     },
+     "aimR40_100": {
+      "file": "sniper_3_1_right_arm_aimR40_100.png",
+      "origin": [
+       -9,
+       -4
+      ],
+      "fist": [
+       22,
+       17
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_3_1_right_arm_aimR40_120.png",
+      "origin": [
+       -9,
+       -4
+      ],
+      "fist": [
+       22,
+       11
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_3_1_right_arm_aimR40_140.png",
+      "origin": [
+       -9,
+       -4
+      ],
+      "fist": [
+       20,
+       6
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_3_1_right_arm_aimR60_100.png",
+      "origin": [
+       -8,
+       -3
+      ],
+      "fist": [
+       26,
+       14
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_3_1_right_arm_aimR60_120.png",
+      "origin": [
+       -8,
+       -3
+      ],
+      "fist": [
+       26,
+       8
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_3_1_right_arm_aimR60_140.png",
+      "origin": [
+       -8,
+       -3
+      ],
+      "fist": [
+       24,
+       3
+      ]
      }
     },
     "legs": {
@@ -6455,6 +7139,72 @@
        17,
        9
       ]
+     },
+     "aimR40_100": {
+      "file": "sniper_3_2_right_arm_aimR40_100.png",
+      "origin": [
+       -16,
+       -6
+      ],
+      "fist": [
+       25,
+       19
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_3_2_right_arm_aimR40_120.png",
+      "origin": [
+       -16,
+       -6
+      ],
+      "fist": [
+       25,
+       12
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_3_2_right_arm_aimR40_140.png",
+      "origin": [
+       -16,
+       -6
+      ],
+      "fist": [
+       23,
+       7
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_3_2_right_arm_aimR60_100.png",
+      "origin": [
+       -14,
+       -4
+      ],
+      "fist": [
+       30,
+       15
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_3_2_right_arm_aimR60_120.png",
+      "origin": [
+       -14,
+       -4
+      ],
+      "fist": [
+       30,
+       9
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_3_2_right_arm_aimR60_140.png",
+      "origin": [
+       -14,
+       -5
+      ],
+      "fist": [
+       28,
+       3
+      ]
      }
     },
     "legs": {
@@ -7029,6 +7779,72 @@
       "fist": [
        19,
        10
+      ]
+     },
+     "aimR40_100": {
+      "file": "sniper_3_3_right_arm_aimR40_100.png",
+      "origin": [
+       -22,
+       -9
+      ],
+      "fist": [
+       29,
+       21
+      ]
+     },
+     "aimR40_120": {
+      "file": "sniper_3_3_right_arm_aimR40_120.png",
+      "origin": [
+       -22,
+       -9
+      ],
+      "fist": [
+       29,
+       14
+      ]
+     },
+     "aimR40_140": {
+      "file": "sniper_3_3_right_arm_aimR40_140.png",
+      "origin": [
+       -22,
+       -9
+      ],
+      "fist": [
+       26,
+       8
+      ]
+     },
+     "aimR60_100": {
+      "file": "sniper_3_3_right_arm_aimR60_100.png",
+      "origin": [
+       -21,
+       -5
+      ],
+      "fist": [
+       35,
+       17
+      ]
+     },
+     "aimR60_120": {
+      "file": "sniper_3_3_right_arm_aimR60_120.png",
+      "origin": [
+       -21,
+       -5
+      ],
+      "fist": [
+       35,
+       10
+      ]
+     },
+     "aimR60_140": {
+      "file": "sniper_3_3_right_arm_aimR60_140.png",
+      "origin": [
+       -21,
+       -5
+      ],
+      "fist": [
+       32,
+       3
       ]
      }
     },
