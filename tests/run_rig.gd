@@ -8,15 +8,21 @@ func _init():
 func run():
 	preload("res://scripts/front_end/storage.gd").root="user://rig_test"
 	preload("res://scripts/front_end/pilot_roster.gd").clear_saved()
-	for role in Rig.OTHER:
+	for role in Rig.ROLES:
 		var r=Rig.fresh(role)
 		for i in 1024:
 			for j in 5: r[Rig.SLOTS[j]]=role+":"+str((i>>(2*j))&3)
 			assert(Rig.valid(r,role))
 		for s in Rig.SLOTS:
-			r[s]=Rig.OTHER[role]+":1"
-			assert(not Rig.valid(r,role))
+			for other in Rig.ROLES:
+				if other == role: continue
+				r[s]=other+":1"
+				assert(not Rig.valid(r,role))
 			r[s]=role+":0"
+		# Creator 2026-12-16: no cross-training, a whole other-class frame is refused too.
+		for other in Rig.ROLES:
+			if other != role:
+				assert(not Rig.valid(Rig.fresh(other),role))
 	var scene=load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -25,7 +31,12 @@ func run():
 	var h=scene.hangar
 	var p=h._pilot()
 	var native=Rig.Kit.role(p.look)
-	h.select_rig(Rig.OTHER[native])
+	for other in Rig.ROLES:
+		if other != native:
+			h.select_rig(other)
+			assert(p.get("rig",{}).get("role","")!=other)
+	h.select_rig(native)
+	assert(p.rig.role==native)
 	h.cycle_part(1,"head")
 	h.cycle_part(2,"left_arm")
 	h.cycle_part(3,"right_arm")
@@ -57,5 +68,5 @@ func run():
 				assert(v.rig==u.rig and v.oni.powers==u.oni.powers)
 				found=true
 	assert(found)
-	print("RIG PASS 4096 class-local combinations, rejects, mixed frame save, 3 mutations")
+	print("RIG PASS 1024 own-class combinations per class (no cross-training), rejects, mixed frame save, 3 mutations")
 	quit()

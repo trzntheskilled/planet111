@@ -1,5 +1,9 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.27 • Modular mechs stay in their class
+
+Creator call: modular mech parts mix only within the pilot's own class. All four part sets (Core, Crest, Relay, Forge) stay in every class (Vanguard, Bastion, Lancer, Warden), so each class has 1,024 combinations. Cross-training is gone: the Hangar offers Stock or the pilot's own class frame only, and the cross-class stat bonuses were removed. A pilot saved with another class's frame goes back to the stock mech.
+
 ## 0.14.26 • Playtest fixes, Angular design, facing
 
 Units face the enemy side on every map (TERA starting on the right now faces left). Only commanders leave remains: a dead mech leaves a wreck and a dead Kaiju commander leaves a carcass; support units and scouts leave nothing. Clicking your own unit that stands on your node now selects the unit instead of opening the recruit sheet; open the node with the small OPEN NODE button (bottom right, under Grid) or double-click the node. NEW BATTLE character screen: the reshaped Angular joins Jackrabbit and Juggernaut as a mech design. The Oni power line now sits on the PILOT line of the unit card, so the action buttons stay on screen at 1280x720.

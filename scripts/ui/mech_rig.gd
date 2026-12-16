@@ -1,11 +1,11 @@
 extends RefCounted
 ## Five sockets in a 64px local coordinate system. Individual part IDs are class-qualified.
 const Kit = preload("res://scripts/ui/pilot_kit.gd")
-const OTHER = {"melee":"assault","assault":"heavy","heavy":"sniper","sniper":"melee"}
+## Creator 2026-12-16: parts mix only within the pilot's own class (no cross-training).
+const ROLES = ["melee","assault","heavy","sniper"]
 const SLOTS = ["head","chest","left_arm","right_arm","legs"]
 const SERIES = ["Core","Crest","Relay","Forge"]
 const BONUS = {"melee":{"attack":2},"assault":{"move":1},"heavy":{"armor":2},"sniper":{"range":1}}
-const CROSS = {"melee":{"attack":1},"assault":{"hp":4},"heavy":{"armor":1},"sniper":{"move":1}}
 
 static func fresh(role:String) -> Dictionary:
 	var r := {"role":role}
@@ -15,7 +15,7 @@ static func fresh(role:String) -> Dictionary:
 
 static func valid(r:Dictionary, native:String) -> bool:
 	var role:String = r.get("role","")
-	if not OTHER.has(native) or role not in [native,OTHER[native]]:
+	if not native in ROLES or role != native:
 		return false
 	for slot in SLOTS:
 		if r.get(slot,"") not in [role+":0",role+":1",role+":2",role+":3"]:
@@ -23,10 +23,7 @@ static func valid(r:Dictionary, native:String) -> bool:
 	return true
 
 static func stats(role:String,native:String) -> Dictionary:
-	var b:Dictionary = BONUS[role].duplicate()
-	if native != role:
-		b.merge(CROSS[native])
-	return b
+	return BONUS[role].duplicate() if role == native else {}
 
 const Swap = preload("res://scripts/ui/paint_swap.gd")
 const MechDraw = preload("res://scripts/ui/mech_draw.gd")

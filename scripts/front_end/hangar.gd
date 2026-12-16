@@ -802,7 +802,7 @@ func _rig_controls(native:String,r:Dictionary) -> void:
 	slots_box.add_child(S.label("MODULAR FRAME   /   CLASS LOCKED",14,S.GOLD))
 	var bar:=HBoxContainer.new()
 	slots_box.add_child(bar)
-	for id in ["",native,Rig.OTHER[native]]:
+	for id in ["",native]:
 		var b:=S.row_button("Stock" if id=="" else Rig.Kit.CLASS_NAMES[id],id==r.get("role",""),34)
 		b.custom_minimum_size.x=102
 		b.pressed.connect(select_rig.bind(id))
@@ -841,7 +841,7 @@ func select_rig(id:String) -> void:
 	if p.has("rig"): p.rig_bank[p.rig.role]=p.rig.duplicate(true)
 	if id=="":
 		p.erase("rig")
-	elif id in [native,Rig.OTHER[native]]:
+	elif id == native:
 		if p.get("rig",{}).get("role","")==id: return
 		p.rig=p.rig_bank.get(id,Rig.fresh(id)).duplicate(true)
 		if not Rig.valid(p.rig,native) or p.rig.role!=id: p.rig=Rig.fresh(id)

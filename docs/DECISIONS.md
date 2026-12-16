@@ -174,3 +174,4 @@ Source: ONI's message (spec design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md) plus Chat
 - Only commanders (TERA mechs, Kaiju commanders) leave remains: prototype_rules remains.commanders_only = true. Eggs still leave their ash egg.
 - A unit standing on its own node is selected on click; the node sheet opens from OPEN NODE or a double-click (450 ms).
 - Reshaped Angular added as a commander design (assets/units/leads/angular_roster_*.png, borrows the pilot's line stats like Jackrabbit and Juggernaut). Stats and names of all designs remain the creator's call.
+- 2026-12-16 creator: modular pilot mech parts mix only within the pilot's own class; all 4 series kept per class; cross-training removed (mech_rig.gd ROLES, valid() own class only, no CROSS bonus).
