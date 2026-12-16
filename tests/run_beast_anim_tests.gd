@@ -25,11 +25,16 @@ func run():
 		for k in ["idle", "walk", "attack"]:
 			var st: Dictionary = a[k]
 			var t: Texture2D = load("res://" + str(st.sheet))
-			assert(t != null and t.get_width() == int(st.w) * 4 and t.get_height() == int(st.h) * 2, p)
-			assert(int(st.frames) == 4 and st.ms.size() == 4)
+			assert(t != null and t.get_width() == int(st.w) * 6 and t.get_height() >= int(st.h) * 2, p)
+			assert(int(st.frames) == st.ms.size() and int(st.frames) >= 4)
+			assert(t.get_height() >= int(st.h) * (int(st.row) + 1))
 			assert(float(st.feet[1]) <= float(st.h) and float(st.feet[0]) < float(st.w))
 		assert(a.attack.row == 1 and a.idle.row == 0 and a.idle.loop and not a.attack.loop)
 		n += 1
 	assert(BeastAnim.anims("assets/units/leads/jackrabbit_0.png").is_empty())
-	print("BEAST ANIM PASS %d Kaiju flipbooks (idle 4 + attack 4)" % n)
+	# Birds really fly: their walk row is a 6-frame flap with a lift.
+	var bird: Dictionary = BeastAnim.anims("assets/units/kaiju_v2/ashwing_s2_wind.png")
+	assert(int(bird.walk.row) == 2 and int(bird.walk.frames) == 6 and int(bird.walk.get("lift", 0)) > 0)
+	assert(int(bird.idle.frames) == 6)
+	print("BEAST ANIM PASS %d Kaiju flipbooks (idle 6 + attack 4, birds flap 6)" % n)
 	quit()

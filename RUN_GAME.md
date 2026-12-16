@@ -1,5 +1,15 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.31 • Living monsters
+
+Creator ask: better monster animation, with flames that move, birds that fly, a serpent water dragon that twirls, and more. Every baked Kaiju flipbook now has a 6-frame idle and its own motion recipe:
+- Fire and lava flow: the flame colours ripple upward and the flame tips lick up and pull back (Inferno, Solar Lion's mane, every Fire brood).
+- The Water, Wind and Earth birds fly for real when they move: a 6-frame wing flap built from their own wing layers, with a body bob, lifted off the ground over a shadow.
+- Serpents twirl: Leviathan and the serpent broods sway their whole body in a slow S-wave rising from the coil.
+- Tentacles writhe (Tentacle lead, the jellyfish and void broods), and feathers, fins and plumes ripple.
+- Glowing cracks, eyes and runes pulse with a travelling glint; Energy and Wind creatures crackle with sparks.
+Still whole pixels only: colours cycle within each creature's own palette, and rows move whole. Nothing is rotated or blurred.
+
 ## 0.14.30 • Kaiju and monsters animate
 
 The Kaiju side gets the same treatment as the mechs: a drawn idle (4 frames, a breath) and a drawn attack (4 frames: wind-up, lunge, impact hold, recover), made ahead of time, whole pixels only, nothing rotated or blurred. Covered: all 36 brood creatures (Fire, Water, Earth, Wind, Energy, Void), the Water, Wind and Earth birds at all three stages (the Fire Ashwing keeps its own hand-made animation), and all six Kaiju lead designs (Stone Titan, Storm Beast, Inferno, Tentacle, Leviathan, Solar Lion) at all three stages. The lead designs used to be shrunk on the fly from big pictures, which made them shimmer; they are now baked to their board size as true pixels. Brood recolours carry over to the animation. The element attack effects still fire on impact.

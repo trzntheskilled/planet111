@@ -2,43 +2,47 @@
  "assets/units/broods/fire_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_fire_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_fire_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_fire_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -50,55 +54,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/fire_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_fire_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_fire_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_fire_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -110,55 +118,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/fire_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_fire_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_fire_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_fire_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -170,55 +182,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/fire_3.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_fire_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_fire_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_fire_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -230,55 +246,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/fire_4.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_fire_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_fire_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_fire_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -290,55 +310,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/fire_5.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_fire_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_fire_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_fire_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -350,55 +374,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/water_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_water_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_water_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_water_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -410,55 +438,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/water_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_water_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_water_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_water_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -470,55 +502,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/water_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_water_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_water_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_water_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -530,55 +566,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/water_3.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_water_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_water_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_water_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -590,55 +630,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/water_4.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_water_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_water_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_water_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -650,55 +694,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/water_5.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_water_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_water_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_water_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -710,55 +758,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/earth_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_earth_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_earth_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_earth_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -770,55 +822,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/earth_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_earth_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_earth_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_earth_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -830,55 +886,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/earth_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_earth_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_earth_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_earth_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -890,55 +950,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/earth_3.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_earth_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_earth_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_earth_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -950,55 +1014,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/earth_4.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_earth_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_earth_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_earth_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1010,55 +1078,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/earth_5.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_earth_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_earth_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_earth_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1070,55 +1142,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/wind_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_wind_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_wind_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_wind_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1130,55 +1206,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/wind_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_wind_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_wind_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_wind_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1190,55 +1270,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/wind_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_wind_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_wind_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_wind_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1250,55 +1334,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/wind_3.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_wind_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_wind_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_wind_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1310,55 +1398,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/wind_4.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_wind_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_wind_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_wind_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1370,55 +1462,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/wind_5.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_wind_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_wind_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_wind_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1430,55 +1526,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/energy_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_energy_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_energy_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_energy_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1490,55 +1590,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/energy_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_energy_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_energy_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_energy_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1550,55 +1654,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/energy_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_energy_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_energy_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_energy_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1610,55 +1718,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/energy_3.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_energy_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_energy_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_energy_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1670,55 +1782,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/energy_4.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_energy_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_energy_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_energy_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1730,55 +1846,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/energy_5.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_energy_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_energy_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_energy_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1790,55 +1910,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/void_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_void_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_void_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_void_0.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1850,55 +1974,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/void_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_void_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_void_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_void_1.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1910,55 +2038,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/void_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_void_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_void_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_void_2.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -1970,55 +2102,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/void_3.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_void_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_void_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_void_3.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -2030,55 +2166,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/void_4.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_void_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_void_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_void_4.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -2090,55 +2230,59 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/broods/void_5.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/brood_void_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/brood_void_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/brood_void_5.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -2150,55 +2294,60 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/kaiju_v2/ashwing_s1_water.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s1_water.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s1_water.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s1_water.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -2210,55 +2359,60 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/kaiju_v2/ashwing_s2_water.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s2_water.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    74,
+    78,
     131
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s2_water.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    74,
+    78,
     131
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s2_water.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
    "row": 1,
    "frames": 4,
@@ -2270,55 +2424,60 @@
    ],
    "loop": false,
    "feet": [
-    74,
+    78,
     131
    ]
   },
   "feet": [
-   74,
+   78,
    131
   ]
  },
  "assets/units/kaiju_v2/ashwing_s3_water.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s3_water.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    90,
+    94,
     163
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s3_water.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    90,
+    94,
     163
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s3_water.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
    "row": 1,
    "frames": 4,
@@ -2330,55 +2489,60 @@
    ],
    "loop": false,
    "feet": [
-    90,
+    94,
     163
    ]
   },
   "feet": [
-   90,
+   94,
    163
   ]
  },
  "assets/units/kaiju_v2/ashwing_s1_wind.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s1_wind.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s1_wind.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s1_wind.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -2390,55 +2554,60 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/kaiju_v2/ashwing_s2_wind.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s2_wind.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    74,
+    78,
     131
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s2_wind.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    74,
+    78,
     131
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s2_wind.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
    "row": 1,
    "frames": 4,
@@ -2450,55 +2619,60 @@
    ],
    "loop": false,
    "feet": [
-    74,
+    78,
     131
    ]
   },
   "feet": [
-   74,
+   78,
    131
   ]
  },
  "assets/units/kaiju_v2/ashwing_s3_wind.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s3_wind.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    90,
+    94,
     163
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s3_wind.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    90,
+    94,
     163
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s3_wind.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
    "row": 1,
    "frames": 4,
@@ -2510,55 +2684,60 @@
    ],
    "loop": false,
    "feet": [
-    90,
+    94,
     163
    ]
   },
   "feet": [
-   90,
+   94,
    163
   ]
  },
  "assets/units/kaiju_v2/ashwing_s1_earth.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s1_earth.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s1_earth.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    58,
+    62,
     99
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s1_earth.png",
-   "w": 116,
+   "w": 124,
    "h": 102,
    "row": 1,
    "frames": 4,
@@ -2570,55 +2749,60 @@
    ],
    "loop": false,
    "feet": [
-    58,
+    62,
     99
    ]
   },
   "feet": [
-   58,
+   62,
    99
   ]
  },
  "assets/units/kaiju_v2/ashwing_s2_earth.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s2_earth.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    74,
+    78,
     131
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s2_earth.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    74,
+    78,
     131
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s2_earth.png",
-   "w": 148,
+   "w": 156,
    "h": 134,
    "row": 1,
    "frames": 4,
@@ -2630,55 +2814,60 @@
    ],
    "loop": false,
    "feet": [
-    74,
+    78,
     131
    ]
   },
   "feet": [
-   74,
+   78,
    131
   ]
  },
  "assets/units/kaiju_v2/ashwing_s3_earth.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/bird_s3_earth.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    90,
+    94,
     163
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/bird_s3_earth.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
-   "row": 0,
-   "frames": 4,
+   "row": 2,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    90,
+    80,
+    90,
+    90,
+    80,
+    90
    ],
    "loop": true,
    "feet": [
-    90,
+    94,
     163
-   ]
+   ],
+   "lift": 14
   },
   "attack": {
    "sheet": "assets/units/beast_anim/bird_s3_earth.png",
-   "w": 180,
+   "w": 188,
    "h": 166,
    "row": 1,
    "frames": 4,
@@ -2690,55 +2879,59 @@
    ],
    "loop": false,
    "feet": [
-    90,
+    94,
     163
    ]
   },
   "feet": [
-   90,
+   94,
    163
   ]
  },
  "assets/units/leads/stone_titan_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_0.png",
-   "w": 106,
+   "w": 114,
    "h": 58,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     58
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_0.png",
-   "w": 106,
+   "w": 114,
    "h": 58,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     58
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_0.png",
-   "w": 106,
+   "w": 114,
    "h": 58,
    "row": 1,
    "frames": 4,
@@ -2750,55 +2943,59 @@
    ],
    "loop": false,
    "feet": [
-    53,
+    57,
     58
    ]
   },
   "feet": [
-   53,
+   57,
    58
   ]
  },
  "assets/units/leads/stone_titan_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_1.png",
-   "w": 120,
+   "w": 128,
    "h": 68,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     68
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_1.png",
-   "w": 120,
+   "w": 128,
    "h": 68,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     68
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_1.png",
-   "w": 120,
+   "w": 128,
    "h": 68,
    "row": 1,
    "frames": 4,
@@ -2810,55 +3007,59 @@
    ],
    "loop": false,
    "feet": [
-    60,
+    64,
     68
    ]
   },
   "feet": [
-   60,
+   64,
    68
   ]
  },
  "assets/units/leads/stone_titan_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_2.png",
-   "w": 134,
+   "w": 142,
    "h": 65,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     65
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_2.png",
-   "w": 134,
+   "w": 142,
    "h": 65,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     65
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_stone_titan_2.png",
-   "w": 134,
+   "w": 142,
    "h": 65,
    "row": 1,
    "frames": 4,
@@ -2870,55 +3071,59 @@
    ],
    "loop": false,
    "feet": [
-    67,
+    71,
     65
    ]
   },
   "feet": [
-   67,
+   71,
    65
   ]
  },
  "assets/units/leads/storm_beast_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_0.png",
-   "w": 106,
+   "w": 114,
    "h": 61,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     61
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_0.png",
-   "w": 106,
+   "w": 114,
    "h": 61,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     61
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_0.png",
-   "w": 106,
+   "w": 114,
    "h": 61,
    "row": 1,
    "frames": 4,
@@ -2930,55 +3135,59 @@
    ],
    "loop": false,
    "feet": [
-    53,
+    57,
     61
    ]
   },
   "feet": [
-   53,
+   57,
    61
   ]
  },
  "assets/units/leads/storm_beast_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_1.png",
-   "w": 120,
+   "w": 128,
    "h": 77,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     77
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_1.png",
-   "w": 120,
+   "w": 128,
    "h": 77,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     77
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_1.png",
-   "w": 120,
+   "w": 128,
    "h": 77,
    "row": 1,
    "frames": 4,
@@ -2990,55 +3199,59 @@
    ],
    "loop": false,
    "feet": [
-    60,
+    64,
     77
    ]
   },
   "feet": [
-   60,
+   64,
    77
   ]
  },
  "assets/units/leads/storm_beast_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_2.png",
-   "w": 134,
+   "w": 142,
    "h": 86,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     86
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_2.png",
-   "w": 134,
+   "w": 142,
    "h": 86,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     86
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_storm_beast_2.png",
-   "w": 134,
+   "w": 142,
    "h": 86,
    "row": 1,
    "frames": 4,
@@ -3050,55 +3263,59 @@
    ],
    "loop": false,
    "feet": [
-    67,
+    71,
     86
    ]
   },
   "feet": [
-   67,
+   71,
    86
   ]
  },
  "assets/units/leads/inferno_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_inferno_0.png",
-   "w": 106,
+   "w": 114,
    "h": 35,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     35
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_inferno_0.png",
-   "w": 106,
+   "w": 114,
    "h": 35,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     35
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_inferno_0.png",
-   "w": 106,
+   "w": 114,
    "h": 35,
    "row": 1,
    "frames": 4,
@@ -3110,55 +3327,59 @@
    ],
    "loop": false,
    "feet": [
-    53,
+    57,
     35
    ]
   },
   "feet": [
-   53,
+   57,
    35
   ]
  },
  "assets/units/leads/inferno_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_inferno_1.png",
-   "w": 120,
+   "w": 128,
    "h": 51,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     51
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_inferno_1.png",
-   "w": 120,
+   "w": 128,
    "h": 51,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     51
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_inferno_1.png",
-   "w": 120,
+   "w": 128,
    "h": 51,
    "row": 1,
    "frames": 4,
@@ -3170,55 +3391,59 @@
    ],
    "loop": false,
    "feet": [
-    60,
+    64,
     51
    ]
   },
   "feet": [
-   60,
+   64,
    51
   ]
  },
  "assets/units/leads/inferno_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_inferno_2.png",
-   "w": 134,
+   "w": 142,
    "h": 64,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     64
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_inferno_2.png",
-   "w": 134,
+   "w": 142,
    "h": 64,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     64
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_inferno_2.png",
-   "w": 134,
+   "w": 142,
    "h": 64,
    "row": 1,
    "frames": 4,
@@ -3230,55 +3455,59 @@
    ],
    "loop": false,
    "feet": [
-    67,
+    71,
     64
    ]
   },
   "feet": [
-   67,
+   71,
    64
   ]
  },
  "assets/units/leads/tentacle_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_tentacle_0.png",
-   "w": 106,
+   "w": 114,
    "h": 74,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     74
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_tentacle_0.png",
-   "w": 106,
+   "w": 114,
    "h": 74,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     74
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_tentacle_0.png",
-   "w": 106,
+   "w": 114,
    "h": 74,
    "row": 1,
    "frames": 4,
@@ -3290,55 +3519,59 @@
    ],
    "loop": false,
    "feet": [
-    53,
+    57,
     74
    ]
   },
   "feet": [
-   53,
+   57,
    74
   ]
  },
  "assets/units/leads/tentacle_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_tentacle_1.png",
-   "w": 120,
+   "w": 128,
    "h": 84,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     84
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_tentacle_1.png",
-   "w": 120,
+   "w": 128,
    "h": 84,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     84
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_tentacle_1.png",
-   "w": 120,
+   "w": 128,
    "h": 84,
    "row": 1,
    "frames": 4,
@@ -3350,55 +3583,59 @@
    ],
    "loop": false,
    "feet": [
-    60,
+    64,
     84
    ]
   },
   "feet": [
-   60,
+   64,
    84
   ]
  },
  "assets/units/leads/tentacle_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_tentacle_2.png",
-   "w": 134,
+   "w": 142,
    "h": 91,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     91
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_tentacle_2.png",
-   "w": 134,
+   "w": 142,
    "h": 91,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     91
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_tentacle_2.png",
-   "w": 134,
+   "w": 142,
    "h": 91,
    "row": 1,
    "frames": 4,
@@ -3410,55 +3647,59 @@
    ],
    "loop": false,
    "feet": [
-    67,
+    71,
     91
    ]
   },
   "feet": [
-   67,
+   71,
    91
   ]
  },
  "assets/units/leads/leviathan_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_leviathan_0.png",
-   "w": 102,
+   "w": 110,
    "h": 92,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    51,
+    55,
     92
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_leviathan_0.png",
-   "w": 102,
+   "w": 110,
    "h": 92,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    51,
+    55,
     92
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_leviathan_0.png",
-   "w": 102,
+   "w": 110,
    "h": 92,
    "row": 1,
    "frames": 4,
@@ -3470,55 +3711,59 @@
    ],
    "loop": false,
    "feet": [
-    51,
+    55,
     92
    ]
   },
   "feet": [
-   51,
+   55,
    92
   ]
  },
  "assets/units/leads/leviathan_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_leviathan_1.png",
-   "w": 120,
+   "w": 128,
    "h": 106,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     106
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_leviathan_1.png",
-   "w": 120,
+   "w": 128,
    "h": 106,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     106
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_leviathan_1.png",
-   "w": 120,
+   "w": 128,
    "h": 106,
    "row": 1,
    "frames": 4,
@@ -3530,55 +3775,59 @@
    ],
    "loop": false,
    "feet": [
-    60,
+    64,
     106
    ]
   },
   "feet": [
-   60,
+   64,
    106
   ]
  },
  "assets/units/leads/leviathan_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_leviathan_2.png",
-   "w": 134,
+   "w": 142,
    "h": 103,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     103
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_leviathan_2.png",
-   "w": 134,
+   "w": 142,
    "h": 103,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     103
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_leviathan_2.png",
-   "w": 134,
+   "w": 142,
    "h": 103,
    "row": 1,
    "frames": 4,
@@ -3590,55 +3839,59 @@
    ],
    "loop": false,
    "feet": [
-    67,
+    71,
     103
    ]
   },
   "feet": [
-   67,
+   71,
    103
   ]
  },
  "assets/units/leads/solar_lion_0.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_0.png",
-   "w": 106,
+   "w": 114,
    "h": 79,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     79
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_0.png",
-   "w": 106,
+   "w": 114,
    "h": 79,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    53,
+    57,
     79
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_0.png",
-   "w": 106,
+   "w": 114,
    "h": 79,
    "row": 1,
    "frames": 4,
@@ -3650,55 +3903,59 @@
    ],
    "loop": false,
    "feet": [
-    53,
+    57,
     79
    ]
   },
   "feet": [
-   53,
+   57,
    79
   ]
  },
  "assets/units/leads/solar_lion_1.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_1.png",
-   "w": 120,
+   "w": 128,
    "h": 80,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     80
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_1.png",
-   "w": 120,
+   "w": 128,
    "h": 80,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    60,
+    64,
     80
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_1.png",
-   "w": 120,
+   "w": 128,
    "h": 80,
    "row": 1,
    "frames": 4,
@@ -3710,55 +3967,59 @@
    ],
    "loop": false,
    "feet": [
-    60,
+    64,
     80
    ]
   },
   "feet": [
-   60,
+   64,
    80
   ]
  },
  "assets/units/leads/solar_lion_2.png": {
   "idle": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_2.png",
-   "w": 134,
+   "w": 142,
    "h": 86,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     86
    ]
   },
   "walk": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_2.png",
-   "w": 134,
+   "w": 142,
    "h": 86,
    "row": 0,
-   "frames": 4,
+   "frames": 6,
    "ms": [
-    300,
-    230,
-    300,
-    230
+    170,
+    170,
+    170,
+    170,
+    170,
+    170
    ],
    "loop": true,
    "feet": [
-    67,
+    71,
     86
    ]
   },
   "attack": {
    "sheet": "assets/units/beast_anim/lead_solar_lion_2.png",
-   "w": 134,
+   "w": 142,
    "h": 86,
    "row": 1,
    "frames": 4,
@@ -3770,12 +4031,12 @@
    ],
    "loop": false,
    "feet": [
-    67,
+    71,
     86
    ]
   },
   "feet": [
-   67,
+   71,
    86
   ]
  }
