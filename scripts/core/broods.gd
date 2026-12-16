@@ -58,14 +58,18 @@ static func apply(rules: RefCounted, faction: String, colors: Dictionary) -> voi
 	rules.scenario["brood_colors"] = colors.duplicate(true)
 
 
-static func texture(path: String, colors: Dictionary, cache: bool = true) -> Texture2D:
+## source: the brood asset whose colour applies when path is another sheet of it
+## (v0.14.30 animation strips live in assets/units/beast_anim/).
+static func texture(path: String, colors: Dictionary, cache: bool = true, source: String = "") -> Texture2D:
 	var original := load("res://" + path) as Texture2D
-	if not colors.has(path) or not path.begins_with(DIR):
+	if source == "":
+		source = path
+	if not colors.has(source) or not source.begins_with(DIR):
 		return original
-	var key: String = path + str(colors[path])
+	var key: String = path + str(colors[source])
 	if cache and textures.has(key):
 		return textures[key]
-	var target := Color.from_string(str(colors[path]), Color.WHITE)
+	var target := Color.from_string(str(colors[source]), Color.WHITE)
 	var img := original.get_image()
 	if img.is_compressed():
 		img.decompress()

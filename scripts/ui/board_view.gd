@@ -10,6 +10,7 @@ const MechDraw = preload("res://scripts/ui/mech_draw.gd")
 const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 const KaijuLook = preload("res://scripts/ui/kaiju_look.gd")
 const MechPose = preload("res://scripts/ui/mech_pose.gd")
+const BeastAnim = preload("res://scripts/ui/beast_anim.gd")
 
 ## v0.10.5 crisp pixels: one hex is exactly as wide as the 128 x 148 terrain tiles, so terrain draws 1:1.
 ## (v0.10.4 used 56, Milestone A 37.) Unit sprites are drawn at whole-number zoom only.
@@ -638,11 +639,18 @@ func unit_anims(u: RefCounted) -> Dictionary:
 	if game == null:
 		return {}
 	if u.line != "" and u.is_commander():
+		# v0.14.30: a chosen Kaiju lead design plays its baked flipbook.
+		var design: String = Leads.sprite(game, u)
+		if design != "":
+			return BeastAnim.anims(design)
 		var sa: Array = game.rules.kaiju_line(u.line).get("stage_anims", [])
 		if u.tier < sa.size() and sa[u.tier] is Dictionary:
 			return sa[u.tier]
-		return {}
-	return unit_sprite(u).get("anims", {})
+		return BeastAnim.anims(u.asset)
+	var own: Dictionary = unit_sprite(u).get("anims", {})
+	if own.is_empty() and not unit_sprite(u).is_empty():
+		return BeastAnim.anims(u.asset)
+	return own
 
 
 ## True-pixel sprite info from the unit's stats ("sprite": cell, feet, scale, anims), {} if none.
@@ -770,8 +778,14 @@ func face(u: RefCounted) -> float:
 	return -1.0 if u.owner == 1 else 1.0
 
 
-func _draw_strip(an: Dictionary, frame: int, feet: Vector2, anchor: Vector2, scale: float, flip: float, mod: Color, scheme: Dictionary = {}) -> bool:
-	var t: Texture2D = PaintSwap.swap(tex(str(an.get("sheet", ""))), scheme)
+func _draw_strip(an: Dictionary, frame: int, feet: Vector2, anchor: Vector2, scale: float, flip: float, mod: Color, scheme: Dictionary = {}, brood: String = "") -> bool:
+	var sheet: String = str(an.get("sheet", ""))
+	var t: Texture2D = PaintSwap.swap(tex(sheet), scheme)
+	if brood != "" and game != null:
+		t = Broods.texture(sheet, game.rules.scenario.get("brood_colors", {}), true, brood)
+	# Baked Kaiju strips carry their own feet point (the frame is padded for the lunge).
+	if an.has("feet"):
+		anchor = Vector2(float(an.feet[0]), float(an.feet[1]))
 	if t == null:
 		return false
 	var w: float = float(an.get("w", 96))
@@ -967,6 +981,15 @@ func _draw_unit(u: RefCounted) -> void:
 		var ta: float = float(act["t"]) if not act.is_empty() and act.get("kind", "") == "attack" else -1.0
 		if not MechPose.draw(self, u.rig, u.tier + 1, u.paint, feet, 1.0, face(u), mod, anim_clock + u.id * 0.37, ta):
 			preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,face(u),mod)
+	elif design != null and not BeastAnim.anims(Leads.sprite(game, u)).is_empty():
+		# v0.14.30: Kaiju lead designs, baked to the board size and animated, drawn 1:1.
+		var anb: Dictionary = BeastAnim.anims(Leads.sprite(game, u))
+		var anx: Dictionary = anb.get(str(act.get("kind", "")), {}) if not act.is_empty() else anb.get("idle", {})
+		if anx.is_empty():
+			anx = anb.get("idle", {})
+		var ftb: float = float(act["t"]) if not act.is_empty() else anim_clock + u.id * 0.37
+		_draw_strip(anx, _anim_frame(anx, ftb), feet, Vector2.ZERO, 1.0, face(u), mod)
+		height_px = float(anb.feet[1]) - 6.0
 	elif design != null:
 		var extent: float = (86.0 if line_art else 98.0) + 14.0 * clampi(u.tier, 0, 2)
 		var size: Vector2 = design.get_size() * (extent / float(maxi(design.get_width(), design.get_height())))
@@ -1009,12 +1032,12 @@ func _draw_unit(u: RefCounted) -> void:
 		var ss: float = float(sp.get("scale", 1))
 		var sf: Array = sp.get("feet", [48, 93])
 		var flip4: float = face(u)
-		var anims4: Dictionary = sp.get("anims", {})
+		var anims4: Dictionary = unit_anims(u)
 		var an4: Dictionary = anims4.get(str(act.get("kind", "")), {}) if not act.is_empty() else anims4.get("idle", {})
 		var drawn4: bool = false
 		if not an4.is_empty():
 			var ft4: float = float(act["t"]) if not act.is_empty() else anim_clock + u.id * 0.37
-			drawn4 = _draw_strip(an4, _anim_frame(an4, ft4), feet, Vector2(float(sf[0]), float(sf[1])), ss, flip4, mod)
+			drawn4 = _draw_strip(an4, _anim_frame(an4, ft4), feet, Vector2(float(sf[0]), float(sf[1])), ss, flip4, mod, {}, u.asset if u.asset.begins_with(Broods.DIR) else "")
 		if not drawn4:
 			draw_set_transform(feet.round(), 0.0, Vector2(flip4 * ss, ss))
 			draw_texture(t, Vector2(-float(sf[0]), -float(sf[1])), mod)
@@ -1035,6 +1058,15 @@ func _draw_unit(u: RefCounted) -> void:
 			draw_set_transform(feet.round(), 0.0, Vector2(flip2 * ms, ms))
 			draw_texture(PaintSwap.swap(t, unit_scheme(u)), Vector2(-32, -61), MechDraw.tint(u.paint, "body", mod))
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	elif t != null and u.line != "" and not BeastAnim.anims(u.asset).is_empty():
+		# v0.14.30: lines whose stage art is a lead design (Tentacle, Solar Lion), baked + animated.
+		var anl: Dictionary = BeastAnim.anims(u.asset)
+		var anm: Dictionary = anl.get(str(act.get("kind", "")), {}) if not act.is_empty() else anl.get("idle", {})
+		if anm.is_empty():
+			anm = anl.get("idle", {})
+		var ftl: float = float(act["t"]) if not act.is_empty() else anim_clock + u.id * 0.37
+		_draw_strip(anm, _anim_frame(anm, ftl), feet, Vector2.ZERO, 1.0, face(u), mod)
+		height_px = float(anl.feet[1]) - 6.0
 	elif t != null:
 		# Old 256 px draft art: exact 1/2 or 1/4 so every source pixel lands the same size.
 		var s: float = 0.5 if (u.is_commander() or u.is_egg()) and u.layer != "air" else 0.25

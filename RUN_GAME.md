@@ -1,5 +1,11 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.30 • Kaiju and monsters animate
+
+The Kaiju side gets the same treatment as the mechs: a drawn idle (4 frames, a breath) and a drawn attack (4 frames: wind-up, lunge, impact hold, recover), made ahead of time, whole pixels only, nothing rotated or blurred. Covered: all 36 brood creatures (Fire, Water, Earth, Wind, Energy, Void), the Water, Wind and Earth birds at all three stages (the Fire Ashwing keeps its own hand-made animation), and all six Kaiju lead designs (Stone Titan, Storm Beast, Inferno, Tentacle, Leviathan, Solar Lion) at all three stages. The lead designs used to be shrunk on the fly from big pictures, which made them shimmer; they are now baked to their board size as true pixels. Brood recolours carry over to the animation. The element attack effects still fire on impact.
+
+How the frames are made: Kaiju art is one whole picture, so instead of moving parts the baker moves whole rows of pixels. The breath closes up the most uniform belly rows so no detail is lost; the lunge slides the upper body toward the enemy while the feet stay planted.
+
 ## 0.14.29 • Every modular mech class animates
 
 Creator approved the Vanguard test, so Bastion, Lancer and Warden now use the same drawn idle (4 frames) and attack (4 frames), for all four part sets and Mk I-III. Each class has its own attack. Vanguard throws a lead punch. Bastion raises both fists and slams the ground, with a ground burst and a 2 px shake. Lancer raises its arm and fires a cyan energy shot. Warden jabs, then follows with a cross. Raised arms now sit on a dark shoulder socket, so no gap opens at the joint. Walk (6 frames), hit (1 frame) and per-move animations come later.
