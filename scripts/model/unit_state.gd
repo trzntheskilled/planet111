@@ -1,6 +1,8 @@
 extends RefCounted
 ## One unit on the battlefield (runtime state only).
 
+var rig: Dictionary = {}
+var oni: Dictionary = {}
 var id: int = 0
 var owner: int = 0
 var kind: String = "support"      # "commander", "scout" or "support"
@@ -43,6 +45,13 @@ var line: String = ""             # Kaiju commander line id (e.g. "ashwing"); ""
 var fireproof: bool = false       # Fire Kaiju: unharmed by scorched hexes
 var scorch: bool = false          # attacks set the target hex burning
 var saved_armor: int = 0          # Kaiju cocoon: armor to restore when evolution finishes
+var flat_move: bool = false       # wind bird (v0.14): every passable hex costs 1 move
+var tide_regen: int = 0           # water bird (v0.14): HP healed each own turn on or next to water
+var loadout: Dictionary = {}     # TERA mechs (v0.12): arsenal item id per slot (backpack, shoulder, shield, rifle); "" = empty
+var paint: Dictionary = {}       # Hangar paint (v0.13): piece ("body", "rifle", ...) -> colour hex
+var home_node: String = ""        # Lockdown test (v0.15-lab): node that produced this unit (node unit cap)
+var evo_bio: int = 0              # Lockdown test: a Kaiju commander's own Evolution Biomass (kills, eating, sacrifice)
+var lockdown_turn: int = -1       # Lockdown test: game turn in which it last fought in a lockdown
 var hatch_turn: int = -1          # Ash Egg: hatches at the start of the owner's turn with this own_turns number
 
 

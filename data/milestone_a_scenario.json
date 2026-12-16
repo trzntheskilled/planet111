@@ -402,12 +402,170 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/sentinel.png",
+      "asset": "assets/units/units_v21/sentinel.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Tough frontline walker."
+      "role": "Tough frontline walker.",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/sentinel_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/sentinel_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/sentinel_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            74,
+            70
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 sentinel, approved by creator 2026-12-15.",
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/sentinel_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/sentinel_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/sentinel_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            46,
+            48
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/support_v1/sentinel.png"
     },
     "tera_fire_1": {
       "hp": 12,
@@ -415,12 +573,170 @@
       "armor": 1,
       "move": 2,
       "range": 2,
-      "asset": "assets/units/bulldog.png",
+      "asset": "assets/units/units_v21/bulldog.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Ranged assault."
+      "role": "Ranged assault.",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/bulldog_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/bulldog_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/bulldog_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            94,
+            57
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 bulldog, approved by creator 2026-12-15.",
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/bulldog_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/bulldog_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/bulldog_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            51,
+            45
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/support_v1/bulldog.png"
     },
     "kaiju_earth_1": {
       "hp": 18,
@@ -428,12 +744,123 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/crusher.png",
+      "asset": "assets/units/units_v21/crusher.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Tough frontline beast."
+      "role": "Tough frontline beast.",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/crusher_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/crusher_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/crusher_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK.",
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/crusher_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/crusher_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/crusher_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
+      },
+      "asset_v1": "assets/units/support_v1/crusher.png"
     },
     "kaiju_fire_1": {
       "hp": 12,
@@ -441,14 +868,69 @@
       "armor": 1,
       "move": 2,
       "range": 2,
-      "asset": "assets/units/crawler.png",
+      "asset": "assets/units/fire_support_v1/emberkin.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
       "role": "Emberkin: brood runner that spits burning sap. Range 2; the hex it hits burns until your next turn.",
       "scorch": true,
-      "fireproof": true
+      "fireproof": true,
+      "name": "Emberkin",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/fire_support_v1/emberkin_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              220,
+              180,
+              220,
+              180
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/fire_support_v1/emberkin_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 1,
+            "frames": 4,
+            "ms": [
+              150,
+              150,
+              150,
+              150
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/fire_support_v1/emberkin_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 2,
+            "frames": 4,
+            "ms": [
+              200,
+              120,
+              140,
+              400
+            ]
+          }
+        }
+      }
     },
     "tera_earth_2": {
       "hp": 18,
@@ -456,12 +938,170 @@
       "armor": 3,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/sentinel.png",
+      "asset": "assets/units/units_v21/sentinel.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Heavily armored. Tunneling arrives in a later milestone."
+      "role": "Heavily armored. Tunneling arrives in a later milestone.",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/sentinel_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/sentinel_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/sentinel_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            74,
+            70
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 sentinel, approved by creator 2026-12-15.",
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/sentinel_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/sentinel_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/sentinel_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            46,
+            48
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/support_v1/sentinel.png"
     },
     "kaiju_earth_2": {
       "hp": 20,
@@ -469,12 +1109,123 @@
       "armor": 2,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/crusher.png",
+      "asset": "assets/units/units_v21/crusher.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Armored brute. Burrowing arrives in a later milestone."
+      "role": "Armored brute. Burrowing arrives in a later milestone.",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/crusher_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/crusher_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/crusher_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "anim_note": "Art thread units_anim_v1 crusher (legs, bite), awaiting creator OK.",
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/crusher_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/crusher_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/crusher_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
+      },
+      "asset_v1": "assets/units/support_v1/crusher.png"
     },
     "tera_fire_2": {
       "hp": 10,
@@ -482,7 +1233,7 @@
       "armor": 0,
       "move": 1,
       "range": 3,
-      "asset": "assets/units/bulldog.png",
+      "asset": "assets/units/units_v21/bulldog.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -490,7 +1241,165 @@
       "role": "Long-range siege gun: indirect fire, range 2-3, never retaliates.",
       "retaliates": false,
       "los": "indirect",
-      "range_min": 2
+      "range_min": 2,
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/bulldog_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/bulldog_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/bulldog_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            94,
+            57
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 bulldog, approved by creator 2026-12-15.",
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/bulldog_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/bulldog_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/bulldog_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            51,
+            45
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/support_v1/bulldog.png"
     },
     "kaiju_fire_2": {
       "hp": 11,
@@ -498,7 +1407,7 @@
       "armor": 0,
       "move": 1,
       "range": 3,
-      "asset": "assets/units/crawler.png",
+      "asset": "assets/units/fire_support_v1/ashbellow.png",
       "domain": "land",
       "targets": [
         "surface"
@@ -508,7 +1417,62 @@
       "los": "indirect",
       "range_min": 2,
       "scorch": true,
-      "fireproof": true
+      "fireproof": true,
+      "name": "Ashbellow",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/fire_support_v1/ashbellow_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              220,
+              180,
+              220,
+              180
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/fire_support_v1/ashbellow_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 1,
+            "frames": 4,
+            "ms": [
+              150,
+              150,
+              150,
+              150
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/fire_support_v1/ashbellow_sheet.png",
+            "w": 96,
+            "h": 96,
+            "row": 2,
+            "frames": 4,
+            "ms": [
+              200,
+              120,
+              140,
+              400
+            ]
+          }
+        }
+      }
     },
     "kaiju_wind_1": {
       "hp": 6,
@@ -525,9 +1489,20 @@
       "can_land": true,
       "landed_move": 2,
       "asset": "assets/units/b1/skyscout.png",
-      "fallback_asset": "assets/units/stinger.png",
+      "fallback_asset": "assets/units/support_v1/stinger.png",
       "role": "Aerial scout/interceptor. Talons hit air only. Lands (1 action) to capture.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_water_1": {
       "hp": 8,
@@ -542,9 +1517,20 @@
         "surface"
       ],
       "asset": "assets/units/b1/shoalfin.png",
-      "fallback_asset": "assets/units/tide_serpent.png",
+      "fallback_asset": "assets/units/support_v1/tide_serpent.png",
       "role": "Water patrol. Hits surface and shore targets. Captures Water nodes from their dock.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_wind_1": {
       "hp": 7,
@@ -561,9 +1547,20 @@
         "surface"
       ],
       "asset": "assets/units/b1/kestrel.png",
-      "fallback_asset": "assets/units/hornet.png",
+      "fallback_asset": "assets/units/support_v1/hornet.png",
       "role": "Absalom Industries VTOL air patrol (model assignment proposed). Conventional pilot. Cannot land or capture in B1.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "tera_water_1": {
       "hp": 10,
@@ -580,9 +1577,20 @@
         "surface"
       ],
       "asset": "assets/units/b1/breakwater.png",
-      "fallback_asset": "assets/units/neptune_sub.png",
+      "fallback_asset": "assets/units/support_v1/neptune_sub.png",
       "role": "Absalom Industries patrol boat (model assignment proposed). Anti-air escort. Captures Water nodes from their dock.",
-      "source": "B1 handoff sheet, experimental"
+      "source": "B1 handoff sheet, experimental",
+      "sprite": {
+        "cell": [
+          64,
+          64
+        ],
+        "feet": [
+          32,
+          61
+        ],
+        "scale": 2
+      }
     },
     "kaiju_wind_2": {
       "hp": 13,
@@ -595,9 +1603,120 @@
         "air",
         "surface"
       ],
-      "asset": "assets/units/stinger.png",
+      "asset": "assets/units/units_v21/stinger.png",
       "role": "Mobile harassment from the air (name from the Four Kaiju Factions draft). Cannot land in B1.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/stinger_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              160,
+              200,
+              160
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/stinger_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              110,
+              110,
+              110,
+              110
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/stinger_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "anim_note": "Art thread units_anim_v1 stinger (flyer, bite), awaiting creator OK.",
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/stinger_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              160,
+              200,
+              160
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/stinger_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              110,
+              110,
+              110,
+              110
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/stinger_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
+      },
+      "asset_v1": "assets/units/support_v1/stinger.png"
     },
     "tera_wind_2": {
       "hp": 12,
@@ -610,9 +1729,167 @@
         "air",
         "surface"
       ],
-      "asset": "assets/units/hornet.png",
+      "asset": "assets/units/units_v21/hornet.png",
       "role": "Air superiority fighter. Placeholder.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/hornet_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              160,
+              200,
+              160
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/hornet_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              110,
+              110,
+              110,
+              110
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/hornet_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            69,
+            87
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 hornet, approved by creator 2026-12-15.",
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/hornet_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              160,
+              200,
+              160
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/hornet_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              110,
+              110,
+              110,
+              110
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/hornet_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            46,
+            59
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/support_v1/hornet.png"
     },
     "kaiju_water_2": {
       "hp": 16,
@@ -624,9 +1901,120 @@
       "targets": [
         "surface"
       ],
-      "asset": "assets/units/tide_serpent.png",
+      "asset": "assets/units/units_v21/tide_serpent.png",
       "role": "Walks on land and through shallow water. Can capture.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/tide_serpent_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              300,
+              240,
+              300,
+              240
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/tide_serpent_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              140,
+              160,
+              140
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/tide_serpent_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "anim_note": "Art thread units_anim_v1 tide_serpent (water, bite), awaiting creator OK.",
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/tide_serpent_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              300,
+              240,
+              300,
+              240
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/tide_serpent_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              140,
+              160,
+              140
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/tide_serpent_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              200,
+              90,
+              140,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1."
+      },
+      "asset_v1": "assets/units/support_v1/tide_serpent.png"
     },
     "tera_water_2": {
       "hp": 20,
@@ -639,9 +2027,167 @@
         "surface",
         "air"
       ],
-      "asset": "assets/units/neptune_sub.png",
+      "asset": "assets/units/units_v21/neptune_sub.png",
       "role": "Heavy warship with anti-air. Placeholder.",
-      "source": "placeholder"
+      "source": "placeholder",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/neptune_sub_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              300,
+              240,
+              300,
+              240
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/neptune_sub_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              140,
+              160,
+              140
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/neptune_sub_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            75,
+            76
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "anim_note": "Art thread v2.1 neptune_sub, approved by creator 2026-12-15.",
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/neptune_sub_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              300,
+              240,
+              300,
+              240
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/neptune_sub_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              140,
+              160,
+              140
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/neptune_sub_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            50,
+            53
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/support_v1/neptune_sub.png"
     },
     "tera_droid_a": {
       "hp": 10,
@@ -649,12 +2195,171 @@
       "armor": 0,
       "move": 4,
       "range": 1,
-      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "asset": "assets/units/units_v21/droid_a.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Fast pilotless scout droid (Frame A, light)."
+      "role": "Fast pilotless scout droid (Frame A, light).",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/droid_a_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/droid_a_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/droid_a_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "anim_note": "Art thread units_anim_v1 droid_a (legs, gun), awaiting creator OK.",
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/droid_a_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/droid_a_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/droid_a_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            46,
+            44
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1.",
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            72,
+            61
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/droids_v1/droid_a.png"
     },
     "tera_droid_b": {
       "hp": 14,
@@ -662,12 +2367,171 @@
       "armor": 1,
       "move": 3,
       "range": 2,
-      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "asset": "assets/units/units_v21/droid_b.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Pilotless line droid (Frame B, balanced). Range 1-2."
+      "role": "Pilotless line droid (Frame B, balanced). Range 1-2.",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/droid_b_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/droid_b_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/droid_b_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "anim_note": "Art thread units_anim_v1 droid_b (tracks, gun), awaiting creator OK.",
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/droid_b_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              120,
+              120,
+              120,
+              120
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/droid_b_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              90,
+              90,
+              90,
+              90
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/droid_b_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            50,
+            36
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1.",
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            83,
+            60
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/droids_v1/droid_b.png"
     },
     "tera_droid_c": {
       "hp": 20,
@@ -675,12 +2539,171 @@
       "armor": 3,
       "move": 2,
       "range": 1,
-      "asset": "assets/units/mechs_v1/droid_mk1.png",
+      "asset": "assets/units/units_v21/droid_c.png",
       "domain": "land",
       "targets": [
         "surface"
       ],
-      "role": "Slow pilotless bulwark droid (Frame C, heavy)."
+      "role": "Slow pilotless bulwark droid (Frame C, heavy).",
+      "sprite": {
+        "cell": [
+          96,
+          96
+        ],
+        "feet": [
+          48,
+          93
+        ],
+        "scale": 1,
+        "anims": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v21/droid_c_idle.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v21/droid_c_move.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v21/droid_c_attack.png",
+            "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "anim_note": "Art thread units_anim_v1 droid_c (legs, gun), awaiting creator OK.",
+        "anims_v1": {
+          "idle": {
+            "sheet": "assets/units/units_anim_v1/droid_c_idle.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              280,
+              220,
+              280,
+              220
+            ],
+            "loop": true
+          },
+          "walk": {
+            "sheet": "assets/units/units_anim_v1/droid_c_move.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              150,
+              120,
+              150,
+              120
+            ],
+            "loop": true
+          },
+          "attack": {
+            "sheet": "assets/units/units_anim_v1/droid_c_attack.png",
+            "w": 64,
+            "h": 64,
+            "row": 0,
+            "frames": 4,
+            "ms": [
+              160,
+              90,
+              120,
+              200
+            ],
+            "loop": false
+          }
+        },
+        "muzzle_v1": {
+          "sheet": "assets/units/units_anim_v1/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            49,
+            51
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        },
+        "cell_v1": [
+          64,
+          64
+        ],
+        "feet_v1": [
+          32,
+          61
+        ],
+        "scale_v1": 2,
+        "note_v21": "v0.14.14: creator-approved Art Standard v2.1 art (96 cell, feet 93, 1:1) with the art thread's rebuilt v2.1 strips (units_anim_v21). Old 64-cell strips kept as anims_v1 / muzzle_v1.",
+        "muzzle": {
+          "sheet": "assets/units/units_anim_v21/muzzle_flash_small.png",
+          "w": 15,
+          "h": 11,
+          "origin": [
+            3,
+            5
+          ],
+          "at": [
+            70,
+            61
+          ],
+          "dx": [
+            0,
+            -2,
+            -1,
+            0
+          ],
+          "on_frames": [
+            1,
+            2,
+            3
+          ]
+        }
+      },
+      "asset_v1": "assets/units/droids_v1/droid_c.png"
     }
   },
   "element_colors": {
@@ -691,7 +2714,8 @@
     "energy": "#ffe14a",
     "void": "#8a4aff",
     "hq": "#ffffff",
-    "engineering": "#f2c14e"
+    "engineering": "#f2c14e",
+    "adaptive": "#8a8f99"
   },
   "defeat_rule": "A side loses when its HQ is captured, or when it has no commander on the map and cannot bring one back (no reserve left, or no eligible node and no units left to capture one). Losing one commander is not automatic defeat while a reserve can still be deployed.",
   "deferred_support_stats": {
@@ -727,6 +2751,28 @@
     }
   },
   "kaiju_lines": {
+    "tentacle": {
+      "name": "Tentacle",
+      "element": "void",
+      "faction_name": "Void Brood",
+      "stage_assets": [
+        "assets/units/leads/tentacle_0.png",
+        "assets/units/leads/tentacle_1.png",
+        "assets/units/leads/tentacle_2.png"
+      ],
+      "powers": {}
+    },
+    "solar_lion": {
+      "name": "Solar Lion",
+      "element": "energy",
+      "faction_name": "Energy Brood",
+      "stage_assets": [
+        "assets/units/leads/solar_lion_0.png",
+        "assets/units/leads/solar_lion_1.png",
+        "assets/units/leads/solar_lion_2.png"
+      ],
+      "powers": {}
+    },
     "ashwing": {
       "name": "Ashwing",
       "element": "fire",
@@ -734,7 +2780,7 @@
       "stage_assets": [
         "assets/units/kaiju_v2/ashwing_s1_fire.png",
         "assets/units/kaiju_v2/ashwing_s2_fire.png",
-        "assets/units/kaiju_v2/ashwing_s3_fire.png"
+        "assets/units/kaiju_v2/ashwing_s3_fire_tail3.png"
       ],
       "fireproof": true,
       "scorch": true,
@@ -771,7 +2817,7 @@
         "fire": [
           "assets/units/kaiju_v2/ashwing_s1_fire.png",
           "assets/units/kaiju_v2/ashwing_s2_fire.png",
-          "assets/units/kaiju_v2/ashwing_s3_fire.png"
+          "assets/units/kaiju_v2/ashwing_s3_fire_tail3.png"
         ],
         "water": [
           "assets/units/kaiju_v2/ashwing_s1_water.png",
@@ -791,30 +2837,42 @@
       },
       "stage_anims": [
         {
+          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
           "idle": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_idle.png",
             "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
             "ms": [
               260,
               200,
               260,
               200
-            ]
+            ],
+            "loop": true
           },
-          "fly": {
+          "walk": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_fly.png",
             "w": 96,
+            "h": 96,
+            "row": 0,
+            "frames": 4,
             "ms": [
               150,
               110,
               150,
               110
             ],
+            "loop": true,
             "lift": 14
           },
-          "blast": {
+          "attack": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_blast.png",
             "w": 148,
+            "h": 96,
+            "row": 0,
+            "frames": 10,
             "ms": [
               180,
               140,
@@ -830,30 +2888,42 @@
           }
         },
         {
+          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
           "idle": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_idle.png",
             "w": 128,
+            "h": 128,
+            "row": 0,
+            "frames": 4,
             "ms": [
               260,
               200,
               260,
               200
-            ]
+            ],
+            "loop": true
           },
-          "fly": {
+          "walk": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_fly.png",
             "w": 128,
+            "h": 128,
+            "row": 0,
+            "frames": 4,
             "ms": [
               150,
               110,
               150,
               110
             ],
+            "loop": true,
             "lift": 14
           },
-          "blast": {
+          "attack": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_blast.png",
             "w": 204,
+            "h": 128,
+            "row": 0,
+            "frames": 10,
             "ms": [
               180,
               140,
@@ -869,30 +2939,42 @@
           }
         },
         {
+          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
           "idle": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_idle.png",
             "w": 160,
+            "h": 160,
+            "row": 0,
+            "frames": 4,
             "ms": [
               260,
               200,
               260,
               200
-            ]
+            ],
+            "loop": true
           },
-          "fly": {
+          "walk": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_fly.png",
             "w": 160,
+            "h": 160,
+            "row": 0,
+            "frames": 4,
             "ms": [
               150,
               110,
               150,
               110
             ],
+            "loop": true,
             "lift": 14
           },
-          "blast": {
+          "attack": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_blast.png",
             "w": 256,
+            "h": 160,
+            "row": 0,
+            "frames": 10,
             "ms": [
               180,
               140,
@@ -908,7 +2990,153 @@
           }
         }
       ],
-      "anim_note": "Fire element only (art thread v3, 2026-12-13). Frame cells match stage_native; feet same as standing; blast frames wider with the body at x=0. Board plays idle on loop, fly once after a move (lift px at native scale), blast once on attack."
+      "powers": {},
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_fire.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_fire.png"
+      ]
+    },
+    "tidewing": {
+      "name": "Tidewing",
+      "element": "water",
+      "faction_name": "Tidewing Shoal",
+      "provisional": "Name and powers are PROVISIONAL (creator to decide), v0.14.0.",
+      "stage_assets": [
+        "assets/units/kaiju_v2/ashwing_s1_water.png",
+        "assets/units/kaiju_v2/ashwing_s2_water.png",
+        "assets/units/kaiju_v2/ashwing_s3_water.png"
+      ],
+      "text": "Scaled, fish-like water bird. Amphibious: walks and swims through shallow and deep water. Heals 2 HP at the start of its turn on or next to water.",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
+      ],
+      "powers": {
+        "domain": "amphibious",
+        "swim_deep": true,
+        "tide_regen": 2
+      },
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_water.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_water.png"
+      ]
+    },
+    "galewing": {
+      "name": "Galewing",
+      "element": "wind",
+      "faction_name": "Galewing Flight",
+      "provisional": "Name and powers are PROVISIONAL (creator to decide), v0.14.0.",
+      "stage_assets": [
+        "assets/units/kaiju_v2/ashwing_s1_wind.png",
+        "assets/units/kaiju_v2/ashwing_s2_wind.png",
+        "assets/units/kaiju_v2/ashwing_s3_wind.png"
+      ],
+      "text": "Majestic feathered wind bird. +1 move, and every hex it can cross costs only 1 move.",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
+      ],
+      "powers": {
+        "move": 1,
+        "flat_move": true
+      },
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_wind.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_wind.png"
+      ]
+    },
+    "stonewing": {
+      "name": "Stonewing",
+      "element": "earth",
+      "faction_name": "Stonewing Grove",
+      "provisional": "Name and powers are PROVISIONAL (creator to decide), v0.14.0.",
+      "stage_assets": [
+        "assets/units/kaiju_v2/ashwing_s1_earth.png",
+        "assets/units/kaiju_v2/ashwing_s2_earth.png",
+        "assets/units/kaiju_v2/ashwing_s3_earth.png"
+      ],
+      "text": "Ancient carved-stone tree bird. +2 armor at every stage.",
+      "stage_native": [
+        {
+          "size": 96,
+          "feet": [
+            48,
+            93
+          ],
+          "scale": 1
+        },
+        {
+          "size": 128,
+          "feet": [
+            64,
+            125
+          ],
+          "scale": 1
+        },
+        {
+          "size": 160,
+          "feet": [
+            80,
+            157
+          ],
+          "scale": 1
+        }
+      ],
+      "powers": {
+        "armor": 2
+      },
+      "cocoon_assets": [
+        "",
+        "assets/units/kaiju_v2/cocoon/cocoon_s2_earth.png",
+        "assets/units/kaiju_v2/cocoon/cocoon_s3_earth.png"
+      ]
     }
   }
 }

@@ -1,5 +1,47 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.27 • Modular mechs stay in their class
+
+Creator call: modular mech parts mix only within the pilot's own class. All four part sets (Core, Crest, Relay, Forge) stay in every class (Vanguard, Bastion, Lancer, Warden), so each class has 1,024 combinations. Cross-training is gone: the Hangar offers Stock or the pilot's own class frame only, and the cross-class stat bonuses were removed. A pilot saved with another class's frame goes back to the stock mech.
+
+## 0.14.26 • Playtest fixes, Angular design, facing
+
+Units face the enemy side on every map (TERA starting on the right now faces left). Only commanders leave remains: a dead mech leaves a wreck and a dead Kaiju commander leaves a carcass; support units and scouts leave nothing. Clicking your own unit that stands on your node now selects the unit instead of opening the recruit sheet; open the node with the small OPEN NODE button (bottom right, under Grid) or double-click the node. NEW BATTLE character screen: the reshaped Angular joins Jackrabbit and Juggernaut as a mech design. The Oni power line now sits on the PILOT line of the unit card, so the action buttons stay on screen at 1280x720.
+
+## 0.14.24 • Faction realms and pilot classes
+
+New Battle now includes Leviathan and Tidewing in Water. Tentacle leads Void. Open Portal / Broods to see all stages of each commander, click portraits for stats, then Use Brood. Water, Earth, Wind and Void join Fire with illustrated environments. Leviathan shares Tidewing's Water rules. Tentacle uses standard commander stats without Water bonuses. Earlier saves keep their recorded scenarios.
+
+Create Pilots offers Vanguard (Melee), Bastion (Heavy), Lancer (Sniper) and Warden (Assault). The default lineup uses one of each. Custom callsigns, saved looks and mech stats are unchanged. Class choices control portrait style.
+
+## 0.14.23 • Clickable faction stats
+
+Open NEW BATTLE and choose PORTAL / BROODS. Click a support card to see HP, attack, armor, movement, range and actions. Click a node tier to compare cost, movement type, research and stats. Each commander has three stage portraits. Picking a stage previews its base stats and selects that commander. Matches start at Stage I. Void retains your existing commander. USE BROOD confirms your choices. Cancel leaves them unchanged.
+
+## 0.14.22 • Fire realm and five support broods
+
+Choose NEW BATTLE, select Ashwing or Inferno, then open FIRE PORTAL / BROODS. Choose a commander, select any of the six creatures and click the color swatch. Original resets that creature. USE BROOD saves the palette and applies the selected brood. Cancel discards unsaved edits. Start a new Standard or Lockdown battle. Choosing a different commander card switches its brood too.
+
+Water, Earth, Wind and Void have roster previews. Void keeps your current commander. Color choices apply to new battles and are stored in each match. Existing saves keep their previous art and rules. New support art is static. Biographies and additional illustrated realms remain pending.
+
+Recruit at the matching node. Energy shares the basic Fire profile and Void shares the basic Earth profile because neither has an active production node. Advanced profiles retain research requirements. Fire retains Ashbellow as its original advanced Fire recruit and also shows its approved design at Wind nodes. No new combat statistics.
+
+## 0.14.21 • Pilot classes
+
+Open NEW BATTLE, choose CREATE PILOTS, then select Assault, Heavy, Sniper or Melee. Pick a face and customize the hair, skin, background and extras. Random look stays within the selected class. SAVE ROSTER keeps your choices, including the last look for each class. Existing saved pilots keep their portraits. Classes affect appearance only.
+
+## 0.14.20 local playtest • Character selection
+
+Open NEW BATTLE. Click a Kaiju card or choose a pilot and then a compatible mech. A gold outline marks each choice. Changing the pilot resets the mech to that pilot's usual frame. You can choose both sides before starting. Pick a side under Standard or Lockdown, or play together on one PC.
+
+CREATE PILOTS edits your saved roster. Choices on the character screen apply to the battle without rewriting that roster. Jackrabbit and Juggernaut use the selected pilot's underlying frame. The four new Kaiju use their corresponding elemental brood rules.
+
+## 0.14.19 local playtest • Commander designs
+
+Choose NEW BATTLE. Click Mech to cycle Original, Jackrabbit and Juggernaut. Click Beast to cycle Original, Stone Titan (Earth), Storm Beast (Wind), Inferno (Fire) and Tentacle (Water). The Kaiju button returns to original broods. Pick a mode under LOCKDOWN BATTLE for the drop ring. Attack with or against a commander to trigger it.
+
+These are visual variants of starting commanders. Your existing pilot or elemental brood supplies the stats and moves. The three static forms follow Mk or evolution stage on the board and cards. Custom paint, equipment and mutation layers are visible on original designs only. Selection is stored per match. Start a new match to see different designs.
+
 You do not need to know how to code for any of this.
 
 ## 1. Install Godot (free, one time)
@@ -97,6 +139,122 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 - **Hidden submarines** (Sea Serpent, Submarine) are still in this build while the creator decides whether to keep them for later.
 - **Research.** Press **Research** (bottom right) for income boosts and advanced units.
 
+### New in 0.14.18: rifles take both hands
+
+- A mech with a rifle carries no shield. Want a shield? Pair it with a sword (Hangar).
+
+### New in 0.14.17: LOCKDOWN TEST and new weapons
+
+- NEW BATTLE has a LOCKDOWN TEST row: attack with or against a commander and the pylons slam down; fight in rounds with moves, or RETREAT and leave a rearguard. Nodes hold 3 units (upgrade for more), commanders come from your HQ, Kaiju evolve with Biomass from kills, TERA salvage wrecks for gear. Everything is a test.
+- The new mechs now hold the new v2.1 weapons, and there are 4 swords in the Hangar.
+
+### New in 0.14.16: solid black outlines
+
+- The new-style units have their black outlines and dark armour back (they had see-through holes).
+
+### New in 0.14.15: sharper TERA helpers
+
+- Sentinel, Bulldog, Hornet and Neptune Sub use their new, more detailed art and animations.
+
+### New in 0.14.14: the new droids and Kaiju helpers move again
+
+- Droids A/B/C, Crusher, Stinger and Tide Serpent have animations made from their new art.
+
+### New in 0.14.13: sharper droids and Kaiju helpers
+
+- Droids A/B/C, Crusher, Stinger and Tide Serpent use their new, more detailed art. Their animations come back once they are redrawn from the new art.
+
+### New in 0.14.12: new main menu
+
+- The menu has new key art and one column of buttons. **NEW BATTLE** opens the setup page (who plays, map, Kaiju, your pilots). **HOW TO PLAY** has the settings at the bottom.
+- The Combat Lab buttons are now hidden: press **F9** on the menu (or How to Play > Developer) to show them.
+
+### New in 0.14.11: COMBAT LAB (a test, not the real game yet)
+
+- Main menu > **LAB A / LAB B / LAB C** plays the same small fight three ways (Ashwing Stage III vs Atlas Mk III, 2 helpers each). **You: TERA** switches which side you play.
+- **A** is today's combat. **B**: select your commander and pick one of its 4 moves on the right, then click a red hex; the camera zooms in on the hit. **C**: attacking opens a battle screen where both sides (and helpers standing next to them) take turns picking moves.
+- Play all three and tell us which feels best. Every move and number is a first guess.
+
+### New in 0.14.10: calmer battlefield
+
+- The ground is darker and calmer so units, nodes and buildings stand out. Press **Grid** (under the legend) or **G** to switch hex lines: Immersive (none), Normal (faint) or Full.
+
+### New in 0.14.9: mutations and the redrawn map
+
+- HOLLOW EARTH now has MUTATIONS: horns, spikes and scars (3 of each, per stage). Each piece has its own colour row, like hide, glow and wings.
+- The map is redrawn: city blocks, nodes, HQs, the mountain and the remains (carcasses and wrecks now lie on a small dirt patch). Buildings and the mountain rise above their hexes.
+
+### New in 0.14.8: Hollow Earth ritual chamber
+
+- Main menu > HOLLOW EARTH: pick a Kaiju, give it another element's wings and new hide, glow and wing colours, then BIND THE RITUAL. Your battles use that look.
+
+### New in 0.14.7: element effects
+
+- Kaiju attacks now shoot fire, water, wind or earth at their target, with a burst on impact.
+
+### New in 0.14.6: colour schemes
+
+- TERA TEK HANGAR > PILOT MECHS: pick a colour scheme (or your own armour, stripe and light colours) for each pilot's mech.
+- TERA TEK HANGAR > UNIT COLOURS: pick a scheme for each unit type, or press "Use on every unit type". SAVE HANGAR keeps it for every battle.
+
+### New in 0.14.5: new pilot faces and terrain
+
+- The Pilot Foundry has 8 new pilot faces; pick hair colour, skin tone, background and extras like a scar or earpiece.
+- The battlefield uses the new clean pixel terrain.
+
+### New in 0.14.4: clean terrain and clearer nodes
+
+- The terrain has no more speckle; it is cut in high detail from the approved sheet.
+- Nodes stand on a platform ringed in their owner's colour (grey = unclaimed) with an element emblem on top.
+
+### New in 0.14.3: clean hex edges
+
+- Every ground hex now has a crisp dark rim and a light bevel, so the board reads cleanly.
+
+### New in 0.14.2: unit animations
+
+- Every mech, droid and support unit now breathes, moves and attacks, and gun units fire with a muzzle flash.
+
+### New in 0.14.1: evolution cocoon
+
+- When your Kaiju evolves on its nest it now sits inside a glowing egg until the next stage hatches out with a burst.
+- Atlas mechs now breathe, walk and fire with a muzzle flash.
+
+### New in 0.14.0: three more birds and gray nodes
+
+- On the main menu, the **Kaiju:** button picks which bird leads the Kaiju side: **Ashwing** (fire), **Tidewing** (water), **Galewing** (wind) or **Stonewing** (earth). Each evolves through 3 stages with its own art. (Names and powers are placeholders until the creator decides.)
+  - Tidewing walks and swims through shallow and deep water, and heals 2 HP at the start of its turn on or next to water.
+  - Galewing gets +1 move, and every hex it can cross costs only 1 move.
+  - Stonewing gets +2 armor.
+- **Gray nodes:** pick the map **Gray Frontier**. A gray node (G) pays income but builds nothing until you attune it. Click it, then press **ATTUNE TO EARTH / FIRE / WIND / WATER** (5 EP or Biomass). It is ready at your next turn and earns nothing in between. Water needs a shoreline. The Map Builder has a **Gray node** tool too.
+- Ashwing is animated at every stage (breathing idle, hover flap when it moves, open-beak fire blast when it attacks).
+- Support units use the art thread's new crisp redraws.
+
+### New in 0.13.0: the TERA TEK Hangar
+
+- Main menu: **TERA TEK HANGAR**. Pick a pilot on the left. The big preview shows their mech.
+- **Mech line:** medium pilots choose Biomech or Angular (light = Droid, heavy = Atlas).
+- **Arsenal:** click an item to swap the rifle, shield, backpack or shoulder mount, or choose None. Hover an item to see its stat change. Stats change against the line's standard loadout, so the standard loadout plays exactly as before.
+- **Paint:** pick a piece (Mech, Backpack, Shoulder, Shield, Rifle), then a colour. **Factory colours** resets.
+- **Saved loadouts:** type a name and press **Keep this loadout**, then **Apply** it to any pilot.
+- Press **SAVE HANGAR**. Every new battle uses these mechs.
+
+### New in 0.12.0: the new art moves
+
+- **Basic droids A, B and C** have their own small sprites (the old stand-in was a big mech).
+- **Emberkin** and **Ashbellow** (the fire brood) have their own art, breathe and glow while idle, walk when they move and play their attack when they strike.
+- **Mechs carry their arsenal:** each mech line is drawn empty-handed with a rifle, shield, backpack and shoulder weapon on top (swappable in the Hangar in a later build).
+- **Stage III Ashwing** flies (hover flap) when it moves and breathes a fire blast when it attacks, with the new 3-plume tail.
+- Every unit now slides to its new hex instead of jumping.
+
+### New in 0.11.0: save and resume
+
+- The game **auto-saves at the start of every turn**. Quit any time; on the main menu press **CONTINUE** to pick up the newest save.
+- In battle press **Save** (top bar) to keep the battle in one of 5 slots, or to load a slot. **Load game** on the main menu opens the same list.
+- A save keeps everything: the map, every unit and its health, Kaiju stages and eggs, mech Mk tiers, research, reserves, cities, remains and fires, resources and the log.
+- Pass & Play saves open behind the "pass the device" screen, so nobody sees the other side's turn by accident.
+- Saves live in Godot's user folder (`%APPDATA%\Godot\app_userdata\KAIJU NOIDS...\saves`), so updating the game keeps them.
+
 ### New in 0.10.1: bigger hexes
 
 - Battles open zoomed in. **Mouse wheel** (or + and -) zooms, **drag** the map (or WASD / arrow keys) to scroll, **Home** shows the whole map.
@@ -111,7 +269,7 @@ The HUD now wears the UI Component Kit you approved: gold-and-cyan command bar, 
 
 ### What is not in this build yet
 
-TERA upgrades (F-01 Kiln), the Ashwing evolution line, saving a match, gray adaptive nodes, city districts and Devour, the King of Monsters scenario and a smarter computer opponent are the next steps of Milestone B. Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
+Gray adaptive nodes, city districts and Devour, the King of Monsters scenario and a smarter computer opponent are the next steps of Milestone B. Burrowing/tunnelling, Energy and Void units, fog of war and random maps come later. There is no online play.
 
 ## 6. Change the balance yourself
 

@@ -1023,6 +1023,7 @@ func test_basic_droids() -> void:
 
 
 func _kill_kaiju_scout(g: GameEngine) -> Dictionary:
+	g.rules.proto["remains"]["commanders_only"] = false   # these remains tests use a scout's body
 	var tc = first(g, 0, "commander")
 	var ks = first(g, 1, "scout")
 	ks.cell = tc.cell + Vector2i(1, 0)
@@ -1035,6 +1036,16 @@ func _kill_kaiju_scout(g: GameEngine) -> Dictionary:
 ## Andre (2026-12-11): bodies decay on the field and can only be used from the 3rd round.
 func test_remains_decay_and_harvest() -> void:
 	var g := fresh()
+	# Creator 2026-12-15: by default only commanders leave remains.
+	var tc0 = first(g, 0, "commander")
+	var scout = first(g, 1, "scout")
+	if scout == null:
+		scout = first(g, 1, "support")
+	if scout != null:
+		g._remove_unit(scout)
+		check(g.remains.is_empty(), "a destroyed non-commander leaves nothing")
+	g = fresh()
+	g.rules.proto["remains"]["commanders_only"] = false   # the decay rules below use a small body
 	var tc = first(g, 0, "commander")
 	var r: Dictionary = _kill_kaiju_scout(g)
 	check(not r.is_empty() and r["kind"] == "carcass" and r["cell"] == tc.cell + Vector2i(1, 0), "a destroyed Kaiju leaves a carcass where it fell")
@@ -1303,6 +1314,7 @@ func test_upgrade_interrupted_by_destruction() -> void:
 
 func test_upgrade_canon_and_ai() -> void:
 	var g := fresh()
+	g.rules.proto["remains"]["commanders_only"] = false
 	check(not g.rules.get_bool(["evolution", "tera_evolves"], true), "TERA never evolves")
 	for t in g.rules.techs_for("tera"):
 		check(not str(t.get("name", "")).to_lower().contains("evol"), "no evolution wording on mech research")
@@ -1321,7 +1333,7 @@ func test_upgrade_canon_and_ai() -> void:
 		for u in g2.units.values():
 			check(u.tier <= 2 and (u.status == "" or u.kind == "commander"), "only commanders upgrade, tier in range")
 			# Kaiju tiers are evolution stages (v0.10.0): only commanders, and the sprite follows the stage.
-			check(g2.players[u.owner].faction == "tera" or u.tier == 0 or (u.is_commander() and u.asset == g2.rules.kaiju_asset(u.line, u.tier)), "Kaiju tiers are commander evolution stages only")
+			check(g2.players[u.owner].faction == "tera" or u.tier == 0 or u.is_egg() or (u.is_commander() and u.asset == g2.rules.kaiju_asset(u.line, u.tier)), "Kaiju tiers are commander evolution stages only")
 		for pl in g2.players:
 			check(pl.resource >= 0, "no negative balance")
 

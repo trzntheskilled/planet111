@@ -4,6 +4,7 @@ extends RefCounted
 ## "Four Horsemen" formation at the start of every battle. The DP rules are the engine's own
 ## (GameEngine.build_reserve), so the creator can never save a roster the battle would reject.
 
+const PilotKit = preload("res://scripts/ui/pilot_kit.gd")
 const Storage = preload("res://scripts/front_end/storage.gd")
 const Rules = preload("res://scripts/core/rules.gd")
 const GameEngine = preload("res://scripts/core/game_engine.gd")
@@ -30,6 +31,8 @@ static func new_pilot(rng: RandomNumberGenerator, callsign: String = "") -> Dict
 	for layer in o.get("portrait_layers", []):
 		var choices: Array = layer[1]
 		look[str(layer[0])] = choices[rng.randi() % choices.size()]
+	var extras: Array = o.get("portrait_extras", [])
+	look["extras"] = [extras[rng.randi() % extras.size()]] if not extras.is_empty() and rng.randf() < 0.3 else []
 	var classes: Array = o.get("oni_classes", [])
 	var attrs: Array = o.get("attributes", ["earth"])
 	var attr: String = str(attrs[rng.randi() % attrs.size()])
@@ -53,11 +56,14 @@ static func default_roster(rules: Rules) -> Dictionary:
 	for s in preset.get("slots", []):
 		var p: Dictionary = new_pilot(rng)
 		p["id"] = str(s["id"])
+		p["look"] = PilotKit.starter(p["id"])
 		var cs: String = str(s.get("pilot", s["id"]))
 		p["callsign"] = cs.replace(" (placeholder Oni pilot)", "")
 		p["chassis"] = str(s.get("chassis", "light"))
 		p["affinity"] = str(s.get("affinity", "earth"))
 		p["attribute"] = p["affinity"]
+		if str(s.get("frame", "")) != "":
+			p["frame"] = str(s["frame"])
 		pilots.append(p)
 	return {
 		"schema_version": 1,
@@ -77,6 +83,10 @@ static func to_preset(roster: Dictionary) -> Dictionary:
 			"chassis": str(p.get("chassis", "")),
 			"affinity": str(p.get("affinity", "earth")),
 		})
+		# Hangar (v0.13): mech line, arsenal loadout and paint.
+		for k in ["frame", "loadout", "paint", "rig"]:
+			if p.has(k):
+				slots[-1][k] = p[k]
 	return {"id": "custom_roster", "name": str(roster.get("name", "My Squad")), "active_slot": str(roster.get("active", "")), "slots": slots}
 
 
@@ -106,6 +116,7 @@ static func validate(roster: Dictionary, rules: Rules) -> Dictionary:
 		names[cs.to_lower()] = true
 		if not (str(p.get("affinity", "")) in o.get("deploy_affinities", [])):
 			errors.append("%s has no deployment node type." % cs)
+		errors.append_array(hangar_errors(p, rules))
 	if dp > cap:
 		errors.append("Roster uses %d DP but the cap is %d. Pick lighter chassis or fewer pilots." % [dp, cap])
 	var active_found: bool = false
@@ -122,6 +133,29 @@ static func validate(roster: Dictionary, rules: Rules) -> Dictionary:
 		if not chk["ok"]:
 			errors.append(str(chk["error"]))
 	return {"ok": errors.is_empty(), "errors": errors, "dp": dp, "cap": cap}
+
+
+## Hangar checks for one pilot: the mech line fits the chassis, items exist and sit in their own
+## slot, paint uses real colours. Pilots never opened in the Hangar have none of these keys.
+static func hangar_errors(p: Dictionary, rules: Rules) -> Array[String]:
+	var errs: Array[String] = []
+	var cs: String = str(p.get("callsign", "?"))
+	if p.has("frame") and not (str(p["frame"]) in rules.frames_for_chassis(str(p.get("chassis", "")))):
+		errs.append("%s: the %s line does not fit a %s chassis." % [cs, str(p["frame"]), str(p.get("chassis", ""))])
+	var lo: Variant = p.get("loadout", {})
+	if lo is Dictionary:
+		for slot in (lo as Dictionary).keys():
+			var item: String = str(lo[slot])
+			if item != "" and str(rules.arsenal_item(item).get("slot", "")) != str(slot):
+				errs.append("%s: %s does not fit the %s slot." % [cs, item, str(slot)])
+	else:
+		errs.append("%s: damaged loadout." % cs)
+	var pt: Variant = p.get("paint", {})
+	if pt is Dictionary:
+		for piece in (pt as Dictionary).keys():
+			if not Color.html_is_valid(str(pt[piece])):
+				errs.append("%s: bad paint colour." % cs)
+	return errs
 
 
 static func save(roster: Dictionary) -> bool:

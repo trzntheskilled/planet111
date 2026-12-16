@@ -123,6 +123,8 @@ func blocks_los(t: String) -> bool:
 
 
 func catalog_for(element: String, fid: String) -> Array:
+	if fid == "kaiju" and scenario.get("brood_catalog", {}).has(element):
+		return scenario["brood_catalog"][element].duplicate(true)
 	var ck: String = str(faction(fid).get("catalog_key", fid))
 	var out: Array = (get_value(["catalog", element, ck], []) as Array).duplicate()
 	if get_bool(["layers", "submerged_enabled"], false):
@@ -218,6 +220,62 @@ func mech_asset(cls: String, tier: int, frame: String = "") -> String:
 	if not (f in get_value(["mech_sprites", "frames"], [])):
 		f = str(get_value(["mech_sprites", "frame_by_chassis", cls], "biomech"))
 	return str(get_value(["mech_sprites", "path"], "assets/units/mechs_v1/%s_mk%d.png")) % [f, clampi(tier, 0, 2) + 1]
+
+
+## The mech line a commander uses: the slot's own frame, else the chassis default.
+func mech_frame(cls: String, frame: String = "") -> String:
+	if frame in get_value(["mech_sprites", "frames"], []):
+		return frame
+	return str(get_value(["mech_sprites", "frame_by_chassis", cls], "biomech"))
+
+
+## Arsenal item definition (v0.12), {} when unknown.
+func arsenal_item(item_id: String) -> Dictionary:
+	return get_value(["arsenal", "items", item_id], {})
+
+
+## Default loadout of a mech line: { backpack, shoulder, shield, rifle } item ids.
+func default_loadout(frame: String) -> Dictionary:
+	var d: Dictionary = get_value(["arsenal", "default_loadout", frame], {})
+	return fit_hands(d.duplicate())
+
+
+## Creator 2026-12-15: rifles take both hands. A loadout with a two-handed rifle has no shield
+## (a sword shares the rifle's hand slot, so it is never carried with one either).
+func fit_hands(lo: Dictionary) -> Dictionary:
+	if bool(arsenal_item(str(lo.get("rifle", ""))).get("two_handed", false)) and str(lo.get("shield", "")) != "":
+		lo["shield"] = ""
+	return lo
+
+
+## Mech lines a chassis may use in the Hangar (v0.13).
+func frames_for_chassis(cls: String) -> Array:
+	return get_value(["hangar", "frames_by_chassis", cls], [get_value(["mech_sprites", "frame_by_chassis", cls], "biomech")])
+
+
+## Stat changes of a loadout on a mech line: its items minus the line's default items, so the
+## default loadout changes nothing. Keys: hp, attack, armor, move, range, detect.
+func loadout_bonus(frame: String, loadout: Dictionary) -> Dictionary:
+	var out: Dictionary = {"hp": 0, "attack": 0, "armor": 0, "move": 0, "range": 0, "detect": 0}
+	var base: Dictionary = default_loadout(frame)
+	for slot in get_value(["arsenal", "slots"], []):
+		for pair in [[str(loadout.get(slot, "")), 1], [str(base.get(slot, "")), -1]]:
+			var stt: Dictionary = arsenal_item(pair[0]).get("stats", {})
+			for k in stt.keys():
+				if out.has(k):
+					out[k] = int(out[k]) + int(stt[k]) * int(pair[1])
+	return out
+
+
+## Plain words for a stat change, e.g. "+1 ATK, -1 MOV" ("" when nothing changes).
+static func bonus_text(b: Dictionary) -> String:
+	var names: Dictionary = {"hp": "HP", "attack": "ATK", "armor": "ARM", "move": "MOV", "range": "RNG", "detect": "DETECT"}
+	var bits: Array[String] = []
+	for k in names.keys():
+		var v: int = int(b.get(k, 0))
+		if v != 0:
+			bits.append("%+d %s" % [v, names[k]])
+	return ", ".join(bits)
 
 
 func reserve_cost(fid: String, cls: String) -> int:

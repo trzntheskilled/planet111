@@ -1,9 +1,194 @@
 # Changelog
 
-## 0.10.9, 2026-12-13: Ashwing comes alive
+## 0.14.27 • Modular mechs stay in their class
 
-- The fire Ashwing is animated at all three stages, using the art thread's v3 sheets (assets/units/kaiju_v2/anim, data: kaiju_lines.ashwing.stage_anims). It breathes on an idle loop (several birds never breathe in step), plays a flight cycle with a lift and ground shadow after it moves, and opens its beak for a fire blast when it attacks. Frames draw at whole-pixel scale like the still art. Water, wind and earth birds keep still sprites until their animations exist.
-- The pilot card keeps its height when nothing is selected.
+Creator call: modular mech parts mix only within the pilot's own class. All four part sets (Core, Crest, Relay, Forge) stay in every class (Vanguard, Bastion, Lancer, Warden), so each class has 1,024 combinations. Cross-training is gone: the Hangar offers Stock or the pilot's own class frame only, and the cross-class stat bonuses were removed. A pilot saved with another class's frame goes back to the stock mech.
+
+## 0.14.26 • Playtest fixes, Angular design, facing
+
+Units face the enemy side on every map (TERA starting on the right now faces left). Only commanders leave remains: a dead mech leaves a wreck and a dead Kaiju commander leaves a carcass; support units and scouts leave nothing. Clicking your own unit that stands on your node now selects the unit instead of opening the recruit sheet; open the node with the small OPEN NODE button (bottom right, under Grid) or double-click the node. NEW BATTLE character screen: the reshaped Angular joins Jackrabbit and Juggernaut as a mech design. The Oni power line now sits on the PILOT line of the unit card, so the action buttons stay on screen at 1280x720.
+
+## 0.14.24 • Faction realms and pilot classes
+
+New Battle now includes Leviathan and Tidewing in Water. Tentacle leads Void. Open Portal / Broods to see all stages of each commander, click portraits for stats, then Use Brood. Water, Earth, Wind and Void join Fire with illustrated environments. Leviathan shares Tidewing's Water rules. Tentacle uses standard commander stats without Water bonuses. Earlier saves keep their recorded scenarios.
+
+Create Pilots offers Vanguard (Melee), Bastion (Heavy), Lancer (Sniper) and Warden (Assault). The default lineup uses one of each. Custom callsigns, saved looks and mech stats are unchanged. Class choices control portrait style.
+
+## 0.14.23 • Clickable faction stats
+
+Open NEW BATTLE and choose PORTAL / BROODS. Click a support card to see HP, attack, armor, movement, range and actions. Click a node tier to compare cost, movement type, research and stats. Each commander has three stage portraits. Picking a stage previews its base stats and selects that commander. Matches start at Stage I. Void retains your existing commander. USE BROOD confirms your choices. Cancel leaves them unchanged.
+
+## 0.14.22 • Fire realm and five support broods
+
+Choose NEW BATTLE, select Ashwing or Inferno, then open FIRE PORTAL / BROODS. Choose a commander, select any of the six creatures and click the color swatch. Original resets that creature. USE BROOD saves the palette and applies the selected brood. Cancel discards unsaved edits. Start a new Standard or Lockdown battle. Choosing a different commander card switches its brood too.
+
+Water, Earth, Wind and Void have roster previews. Void keeps your current commander. Color choices apply to new battles and are stored in each match. Existing saves keep their previous art and rules. New support art is static. Biographies and additional illustrated realms remain pending.
+
+Recruit at the matching node. Energy shares the basic Fire profile and Void shares the basic Earth profile because neither has an active production node. Advanced profiles retain research requirements. Fire retains Ashbellow as its original advanced Fire recruit and also shows its approved design at Wind nodes. No new combat statistics.
+
+## 0.14.21 • Pilot classes
+
+Open NEW BATTLE, choose CREATE PILOTS, then select Assault, Heavy, Sniper or Melee. Pick a face and customize the hair, skin, background and extras. Random look stays within the selected class. SAVE ROSTER keeps your choices, including the last look for each class. Existing saved pilots keep their portraits. Classes affect appearance only.
+
+## 0.14.20 local playtest • Character selection
+
+Open NEW BATTLE. Click a Kaiju card or choose a pilot and then a compatible mech. A gold outline marks each choice. Changing the pilot resets the mech to that pilot's usual frame. You can choose both sides before starting. Pick a side under Standard or Lockdown, or play together on one PC.
+
+CREATE PILOTS edits your saved roster. Choices on the character screen apply to the battle without rewriting that roster. Jackrabbit and Juggernaut use the selected pilot's underlying frame. The four new Kaiju use their corresponding elemental brood rules.
+
+## 0.14.19 local playtest • Commander designs
+
+Choose NEW BATTLE. Click Mech to cycle Original, Jackrabbit and Juggernaut. Click Beast to cycle Original, Stone Titan (Earth), Storm Beast (Wind), Inferno (Fire) and Tentacle (Water). The Kaiju button returns to original broods. Pick a mode under LOCKDOWN BATTLE for the drop ring. Attack with or against a commander to trigger it.
+
+These are visual variants of starting commanders. Your existing pilot or elemental brood supplies the stats and moves. The three static forms follow Mk or evolution stage on the board and cards. Custom paint, equipment and mutation layers are visible on original designs only. Selection is stored per match. Start a new match to see different designs.
+
+## 0.14.18, 2026-12-15: rifles take both hands
+
+- Creator: rifles are two-handed (arsenal items two_handed). Rules.fit_hands drops the shield from any loadout with a rifle (engine spawn, Hangar, saved rosters); default loadouts carry a rifle and no shield. Hangar: picking a rifle takes the shield off, picking a shield takes the rifle off; swords and shields go together. Until the art thread's two-handed stance sprites arrive, rifles keep the one-hand placement.
+- Tests: hangar 72, art 447. All 17 suites pass.
+
+## 0.14.17, 2026-12-15: LOCKDOWN TEST + arsenal v2.1
+
+- LOCKDOWN TEST (NEW BATTLE page: TERA vs AI / Kaiju vs AI / 2 Players), from design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md and ChatGPT's stricter defaults. All rules and numbers in data/lockdown_test.json, PROVISIONAL. scripts/lab/lockdown.gd + main.gd _ld_* + board_view ring/pylons.
+  - An attack with or against a commander drops Containment Pylons (placeholder name): radius 3 around the defender, outside darkened, camera fits the ring. Every unit inside is locked in. Sides alternate rounds (max 4); each unit may step up to 2 hexes inside the ring and use one move at range 1-3. Grunt vs grunt stays normal map combat. One lockdown at a time; a unit that fought in one this turn is not pulled into another.
+  - Move lists: commanders 3 / 4 / 5 by Stage or Mk (per line), grunts 2; TERA gear adds moves (rifle Precision Shot, sword Blade Rush, shield Guard, backpack Boost Jump, shoulder Barrage); Kaiju chamber mutations add moves (horns Gore, spikes Spine Volley, scars Scarred Rage).
+  - RETREAT: pick a rearguard (a commander may volunteer); the others get out once it survives one enemy round. A lone unit cannot retreat.
+  - Economy (engine, game.v2): node unit cap 3 (+1 per upgrade, 3 upgrades, max 6, costs 5/10/15) with pips on the map; commanders deploy only from the HQ (Barracks / Brood Nest); Kaiju evolution paid from each commander's own Evolution Biomass (kill unit +3, kill commander +8, eat carcass +3/+8, devour own unit +2; a body never pays twice; Stage II 20, Stage III 40); TERA salvage ripe wrecks (instead of EP harvest) to unlock gear research (6 EP, at the Barracks), researched gear gives its move to every TERA commander.
+  - Computer plays its lockdown rounds (steps, best move, retreats when badly behind) and its main turns in the test.
+- Arsenal v2.1 (creator approved "Perfect"): assets/arsenal_v21 drawn 1:1 on the v2.1 mechs (arsenal.v21.enabled true), fist redrawn over the grip; 4 swords (Cleaver, Katana, Chain, Plasma) in the hand slot with PLACEHOLDER stats. Hangar weapon rows wrap.
+- Tests: run_lockdown_tests (64), run_lockdown_ui_tests (24), art 447. All 17 suites pass.
+
+## 0.14.16, 2026-12-15: v2.1 recut (black outlines back)
+
+- Creator spotted the v2.1 units had lost their black: the art thread's cutter keyed every near-black pixel as background. Recut with edge-connected background only: all units_v21, mechs_v21 (+ mounts_v21.json, arsenal.v21.mounts regenerated) and units_anim_v21 strips recopied; muzzle points and frame times updated from units_anim.json.
+- Tests: all 15 suites pass.
+
+## 0.14.15, 2026-12-15: v2.1 TERA support
+
+- Creator approved the v2.1 TERA support redraws: Sentinel (tera_earth_1/2), Bulldog (tera_fire_1/2), Hornet (tera_wind_2) and Neptune Sub (tera_water_2) now use assets/units/units_v21 + units_anim_v21 strips (96 cell, feet 48,93, 1:1, muzzle points from units_anim.json). Old values kept as asset_v1 / *_v1.
+- Tests: all 15 suites pass.
+
+## 0.14.14, 2026-12-15: v2.1 unit animations
+
+- The art thread rebuilt idle / walk / attack strips from the approved v2.1 art (assets/units/units_anim_v21, 96 cell, feet 48,93, 1:1, droid muzzle points in 96 space): droids A/B/C, Crusher, Stinger and Tide Serpent animate again. Strip anchors now come from each unit's sprite feet (was fixed at 32,61).
+- v2.1 mech bodies are in (assets/units/mechs_v21, arsenal.v21 with per-Mk mounts from mounts_v21.json, scripts/ui/mech_draw.gd _draw_v21, cards too) but switched OFF (arsenal.v21.enabled false): with the old 64-scale weapons at 2x the slimmer v2.1 bodies looked overloaded and shoulder items floated. Turns on when the v2.1 arsenal redraws arrive.
+- Tests: art 439. All 15 suites pass.
+
+## 0.14.13, 2026-12-15: v2.1 redraws (droids and Kaiju support)
+
+- Creator loved the art thread's Art Standard v2.1 redraws of current units ("I love it"). Wired, same unit ids: droids A/B/C (tera_droid_a/b/c), Crusher (kaiju_earth_1/2), Stinger (kaiju_wind_2), Tide Serpent (kaiju_water_2) now use assets/units/units_v21/*.png, 96 cell, feet 93, drawn 1:1 (double the old pixel detail). Their old animation strips were made from the old art, so they are paused (kept as sprite.anims_v1 / muzzle_v1) until the art thread rebuilds them from v2.1; the units slide between hexes meanwhile.
+- Held: v2.1 mechs (need new weapon mount points for the 128 cell bodies), TERA support redraws (creator hasn't seen them), and the new v2.1 roster units (Juggernaut, Jackrabbit, Angular roster, Stone Titan, Storm Beast, Inferno, tentacle beast: ids, stats and names are the creator's call). Crawler copied but unused.
+
+## 0.14.12, 2026-12-15: main menu v1
+
+- Creator approved the art thread's new main menu ("Yes"; spec docs/art_reference/menu_v1_README.md, mock menu_v1_menu_mock_1280.png). Key art (assets/ui/menu_v1/menu_bg_640x360.png, whole pixels at 2x) with a dark gradient, the KAIJU NOIDS logo, and one column of 9-slice buttons: CONTINUE, NEW BATTLE (gold), LOAD GAME, HANGAR & PILOTS, HOLLOW EARTH, MAP BUILDER, HOW TO PLAY, QUIT.
+- NEW BATTLE opens a setup page with today's choices: Pass & Play / vs computer, map, Kaiju brood, CREATE PILOTS, roster and map preview, Back.
+- HOW TO PLAY now scrolls and has SETTINGS: hex grid mode, and the developer toggle for the COMBAT LAB buttons (hidden by default; also F9 or double-click the version line).
+- Tests: front-end UI 36, lab 48. All 15 suites pass.
+
+## 0.14.11, 2026-12-14: COMBAT LAB (experiment)
+
+- Creator picked "Readability fix, then test all 3" (after asking for Pokemon-style move battles on contact, Age of Wonders-style allies joining). Main menu > LAB A / LAB B / LAB C (+ "You: TERA / Kaiju") plays the same small fight on data/combat_lab_scenario.json (11x7: a small city, a forest, a Fire production node): Ashwing Stage III + Emberkin + Ashbellow vs Atlas Mk III + Assault Tank + Droid B. Normal battles are unchanged; the lab lives in scripts/lab/ and data/combat_lab.json, and never auto-saves.
+  - A: today's combat (the control).
+  - B: map moves. A commander picks 1 of 4 moves in a panel (Ashwing: Talon Strike r1 +2, Inferno Breath r1-2 + Scorch, Phoenix Dive r2-3 dash +1 cd 2, Solar Eruption hits every enemy around cd 3; Atlas: Piston Fist r1 +2, Rail Rifle r1-3, Shield Charge r2-3 dash +1 cd 2, Missile Salvo r2-3 + splash -2 cd 3). Camera zooms on the clash with a "X used Y!" banner. Allies next to the target add +1 each (max +2). Supports keep their basic attack. Moves per Stage / Mk: 2 / 3 / 4.
+  - C: encounter screen. Any attack opens a turn-based screen: attacker and defender plus allies next to each (up to 3 a side) alternate picking moves for 3 rounds or until a side falls; HP, fallen units (remains / Ash Egg) and Scorch go back to the map.
+  - The computer uses moves (B) and starts encounters (C) too. ALL moves and numbers PROVISIONAL.
+- Tests: new tests/run_lab_tests.gd (46). All 15 suites pass.
+
+## 0.14.10, 2026-12-14: battlefield readability
+
+- Creator playtest: "the hexes are way better but on screen they are very bright and when a certain amount of hexes are displayed they kind of blend together". Values from the ChatGPT review, all PROVISIONAL (ui.grid in prototype_rules.json):
+  - Ground tiles 17% darker, 13% less saturated, bevel 60% weaker, baked rim softened (tools/soften_terrain_v3.py, sources kept in docs/art_reference/terrain_v3_tiles_src). Buildings, nodes, set pieces and units keep full contrast.
+  - Grid lines are dark and faint (16%); Normal hides them at the 0.5x overview. New GRID setting under the legend (Immersive / Normal / Full, key G), saved in user://settings.json.
+  - Move range = soft fill plus one outline around its edge; attack range = subtle red with a clear edge; the selected hex has a strong double outline; stronger unit contact shadows.
+- Tests: run_camera_ui_tests 22 (grid setting). All 14 suites pass.
+
+## 0.14.9, 2026-12-14: Kaiju mutations, map tiles v3
+
+- Creator on mutations: "The pieces should be better fitted ... we can change the color of them correct?" Ritual chamber MUTATIONS: horns, spikes, scars (Off / 1 / 2 / 3), art thread's refitted overlays (assets/units/kaiju_v2/mutations/{kind}_s{stage}_{n}.png, full cell, draw order body, scars, wings, spikes, horns; horns grow from the head crest, spikes run down the neck). Each kind has its own colour (horns_color / spikes_color / scars_color) via a 3-stop luminance ramp (KaijuLook.ramp_recolour), saved with the look and drawn in battle. Mutation colour list PROVISIONAL (chamber.colors.mutation, chamber.mutations in prototype_rules.json).
+- Creator approved the redrawn map art ("the maps look way better"; remains keep their dirt patch). Wired the art thread's tiles_v3_clean: city blocks + city centre (assets/city), nodes + HQs (assets/structures), remains (assets/remains, wreck_2 now 150 wide), mountain + forest set pieces (assets/terrain/v2). All whole-pixel art drawn 1:1, nearest, anchored bottom-centre so buildings and peaks rise above the hex. Owner-coloured node pads stay under nodes.
+- Tests: run_chamber_tests 56. All 14 suites pass.
+
+## 0.14.8, 2026-12-14: Hollow Earth ritual chamber
+
+- Creator: "a hollow earth ritual chamber cave like place where we can customize the kaiju". New main-menu screen HOLLOW EARTH (scripts/front_end/ritual_chamber.gd) on the art thread's ritual chamber backdrop (assets/ui/chamber, 640x360 at 2x): pick a brood and stage, grow another element's wings on it (the bird rig's swappable module, from the approved body / wings layers in assets/units/kaiju_v2/layers), and recolour HIDE, GLOW (flames, lava, water light) and WINGS. BIND THE RITUAL saves one look per Kaiju line (user://chamber/kaiju_looks.json, scripts/ui/kaiju_look.gd), used at every stage in battle and on the unit cards. Looks only, no stats. Colour-only looks keep the animations; new or separately coloured wings draw the standing pose until per-wing animations exist. Colour lists PROVISIONAL (chamber in prototype_rules.json). Horns, spikes and scars wait for mutation overlay art.
+- Tests: new tests/run_chamber_tests.gd (26 UI checks). All 14 suites pass.
+
+## 0.14.7, 2026-12-14: Kaiju element effects
+
+- Creator: "we need the different element effects from the different kaiju". Every Kaiju attack now fires its element: a fire, water, wind or earth stream flies from the attacker to the unit it hit, then bursts on impact (art thread fx_v1, 5-frame strips at 2x; data fx in prototype_rules.json). Element = the commander line's element (Ashwing fire, Tidewing water, Galewing wind, Stonewing earth) or the element of a support unit (kaiju_water_2 -> water). Streams mirror for left-facing shots. TERA guns keep their muzzle flashes. Energy and void effects come when those Kaiju exist.
+- Tests: run_anim_ui_tests 18 (stream aimed at the target, effect ends, elements per unit).
+
+## 0.14.6, 2026-12-14: Hangar colour schemes
+
+- Creator: "build the hangar and colour schemes for units". Colour schemes recolour the art itself (scripts/ui/paint_swap.gd): ARMOUR replaces the gunmetal grey, STRIPES the hazard gold, LIGHTS the cyan lamps, keeping all shading; "x" keeps the drawn colour. 8 PROVISIONAL presets (TERA Standard, Crimson Guard, Arctic, Jungle, Night Ops, Desert Storm, Royal, Oni White) plus free picks per part (hangar.schemes / scheme_colors in prototype_rules.json).
+- Hangar PILOT MECHS tab: a scheme on each pilot's mech and arsenal (stored in the pilot's paint as primary / accent / lights; per-piece tint still works on top).
+- Hangar UNIT COLOURS tab: an army scheme per TERA unit type (droids A/B/C, Armored Walker, Assault Tank, Kestrel, Breakwater, Fighter, Warship...; tiers that share art share a scheme), "Use on every unit type", saved to user://hangar/unit_schemes.json and drawn in every battle (board_view.unit_schemes).
+- Tests: run_hangar_tests 62, run_hangar_ui_tests 9. All 13 suites pass.
+
+## 0.14.5, 2026-12-14: pilot kit v2, terrain v3
+
+- Pilot kit v2 (creator-approved): 8 hand-made pilot heads with hair and skin recolour ramps, 5 backgrounds and 4 extras (earpiece, scar, bandage, warpaint) in the Pilot Foundry and on every pilot portrait (battle cards, roster, menu). scripts/ui/pilot_kit.gd composes and caches each portrait (mask + percentile luminance ramp, as in the kit's recolor.py). data/pilot_kit_v2.json, assets/pilots_v2. Pilots saved with the old v1 layers get one fixed v2 look from their old values. Known v1 limits: braided looks 3 and 6 recolour only the hair highlights; extras are simple drawings.
+- Terrain v3 (creator-approved): the 9 ground tiles are the art thread's clean pixel redraw (64x74 logical at exact 2x, rim and bevel baked in), drawn nearest 1:1. tools/cut_terrain_v3.py, source docs/art_reference/terrain_v3_sheet.png. The mountain and forest set pieces keep the HD v2 art for now.
+
+## 0.14.4, 2026-12-13: speckle-free HD terrain, UniWar-style nodes
+
+- Creator: remove the speckle, look like the original UI mockup. Terrain (9 ground tiles + mountain and forest set pieces) recut with tools/cut_terrain_hd.py: full-resolution cut, 3x3 median, Lanczos to 128x148, light unsharp, anti-aliased hex alpha, thin dark rim (replaces the 2x2 pixelize + hex_rim chain). Node/HQ buildings recut the same way (tools/cut_structures_hd.py). Terrain, set pieces and buildings draw with linear filtering + mipmaps (board_view.tex_smooth); unit sprites stay nearest.
+- Creator: nodes need better design, like UniWar. Each node now sits on a hex platform with a thick owner-coloured rim (grey when unclaimed), the building is drawn bigger (smooth scale), and the element letter is replaced by an emblem shield with an element icon (flame, droplet, wind, mountain, bolt, void ring) in an owner-coloured border.
+
+## 0.14.3, 2026-12-13: clean hex edges
+
+- Creator asked for UniWar-level hex polish (option "B now"): the 9 ground tiles in assets/terrain/v2 now take their alpha from a pointy-hex mask (no colour-key speckle holes), with a dark 2 px rim and a 2 px inner bevel lit from the upper left. tools/hex_rim.py runs at the end of tools/cut_terrain_v2.py, so a recut keeps the edges. Set pieces unchanged. Phase 2 (cleaner terrain redraw) is with the art thread.
+
+## 0.14.2, 2026-12-13: unit animations
+
+- All four mech lines (droid, biomech, angular, Atlas) now have Mk I-III idle, walk and attack strips, with mounted items moving with the upper body and a muzzle flash (art thread mechs_v1/anim, awaiting creator OK). Data: arsenal.line_anims.
+- Droids A/B/C and the support units (Sentinel, Bulldog, Crusher, Stinger, Hornet, Tide Serpent, Neptune Sub) idle, move and attack from the art thread's units_anim_v1 strips; gun units fire a small muzzle flash. Data: support_stats.<id>.sprite.anims / muzzle.
+- Tests: run_art_tests checks every new strip (428 checks). All 13 suites pass.
+
+## 0.14.1, 2026-12-13: evolution cocoon, Atlas animations
+
+- Evolution cocoon (creator ask): while a Kaiju evolves on its nest it is drawn as an egg cocoon for its element instead of its sprite. The egg pulses with element glow, and when the new stage emerges the shell bursts (ring of light plus shards). Data: kaiju_lines.<line>.cocoon_assets, evolution.cocoon in prototype_rules.json.
+- PLACEHOLDER cocoon art: 8 pixel eggs (fire, water, wind, earth for Stage II and III) from tools/gen_cocoons_v0.py in assets/units/kaiju_v2/cocoon. Final art to come from the art thread with the same names, cells and feet.
+- Atlas Mk I-III idle, walk and attack animations with muzzle flash (art thread, awaiting creator OK), via arsenal.line_anims.
+- Tests: cocoon and hatch checks in run_anim_ui_tests, Atlas anim checks in run_art_tests. All 13 suites pass.
+
+## 0.14.0, 2026-12-13: water, wind and earth birds, gray adaptive nodes
+
+- Roadmap v0.14.0 (approved by the creator 2026-12-13).
+- **Bird commanders** (scenario kaiju_lines, art = approved kaiju_v2 birds at 96/128/160 px, 3 stages each). Names and powers PROVISIONAL, creator to decide: **Tidewing** (water: amphibious incl. deep water, heals 2 HP per own turn on/next to water), **Galewing** (wind: +1 move, every crossable hex costs 1), **Stonewing** (earth: +2 armor). Data: kaiju_lines.<id>.powers (domain, swim_deep, flat_move, move, armor, hp, tide_regen).
+- **Kaiju brood pick** on the main menu (scripts/front_end/brood_pick.gd, remembered in user://settings.json): the chosen bird leads the Kaiju formation with its element as deploy affinity; Ashwing keeps the scenario's own formation.
+- **Support units**: the art thread's native redraws (support_v1: crusher, stinger, tide serpent, sentinel, bulldog, hornet, neptune sub, plus crawler) replace the old 256 px drafts and the missing B1 stand-ins, at 2x like mechs and droids. Art awaiting creator OK.
+- **Gray adaptive nodes** (PROVISIONAL rules from GAME_DESIGN.md): pay income but produce nothing until attuned; owner attunes to Earth/Fire/Wind/Water for economy.adaptive_conversion_cost (5) and it is ready after adaptive_conversion_turns (1) own turn, no income meanwhile; can be re-attuned for the same price; a capture cancels an attunement in progress; Water needs a shoreline dock. GameEngine.attune_error / cmd_attune, node popup ATTUNE buttons, grey facility + "> ELEMENT" tag on the board, AI attunes to Earth, Map Builder "Gray node" tool, new map **Gray Frontier** (data/gray_frontier_scenario.json).
+- **Ashwing animated at all stages**: the art thread's v3 sheets (idle / fly / open-beak blast for Stages I-III) folded in from the v0.10.9 branch (57fff43), in this build's stage_anims schema.
+- Tests: tests/run_elements_tests.gd (90: lines, art, 3-stage evolution, each power, brood pick, gray node rules, atomic refusals, AI soaks for every bird on two maps); save round trips now include Gray Frontier.
+
+## 0.13.0, 2026-12-13: TERA TEK Hangar
+
+- Roadmap v0.13.0 (approved by the creator 2026-12-13). New main-menu screen **TERA TEK HANGAR** (scripts/front_end/hangar.gd): pilot list, big empty-hand mech preview at 5x with its arsenal and paint, Mk I-III finish preview, mech line choice within the chassis' weight class, 4 arsenal slots (16 items + None), per-piece paint (mech, backpack, shoulder, shield, rifle; 12 colours), named saved loadouts (Keep / Apply / Delete, up to 8, user://hangar/loadouts.json). SAVE HANGAR writes the pilot roster, so every new battle uses it; Pilot Foundry and Hangar edit the same roster.
+- **Stats (PROVISIONAL, creator to decide)**: each item has stats in prototype_rules.json arsenal.items.*.stats. A mech's stats change by its loadout minus its line's standard loadout, so the standard loadouts play exactly like v0.12. Floors: HP 1, ATK 1, ARM 0, MOV 1, RNG 1. Item list: assault rifle +1 ATK; rail sniper +1 RNG; shotgun +2 ATK -2 HP; plasma rifle +2 ATK -1 ARM; buckler +1 ARM; tower shield +2 ARM -1 MOV; spiked ram +1 ARM +1 ATK -2 HP; deploy wall +3 ARM -1 MOV -1 ATK; jump jet +1 MOV; missile rack +1 ATK; power drum +4 HP; shield generator +1 ARM; rocket pod +1 ATK; minigun +1 ATK -2 HP; radar dish detects submerged units 2 hexes; mortar +1 RNG -1 ARM.
+- **Unlocks (PROVISIONAL)**: every item and paint colour is available from the start.
+- Lines per chassis (data hangar.frames_by_chassis): light = droid, medium = biomech or angular, heavy = atlas. Roster validation rejects a line that does not fit, an item in the wrong slot, or a bad colour.
+- Engine: reserve slots carry loadout + paint (build_reserve), commanders get them on deploy (_apply_loadout_stats). Saves keep both. Battlefield draws paint (scripts/ui/mech_draw.gd, shared with the Hangar).
+- Tests: tests/run_hangar_tests.gd (50), tests/run_hangar_ui_tests.gd (6 real clicks).
+
+## 0.12.0, 2026-12-13: art wiring and first animations
+
+- Roadmap v0.12.0 (approved by the creator 2026-12-13). Wires the art thread's waiting art.
+- **Basic droids A/B/C**: foundry_kit/droids_v1 sprites (assets/units/droids_v1), 64 cell, feet y61, drawn at 2x like the mechs (they were a 1x stand-in of the droid mech line).
+- **Emberkin / Ashbellow** (names approved): own 96 px art 1:1 plus idle / walk / attack sheets (assets/units/fire_support_v1, 4 frames each, art thread timings). Data: support_stats.<id>.sprite {cell, feet, scale, anims}.
+- **Mech arsenal**: empty-hand mechs (mechs_v1/empty_hands) with arsenal_v1 items at the art thread's mount points; draw order backpack, mech, shoulder, shield, rifle. Each TERA commander gets a loadout (UnitState.loadout). Default loadouts = the art thread's preview loadouts, PROVISIONAL (droid: jump jet, rocket pod, buckler, assault rifle; biomech: power drum, radar, tower shield, rail sniper; angular: shield generator, minigun, spiked ram, plasma rifle; atlas: missile rack, mortar, deploy wall, shotgun). Visual only in this build. Data: prototype_rules.json "arsenal".
+- **Ashwing Stage III (fire)**: the art thread's v2 (3-plume tail, open beak while blasting). Moving plays the hover flap lifted 16 px over a shadow; attacking plays the 10-frame fire blast. Data: kaiju_lines.ashwing.stage_anims.
+- **Movement**: every visible unit slides from its old hex (0.16 s per hex, at least 0.35 s); attacks play the attacker's attack strip once. Pass & Play never replays the other side's moves (same rule as the floating numbers).
+- Tests: tests/run_art_tests.gd (131: every sprite, sheet and item exists at its stated size, loadouts fit their slots), tests/run_anim_ui_tests.gd (6).
+
+## 0.11.0, 2026-12-13: save and resume
+
+- Roadmap v0.11.0 (approved by the creator 2026-12-13). **Auto-save** at the start of every human turn (and after the computer's turn), into its own slot. **Manual saves**: Save button in the top bar, 5 slots, each with SAVE HERE and LOAD. Main menu: **CONTINUE** (newest unfinished save) and **Load game**. A finished battle clears the auto-save.
+- What a save holds: terrain (devoured blocks included), nodes and captures in progress, city walls/turrets/Fortress, every unit (HP, Mk tier, Kaiju stage and line, cocoons, Ash Eggs, flight layer, actions used), remains and burning hexes, resources, research, DP reserves and DP spent, the turn and the log. The scenario is saved inside the file, so a custom map edited later still resumes as it was. Balance always comes from the current game files.
+- Pass & Play saves load behind the hand-off screen. The computer sides follow the saved mode.
+- Code: GameEngine.save_state() / load_state(), scripts/core/save_game.gd (user://saves/*.json, header + base64 state), scripts/ui/save_panel.gd. Version shown on the main menu (project setting application/config/version).
+- Tests: tests/run_save_tests.gd (453 checks: round trip of every scenario mid-battle, a resumed battle plays out move-for-move like the original, slot files, damaged and future saves), tests/run_save_ui_tests.gd (14 real-click checks). UI test suites now save into test folders.
 
 ## 0.10.8, 2026-12-11: pilot UI
 

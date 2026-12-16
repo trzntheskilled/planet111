@@ -2,6 +2,8 @@ extends Control
 ## Main menu, battle screen, Pass & Play handoff screen and game-over screen.
 ## All rules live in scripts/core/game_engine.gd; this file only shows state and sends commands.
 
+const Broods = preload("res://scripts/core/broods.gd")
+const Leads = preload("res://scripts/front_end/lead_designs.gd")
 const Rules = preload("res://scripts/core/rules.gd")
 const Hex = preload("res://scripts/core/hex.gd")
 const GameEngine = preload("res://scripts/core/game_engine.gd")
@@ -15,6 +17,17 @@ const PilotCreator = preload("res://scripts/front_end/pilot_creator.gd")
 const MapBuilder = preload("res://scripts/front_end/map_builder.gd")
 const CustomMaps = preload("res://scripts/front_end/custom_maps.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
+const SaveGame = preload("res://scripts/core/save_game.gd")
+const SavePanel = preload("res://scripts/ui/save_panel.gd")
+const Hangar = preload("res://scripts/front_end/hangar.gd")
+const KaijuLook = preload("res://scripts/ui/kaiju_look.gd")
+const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
+const RitualChamber = preload("res://scripts/front_end/ritual_chamber.gd")
+const BroodPick = preload("res://scripts/front_end/brood_pick.gd")
+const Storage = preload("res://scripts/front_end/storage.gd")
+const LabCombat = preload("res://scripts/lab/lab_combat.gd")
+const EncounterView = preload("res://scripts/lab/encounter_view.gd")
+const Lockdown = preload("res://scripts/lab/lockdown.gd")
 
 const BG: Color = Color("#14151c")
 const ACCENT: Color = Color("#e0b030")       # TERA hazard gold (official style sheet)
@@ -42,6 +55,9 @@ var recruit_tab: String = "units"  # node popup tab: "units" or "commanders"
 var recruit_pick: String = ""      # catalog id or reserve slot id highlighted in the node popup
 var show_details: bool = false     # unit popup "Info" toggle
 var toast_msg: String = ""
+var show_node: bool = false        # creator 2026-12-15: a node's sheet opens only on purpose when your unit stands on it
+var node_btn: Button = null
+var _last_click: Array = [Vector2i(-99, -99), 0]   # cell, msec: double-click on a node opens its sheet
 var show_support: bool = false     # SUPPORT action: popup with land/take off, upgrade, wait, info
 var show_radar: bool = false       # RADAR action: enemy threat overlay
 
@@ -86,12 +102,28 @@ var card_label: RichTextLabel
 var action_btns: Dictionary = {}   # "move"/"attack"/"skill"/"radar"/"support" -> Button
 var roster_box: HBoxContainer
 var minimap: Minimap
+var grid_btn: Button = null
+# COMBAT LAB (experiment, 2026-12-14): style A / B / C of the same small fight. null = normal game.
+var lab: LabCombat = null
+var encounter: EncounterView
+var lab_moves_box: VBoxContainer
+var lab_move_btns: Dictionary = {}   # test hooks: move id -> Button
+var lab_banner: Label
+var lab_busy: bool = false
+var lockdown: Lockdown = null        # LOCKDOWN TEST (2026-12-15): null = normal game
+var ld_old_zoom: float = 1.0
+var ld_main_ai: bool = false         # the main turn belongs to the computer (it started or is in the fight)
 var handoff: Control
 var handoff_label: Label
 var handoff_btn: Button
 var gameover: Control
 var gameover_label: Label
 var toast_label: Label
+var save_panel: SavePanel
+var hangar: Hangar
+var chamber: RitualChamber
+var save_btn: Button
+var autosave_enabled: bool = true   # tests may switch it off
 
 
 func _ready() -> void:
@@ -109,6 +141,7 @@ func _ready() -> void:
 	_build_battle()
 	_build_handoff()
 	_build_gameover()
+	_build_save_panel()
 	_show_menu()
 	resized.connect(_layout_board)
 
@@ -124,6 +157,17 @@ func _build_menu() -> void:
 	scenario_btn = menu.map_button
 	menu.play_pressed.connect(_start)
 	menu.map_cycle_pressed.connect(_cycle_scenario)
+	menu.continue_pressed.connect(func() -> void:
+		var slot: String = SaveGame.latest_slot()
+		if slot != "":
+			_load_slot(slot))
+	menu.load_pressed.connect(func() -> void: save_panel.open(false))
+	menu.hangar_pressed.connect(func() -> void:
+		menu_root.visible = false
+		hangar.open())
+	menu.chamber_pressed.connect(func() -> void:
+		menu_root.visible = false
+		chamber.open())
 	menu.pilots_pressed.connect(func() -> void:
 		menu_root.visible = false
 		pilot_creator.open())
@@ -140,6 +184,18 @@ func _build_menu() -> void:
 	map_builder.visible = false
 	add_child(map_builder)
 	map_builder.closed.connect(_show_menu)
+	hangar = Hangar.new()
+	hangar.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hangar.visible = false
+	add_child(hangar)
+	hangar.closed.connect(_show_menu)
+	chamber = RitualChamber.new()
+	chamber.set_anchors_preset(Control.PRESET_FULL_RECT)
+	chamber.visible = false
+	add_child(chamber)
+	chamber.closed.connect(_show_menu)
+	menu.lab_pressed.connect(_start_lab)
+	_build_lab_ui()
 	map_builder.play_requested.connect(func(id: String, play_mode: String) -> void:
 		scenario_id = id
 		map_builder.visible = false
@@ -293,7 +349,7 @@ func _build_top_bar() -> void:
 	top.clip_contents = true
 	battle_root.add_child(top)
 	var trow := HBoxContainer.new()
-	trow.add_theme_constant_override("separation", 8)
+	trow.add_theme_constant_override("separation", 6)
 	top.add_child(trow)
 	var logo := RichTextLabel.new()
 	logo.bbcode_enabled = true
@@ -313,7 +369,7 @@ func _build_top_bar() -> void:
 	header_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(header_label)
 	turn_label = Label.new()
-	turn_label.custom_minimum_size = Vector2(96, 44)
+	turn_label.custom_minimum_size = Vector2(86, 44)
 	turn_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	turn_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	turn_label.add_theme_font_size_override("font_size", 20)
@@ -321,7 +377,7 @@ func _build_top_bar() -> void:
 	turn_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(turn_label)
 	resource_label = _rich(0)
-	resource_label.custom_minimum_size = Vector2(168, 0)
+	resource_label.custom_minimum_size = Vector2(150, 0)
 	resource_label.size_flags_horizontal = Control.SIZE_FILL
 	resource_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(resource_label)
@@ -331,24 +387,30 @@ func _build_top_bar() -> void:
 	stats_label.size_flags_horizontal = Control.SIZE_FILL
 	stats_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	trow.add_child(stats_label)
-	research_btn = _bar_button("Research", 100)
+	research_btn = _bar_button("Research", 88)
 	research_btn.toggle_mode = true
 	research_btn.toggled.connect(func(on: bool) -> void:
 		show_research = on
 		show_support = false
 		_refresh())
 	trow.add_child(research_btn)
-	log_btn = _bar_button("Log", 64)
+	log_btn = _bar_button("Log", 54)
 	log_btn.toggle_mode = true
 	log_btn.toggled.connect(func(on: bool) -> void:
 		log_panel.visible = on)
 	trow.add_child(log_btn)
-	var mb := _bar_button("Menu", 70)
+	save_btn = _bar_button("Save", 58)
+	save_btn.pressed.connect(func() -> void:
+		if game != null and not ai_running:
+			_close_popup()
+			save_panel.open(true))
+	trow.add_child(save_btn)
+	var mb := _bar_button("Menu", 60)
 	mb.pressed.connect(_show_menu)
 	trow.add_child(mb)
-	end_turn_btn = _bar_button("END TURN  >>", 150)
+	end_turn_btn = _bar_button("END TURN >>", 130)
 	end_turn_btn.add_theme_font_size_override("font_size", 18)
-	end_turn_btn.custom_minimum_size = Vector2(164, 46)
+	end_turn_btn.custom_minimum_size = Vector2(140, 46)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		end_turn_btn.add_theme_color_override(c, Color("#1a1306"))
 	end_turn_btn.add_theme_color_override("font_disabled_color", Color("#5a4a20"))
@@ -438,7 +500,6 @@ func _build_bottom_hud() -> void:
 	left.add_child(card_panel)
 	var card := HBoxContainer.new()
 	card.add_theme_constant_override("separation", 8)
-	card.custom_minimum_size = Vector2(0, 84)   # same height with or without a unit selected
 	card_panel.add_child(card)
 	card_portrait = PilotPortrait.new()
 	card_portrait.custom_minimum_size = Vector2(84, 84)
@@ -514,7 +575,26 @@ func _build_bottom_hud() -> void:
 	legend.add_theme_font_size_override("normal_font_size", 12)
 	legend.custom_minimum_size = Vector2(124, 0)
 	legend.text = "[img=16x16]%slegend_tera.png[/img] [color=#3fb8e0]Player 1[/color]\n[img=16x16]%slegend_kaiju.png[/img] [color=#e0465a]Player 2[/color]\n[img=16x16]%snode_hex.png[/img] Node\n[img=18x15]%scrown.png[/img] Crown\n[color=#5fe0ff]⬡[/color] Move  [color=#ff6b78]⬡[/color] Attack" % [k, k, k, k]
-	row.add_child(legend)
+	# v0.14.10: legend + GRID setting (immersive / normal / full, also the G key).
+	var lcol := VBoxContainer.new()
+	lcol.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	lcol.add_child(legend)
+	grid_btn = _bar_button("Grid: Normal", 118)
+	grid_btn.add_theme_font_size_override("font_size", 13)
+	grid_btn.custom_minimum_size = Vector2(124, 32)
+	grid_btn.tooltip_text = "Hex grid lines: Immersive (none), Normal (faint, hidden when zoomed out), Full. Key: G"
+	grid_btn.pressed.connect(cycle_grid)
+	lcol.add_child(grid_btn)
+	node_btn = _bar_button("Open node", 118)
+	node_btn.add_theme_font_size_override("font_size", 13)
+	node_btn.custom_minimum_size = Vector2(124, 32)
+	node_btn.tooltip_text = "Your unit is standing on a node: open the node's recruit sheet (or double-click the node)."
+	node_btn.visible = false
+	node_btn.pressed.connect(func() -> void:
+		show_node = true
+		_refresh())
+	lcol.add_child(node_btn)
+	row.add_child(lcol)
 	var mframe := PanelContainer.new()
 	mframe.add_theme_stylebox_override("panel", UiKit.box("minimap_frame"))
 	mframe.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -590,6 +670,27 @@ func _box(bg: Color, border: Color, l: int, t: int, r: int, b: int) -> StyleBoxF
 	return sb
 
 
+## Hex grid lines setting, remembered in user://settings.json ("grid").
+static func load_grid_mode() -> String:
+	var m: String = str(Storage.load_json("settings.json").get("grid", "normal"))
+	return m if m in BoardView.GRID_MODES else "normal"
+
+
+func cycle_grid() -> void:
+	var ms: Array[String] = BoardView.GRID_MODES
+	board.grid_mode = ms[(ms.find(board.grid_mode) + 1) % ms.size()]
+	var d: Dictionary = Storage.load_json("settings.json")
+	d["grid"] = board.grid_mode
+	Storage.save_json("settings.json", d)
+	_update_grid_btn()
+	board.queue_redraw()
+
+
+func _update_grid_btn() -> void:
+	if grid_btn != null:
+		grid_btn.text = "Grid: " + board.grid_mode.capitalize()
+
+
 func _bar_button(text: String, w: float) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -656,6 +757,82 @@ func _build_gameover() -> void:
 	v.add_child(_menu_button("Main menu", _show_menu))
 
 
+func _build_save_panel() -> void:
+	save_panel = SavePanel.new()
+	save_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	save_panel.visible = false
+	add_child(save_panel)
+	save_panel.save_requested.connect(func(slot: String) -> void:
+		if SaveGame.save(game, slot, scenario_id, mode):
+			_toast("Saved to %s." % SaveGame.slot_name(slot))
+		else:
+			_toast("Could not save.")
+		save_panel.refresh())
+	save_panel.load_requested.connect(func(slot: String) -> void:
+		save_panel.visible = false
+		_load_slot(slot))
+	save_panel.closed.connect(func() -> void:
+		if menu_root.visible:
+			_refresh_continue())
+
+
+# ------------------------------------------------------------------ save & resume (v0.11.0)
+
+func _autosave() -> void:
+	if autosave_enabled and game != null and not game.is_over() and lab == null and lockdown == null:
+		SaveGame.save(game, SaveGame.AUTO, scenario_id, mode)
+
+
+func _refresh_continue() -> void:
+	var slot: String = SaveGame.latest_slot()
+	var h: Dictionary = SaveGame.info(slot) if slot != "" else {}
+	(menu_root as MenuScreen).set_continue("" if h.is_empty() else "%s, %s round %d" % [SaveGame.slot_name(slot), str(h.get("map_name", "")), int(h.get("round", 0))])
+
+
+## Opens a saved battle. Pass & Play saves go through the hand-off screen first, so whoever loads
+## never sees the other side's view by accident.
+func _load_slot(slot: String) -> void:
+	lab = null
+	lockdown = null
+	var r: Dictionary = SaveGame.load_slot(slot)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		return
+	ai_running = false
+	mode = str(r["mode"])
+	scenario_id = str(r["scenario_id"])
+	game = r["game"]
+	_enter_battle()
+	_toast("Loaded %s." % SaveGame.slot_name(slot))
+	_after_turn_change()
+
+
+## A unit's card picture; Kaiju commanders show their Hollow Earth chamber look.
+func _card_sprite(pic: PilotPortrait, u: RefCounted) -> void:
+	if u.asset.begins_with(Broods.DIR):
+		pic.show_texture(Broods.texture(u.asset, game.rules.scenario.get("brood_colors", {})))
+		return
+	var design: String = Leads.sprite(game, u)
+	if design != "":
+		pic.show_sprite(design)
+		return
+	var lk: Dictionary = board.kaiju_looks.get(u.line, {}) if u.line != "" and u.is_commander() else {}
+	if lk.is_empty() or not ResourceLoader.exists("res://" + u.asset):
+		# v0.14.14: mechs show their Art Standard v2.1 body on the cards too.
+		var v21: String = u.asset.replace("mechs_v1/", "mechs_v21/")
+		if v21 != u.asset and bool(game.rules.get_value(["arsenal", "v21", "enabled"], false)) and ResourceLoader.exists("res://" + v21):
+			pic.show_sprite(v21)
+			return
+		pic.show_sprite(u.asset)
+		return
+	var el: String = str(game.rules.kaiju_line(u.line).get("element", "fire"))
+	var t: Texture2D = KaijuLook.compose(el, u.tier, lk) if KaijuLook.needs_layers(lk, el) else PaintSwap.swap(load("res://" + u.asset), lk)
+	if t == null:
+		pic.show_sprite(u.asset)
+	else:
+		pic.show_texture(t)
+
+
 # ------------------------------------------------------------------ flow
 
 func _show_menu() -> void:
@@ -663,14 +840,25 @@ func _show_menu() -> void:
 	game = null
 	pilot_creator.visible = false
 	map_builder.visible = false
+	hangar.visible = false
+	chamber.visible = false
+	if encounter != null:
+		encounter.visible = false
+		lab_moves_box.visible = false
+		lab_banner.visible = false
 	_update_scenario_btn()
+	_refresh_continue()
+	save_panel.visible = false
 	menu_root.visible = true
 	battle_root.visible = false
 	handoff.visible = false
 	gameover.visible = false
 
 
-func _start(p_mode: String) -> void:
+func _start(p_mode: String, p_lockdown: bool = false) -> void:
+	lab = null
+	lockdown = null
+	(menu_root as MenuScreen).show_main()   # after the battle the menu opens on its main page
 	mode = p_mode
 	var ai_players: Array = []
 	if mode == "ai_kaiju":
@@ -683,11 +871,36 @@ func _start(p_mode: String) -> void:
 		_toast("That custom map has a problem. Open it in the Map Builder. Playing the standard map instead.")
 		scenario_id = "standard"
 		match_rules = CustomMaps.rules_for(scenario_id)
-	var r: Dictionary = game.new_match(match_rules, ai_players, PilotRoster.battle_presets(match_rules))
+	var presets: Dictionary = PilotRoster.battle_presets(match_rules)
+	var menu := menu_root as MenuScreen
+	menu.apply_pilot(presets, match_rules)
+	Broods.apply(match_rules, menu.brood_faction(), menu.brood_colors)
+	var kp: Dictionary = BroodPick.preset(match_rules, menu.selected_line())
+	if not kp.is_empty():
+		presets["kaiju"] = kp
+	Leads.apply(presets, match_rules, Leads.MECHS[menu.mech_choice], Leads.BEASTS[menu.beast_choice])
+	var r: Dictionary = game.new_match(match_rules, ai_players, presets)
 	if not r["ok"]:
 		push_error(r["error"])
 		_toast("Could not start: " + str(r["error"]))
+	if p_lockdown:
+		lockdown = Lockdown.new(KaijuLook.load_all())
+		lockdown.attach(game)
+		for c in [lab_moves_box, lab_banner]:
+			move_child(c, get_child_count() - 1)
+	_enter_battle()
+	if p_lockdown:
+		_toast("LOCKDOWN TEST: attack with or against a commander to start a lockdown battle. Numbers provisional.")
+	_after_turn_change()
+
+
+## Resets the battle screen for the match in `game` (new or loaded).
+func _enter_battle() -> void:
 	board.game = game
+	board.unit_schemes = Hangar.load_unit_schemes()
+	board.kaiju_looks = KaijuLook.load_all()
+	board.grid_mode = load_grid_mode()
+	_update_grid_btn()
 	board._last_viewer = -1
 	board.floaters.clear()
 	show_research = false
@@ -707,9 +920,9 @@ func _start(p_mode: String) -> void:
 	battle_root.visible = true
 	gameover.visible = false
 	handoff.visible = false
+	save_panel.visible = false
 	_layout_board()
 	_refresh()
-	_after_turn_change()
 
 
 ## Whose eyes the screen shows. In Pass & Play it is the side whose turn it is;
@@ -738,8 +951,12 @@ func _after_turn_change() -> void:
 	_set_drawer(false)
 	board.floaters.clear()
 	if game.is_over():
+		SaveGame.remove(SaveGame.AUTO)   # a finished battle has nothing to resume
 		_show_gameover()
 		return
+	# Auto-save at the start of every human turn (and after the computer's turn).
+	if not game.players[game.active].is_ai:
+		_autosave()
 	# Bring the side's commander into view at the start of its turn.
 	for u in game.units_of(game.active):
 		if u.is_commander() and not game.players[game.active].is_ai:
@@ -754,6 +971,12 @@ func _after_turn_change() -> void:
 
 
 func _run_ai() -> void:
+	if lockdown != null:
+		_run_ld_ai()
+		return
+	if lab != null and lab.style != "A":
+		_run_lab_ai()
+		return
 	ai_running = true
 	board.input_enabled = false
 	_refresh()
@@ -796,6 +1019,9 @@ func _show_gameover() -> void:
 func _on_end_turn() -> void:
 	if game == null or ai_running or game.is_over():
 		return
+	if lockdown != null and lockdown.active():
+		_toast("Finish the lockdown first (END ROUND in the lockdown panel).")
+		return
 	var r: Dictionary = game.cmd_end_turn()
 	if not r["ok"]:
 		_toast(r["error"])
@@ -815,6 +1041,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_S, KEY_DOWN: step = Vector2(0, -80)
 			KEY_EQUAL, KEY_KP_ADD: _zoom_board(1.15, board_holder.size * 0.5)
 			KEY_MINUS, KEY_KP_SUBTRACT: _zoom_board(1.0 / 1.15, board_holder.size * 0.5)
+			KEY_G: cycle_grid()
 			KEY_HOME:
 				board_zoom = float(_zoom_levels()[0])
 				board_pan = Vector2.ZERO
@@ -891,8 +1118,18 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	_toast("")
 	show_research = false
 	research_btn.set_pressed_no_signal(false)
+	var now: int = Time.get_ticks_msec()
+	show_node = cell == _last_click[0] and now - int(_last_click[1]) < 450
+	_last_click = [cell, now]
 	var sel = game.get_unit(board.selected_uid)
-	if sel != null and sel.owner == game.active:
+	var acting: int = _acting_side()
+	if sel != null and sel.owner == acting:
+		if board.reach.has(cell) and lockdown != null and lockdown.active():
+			pending_attack = []
+			_apply(lockdown.cmd_step(sel.id, cell))
+			board.focus_cell = cell
+			_refresh()
+			return
 		if board.reach.has(cell):
 			pending_attack = []
 			_apply(game.cmd_move(sel.id, cell))
@@ -914,7 +1151,7 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	# Clicking the same hex again cycles through them.
 	var mine: Array = []
 	for u in game.units_at(cell):
-		if u.owner == game.active:
+		if u.owner == acting:
 			mine.append(u)
 	if mine.is_empty():
 		board.selected_uid = -1
@@ -935,10 +1172,25 @@ func _confirm_attack() -> void:
 
 
 func _attack(uid: int, tid: int) -> void:
-	var r: Dictionary = game.cmd_attack(uid, tid)
-	if r["ok"]:
-		board.play_clip(uid, "blast")
-	_apply(r)
+	if lockdown != null:
+		var la = game.get_unit(uid)
+		var lt = game.get_unit(tid)
+		if la != null and lt != null:
+			if lockdown.active():
+				_ld_use(uid, lockdown.current_move(la), lt.cell)
+				return
+			if lockdown.should_lock(la, lt) and game.target_error(la, lt) == "" and game.can_attack(la):
+				_ld_begin(la, lt)
+				return
+	if lab != null and lab.style == "C":
+		_open_encounter(uid, tid)
+		return
+	if lab != null and lab.style == "B" and not lab.moves_for(game.get_unit(uid)).is_empty():
+		var t = game.get_unit(tid)
+		if t != null:
+			_lab_use(uid, _lab_current_move(game.get_unit(uid)), t.cell)
+		return
+	_apply(game.cmd_attack(uid, tid))
 	if game.is_over():
 		_show_gameover()
 		return
@@ -1027,6 +1279,8 @@ func _layout_board() -> void:
 	var bs: Vector2 = board.pixel_size()
 	var s: float = board_zoom
 	board.scale = Vector2(s, s)
+	board.zoom = s
+	board.queue_redraw()
 	var shown: Vector2 = bs * s
 	var pos: Vector2 = (avail - shown) * 0.5 + board_pan
 	# Keep the map on screen: when it is bigger than the view it can scroll edge to edge, never past.
@@ -1100,6 +1354,15 @@ func _refresh() -> void:
 			if not target_uid.has(t.cell) or dmg > int(board.targets[t.cell]):
 				board.targets[t.cell] = dmg
 				target_uid[t.cell] = t.id
+		_lab_targets(sel)
+	if lockdown != null and lockdown.active():
+		_ld_targets(sel)
+		_ld_refresh_panel(sel)
+	else:
+		_lab_refresh_moves(sel)
+	board.lock_cells = lockdown.fight["cells"] if lockdown != null and lockdown.active() else {}
+	board.lock_center = lockdown.fight["center"] if lockdown != null and lockdown.active() else Vector2i(-99, -99)
+	board.lock_radius = int(lockdown.fight["radius"]) if lockdown != null and lockdown.active() else 0
 	board.queue_redraw()
 
 	var p = game.players[game.active]
@@ -1215,12 +1478,17 @@ func _fill_card() -> void:
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_pilot(u.reserve_slot_id)
 		card_mech.show_sprite(u.asset)
-		s += "[font_size=10][color=#b6c4d2]PILOT[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
+		# Oni powers ride on the PILOT line so the card never grows taller than the bottom bar
+		# (an extra line pushed the action buttons off a 720 px screen).
+		var oni_txt: String = ""
+		if not u.oni.is_empty():
+			oni_txt = "   Lv %d · %s · %s ward • %s" % [u.oni.level, str(u.oni.mark).capitalize(), str(u.oni.ward).capitalize(), ", ".join(u.oni.powers)]
+		s += "[font_size=10][color=#b6c4d2]PILOT%s[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % [oni_txt, _strip_placeholder(u.display_name).to_upper()]
 		s += "%s affinity  //  %s chassis  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("affinity", "")).capitalize(), str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
 	elif u.is_commander():
 		var slot2: Dictionary = p.slot(u.reserve_slot_id)
 		card_portrait.frame_color = Color(col)
-		card_portrait.show_sprite(u.asset)
+		_card_sprite(card_portrait, u)
 		card_mech.clear_view()
 		s += "[font_size=10][color=#b6c4d2]KAIJU COMMANDER[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
 		s += "%s size, %s affinity  [color=#e0284a][b]%s[/b][/color]\n" % [str(slot2.get("cls", "")).capitalize(), str(slot2.get("affinity", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
@@ -1229,13 +1497,13 @@ func _fill_card() -> void:
 			s += "[color=#ff8a3d]Fireproof. Scorch. Rises from ash.[/color]\n"
 	elif u.is_egg():
 		card_portrait.frame_color = Color(col)
-		card_portrait.show_sprite(u.asset)
+		_card_sprite(card_portrait, u)
 		card_mech.clear_view()
 		s += "[font_size=10][color=#b6c4d2]ASH EGG[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % u.display_name.to_upper()
 		s += "[color=#ff8a3d]Hatches in %d of its side's turns unless destroyed. Cannot act.[/color]\n" % game.egg_turns_left(u)
 	else:
 		card_portrait.frame_color = Color(col)
-		card_portrait.show_sprite(u.asset)
+		_card_sprite(card_portrait, u)
 		card_mech.clear_view()
 		s += "[font_size=10][color=#b6c4d2]%s[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % ["SCOUT" if u.kind == "scout" else "SUPPORT UNIT", u.display_name.to_upper()]
 		s += "%s layer, %s\n" % [_layer_name(u.layer).capitalize(), p.label]
@@ -1320,7 +1588,10 @@ func _fill_roster() -> void:
 			mech.show_sprite(unit.asset if unit != null else asset)
 			h.add_child(mech)
 		else:
-			por.show_sprite(unit.asset if unit != null else asset)
+			if unit != null:
+				_card_sprite(por, unit)
+			else:
+				por.show_sprite(asset)
 		var nm := Label.new()
 		nm.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		nm.add_theme_font_size_override("font_size", 13)
@@ -1439,12 +1710,28 @@ func _fill_info() -> void:
 			_section(_node_text(n))
 		_fill_city_upgrades(n)
 		shown = true
-	if n != null and n.owner == game.active and not n.is_hq and n.element != "city" and human:
+	var unit_here: bool = sel != null and sel.owner == game.active and sel.cell == cell and not show_node
+	if node_btn != null:
+		var hq_sheet: bool = n != null and n.is_hq and n.home_player == game.active and bool(game.v2.get("commanders_hq_only", false))
+		node_btn.visible = unit_here and n != null and n.owner == game.active and (not n.is_hq or hq_sheet) and n.element != "city" and human
+	if n != null and n.owner == game.active and not n.is_hq and n.element != "city" and human and not unit_here:
 		if not shown:
 			info_label.text = _node_header(n)
 		else:
 			_section(_node_header(n))
-		_fill_node_recruit(n)
+		if n.adaptive:
+			_fill_attune(n)
+		if game.v2.has("node_cap"):
+			_ld_node_upgrade_button(n)
+		if n.element != "adaptive" and n.converting_to == "":
+			_fill_node_recruit(n)
+		shown = true
+	if n != null and n.is_hq and n.home_player == game.active and n.owner == game.active and human and bool(game.v2.get("commanders_hq_only", false)) and not shown and not unit_here:
+		info_label.text = "[font_size=19][b]%s[/b][/font_size]  (your HQ)\nCommanders deploy only from here." % game.hq_name(game.active)
+		recruit_tab = "commanders"
+		_fill_node_recruit(n, true)
+		if game.v2.has("salvage") and game.players[game.active].faction == "tera":
+			_ld_gear_section()
 		shown = true
 	if shown:
 		_place_popup.call_deferred(cell)
@@ -1523,6 +1810,9 @@ func _unit_header(u) -> String:
 	s += "[color=#62e6a2]HP %d/%d[/color]   ACTIONS %d/%d   %s\n" % [u.hp, u.max_hp, u.ap, u.actions, _layer_name(u.layer).to_upper()]
 	if u.is_commander():
 		s += ("Engineering tier %s\n" if game.players[u.owner].faction == "tera" else "Evolution: %s\n") % game.tier_name(u.tier, u.owner)
+		if game.v2.has("evo_bio") and game.players[u.owner].faction == "kaiju":
+			var nxt: int = game.upgrade_cost(u.tier + 1, u.owner) if u.tier < game.max_tier(u.owner) else 0
+			s += "[color=#e07040]Evolution Biomass %d%s[/color]\n" % [u.evo_bio, (" / %d" % nxt) if nxt > 0 else ""]
 	if u.status == "upgrading":
 		s += "[color=#e0b030]%s[/color]\n" % _busy_text(u, true)
 	if show_details:
@@ -1543,6 +1833,17 @@ func _fill_unit_actions(sel) -> void:
 		var heal_txt: String = "Feed on the carcass" if game.players[sel.owner].faction == "kaiju" else "Repair with scrap"
 		_action_button("%s: heal up to %d HP" % [heal_txt, int(r["heal"])], game.feed_error(sel.id, rid), func() -> void:
 			_do(game.cmd_feed(sel.id, rid)))
+	if game.v2.has("salvage") and game.players[sel.owner].faction == "tera":
+		for r2 in game.remains_near(sel):
+			if str(r2["kind"]) != "wreck":
+				continue
+			var rid2: int = int(r2["id"])
+			_action_button("Salvage the wreck of %s (unlocks gear research)" % str(r2["name"]), game.salvage_error(sel.id, rid2), func() -> void:
+				_do(game.cmd_salvage(sel.id, rid2)))
+	for o in game.ally_devour_targets(sel) if sel.is_commander() and game.players[sel.owner].faction == "kaiju" else []:
+		var oid: int = o.id
+		_action_button("Devour your own %s: +%d Evolution Biomass" % [_strip_placeholder(o.display_name), int(game.v2["evo_bio"].get("devour_ally", 2))], game.ally_devour_error(sel.id, oid), func() -> void:
+			_do(game.cmd_devour_ally(sel.id, oid)))
 	var devourer: bool = game.players[sel.owner].faction == "kaiju" and sel.is_commander()
 	for c in (game.devour_targets(sel) if devourer else []):
 		var cell: Vector2i = c
@@ -1578,21 +1879,47 @@ func _fill_city_upgrades(n) -> void:
 			_do(game.cmd_city_upgrade(n.id, k)))
 
 
+## Gray adaptive node (v0.14): ATTUNE buttons, one per element.
+func _fill_attune(n) -> void:
+	var res: String = game.resource_label(game.active)
+	var cost: int = game.rules.get_int(["economy", "adaptive_conversion_cost"], 5)
+	var l := Label.new()
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 13)
+	l.add_theme_color_override("font_color", TEXT_DIM)
+	if n.converting_to != "":
+		l.text = "Attuning to %s: ready at the start of your next turn. No income or production until then." % n.converting_to.capitalize()
+		actions_box.add_child(l)
+		return
+	l.text = "ATTUNE: give this gray node an element (%d %s, ready next turn, no income meanwhile). It then produces that element's units." % [cost, res]
+	actions_box.add_child(l)
+	for el in game.rules.get_value(["economy", "adaptive_conversion_elements"], []):
+		var e: String = str(el)
+		if e == n.element:
+			continue
+		var err: String = game.attune_error(n.id, e)
+		_action_button("ATTUNE TO %s  (%d %s)" % [e.to_upper(), cost, res], err, func() -> void: _do(game.cmd_attune(n.id, e)))
+
+
 func _node_header(n) -> String:
+	if n.element == "adaptive" or n.converting_to != "":
+		return "[font_size=19][b]%s[/b][/font_size]  (%s)\nYours. %s" % ["Gray adaptive node" if n.element == "adaptive" else n.element.capitalize() + " node (attuning)", n.id,
+			"Attuning: no income this turn." if n.converting_to != "" else "Pays %d per turn. Attune it to produce units." % game.rules.get_int(["economy", "node_income"], 3)]
 	var bonus: int = game.research_income_bonus(n.owner, n.element)
 	var used: bool = n.production_used_turn == game.turn
-	return "[font_size=19][b]%s node[/b][/font_size]  (%s)\nYours. Pays %d%s per turn.  %s" % [n.element.capitalize(), n.id,
+	var capt: String = ("\nUnits alive %d / %d (level %d)" % [game.node_units(n), game.node_cap(n), n.level]) if game.v2.has("node_cap") else ""
+	return "[font_size=19][b]%s node[/b][/font_size]  (%s)%s\nYours. Pays %d%s per turn.  %s" % [n.element.capitalize(), n.id, capt,
 		game.rules.get_int(["economy", "node_income"], 3) + bonus, " (research +%d)" % bonus if bonus > 0 else "",
 		"[color=#ff8a8a]Already produced this turn.[/color]" if used else ("[color=#ff8a8a]Contested: no production.[/color]" if game.is_contested(n) else "[color=#62e6a2]Ready to produce.[/color]")]
 
 
 ## Node recruit menu: Units / Commanders tabs, one row per option (picking a row never buys),
 ## then a RECRUIT or DEPLOY button at the bottom that runs the engine's own checks.
-func _fill_node_recruit(n) -> void:
+func _fill_node_recruit(n, commanders_only: bool = false) -> void:
 	var p = game.players[game.active]
 	var res: String = game.resource_label(game.active)
 	var tabs := HBoxContainer.new()
-	for tab in ["units", "commanders"]:
+	for tab in (["commanders"] if commanders_only else ["units", "commanders"]):
 		var tb := Button.new()
 		tb.text = "Units" if tab == "units" else "Commanders"
 		tb.toggle_mode = true
@@ -1637,7 +1964,8 @@ func _fill_node_recruit(n) -> void:
 			any = true
 			var sid: String = str(sl["id"])
 			var err2: String = game.deploy_error(n.id, sid)
-			var txt2: String = "%s   %d %s\n%s, %d DP, deploys at Earth or %s nodes\n%s" % [str(sl["name"]), int(sl["cost"]), res, str(sl["cls"]).capitalize(), int(sl["dp"]), str(sl["affinity"]).capitalize(), "Ready" if err2 == "" else err2]
+			var where: String = ("deploys from your %s" % game.hq_name(game.active)) if bool(game.v2.get("commanders_hq_only", false)) else ("deploys at Earth or %s nodes" % str(sl["affinity"]).capitalize())
+			var txt2: String = "%s   %d %s\n%s, %d DP, %s\n%s" % [str(sl["name"]), int(sl["cost"]), res, str(sl["cls"]).capitalize(), int(sl["dp"]), where, "Ready" if err2 == "" else err2]
 			_row_button(txt2, "", recruit_pick == sid, err2 == "", func() -> void:
 				recruit_pick = sid
 				_refresh())
@@ -1673,7 +2001,7 @@ func _row_button(text: String, asset: String, picked: bool, ok: bool, cb: Callab
 	b.add_theme_stylebox_override("hover_pressed", UiKit.box("row_selected"))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if asset != "" and ResourceLoader.exists("res://" + asset):
-		b.icon = load("res://" + asset)
+		b.icon = Broods.texture(asset, game.rules.scenario.get("brood_colors", {})) if asset.begins_with(Broods.DIR) else load("res://" + asset)
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 56)
 	b.pressed.connect(cb)
@@ -1705,6 +2033,8 @@ func _add_upgrade_button(sel) -> void:
 	var to_tier: int = sel.tier + 1
 	var turns: int = game.rules.get_int(["evolution", "kaiju_evolve_turns" if kaiju else "tera_install_turns"], 1)
 	var label: String = ("Evolve to %s in your HQ nest (%d %s)" if kaiju else "Upgrade to %s in the HQ hangar (%d %s)") % [game.tier_name(to_tier, sel.owner), game.upgrade_cost(to_tier, sel.owner), game.resource_label(sel.owner)]
+	if kaiju and game.v2.has("evo_bio"):
+		label = "Evolve to %s in your %s (%d / %d Evolution Biomass)" % [game.tier_name(to_tier, sel.owner), game.hq_name(sel.owner), sel.evo_bio, game.upgrade_cost(to_tier, sel.owner)]
 	_action_button(label, game.upgrade_error(sel.id), func() -> void: _do(game.cmd_upgrade(sel.id)))
 	var bkey: String = "kaiju_stage_bonus" if kaiju else "tera_tier_bonus"
 	var b: Dictionary = game.rules.get_value(["evolution", bkey], [])[to_tier]
@@ -1800,7 +2130,7 @@ func _node_text(n) -> String:
 		sc += "[color=#ff8aa0]Kaiju commanders can devour the intact blocks around them for Biomass. Devour every block and the city becomes a Hive.[/color]\n"
 		sc += "TERA holding the center can rebuild devoured blocks (%d DP each; spent DP can no longer deploy commanders) and research walls and turrets.\n" % game.rules.get_int(["cities", "rebuild_cost_dp"], 1)
 		return sc
-	var s2: String = "[b]%s node[/b]   owner: %s\n" % [n.element.capitalize(), owner]
+	var s2: String = "[b]%s node[/b]   owner: %s\n" % [("Gray adaptive" if n.element == "adaptive" else n.element.capitalize()), owner]
 	s2 += "Pays %d %s at the start of its owner's turn.\n" % [game.rules.get_int(["economy", "node_income"], 3), game.resource_label(n.owner) if n.owner >= 0 else "EP / Biomass"]
 	if game.is_contested(n):
 		s2 += "[color=#ff6a6a]Contested: no income or production.[/color]\n"
@@ -1868,3 +2198,637 @@ func _fill_reserve() -> void:
 			names.append(str(game.rules.tech(tid).get("name", tid)))
 		s += "\nResearched: " + ", ".join(names)
 	reserve_label.text = s
+
+
+# ------------------------------------------------------------------ COMBAT LAB (experiment)
+
+func _start_lab(style: String, p_mode: String) -> void:
+	if style == "L":
+		_start(p_mode, true)
+		return
+	mode = p_mode
+	(menu_root as MenuScreen).show_main()
+	var ai_players: Array = [1] if mode == "ai_kaiju" else ([0] if mode == "ai_tera" else [])
+	game = GameEngine.new()
+	lab = LabCombat.new(style)
+	# The lab's panels sit above the battle screen (built before it).
+	for c in [lab_moves_box, lab_banner, encounter]:
+		move_child(c, get_child_count() - 1)
+	var r: Dictionary = lab.start(game, ai_players)
+	if not r["ok"]:
+		push_error(r["error"])
+		_toast("Could not start the lab: " + str(r["error"]))
+	_enter_battle()
+	_toast("COMBAT LAB %s: %s. Everything here is a test, numbers provisional." % [style, LabCombat.STYLES[style]])
+	_after_turn_change()
+
+
+func _build_lab_ui() -> void:
+	lab_moves_box = VBoxContainer.new()
+	lab_moves_box.add_theme_constant_override("separation", 4)
+	lab_moves_box.visible = false
+	lab_moves_box.custom_minimum_size = Vector2(250, 0)
+	add_child(lab_moves_box)
+	lab_banner = Label.new()
+	lab_banner.add_theme_font_size_override("font_size", 30)
+	lab_banner.add_theme_color_override("font_color", Color("#f2c14e"))
+	lab_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	lab_banner.add_theme_constant_override("outline_size", 8)
+	lab_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lab_banner.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	lab_banner.offset_top = TOP_H + 26
+	lab_banner.visible = false
+	lab_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(lab_banner)
+	encounter = EncounterView.new()
+	add_child(encounter)
+
+
+## The move a commander will use (style B): the one picked in the panel, else its first ready move.
+func _lab_current_move(u: RefCounted) -> String:
+	if u == null:
+		return ""
+	var pk: String = str(lab.picked.get(u.id, ""))
+	if pk != "" and lab.turns_left(u, pk) == 0:
+		return pk
+	for mv in lab.moves_for(u):
+		if lab.turns_left(u, str(mv["id"])) == 0:
+			return str(mv["id"])
+	return ""
+
+
+## Style B: a commander's red hexes are those of its chosen move.
+func _lab_targets(sel: RefCounted) -> void:
+	if lab == null or lab.style != "B" or lab.moves_for(sel).is_empty():
+		return
+	board.targets.clear()
+	target_uid.clear()
+	var mv: Dictionary = lab.move_def(sel, _lab_current_move(sel))
+	var ts: Dictionary = lab.targets_for(sel, mv)
+	for c in ts.keys():
+		for o in game.units_at(c):
+			if o.owner != sel.owner:
+				board.targets[c] = int(ts[c])
+				target_uid[c] = o.id
+
+
+func _lab_refresh_moves(sel: RefCounted) -> void:
+	for c in lab_moves_box.get_children():
+		c.queue_free()
+	lab_move_btns.clear()
+	var show: bool = lab != null and lab.style == "B" and sel != null and sel.owner == game.active and not ai_running \
+			and not game.players[game.active].is_ai and not lab.moves_for(sel).is_empty()
+	lab_moves_box.visible = show
+	if not show:
+		return
+	lab_moves_box.position = Vector2(size.x - 268, TOP_H + 10)
+	var head := Label.new()
+	head.clip_text = true
+	head.custom_minimum_size = Vector2(250, 0)
+	head.text = "%s MOVES  (attacks left %d)" % [_strip_placeholder(sel.display_name).to_upper(), maxi(0, sel.max_attacks - sel.attacks_made) if sel.ap > 0 else 0]
+	head.add_theme_font_size_override("font_size", 13)
+	head.add_theme_color_override("font_color", Color("#f2c14e"))
+	head.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	head.add_theme_constant_override("outline_size", 5)
+	lab_moves_box.add_child(head)
+	var cur: String = _lab_current_move(sel)
+	for mv in lab.moves_for(sel):
+		var b := Button.new()
+		var id: String = str(mv["id"])
+		var wait: int = lab.turns_left(sel, id)
+		var rg: Array = mv.get("range", [1, 1])
+		var rtxt: String = "around" if mv.has("burst") else ("r%d" % int(rg[1]) if int(rg[0]) == int(rg[1]) or int(rg[0]) <= 1 else "r%d-%d" % [int(rg[0]), int(rg[1])])
+		var pw: int = int(mv.get("power", 0))
+		b.text = "%s   %s%s%s" % [mv["name"], rtxt, ("  +%d" % pw) if pw > 0 else "", ("   wait %d" % wait) if wait > 0 else ("   cd %d" % int(mv["cooldown"]) if int(mv.get("cooldown", 0)) > 0 else "")]
+		b.tooltip_text = str(mv.get("text", ""))
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.custom_minimum_size = Vector2(250, 36)
+		b.add_theme_font_size_override("font_size", 14)
+		b.toggle_mode = true
+		b.button_pressed = id == cur
+		b.disabled = wait > 0
+		b.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
+		b.pressed.connect(func() -> void:
+			lab.picked[sel.id] = id
+			pending_attack = []
+			_refresh())
+		lab_moves_box.add_child(b)
+		lab_move_btns[id] = b
+
+
+## Style B: use a move with a short camera focus on the clash.
+func _lab_use(uid: int, move_id: String, cell: Vector2i) -> void:
+	var r: Dictionary = lab.use_move(uid, move_id, cell)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		_refresh()
+		return
+	lab_busy = true
+	board.input_enabled = false
+	var old_zoom: float = board_zoom
+	var lv: Array = _zoom_levels()
+	board_zoom = float(lv[lv.size() - 1])
+	_layout_board()
+	_follow_cell(cell, true)
+	lab_banner.text = "%s used %s!" % [_strip_placeholder(str(r["user"])).to_upper(), str(r["name"]).to_upper()]
+	lab_banner.visible = true
+	_refresh()
+	var secs: float = float(lab.data.get("focus_seconds", 1.1))
+	if secs > 0.0:
+		await get_tree().create_timer(secs).timeout
+	lab_banner.visible = false
+	board_zoom = old_zoom
+	_layout_board()
+	_follow_cell(cell, true)
+	lab_busy = false
+	board.input_enabled = not ai_running
+	if game != null and game.is_over():
+		_show_gameover()
+		return
+	_refresh()
+
+
+## Style C: open the encounter screen and wait for it to close.
+func _open_encounter(uid: int, tid: int) -> void:
+	var a = game.get_unit(uid)
+	var t = game.get_unit(tid)
+	if a == null or t == null or game.target_error(a, t) != "" or not game.can_attack(a):
+		_toast("That target cannot be engaged.")
+		return
+	pending_attack = []
+	encounter.open(lab, a, t)
+	await encounter.finished
+	if game != null and game.is_over():
+		_show_gameover()
+		return
+	_refresh()
+
+
+## The computer's turn in lab styles B and C: move toward the enemy, then fight with moves
+## (B) or by starting an encounter (C). Supports in B keep their basic attack.
+func _run_lab_ai() -> void:
+	ai_running = true
+	board.input_enabled = false
+	_refresh()
+	_toast("Computer is thinking...")
+	await get_tree().create_timer(0.5).timeout
+	if game == null or not ai_running:
+		return
+	for u in game.units_of(game.active):
+		if game == null or game.is_over():
+			break
+		if not game.units.has(u.id) or u.status != "":
+			continue
+		await _lab_ai_fight(u)
+		if game == null or game.is_over():
+			break
+		if game.units.has(u.id) and game.can_move(u):
+			var dest: Vector2i = ai._choose_move(game, u)
+			if dest != u.cell:
+				game.cmd_move(u.id, dest)
+				_refresh()
+				await get_tree().create_timer(0.3).timeout
+		if game != null and game.units.has(u.id):
+			await _lab_ai_fight(u)
+	if game == null:
+		return
+	if not game.is_over():
+		game.cmd_end_turn()
+	ai_running = false
+	board.input_enabled = true
+	_toast("")
+	_after_turn_change()
+
+
+func _lab_ai_fight(u: RefCounted) -> void:
+	for _i in 2:
+		if game == null or game.is_over() or not game.units.has(u.id) or not game.can_attack(u):
+			return
+		if lab.style == "B" and not lab.moves_for(u).is_empty():
+			var pk: Dictionary = lab.ai_pick(u)
+			if pk.is_empty():
+				return
+			await _lab_use(u.id, str(pk["move"]), pk["cell"])
+			continue
+		var best = null
+		var best_sc: float = -INF
+		for t in game.attack_targets(u):
+			var d: int = game.damage_preview(u, t)
+			var sc: float = float(d) + (100.0 if d >= t.hp else 0.0) + (20.0 if t.is_commander() else 0.0)
+			if sc > best_sc:
+				best_sc = sc
+				best = t
+		if best == null:
+			return
+		if lab.style == "C":
+			await _open_encounter(u.id, best.id)
+		else:
+			game.cmd_attack(u.id, best.id)
+			_refresh()
+			await get_tree().create_timer(0.35).timeout
+
+
+# ------------------------------------------------------------------ LOCKDOWN TEST (2026-12-15)
+# ONI's combat direction: attacks with a commander lock every nearby unit inside a pylon ring.
+# Rules live in scripts/lab/lockdown.gd and data/lockdown_test.json (all provisional).
+
+## Whose units the player is commanding right now: the side whose lockdown round it is, else the turn.
+func _acting_side() -> int:
+	if lockdown != null and lockdown.active():
+		return int(lockdown.fight["side"])
+	return game.active
+
+
+func _ld_targets(sel) -> void:
+	board.reach = {}
+	board.targets = {}
+	target_uid = {}
+	if sel == null or not lockdown.can_act(sel) or game.players[sel.owner].is_ai:
+		return
+	board.reach = lockdown.step_cells(sel)
+	var mv: Dictionary = lockdown.move_def(sel, lockdown.current_move(sel))
+	if mv.is_empty() or lockdown.is_self(mv):
+		return
+	var ts: Dictionary = lockdown.targets_for(sel, mv)
+	for c in ts.keys():
+		for o in game.units_at(c):
+			if o.owner != sel.owner and lockdown.is_locked(o):
+				board.targets[c] = int(ts[c])
+				target_uid[c] = o.id
+
+
+func _ld_label(text: String, size_px: int, col: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(250, 0)
+	l.add_theme_font_size_override("font_size", size_px)
+	l.add_theme_color_override("font_color", col)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_constant_override("outline_size", 5)
+	return l
+
+
+## The lockdown panel: round, the picked unit's moves, RETREAT and END ROUND.
+func _ld_refresh_panel(sel) -> void:
+	for c in lab_moves_box.get_children():
+		c.queue_free()
+	lab_move_btns.clear()
+	lab_moves_box.visible = true
+	lab_moves_box.position = Vector2(size.x - 268, TOP_H + 10)
+	var side: int = int(lockdown.fight["side"])
+	var human: bool = not game.players[side].is_ai
+	lab_moves_box.add_child(_ld_label("LOCKDOWN  round %d / %d\n%s's round" % [mini(int(lockdown.fight["round"]), lockdown.max_rounds()), lockdown.max_rounds(), game.players[side].label], 15, Color("#f2c14e")))
+	if not human:
+		lab_moves_box.add_child(_ld_label("Computer is fighting...", 13, TEXT_DIM))
+		return
+	if sel == null or not lockdown.is_locked(sel) or sel.owner != side:
+		lab_moves_box.add_child(_ld_label("Pick one of your units inside the ring. Blue: step (up to %d). Red: targets of its move." % int(lockdown.ring_cfg("step", 2)), 13, TEXT))
+	elif lockdown.withdrawing(sel):
+		lab_moves_box.add_child(_ld_label("%s is withdrawing." % _strip_placeholder(sel.display_name), 13, TEXT))
+	else:
+		lab_moves_box.add_child(_ld_label("%s  HP %d/%d%s" % [_strip_placeholder(sel.display_name).to_upper(), sel.hp, sel.max_hp, "  (move used)" if not lockdown.can_act(sel) or lockdown._acted(sel)["move"] else ""], 13, Color("#5fe0ff")))
+		var cur: String = lockdown.current_move(sel)
+		for mv in lockdown.moves_for(sel):
+			var id: String = str(mv["id"])
+			var wait: int = lockdown.turns_left(sel, id)
+			var rg: Array = lockdown.move_range(sel, mv)
+			var rtxt: String = "self" if lockdown.is_self(mv) else ("around" if mv.has("burst") else ("r%d" % int(rg[1]) if int(rg[0]) == int(rg[1]) else "r%d-%d" % [int(rg[0]), int(rg[1])]))
+			var pw: int = int(mv.get("power", 0))
+			var b := Button.new()
+			b.text = "%s   %s%s%s" % [mv["name"], rtxt, ("  %+d" % pw) if pw != 0 else "", ("   wait %d" % wait) if wait > 0 else ("   cd %d" % int(mv["cooldown"]) if int(mv.get("cooldown", 0)) > 0 else "")]
+			b.tooltip_text = str(mv.get("text", ""))
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.clip_text = true
+			b.custom_minimum_size = Vector2(250, 34)
+			b.add_theme_font_size_override("font_size", 13)
+			b.toggle_mode = true
+			b.button_pressed = id == cur
+			b.disabled = wait > 0 or lockdown._acted(sel)["move"]
+			b.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
+			var sid: int = sel.id
+			var self_move: bool = lockdown.is_self(mv)
+			b.pressed.connect(func() -> void:
+				lockdown.picked[sid] = id
+				pending_attack = []
+				if self_move:
+					_ld_use(sid, id, game.get_unit(sid).cell)
+				else:
+					_refresh())
+			lab_moves_box.add_child(b)
+			lab_move_btns[id] = b
+	var rear_id: int = sel.id if sel != null else -1
+	var rerr: String = lockdown.retreat_error(side, rear_id)
+	var rb := Button.new()
+	rb.text = "RETREAT  (%s stays behind)" % (_strip_placeholder(sel.display_name) if sel != null and lockdown.is_locked(sel) else "picked unit")
+	rb.clip_text = true
+	rb.custom_minimum_size = Vector2(250, 36)
+	rb.add_theme_font_size_override("font_size", 13)
+	rb.disabled = rerr != ""
+	rb.tooltip_text = rerr if rerr != "" else "The others get out of the ring once the rearguard survives the next enemy round."
+	rb.pressed.connect(func() -> void:
+		var r: Dictionary = lockdown.retreat(side, rear_id)
+		if not r["ok"]:
+			_toast(str(r["error"]))
+		_refresh())
+	lab_moves_box.add_child(rb)
+	lab_move_btns["retreat"] = rb
+	if rerr != "" and sel != null and lockdown.is_locked(sel):
+		lab_moves_box.add_child(_ld_label(rerr, 11, TEXT_DIM))
+	var eb := Button.new()
+	eb.text = "END ROUND"
+	eb.custom_minimum_size = Vector2(250, 40)
+	eb.add_theme_font_size_override("font_size", 15)
+	eb.add_theme_stylebox_override("normal", UiKit.box("plate_cyan"))
+	eb.pressed.connect(func() -> void: _ld_end_side())
+	lab_moves_box.add_child(eb)
+	lab_move_btns["end_round"] = eb
+
+
+func _ld_show_banner(text: String, secs: float) -> void:
+	lab_banner.text = text
+	lab_banner.visible = true
+	if secs > 0.0:
+		await get_tree().create_timer(secs).timeout
+	if lab_banner.text == text:
+		lab_banner.visible = false
+
+
+## Pylons down: zoom on the ring, then the attacking side plays its first round.
+func _ld_begin(a, t) -> void:
+	pending_attack = []
+	ld_main_ai = game.players[game.active].is_ai
+	var r: Dictionary = lockdown.begin(a, t)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		return
+	ld_old_zoom = board_zoom
+	# The biggest zoom level that shows the whole ring left of the lockdown panel.
+	var rad: int = int(lockdown.fight["radius"])
+	var ring: Vector2 = Vector2((2 * rad + 1) * board.HEX_SIZE * Hex.SQRT3, (2 * rad + 1) * board.HEX_SIZE * 1.5 + board.HEX_SIZE)
+	var room: Vector2 = board_holder.size - Vector2(280, 0)
+	var lv: Array = _zoom_levels()
+	board_zoom = float(lv[0])
+	for z in lv:
+		if float(z) <= float(lockdown.ring_cfg("zoom", 1.0)) and ring.x * float(z) <= room.x and ring.y * float(z) <= room.y * 1.02:
+			board_zoom = float(z)
+	_layout_board()
+	_follow_cell(lockdown.fight["center"], true)
+	board_pan.x -= 140.0
+	_layout_board()
+	board.selected_uid = a.id if not game.players[a.owner].is_ai else -1
+	_refresh()
+	await _ld_show_banner("LOCKDOWN!  %s" % str(lockdown.ring_cfg("name", "Containment Pylons")).to_upper(), 1.2 if animate_ui() else 0.0)
+	_ld_start_side()
+
+
+func animate_ui() -> bool:
+	return board.animate
+
+
+## Start of a side's round: the computer plays it, a person gets the controls.
+func _ld_start_side() -> void:
+	if lockdown == null or not lockdown.active():
+		return
+	var side: int = int(lockdown.fight["side"])
+	if game.players[side].is_ai:
+		_ld_ai_round()
+		return
+	ai_running = false
+	board.input_enabled = true
+	var first = null
+	for u in lockdown.locked(side):
+		if lockdown.can_act(u):
+			first = u
+			break
+	board.selected_uid = first.id if first != null else -1
+	_toast("%s: pick a unit in the ring, step (blue) and use a move (red), then END ROUND." % game.players[side].label)
+	_refresh()
+
+
+func _ld_use(uid: int, move_id: String, cell: Vector2i) -> void:
+	var r: Dictionary = lockdown.use_move(uid, move_id, cell)
+	if not r["ok"]:
+		_toast(str(r["error"]))
+		_refresh()
+		return
+	pending_attack = []
+	_refresh()
+	await _ld_show_banner("%s used %s!" % [_strip_placeholder(str(r["user"])).to_upper(), str(r["name"]).to_upper()], 0.7 if animate_ui() else 0.0)
+	if game == null:
+		return
+	if game.is_over() or lockdown.end_reason() != "":
+		_ld_finish()
+		return
+	# A person's round ends by itself once nobody on their side can still use a move.
+	var side: int = int(lockdown.fight["side"])
+	if not game.players[side].is_ai:
+		var left: bool = false
+		for u in lockdown.locked(side):
+			if lockdown.can_act(u) and not lockdown._acted(u)["move"]:
+				left = true
+		if not left:
+			_ld_end_side()
+			return
+		var sel = game.get_unit(board.selected_uid)
+		if sel == null or not lockdown.can_act(sel) or lockdown._acted(sel)["move"]:
+			for u in lockdown.locked(side):
+				if lockdown.can_act(u) and not lockdown._acted(u)["move"]:
+					board.selected_uid = u.id
+					break
+		_refresh()
+
+
+func _ld_end_side() -> void:
+	if lockdown == null or not lockdown.active():
+		return
+	var r: Dictionary = lockdown.end_side()
+	if bool(r["over"]) or game.is_over():
+		_ld_finish()
+		return
+	_refresh()
+	_ld_start_side()
+
+
+func _ld_finish() -> void:
+	lockdown.finish()
+	lab_banner.visible = false
+	lab_moves_box.visible = false
+	board_zoom = ld_old_zoom
+	_layout_board()
+	ai_running = ld_main_ai
+	board.input_enabled = not ld_main_ai
+	if game.is_over():
+		ai_running = false
+		_show_gameover()
+		return
+	_refresh()
+
+
+## The computer's lockdown round: maybe retreat, then each unit steps and uses its best move.
+func _ld_ai_round() -> void:
+	ai_running = true
+	board.input_enabled = false
+	_refresh()
+	if animate_ui():
+		await get_tree().create_timer(0.5).timeout
+	if game == null or lockdown == null or not lockdown.active():
+		return
+	var side: int = int(lockdown.fight["side"])
+	var rp: int = lockdown.ai_retreat_pick(side)
+	if rp >= 0:
+		lockdown.retreat(side, rp)
+		await _ld_show_banner("%s RETREATS!" % game.players[side].label.to_upper(), 0.8 if animate_ui() else 0.0)
+	for u in lockdown.locked(side):
+		if game == null or game.is_over() or not lockdown.active():
+			break
+		if not game.units.has(u.id) or not lockdown.can_act(u):
+			continue
+		var plan: Dictionary = lockdown.ai_plan(u)
+		var none := Vector2i(-999, -999)
+		if plan["step"] != none:
+			lockdown.cmd_step(u.id, plan["step"])
+			_refresh()
+			if animate_ui():
+				await get_tree().create_timer(0.3).timeout
+		var pk: Dictionary = lockdown._ai_best(u)
+		if not pk.is_empty():
+			var r: Dictionary = lockdown.use_move(u.id, str(pk["move"]), pk["cell"])
+			if r["ok"]:
+				_refresh()
+				await _ld_show_banner("%s used %s!" % [_strip_placeholder(str(r["user"])).to_upper(), str(r["name"]).to_upper()], 0.7 if animate_ui() else 0.0)
+		if lockdown.active() and lockdown.end_reason() != "":
+			break
+	if game == null or lockdown == null or not lockdown.active():
+		return
+	if game.is_over() or lockdown.end_reason() != "":
+		_ld_finish()
+		return
+	_ld_end_side()
+
+
+## The computer's main turn in the test: commanders from the HQ, fights start lockdowns.
+func _run_ld_ai() -> void:
+	ai_running = true
+	board.input_enabled = false
+	_refresh()
+	_toast("Computer is thinking...")
+	if animate_ui():
+		await get_tree().create_timer(0.5).timeout
+	if game == null or not ai_running:
+		return
+	var pi: int = game.active
+	var p = game.players[pi]
+	var hq = game.hq_of(pi)
+	for s in p.reserve:
+		if s["state"] == "reserved" and hq != null and game.deploy_error(hq.id, s["id"]) == "":
+			if game.commanders_on_map(pi) == 0 or p.resource >= int(s["cost"]) + 5:
+				game.cmd_deploy_reserve(hq.id, s["id"])
+				break
+	for u in game.units_of(pi):
+		if game == null or game.is_over():
+			break
+		if not game.units.has(u.id) or u.status != "":
+			continue
+		if u.is_commander() and game.upgrade_error(u.id) == "":
+			game.cmd_upgrade(u.id)
+			continue
+		await _ld_ai_fight(u)
+		if game == null or game.is_over():
+			break
+		if game.units.has(u.id) and game.can_move(u):
+			var dest: Vector2i = ai._choose_move(game, u)
+			if dest != u.cell:
+				game.cmd_move(u.id, dest)
+				_refresh()
+				if animate_ui():
+					await get_tree().create_timer(0.25).timeout
+		if game != null and game.units.has(u.id):
+			await _ld_ai_fight(u)
+		if game == null or game.is_over() or not game.units.has(u.id) or u.ap <= 0:
+			continue
+		for rm in game.remains_near(u):
+			var rid: int = int(rm["id"])
+			if game.salvage_error(u.id, rid) == "":
+				game.cmd_salvage(u.id, rid)
+				break
+			if game.feed_error(u.id, rid) == "":
+				game.cmd_feed(u.id, rid)
+				break
+			if game.harvest_error(u.id, rid) == "":
+				game.cmd_harvest(u.id, rid)
+				break
+	if game == null:
+		return
+	if not game.is_over():
+		ai._engineering(game, pi)
+		ai._attune(game, pi)
+		ai._produce(game, pi)
+		ai._research(game, pi)
+		for it in game.players[pi].salvaged.duplicate():
+			if game.gear_research_error(it) == "" and game.players[pi].resource >= game.gear_research_cost() + 6:
+				game.cmd_gear_research(it)
+		for n in game.nodes:
+			if n.owner == pi and game.node_upgrade_error(n.id) == "" and game.players[pi].resource >= game.node_upgrade_cost(n) + 8:
+				game.cmd_node_upgrade(n.id)
+				break
+		game.cmd_end_turn()
+	ai_running = false
+	board.input_enabled = true
+	_toast("")
+	_after_turn_change()
+
+
+func _ld_ai_fight(u) -> void:
+	for _i in 2:
+		if game == null or game.is_over() or not game.units.has(u.id) or not game.can_attack(u):
+			return
+		var best = null
+		var best_sc: float = -INF
+		for t in game.attack_targets(u):
+			var d: int = game.damage_preview(u, t)
+			var sc: float = float(d) + (100.0 if d >= t.hp else 0.0) + (20.0 if t.is_commander() else 0.0)
+			if sc > best_sc:
+				best_sc = sc
+				best = t
+		if best == null:
+			return
+		if lockdown.should_lock(u, best):
+			await _ld_begin(u, best)
+			while game != null and lockdown != null and lockdown.active():
+				await get_tree().create_timer(0.1).timeout
+			ai_running = true
+			board.input_enabled = false
+			continue
+		game.cmd_attack(u.id, best.id)
+		_refresh()
+		if animate_ui():
+			await get_tree().create_timer(0.35).timeout
+
+
+## LOCKDOWN TEST: node upgrade button (+1 unit per level, Polytopia-style).
+func _ld_node_upgrade_button(n) -> void:
+	var cost: int = game.node_upgrade_cost(n)
+	var txt: String = "UPGRADE NODE to level %d: supports %d units (%d %s)" % [n.level + 1, game.node_cap(n) + 1, cost, game.resource_label(game.active)] if cost >= 0 else "Node fully upgraded (%d units)" % game.node_cap(n)
+	_action_button(txt, game.node_upgrade_error(n.id), func() -> void: _do(game.cmd_node_upgrade(n.id)))
+
+
+## LOCKDOWN TEST: gear learned from salvaged wrecks, researched at the Barracks.
+func _ld_gear_section() -> void:
+	var p = game.players[game.active]
+	var have: Array = []
+	for it in p.gear:
+		have.append(str(game.rules.arsenal_item(it).get("name", it)))
+	_section("[b]GEAR RESEARCH[/b] (from salvaged wrecks)\nResearched: %s" % (", ".join(have) if not have.is_empty() else "none yet"))
+	if p.salvaged.is_empty():
+		var l := Label.new()
+		l.text = "Salvage ripe mech wrecks (next to a TERA unit, SUPPORT menu) to unlock gear for research."
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_color_override("font_color", TEXT_DIM)
+		actions_box.add_child(l)
+	for it in p.salvaged:
+		var iid: String = str(it)
+		var d: Dictionary = game.rules.arsenal_item(iid)
+		_action_button("Research %s (%s): %d %s. Its move goes to every TERA commander." % [str(d.get("name", iid)), str(d.get("slot", "")), game.gear_research_cost(), game.resource_label(game.active)], game.gear_research_error(iid), func() -> void:
+			_do(game.cmd_gear_research(iid)))

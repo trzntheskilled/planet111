@@ -13,7 +13,7 @@ const MIN_W: int = 8
 const MAX_W: int = 20
 const MIN_H: int = 6
 const MAX_H: int = 12
-const NODE_ELEMENTS: Array[String] = ["earth", "fire", "wind", "water"]
+const NODE_ELEMENTS: Array[String] = ["earth", "fire", "wind", "water", "adaptive"]   # adaptive = gray node (v0.14)
 
 
 ## An all-plains map with the standard battle's terrain legend.
@@ -118,6 +118,12 @@ static func validate(src: Dictionary, rules: Rules) -> Dictionary:
 		if not land.call(c):
 			errors.append("The %s node at column %d, row %d must be on walkable land." % [el.capitalize(), c.x + 1, c.y + 1])
 			continue
+		if el == "adaptive":
+			# Gray node: may later be attuned to Water when it has water next to it (its dock).
+			nd["adaptive"] = true
+			var gdock: Vector2i = _first_neighbor(c, w, h, water)
+			if gdock.x >= 0:
+				nd["dock"] = [gdock.x, gdock.y]
 		if el == "water":
 			var dock: Vector2i = _first_neighbor(c, w, h, water)
 			if dock.x < 0:

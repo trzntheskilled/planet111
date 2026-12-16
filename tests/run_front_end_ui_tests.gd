@@ -124,13 +124,16 @@ func _init() -> void:
 	await process_frame
 
 	# ---------------- main menu
-	check(find_button(main.menu_root, "CREATE PILOTS") != null and find_button(main.menu_root, "MAP BUILDER") != null, "menu shows CREATE PILOTS and MAP BUILDER")
-	await press(main.menu_root, "How to Play")
+	check(find_button(main.menu_root, "NEW BATTLE") != null and find_button(main.menu_root, "MAP BUILDER") != null and find_button(main.menu_root, "HANGAR & PILOTS") != null, "menu v1 shows NEW BATTLE, HANGAR & PILOTS and MAP BUILDER")
+	check(not main.menu_root.lab_row.visible, "Combat Lab buttons are hidden behind the developer toggle")
+	await press(main.menu_root, "HOW TO PLAY")
 	check(main.menu_root.howto.visible, "How to Play opens")
 	await press(main.menu_root.howto, "Got it")
 	check(not main.menu_root.howto.visible, "How to Play closes")
 
 	# ---------------- pilot foundry
+	await press(main.menu_root, "NEW BATTLE")
+	check(main.menu_root.page_new.visible and find_button(main.menu_root, "Pass & Play") != null, "NEW BATTLE opens the setup page")
 	await press(main.menu_root, "CREATE PILOTS")
 	var pc = main.pilot_creator
 	check(pc.visible and not main.menu_root.visible, "CREATE PILOTS opens the Pilot Foundry")
@@ -151,7 +154,10 @@ func _init() -> void:
 	check(str(pc.roster["pilots"][0]["callsign"]) == "Kestrel", "typed callsign: " + str(pc.roster["pilots"][0]["callsign"]))
 	var hair_before: String = str(pc.roster["pilots"][0]["look"]["hair"])
 	var rows: Array = pc.look_box.get_children()
-	var hair_row: Node = rows[rows.size() - 1]
+	var hair_row: Node = null
+	for r in rows:
+		if r.get_child_count() > 0 and str(r.get_child(0).name).begins_with("hair_"):
+			hair_row = r
 	var pick: Button = null
 	for sw in hair_row.get_children():
 		if not str(sw.name).ends_with("_" + hair_before):
@@ -159,6 +165,9 @@ func _init() -> void:
 			break
 	var pick_name: String = str(pick.name)
 	await click(pick.get_global_rect().get_center())
+	if OS.get_environment("FOUNDRY_SHOT") != "":
+		await process_frame
+		root.get_texture().get_image().save_png(OS.get_environment("FOUNDRY_SHOT"))
 	check(str(pc.roster["pilots"][0]["look"]["hair"]) != hair_before and pick_name.ends_with("_" + str(pc.roster["pilots"][0]["look"]["hair"])), "clicking a hair swatch changes the portrait layer")
 	var chassis_before: String = str(pc.roster["pilots"][0]["chassis"])
 	await click((chassis_row(pc).get_child(3) as Button).get_global_rect().get_center())

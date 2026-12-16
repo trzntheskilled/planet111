@@ -1,0 +1,418 @@
+{
+  "version": "pilot_kit_v2",
+  "cell": [
+    128,
+    128
+  ],
+  "draw_order": [
+    "background",
+    "look (recoloured)",
+    "extras"
+  ],
+  "looks": [
+    {
+      "id": "look_1",
+      "file": "assets/pilots_v2/looks/look_1.png",
+      "hair_mask": "assets/pilots_v2/masks/look_1_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_1_skin.png",
+      "anchors": {
+        "ear": [
+          47,
+          50
+        ],
+        "cheek": [
+          82,
+          47
+        ],
+        "eye": [
+          85,
+          37
+        ]
+      },
+      "note": ""
+    },
+    {
+      "id": "look_2",
+      "file": "assets/pilots_v2/looks/look_2.png",
+      "hair_mask": "assets/pilots_v2/masks/look_2_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_2_skin.png",
+      "anchors": {
+        "ear": [
+          52,
+          50
+        ],
+        "cheek": [
+          78,
+          50
+        ],
+        "eye": [
+          81,
+          40
+        ]
+      },
+      "note": ""
+    },
+    {
+      "id": "look_3",
+      "file": "assets/pilots_v2/looks/look_3.png",
+      "hair_mask": "assets/pilots_v2/masks/look_3_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_3_skin.png",
+      "anchors": {
+        "ear": [
+          50,
+          48
+        ],
+        "cheek": [
+          77,
+          43
+        ],
+        "eye": [
+          80,
+          33
+        ]
+      },
+      "note": "braids: hair recolour only reaches highlights"
+    },
+    {
+      "id": "look_4",
+      "file": "assets/pilots_v2/looks/look_4.png",
+      "hair_mask": "assets/pilots_v2/masks/look_4_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_4_skin.png",
+      "anchors": {
+        "ear": [
+          45,
+          50
+        ],
+        "cheek": [
+          70,
+          52
+        ],
+        "eye": [
+          73,
+          42
+        ]
+      },
+      "note": ""
+    },
+    {
+      "id": "look_5",
+      "file": "assets/pilots_v2/looks/look_5.png",
+      "hair_mask": "assets/pilots_v2/masks/look_5_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_5_skin.png",
+      "anchors": {
+        "ear": [
+          49,
+          49
+        ],
+        "cheek": [
+          77,
+          46
+        ],
+        "eye": [
+          80,
+          36
+        ]
+      },
+      "note": ""
+    },
+    {
+      "id": "look_6",
+      "file": "assets/pilots_v2/looks/look_6.png",
+      "hair_mask": "assets/pilots_v2/masks/look_6_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_6_skin.png",
+      "anchors": {
+        "ear": [
+          51,
+          49
+        ],
+        "cheek": [
+          78,
+          44
+        ],
+        "eye": [
+          81,
+          34
+        ]
+      },
+      "note": "braids: hair recolour only reaches highlights"
+    },
+    {
+      "id": "look_7",
+      "file": "assets/pilots_v2/looks/look_7.png",
+      "hair_mask": "assets/pilots_v2/masks/look_7_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_7_skin.png",
+      "anchors": {
+        "ear": [
+          50,
+          46
+        ],
+        "cheek": [
+          77,
+          43
+        ],
+        "eye": [
+          80,
+          33
+        ]
+      },
+      "note": ""
+    },
+    {
+      "id": "look_8",
+      "file": "assets/pilots_v2/looks/look_8.png",
+      "hair_mask": "assets/pilots_v2/masks/look_8_hair.png",
+      "skin_mask": "assets/pilots_v2/masks/look_8_skin.png",
+      "anchors": {
+        "ear": [
+          53,
+          51
+        ],
+        "cheek": [
+          82,
+          46
+        ],
+        "eye": [
+          85,
+          36
+        ]
+      },
+      "note": ""
+    }
+  ],
+  "backgrounds": [
+    {
+      "id": "plain",
+      "file": null,
+      "color": "#14141c"
+    },
+    {
+      "id": "neon_city",
+      "file": "assets/pilots_v2/backgrounds/bg_neon_city.png"
+    },
+    {
+      "id": "hangar",
+      "file": "assets/pilots_v2/backgrounds/bg_hangar.png"
+    },
+    {
+      "id": "battlefield",
+      "file": "assets/pilots_v2/backgrounds/bg_battlefield.png"
+    },
+    {
+      "id": "command_bridge",
+      "file": "assets/pilots_v2/backgrounds/bg_command_bridge.png"
+    }
+  ],
+  "extras": {
+    "earpiece": {
+      "file": "assets/pilots_v2/extras/earpiece.png",
+      "pivot": [
+        2,
+        2
+      ],
+      "at": "ear"
+    },
+    "scar": {
+      "file": "assets/pilots_v2/extras/scar.png",
+      "pivot": [
+        1,
+        5
+      ],
+      "at": "eye"
+    },
+    "bandage": {
+      "file": "assets/pilots_v2/extras/bandage.png",
+      "pivot": [
+        4,
+        2
+      ],
+      "at": "cheek"
+    },
+    "warpaint": {
+      "file": "assets/pilots_v2/extras/warpaint.png",
+      "pivot": [
+        4,
+        2
+      ],
+      "at": "cheek"
+    }
+  },
+  "recolour": {
+    "method": "Y=0.299R+0.587G+0.114B inside mask; t=(Y-p3)/(p97-p3) clamped (percentiles over masked pixels of the ORIGINAL look); colour = ramp[0]->ramp[1] for t<0.5, ramp[1]->ramp[2] above. Ramps are [shadow, mid, highlight] RGB.",
+    "hair_ramps": {
+      "crimson": [
+        [
+          40,
+          6,
+          14
+        ],
+        [
+          176,
+          28,
+          48
+        ],
+        [
+          255,
+          140,
+          130
+        ]
+      ],
+      "blond": [
+        [
+          70,
+          40,
+          10
+        ],
+        [
+          214,
+          160,
+          60
+        ],
+        [
+          255,
+          240,
+          180
+        ]
+      ],
+      "cobalt": [
+        [
+          10,
+          16,
+          50
+        ],
+        [
+          40,
+          90,
+          210
+        ],
+        [
+          170,
+          220,
+          255
+        ]
+      ],
+      "silver": [
+        [
+          40,
+          44,
+          60
+        ],
+        [
+          160,
+          168,
+          190
+        ],
+        [
+          250,
+          250,
+          255
+        ]
+      ],
+      "black": [
+        [
+          10,
+          10,
+          16
+        ],
+        [
+          40,
+          40,
+          52
+        ],
+        [
+          110,
+          110,
+          130
+        ]
+      ],
+      "jade": [
+        [
+          6,
+          40,
+          30
+        ],
+        [
+          30,
+          150,
+          100
+        ],
+        [
+          170,
+          255,
+          200
+        ]
+      ]
+    },
+    "skin_ramps": {
+      "s1": [
+        [
+          90,
+          46,
+          30
+        ],
+        [
+          236,
+          170,
+          120
+        ],
+        [
+          255,
+          224,
+          190
+        ]
+      ],
+      "s2": [
+        [
+          70,
+          36,
+          22
+        ],
+        [
+          196,
+          128,
+          84
+        ],
+        [
+          250,
+          196,
+          150
+        ]
+      ],
+      "s3": [
+        [
+          36,
+          18,
+          12
+        ],
+        [
+          130,
+          78,
+          48
+        ],
+        [
+          214,
+          150,
+          104
+        ]
+      ],
+      "s4": [
+        [
+          20,
+          10,
+          8
+        ],
+        [
+          86,
+          50,
+          32
+        ],
+        [
+          170,
+          112,
+          76
+        ]
+      ]
+    },
+    "default": "none (keep the look as drawn)"
+  },
+  "note": "Approved by the creator 2026-12-14 (art thread pilot kit v2). Replaces the v1 layer creator (assets/pilots). Known v1 limits: looks 3 and 6 (braids) hair recolour reaches highlights only; extras are simple drawings. Read by scripts/ui/pilot_kit.gd."
+}

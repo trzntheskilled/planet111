@@ -1,3 +1,4 @@
+# SUPERSEDED in v0.14.4 by tools/cut_structures_hd.py. Kept for reference.
 # Cuts node / HQ sprites from ChatGPT's "Production Nodes, HQ, Hives, Portals" sheet
 # (docs/art_reference/structures_v1.png) into pixelized sprites (2x2 chunky pixels).
 # Usage: python3 tools/cut_structures_v1.py docs/art_reference/structures_v1.png assets/structures

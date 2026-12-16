@@ -283,7 +283,7 @@ func _refresh_tools() -> void:
 	for t in TERRAIN_TOOLS:
 		_tool_button(t.capitalize(), "terrain:" + t)
 	for e in CustomMaps.NODE_ELEMENTS:
-		_tool_button("%s node" % e.capitalize(), "node:" + e)
+		_tool_button("Gray node" if e == "adaptive" else "%s node" % e.capitalize(), "node:" + e)
 	_tool_button("TERA HQ", "hq:0")
 	_tool_button("Kaiju HQ", "hq:1")
 	_tool_button("Eraser", "erase")

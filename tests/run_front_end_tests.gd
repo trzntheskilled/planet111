@@ -9,6 +9,7 @@ const GameEngine = preload("res://scripts/core/game_engine.gd")
 const Storage = preload("res://scripts/front_end/storage.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const CustomMaps = preload("res://scripts/front_end/custom_maps.gd")
+const PilotKit = preload("res://scripts/ui/pilot_kit.gd")
 
 var passed: int = 0
 var failed: int = 0
@@ -21,7 +22,7 @@ func _init() -> void:
 	var tests: Array[String] = [
 		"test_default_roster_matches_four_horsemen", "test_roster_validation", "test_roster_save_load_and_battle",
 		"test_portrait_lookup", "test_standard_map_roundtrip", "test_map_validation_errors",
-		"test_custom_map_save_play", "test_water_node_dock_and_walk_check", "test_atomic_save",
+		"test_custom_map_save_play", "test_water_node_dock_and_walk_check", "test_atomic_save", "test_pilot_kit_v2",
 	]
 	for t in tests:
 		current = t
@@ -66,8 +67,9 @@ func test_default_roster_matches_four_horsemen() -> void:
 	check(PilotRoster.validate(roster, r)["dp"] == 6, "6 DP")
 	for p in roster["pilots"]:
 		check(not str(p["callsign"]).contains("placeholder"), "callsign cleaned")
-		for layer in ["background", "clothing", "face", "eyes", "brows", "hair"]:
+		for layer in ["face", "hair", "skin", "background", "extras"]:
 			check(p["look"].has(layer), "look has " + layer)
+		check(PilotKit.is_v2(p["look"]), "default pilots use pilot kit v2")
 
 
 func test_roster_validation() -> void:
@@ -149,12 +151,11 @@ func test_portrait_lookup() -> void:
 	rng.seed = 9
 	var a: Dictionary = PilotRoster.new_pilot(rng, "Kestrel")
 	a["chassis"] = "medium"
-	a["look"]["hair"] = "f"
+	a["look"]["hair"] = "cobalt"
 	PilotRoster.save({"name": "x", "active": a["id"], "pilots": [a]})
-	check(PilotRoster.look_for(a["id"]).get("hair", "") == "f", "portrait found by pilot id")
+	check(PilotRoster.look_for(a["id"]).get("hair", "") == "cobalt", "portrait found by pilot id")
 	check(PilotRoster.look_for("tera_vanguard").is_empty(), "unknown id -> no custom look")
-	for layer in a["look"].keys():
-		check(ResourceLoader.exists("res://assets/pilots/%s_%s.png" % [layer, a["look"][layer]]), "portrait layer file exists: %s" % layer)
+	check(ResourceLoader.exists("res://" + str(PilotKit.look_def(str(a["look"]["face"]))["file"])), "face file exists")
 	check(not a.has("mech"), "no auto-cut mech parts stored on pilots (superseded art)")
 	PilotRoster.clear_saved()
 
@@ -262,3 +263,40 @@ func test_atomic_save() -> void:
 	check(int(Storage.load_json("maps/a.json")["x"]) == 2, "new value")
 	check(not FileAccess.file_exists(Storage.path("maps/a.json.tmp")), "no temp file left")
 	Storage.remove("maps/a.json")
+
+
+func test_pilot_kit_v2() -> void:
+	var ids: Array = PilotKit.look_ids()
+	check(ids.size() == 8, "8 approved looks")
+	for id in ids:
+		var ld: Dictionary = PilotKit.look_def(str(id))
+		for k in ["file", "hair_mask", "skin_mask"]:
+			check(ResourceLoader.exists("res://" + str(ld[k])), "%s %s exists" % [id, k])
+	var base: Dictionary = {"face": "look_1", "hair": "none", "skin": "none", "background": "plain", "extras": []}
+	var plain: Image = PilotKit.compose(base).get_image()
+	check(plain.get_width() == 128 and plain.get_height() == 128, "portrait is 128x128")
+	var hair: Dictionary = base.duplicate(true)
+	hair["hair"] = "jade"
+	var green: Image = PilotKit.compose(hair).get_image()
+	var mask: Image = load("res://" + str(PilotKit.look_def("look_1")["hair_mask"])).get_image()
+	mask.convert(Image.FORMAT_RGBA8)
+	var changed_in: int = 0
+	var changed_out: int = 0
+	for y in 128:
+		for x in 128:
+			var diff: bool = not plain.get_pixel(x, y).is_equal_approx(green.get_pixel(x, y))
+			if mask.get_pixel(x, y).r > 0.5:
+				changed_in += int(diff)
+			else:
+				changed_out += int(diff)
+	check(changed_in > 500 and changed_out == 0, "hair recolour changes only hair pixels (%d in, %d out)" % [changed_in, changed_out])
+	var ex: Dictionary = base.duplicate(true)
+	ex["extras"] = ["scar"]
+	check(PilotKit.compose(ex).get_image().get_data() != plain.get_data(), "an extra is drawn on the portrait")
+	var bg: Dictionary = base.duplicate(true)
+	bg["background"] = "hangar"
+	check(PilotKit.compose(bg).get_image().get_pixel(1, 1) != plain.get_pixel(1, 1), "background art behind the face")
+	var old: Dictionary = {"background": "a", "clothing": "c", "face": "b", "eyes": "a", "brows": "d", "hair": "f"}
+	var n1: Dictionary = PilotKit.normalize(old)
+	check(PilotKit.is_v2(n1) and n1 == PilotKit.normalize(old), "a v1 look maps to one fixed v2 look")
+	check(PilotKit.compose(old) != null, "v1 looks still draw")

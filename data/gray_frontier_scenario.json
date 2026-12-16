@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "status": "PROVISIONAL_PLAYTEST_VALUES",
+  "base": "res://data/milestone_a_scenario.json",
+  "id": "gray_frontier",
+  "title": "Gray Frontier (adaptive nodes test map)",
+  "briefing": "The standard battlefield with three gray adaptive nodes: the two central Earth nodes and the north-east Water node. Capture a gray node, then attune it to Earth, Fire, Wind or Water (Water only where it has a shoreline dock).",
+  "notes": "v0.14.0 test map for gray adaptive nodes (roadmap approved 2026-12-13). Layout PROVISIONAL.",
+  "map": {
+    "nodes": [
+      {
+        "id": "earth_tera_start",
+        "element": "earth",
+        "cell": [
+          2,
+          6
+        ],
+        "owner": 0
+      },
+      {
+        "id": "earth_kaiju_start",
+        "element": "earth",
+        "cell": [
+          9,
+          1
+        ],
+        "owner": 1
+      },
+      {
+        "id": "fire_north",
+        "element": "fire",
+        "cell": [
+          5,
+          1
+        ],
+        "owner": -1
+      },
+      {
+        "id": "fire_south",
+        "element": "fire",
+        "cell": [
+          6,
+          6
+        ],
+        "owner": -1
+      },
+      {
+        "id": "gray_west",
+        "element": "adaptive",
+        "cell": [
+          4,
+          3
+        ],
+        "owner": -1,
+        "adaptive": true
+      },
+      {
+        "id": "gray_east",
+        "element": "adaptive",
+        "cell": [
+          7,
+          4
+        ],
+        "owner": -1,
+        "adaptive": true
+      },
+      {
+        "id": "water_northwest",
+        "element": "water",
+        "cell": [
+          2,
+          1
+        ],
+        "owner": -1,
+        "dock": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": "wind_southeast",
+        "element": "wind",
+        "cell": [
+          9,
+          6
+        ],
+        "owner": -1
+      },
+      {
+        "id": "gray_northeast",
+        "element": "adaptive",
+        "cell": [
+          10,
+          1
+        ],
+        "owner": -1,
+        "dock": [
+          10,
+          0
+        ],
+        "adaptive": true
+      },
+      {
+        "id": "wind_southwest",
+        "element": "wind",
+        "cell": [
+          2,
+          7
+        ],
+        "owner": -1
+      }
+    ]
+  }
+}

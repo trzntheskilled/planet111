@@ -11,6 +11,7 @@ signal closed
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
+const PilotKit = preload("res://scripts/ui/pilot_kit.gd")
 const S = preload("res://scripts/front_end/fe_style.gd")
 
 var rules: Rules
@@ -69,7 +70,7 @@ func _ready() -> void:
 		_refresh_status())
 	top.add_child(name_edit)
 	dp_label = S.label("", 18, S.GOLD)
-	dp_label.custom_minimum_size = Vector2(120, 0)
+	dp_label.custom_minimum_size = Vector2(108, 0)
 	dp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(dp_label)
 	save_btn = S.gold_button("SAVE ROSTER", 170, 48)
@@ -81,12 +82,12 @@ func _ready() -> void:
 
 	var cols := HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_theme_constant_override("separation", 12)
+	cols.add_theme_constant_override("separation", 8)
 	outer.add_child(cols)
 
 	# Left: roster list
 	var lp := S.gold_panel()
-	lp.custom_minimum_size = Vector2(250, 0)
+	lp.custom_minimum_size = Vector2(232, 0)
 	cols.add_child(lp)
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 6)
@@ -106,6 +107,7 @@ func _ready() -> void:
 	lsp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lv.add_child(lsp)
 	var reset := S.plate_button("Reset to Four Horsemen", 0, 40)
+	reset.add_theme_font_size_override("font_size", 14)
 	reset.pressed.connect(func() -> void:
 		roster = PilotRoster.default_roster(rules)
 		sel = 0
@@ -125,7 +127,7 @@ func _ready() -> void:
 	ms.add_child(mv)
 	# XCOM-style dresser: big portrait and mech on the left, a swatch row per look part on the right.
 	var two := HBoxContainer.new()
-	two.add_theme_constant_override("separation", 18)
+	two.add_theme_constant_override("separation", 12)
 	mv.add_child(two)
 	var lcol := VBoxContainer.new()
 	lcol.add_theme_constant_override("separation", 8)
@@ -142,9 +144,9 @@ func _ready() -> void:
 	mrow.add_child(mech)
 	var mnote := VBoxContainer.new()
 	mnote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mnote.custom_minimum_size = Vector2(120, 0)
+	mnote.custom_minimum_size = Vector2(108, 0)
 	mnote.add_child(S.heading("MECH", 15))
-	mnote.add_child(S.label("Battlefield sprite for now. Paint, Mk finish and mounts come with the Hangar. Chassis sets size, stats and DP.", 11, S.TEXT_DIM, true))
+	mnote.add_child(S.label("Chassis sets size, stats and DP. Open the TERA TEK HANGAR from the main menu to change this mech's line, arsenal and paint.", 11, S.TEXT_DIM, true))
 	mrow.add_child(mnote)
 	var rcol := VBoxContainer.new()
 	rcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -157,13 +159,15 @@ func _ready() -> void:
 	var rl := S.plate_button("Random look", 0, 36)
 	rl.pressed.connect(func() -> void:
 		var fresh: Dictionary = PilotRoster.new_pilot(rng)
+		var faces := PilotKit.faces_for(PilotKit.role(_pilot()["look"]))
+		fresh["look"]["face"] = faces[rng.randi_range(0, faces.size() - 1)]
 		_pilot()["look"] = fresh["look"]
 		_refresh_all())
 	rcol.add_child(rl)
 
 	# Right: details
 	var rp := S.gold_panel()
-	rp.custom_minimum_size = Vector2(330, 0)
+	rp.custom_minimum_size = Vector2(322, 0)
 	cols.add_child(rp)
 	var rs := ScrollContainer.new()
 	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -273,7 +277,7 @@ func _refresh_list() -> void:
 		var star: String = "▶ " if str(p["id"]) == str(roster.get("active", "")) else ""
 		var dp: int = rules.commander_dp("tera", str(p.get("chassis", "")))
 		var cs: String = str(p.get("callsign", "")) if str(p.get("callsign", "")).strip_edges() != "" else "(no callsign)"
-		var b := S.row_button("%s%s · %s · %d DP" % [star, cs, str(p.get("chassis", "")).capitalize(), dp], i == sel)
+		var b := S.row_button("%s%s · %d DP" % [star, cs, dp], i == sel)
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.clip_text = true
 		b.add_theme_font_size_override("font_size", 13)
@@ -291,6 +295,9 @@ func _refresh_pilot() -> void:
 	if p.is_empty():
 		return
 	var o: Dictionary = PilotRoster.options()
+	if not PilotKit.is_v2(p.get("look", {})):
+		# Pilots saved before kit v2 get a fixed v2 look picked from their old one.
+		p["look"] = PilotKit.normalize(p.get("look", {}), str(p.get("id", "")))
 	portrait.frame_color = S.GOLD
 	portrait.show_look(p.get("look", {}))
 	mech.show_sprite(rules.mech_asset(str(p.get("chassis", "light")), 0, str(p.get("frame", ""))))
@@ -299,12 +306,37 @@ func _refresh_pilot() -> void:
 
 	for c in look_box.get_children():
 		c.queue_free()
+	var current_role := PilotKit.role(p["look"])
+	var roles := HBoxContainer.new()
+	roles.add_theme_constant_override("separation", 4)
+	look_box.add_child(S.label("PILOT CLASS    /    " + current_role.to_upper(), 12, S.GOLD))
+	look_box.add_child(roles)
+	for id in PilotKit.CLASS_NAMES:
+		var role_id: String = id
+		var display: String = PilotKit.CLASS_NAMES[id]
+		var btn := S.gold_button(display, 84, 36) if id == current_role else S.plate_button(display, 84, 36)
+		btn.name = "role_" + role_id
+		btn.add_theme_font_size_override("font_size", 14)
+		btn.tooltip_text = display + " · " + role_id.capitalize() + "   /   Combat stats come from the mech."
+		btn.pressed.connect(func() -> void:
+			if role_id == current_role:
+				return
+			var memory: Dictionary = p.get("class_looks", {})
+			memory[current_role] = p["look"].duplicate(true)
+			p["class_looks"] = memory
+			p["look"] = memory.get(role_id, {"face": PilotKit.faces_for(role_id)[0], "hair": "none", "skin": "none", "background": p["look"]["background"], "extras": []}).duplicate(true)
+			_refresh_pilot())
+		roles.add_child(btn)
 	for layer in o.get("portrait_layers", []):
 		var part: String = str(layer[0])
-		var choices: Array = layer[1]
+		var choices: Array = PilotKit.faces_for(current_role) if part == "face" else layer[1]
 		var cur: String = str(p["look"].get(part, choices[0]))
 		look_box.add_child(S.label(part.to_upper(), 11, S.TEXT_DIM))
 		look_box.add_child(_swatch_row(p, part, choices, cur))
+	var extras: Array = o.get("portrait_extras", [])
+	if not extras.is_empty():
+		look_box.add_child(S.label("EXTRAS (click to add or remove)", 11, S.TEXT_DIM))
+		look_box.add_child(_extras_row(p, extras))
 
 	for c in details_box.get_children():
 		c.queue_free()
@@ -319,16 +351,16 @@ func _refresh_pilot() -> void:
 			cnote = str(k["note"])
 	details_box.add_child(S.stepper("Oni class", cname, func(step: int) -> void:
 		p["oni_class"] = _cycle(class_ids, str(p.get("oni_class", "")), step)
-		_refresh_pilot(), 84.0, 150.0))
-	details_box.add_child(S.label(cnote + "  (Lore only in this build: no stat effect yet.)", 12, S.TEXT_DIM, true))
+		_refresh_pilot(), 78.0, 132.0))
+	details_box.add_child(S.label(cnote + "  Random power at deployment. Mutate every 3 attacks.", 12, S.TEXT_DIM, true))
 	details_box.add_child(S.stepper("Attribute", str(p.get("attribute", "")).capitalize(), func(step: int) -> void:
 		p["attribute"] = _cycle(o.get("attributes", []), str(p.get("attribute", "")), step)
-		_refresh_pilot(), 84.0, 150.0))
+		_refresh_pilot(), 78.0, 132.0))
 	details_box.add_child(HSeparator.new())
 	details_box.add_child(S.heading("MECH AND DEPLOYMENT", 16))
 	details_box.add_child(S.stepper("Chassis", str(p.get("chassis", "")).capitalize(), func(step: int) -> void:
 		p["chassis"] = _cycle(o.get("chassis", []), str(p.get("chassis", "")), step)
-		_refresh_all(), 84.0, 150.0))
+		_refresh_all(), 78.0, 132.0))
 	var cls: String = str(p.get("chassis", "light"))
 	var st: Dictionary = rules.commander_stats("tera", cls)
 	details_box.add_child(S.label("HP %d   ATK %d   ARM %d   MOVE %d   RANGE %d" % [int(st.get("hp", 0)), int(st.get("attack", 0)), int(st.get("armor", 0)), int(st.get("move", 0)), int(st.get("range", 0))], 14, S.TEXT))
@@ -336,7 +368,7 @@ func _refresh_pilot() -> void:
 	var aff: String = str(p.get("affinity", "")).capitalize()
 	details_box.add_child(S.stepper("Deploys at", "Earth only" if aff == "Earth" else "Earth or " + aff, func(step: int) -> void:
 		p["affinity"] = _cycle(o.get("deploy_affinities", []), str(p.get("affinity", "")), step)
-		_refresh_pilot(), 84.0, 150.0))
+		_refresh_pilot(), 78.0, 132.0))
 	if str(p["id"]) == str(roster.get("active", "")):
 		details_box.add_child(S.label("This pilot STARTS ON THE FIELD.", 15, S.GOOD))
 	else:
@@ -349,9 +381,10 @@ func _refresh_pilot() -> void:
 
 ## Which part of the 128 px portrait each swatch zooms on (whole background at half size).
 const SWATCH_SRC: Dictionary = {
-	"background": Rect2(0, 0, 96, 96), "clothing": Rect2(40, 80, 48, 48), "face": Rect2(40, 34, 48, 48),
-	"eyes": Rect2(40, 26, 48, 48), "brows": Rect2(40, 26, 48, 48), "hair": Rect2(40, 12, 48, 48),
+	"face": Rect2(16, 0, 104, 104), "hair": Rect2(24, 0, 80, 80), "skin": Rect2(48, 16, 64, 64),
+	"background": Rect2(0, 0, 128, 128), "extras": Rect2(40, 20, 56, 56),
 }
+const SWATCH_TIP: Dictionary = {"none": "as drawn", "s1": "light", "s2": "medium", "s3": "brown", "s4": "deep"}
 
 
 ## One clickable thumbnail per choice: the current look with that option swapped in.
@@ -361,8 +394,8 @@ func _swatch_row(p: Dictionary, part: String, choices: Array, cur: String) -> HB
 	for ch in choices:
 		var c: String = str(ch)
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(52, 52)
-		b.tooltip_text = "%s style %s" % [part.capitalize(), c.to_upper()]
+		b.custom_minimum_size = Vector2(40, 40)
+		b.tooltip_text = "%s: %s" % [part.capitalize(), str(SWATCH_TIP.get(c, c.replace("_", " ")))]
 		b.name = "%s_%s" % [part, c]
 		var on: bool = c == cur
 		var sb := StyleBoxFlat.new()
@@ -378,15 +411,61 @@ func _swatch_row(p: Dictionary, part: String, choices: Array, cur: String) -> HB
 		var pv := PilotPortrait.new()
 		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pv.position = Vector2(2, 2)
-		pv.size = Vector2(48, 48)
+		pv.size = Vector2(36, 36)
 		pv.frame_color = Color(0, 0, 0, 0)
 		pv.src_rect = SWATCH_SRC.get(part, Rect2(40, 26, 48, 48))
+		if PilotKit.role(p["look"]) != "assault" and part in ["face", "skin"]:
+			pv.src_rect = Rect2(12, 0, 116, 116)
 		var look: Dictionary = (p["look"] as Dictionary).duplicate()
 		look[part] = c
 		pv.show_look(look)
 		b.add_child(pv)
 		b.pressed.connect(func() -> void:
 			p["look"][part] = c
+			_refresh_pilot())
+		row.add_child(b)
+	return row
+
+
+## Extras toggle row: each thumbnail shows the look with that extra; gold border = worn.
+func _extras_row(p: Dictionary, extras: Array) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	var worn: Array = p["look"].get("extras", [])
+	for ex in extras:
+		var e: String = str(ex)
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(40, 40)
+		b.tooltip_text = e.capitalize()
+		b.name = "extras_" + e
+		var on: bool = e in worn
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color("#0d0f16")
+		sb.border_color = S.GOLD if on else Color("#2a3040")
+		sb.set_border_width_all(3 if on else 2)
+		var sh: StyleBoxFlat = sb.duplicate()
+		sh.border_color = S.GOLD if on else Color("#5fe0ff")
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("focus", sb)
+		b.add_theme_stylebox_override("hover", sh)
+		b.add_theme_stylebox_override("pressed", sh)
+		var pv := PilotPortrait.new()
+		pv.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pv.position = Vector2(2, 2)
+		pv.size = Vector2(36, 36)
+		pv.frame_color = Color(0, 0, 0, 0)
+		pv.src_rect = SWATCH_SRC["extras"] if PilotKit.role(p["look"]) == "assault" else Rect2(23, 17, 91, 91)
+		var look: Dictionary = (p["look"] as Dictionary).duplicate(true)
+		look["extras"] = [e]
+		pv.show_look(look)
+		b.add_child(pv)
+		b.pressed.connect(func() -> void:
+			var cur: Array = (p["look"].get("extras", []) as Array).duplicate()
+			if e in cur:
+				cur.erase(e)
+			else:
+				cur.append(e)
+			p["look"]["extras"] = cur
 			_refresh_pilot())
 		row.add_child(b)
 	return row

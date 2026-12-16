@@ -1,3 +1,4 @@
+# SUPERSEDED in v0.14.4 by tools/cut_terrain_hd.py (no pixelizing, speckle removed). Kept for reference.
 # Cuts the approved seamless terrain sheet (docs/art_reference/terrain_v2_seamless.png) into
 # pixelized ground hexes (128x148, 2x2 chunky pixels) and multi-hex set pieces.
 # Usage: python3 tools/cut_terrain_v2.py docs/art_reference/terrain_v2_seamless.png assets/terrain/v2
@@ -28,4 +29,9 @@ for n, box in [('setpiece_mountain', (20, 420, 589, 853)), ('setpiece_forest', (
     w = int(round((box[2] - box[0]) * k)) // 2 * 2
     h = int(round((box[3] - box[1]) * k)) // 2 * 2
     cut(box, w, h).save(f'{out}/{n}.png')
+# v0.14.3: clean UniWar-style hex edges (hex mask alpha, dark rim, inner bevel) on the 9 ground tiles.
+import subprocess, sys, os
+rim = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'hex_rim.py')
+for n in names:
+    subprocess.run([sys.executable, rim, f'{out}/{n}.png', f'{out}/{n}.png', '0'], check=True)
 print('done')
