@@ -68,11 +68,14 @@ class MechPreview extends Control:
 			# v0.14.28: pose-baked classes play their drawn idle; "Test attack" loops the swing.
 			var clock: float = Time.get_ticks_msec() / 1000.0
 			var ta: float = -1.0
+			var near := false
 			if moving:
 				ta = fmod(phase * 0.5, 1.6)
-				if ta > MechPose.clip_time("attack", MechPose.style_of(rig, loadout)):
+				# Bastion alternates its two attacks: missiles, then fists.
+				near = str(rig.get("role", "")) == "heavy" and int(phase * 0.5 / 1.6) % 2 == 1
+				if ta > MechPose.clip_time("attack", MechPose.style_of(rig, loadout, near)):
 					ta = -1.0
-			if MechPose.draw(self, rig, mk, paint, feet, 2.0, 1.0, Color.WHITE, clock, ta, loadout):
+			if MechPose.draw(self, rig, mk, paint, feet, 2.0, 1.0, Color.WHITE, clock, ta, loadout, near):
 				return
 			var angle:float=0.15*(1.0+sin(phase)) if moving else 0.0
 			Rig.new().render(self,rig,mk,paint,feet,minf(zoom,(size.y-31.0)/61.0),1.0,Color.WHITE,{"left_arm":-angle,"right_arm":angle})

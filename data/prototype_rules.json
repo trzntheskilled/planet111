@@ -2085,7 +2085,7 @@
       "item_path": "assets/arsenal_v21/%s.png"
     },
     "class_items": {
-      "note": "v0.14.33 creator 2026-12-16: hand weapons and shields are locked to the pilot's class (modular mechs). Bastion (heavy) = rocket launchers and gatlings; Lancer (sniper) = bigger-than-life rifles (Mecharashi feel); Warden (assault) = swords / melee OR assault rifles; Vanguard (melee) = melee weapons and shields. Backpacks and shoulder mounts stay open to every class. New items' art is spliced from arsenal_v21 (PLACEHOLDER) and their stats are PROVISIONAL.",
+      "note": "v0.14.34 creator 2026-12-16: Bastion (heavy) fights only with its fists (next to the target) and missiles fired from the back launcher (bp_missile_rack, required); Lancer (sniper) kneels and fires bigger-than-life rifles; Warden (assault) = swords OR assault rifles; Vanguard (melee) = swords + shields with the longest combo animations. rifle_gatling / rifle_rocket are no longer offered to any class (kept for old saves). Shoulder mounts stay open. New items' art is spliced placeholder; stats PROVISIONAL.",
       "melee": {
         "rifle": [
           "sword_cleaver",
@@ -2113,11 +2113,11 @@
         "shield": []
       },
       "heavy": {
-        "rifle": [
-          "rifle_gatling",
-          "rifle_rocket"
-        ],
-        "shield": []
+        "rifle": [],
+        "shield": [],
+        "backpack": [
+          "bp_missile_rack"
+        ]
       },
       "sniper": {
         "rifle": [
@@ -2138,8 +2138,9 @@
         "shield": ""
       },
       "heavy": {
-        "rifle": "rifle_gatling",
-        "shield": ""
+        "rifle": "",
+        "shield": "",
+        "backpack": "bp_missile_rack"
       },
       "sniper": {
         "rifle": "rifle_longshot",

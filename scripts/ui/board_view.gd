@@ -108,6 +108,16 @@ func sync_hp() -> void:
 				fx_hit.append([uid, _last_hp[uid][1]])
 	for a in fx_attackers:
 		_spawn_attack_fx(a, fx_hit)
+		# v0.14.34: a Bastion punches a neighbour and fires missiles at anything farther.
+		if not a.rig.is_empty() and actions.has(a.id):
+			var near: bool = false
+			for h in fx_hit:
+				if int(h[0]) != a.id and Hex.distance(a.cell, h[1]) <= 1:
+					near = true
+			var q: Dictionary = (actions[a.id] as Array)[-1]
+			if str(q.get("kind", "")) == "attack":
+				q["near"] = near
+				q["dur"] = MechPose.clip_time("attack", MechPose.style_of(a.rig, a.loadout, near))
 	_last_hp = now
 
 
@@ -979,7 +989,7 @@ func _draw_unit(u: RefCounted) -> void:
 		# v0.14.28: classes with baked poses play a drawn flipbook (idle / attack);
 		# the rest keep the part renderer.
 		var ta: float = float(act["t"]) if not act.is_empty() and act.get("kind", "") == "attack" else -1.0
-		if not MechPose.draw(self, u.rig, u.tier + 1, u.paint, feet, 1.0, face(u), mod, anim_clock + u.id * 0.37, ta, u.loadout):
+		if not MechPose.draw(self, u.rig, u.tier + 1, u.paint, feet, 1.0, face(u), mod, anim_clock + u.id * 0.37, ta, u.loadout, bool(act.get("near", false))):
 			preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,face(u),mod)
 	elif design != null and not BeastAnim.anims(Leads.sprite(game, u)).is_empty():
 		# v0.14.30: Kaiju lead designs, baked to the board size and animated, drawn 1:1.

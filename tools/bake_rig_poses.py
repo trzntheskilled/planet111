@@ -25,11 +25,13 @@ SCALE = {1: 104 / 56 / 5.6, 2: 112 / 56 / 5.6, 3: 120 / 56 / 5.6}
 BODY = {"head": {"rest": 0}, "chest": {"rest": 0}, "legs": {"rest": 0}}
 POSES = {
     # Vanguard: a lead-hand punch.
-    "melee": {"left_arm": {"rest": 0, "cock": 16, "reach": -40, "punch": -80},
-              "right_arm": {"rest": 0, "brace": 10, "swing": 20}},
+    # v0.14.34: + a level thrust and a forward shield bash for the combo.
+    "melee": {"left_arm": {"rest": 0, "cock": 16, "reach": -40, "punch": -80, "thrust": -88},
+              "right_arm": {"rest": 0, "brace": 10, "swing": 20, "bash": -70}},
     # Bastion: both fists rise out wide, then slam down into the ground.
-    "heavy": {"left_arm": {"rest": 0, "lift": -16, "high": -28, "slam": 10},
-              "right_arm": {"rest": 0, "lift": 16, "high": 28, "slam": -10}},
+    # v0.14.34: + a lead jab and a trailing haymaker (Bastion fights with fists + back missiles).
+    "heavy": {"left_arm": {"rest": 0, "lift": -16, "high": -28, "slam": 10, "cock": 16, "punch": -80},
+              "right_arm": {"rest": 0, "lift": 16, "high": 28, "slam": -10, "brace": 10, "bash": -60}},
     # Lancer: raises the lead arm level and fires an energy shot from the hand.
     "sniper": {"left_arm": {"rest": 0, "reach": -45, "aim": -86, "kick": -92},
                "right_arm": {"rest": 0, "brace": 8}},

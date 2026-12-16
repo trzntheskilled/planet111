@@ -20,6 +20,7 @@
    "cock": 16,
    "reach": -40,
    "punch": -80,
+   "thrust": -88,
    "hold5": -5,
    "hold15": -15,
    "hold25": -25,
@@ -35,6 +36,7 @@
    "rest": 0,
    "brace": 10,
    "swing": 20,
+   "bash": -70,
    "grip30": -30,
    "grip42": -42,
    "grip54": -54,
@@ -130,6 +132,17 @@
       "fist": [
        30,
        -3
+      ]
+     },
+     "thrust": {
+      "file": "melee_0_1_left_arm_thrust.png",
+      "origin": [
+       -5,
+       -14
+      ],
+      "fist": [
+       30,
+       -8
       ]
      },
      "hold5": {
@@ -275,6 +288,17 @@
       "fist": [
        -21,
        25
+      ]
+     },
+     "bash": {
+      "file": "melee_0_1_right_arm_bash.png",
+      "origin": [
+       -11,
+       -2
+      ],
+      "fist": [
+       25,
+       21
       ]
      },
      "grip30": {
@@ -443,6 +467,17 @@
        -3
       ]
      },
+     "thrust": {
+      "file": "melee_0_2_left_arm_thrust.png",
+      "origin": [
+       -9,
+       -14
+      ],
+      "fist": [
+       35,
+       -8
+      ]
+     },
      "hold5": {
       "file": "melee_0_2_left_arm_hold5.png",
       "origin": [
@@ -585,6 +620,17 @@
       ],
       "fist": [
        -28,
+       27
+      ]
+     },
+     "bash": {
+      "file": "melee_0_2_right_arm_bash.png",
+      "origin": [
+       -17,
+       -4
+      ],
+      "fist": [
+       27,
        27
       ]
      },
@@ -754,6 +800,17 @@
        -4
       ]
      },
+     "thrust": {
+      "file": "melee_0_3_left_arm_thrust.png",
+      "origin": [
+       -12,
+       -20
+      ],
+      "fist": [
+       40,
+       -10
+      ]
+     },
      "hold5": {
       "file": "melee_0_3_left_arm_hold5.png",
       "origin": [
@@ -897,6 +954,17 @@
       "fist": [
        -25,
        34
+      ]
+     },
+     "bash": {
+      "file": "melee_0_3_right_arm_bash.png",
+      "origin": [
+       -24,
+       -6
+      ],
+      "fist": [
+       34,
+       25
       ]
      },
      "grip30": {
@@ -1065,6 +1133,17 @@
        -7
       ]
      },
+     "thrust": {
+      "file": "melee_1_1_left_arm_thrust.png",
+      "origin": [
+       -6,
+       -20
+      ],
+      "fist": [
+       30,
+       -11
+      ]
+     },
      "hold5": {
       "file": "melee_1_1_left_arm_hold5.png",
       "origin": [
@@ -1208,6 +1287,17 @@
       "fist": [
        -25,
        23
+      ]
+     },
+     "bash": {
+      "file": "melee_1_1_right_arm_bash.png",
+      "origin": [
+       -9,
+       -3
+      ],
+      "fist": [
+       23,
+       25
       ]
      },
      "grip30": {
@@ -1376,6 +1466,17 @@
        -7
       ]
      },
+     "thrust": {
+      "file": "melee_1_2_left_arm_thrust.png",
+      "origin": [
+       -10,
+       -22
+      ],
+      "fist": [
+       33,
+       -12
+      ]
+     },
      "hold5": {
       "file": "melee_1_2_left_arm_hold5.png",
       "origin": [
@@ -1518,6 +1619,17 @@
       ],
       "fist": [
        -28,
+       27
+      ]
+     },
+     "bash": {
+      "file": "melee_1_2_right_arm_bash.png",
+      "origin": [
+       -16,
+       -3
+      ],
+      "fist": [
+       27,
        27
       ]
      },
@@ -1687,6 +1799,17 @@
        -6
       ]
      },
+     "thrust": {
+      "file": "melee_1_3_left_arm_thrust.png",
+      "origin": [
+       -12,
+       -30
+      ],
+      "fist": [
+       40,
+       -11
+      ]
+     },
      "hold5": {
       "file": "melee_1_3_left_arm_hold5.png",
       "origin": [
@@ -1830,6 +1953,17 @@
       "fist": [
        -45,
        64
+      ]
+     },
+     "bash": {
+      "file": "melee_1_3_right_arm_bash.png",
+      "origin": [
+       -18,
+       -4
+      ],
+      "fist": [
+       64,
+       45
       ]
      },
      "grip30": {
@@ -1998,6 +2132,17 @@
        -2
       ]
      },
+     "thrust": {
+      "file": "melee_2_1_left_arm_thrust.png",
+      "origin": [
+       -6,
+       -12
+      ],
+      "fist": [
+       34,
+       -7
+      ]
+     },
      "hold5": {
       "file": "melee_2_1_left_arm_hold5.png",
       "origin": [
@@ -2141,6 +2286,17 @@
       "fist": [
        -22,
        27
+      ]
+     },
+     "bash": {
+      "file": "melee_2_1_right_arm_bash.png",
+      "origin": [
+       -11,
+       -5
+      ],
+      "fist": [
+       27,
+       21
       ]
      },
      "grip30": {
@@ -2309,6 +2465,17 @@
        -3
       ]
      },
+     "thrust": {
+      "file": "melee_2_2_left_arm_thrust.png",
+      "origin": [
+       -9,
+       -15
+      ],
+      "fist": [
+       39,
+       -9
+      ]
+     },
      "hold5": {
       "file": "melee_2_2_left_arm_hold5.png",
       "origin": [
@@ -2452,6 +2619,17 @@
       "fist": [
        -33,
        59
+      ]
+     },
+     "bash": {
+      "file": "melee_2_2_right_arm_bash.png",
+      "origin": [
+       -17,
+       -3
+      ],
+      "fist": [
+       59,
+       33
       ]
      },
      "grip30": {
@@ -2620,6 +2798,17 @@
        12
       ]
      },
+     "thrust": {
+      "file": "melee_2_3_left_arm_thrust.png",
+      "origin": [
+       -12,
+       -19
+      ],
+      "fist": [
+       77,
+       2
+      ]
+     },
      "hold5": {
       "file": "melee_2_3_left_arm_hold5.png",
       "origin": [
@@ -2763,6 +2952,17 @@
       "fist": [
        -24,
        35
+      ]
+     },
+     "bash": {
+      "file": "melee_2_3_right_arm_bash.png",
+      "origin": [
+       -23,
+       -7
+      ],
+      "fist": [
+       35,
+       23
       ]
      },
      "grip30": {
@@ -2931,6 +3131,17 @@
        -4
       ]
      },
+     "thrust": {
+      "file": "melee_3_1_left_arm_thrust.png",
+      "origin": [
+       -7,
+       -14
+      ],
+      "fist": [
+       32,
+       -8
+      ]
+     },
      "hold5": {
       "file": "melee_3_1_left_arm_hold5.png",
       "origin": [
@@ -3074,6 +3285,17 @@
       "fist": [
        -24,
        27
+      ]
+     },
+     "bash": {
+      "file": "melee_3_1_right_arm_bash.png",
+      "origin": [
+       -14,
+       -4
+      ],
+      "fist": [
+       27,
+       24
       ]
      },
      "grip30": {
@@ -3242,6 +3464,17 @@
        -3
       ]
      },
+     "thrust": {
+      "file": "melee_3_2_left_arm_thrust.png",
+      "origin": [
+       -9,
+       -15
+      ],
+      "fist": [
+       38,
+       -8
+      ]
+     },
      "hold5": {
       "file": "melee_3_2_left_arm_hold5.png",
       "origin": [
@@ -3385,6 +3618,17 @@
       "fist": [
        -27,
        30
+      ]
+     },
+     "bash": {
+      "file": "melee_3_2_right_arm_bash.png",
+      "origin": [
+       -21,
+       -3
+      ],
+      "fist": [
+       30,
+       26
       ]
      },
      "grip30": {
@@ -3553,6 +3797,17 @@
        -7
       ]
      },
+     "thrust": {
+      "file": "melee_3_3_left_arm_thrust.png",
+      "origin": [
+       -16,
+       -27
+      ],
+      "fist": [
+       41,
+       -13
+      ]
+     },
      "hold5": {
       "file": "melee_3_3_left_arm_hold5.png",
       "origin": [
@@ -3696,6 +3951,17 @@
       "fist": [
        -27,
        35
+      ]
+     },
+     "bash": {
+      "file": "melee_3_3_right_arm_bash.png",
+      "origin": [
+       -30,
+       -4
+      ],
+      "fist": [
+       35,
+       27
       ]
      },
      "grip30": {

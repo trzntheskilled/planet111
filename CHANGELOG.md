@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.34 • Each class fights its own way
+
+Creator ask: heavy only punches and fires missiles from back launchers; the assault class uses assault weapons and sword attacks; snipers kneel to shoot; melee gets the most animated slices and martial arts.
+- Bastion (Heavy): no hand weapon. Next to its target it throws a heavy jab and a haymaker; at range its back launcher (Missile Rack, always fitted) fires a four-missile volley that climbs, arcs forward and trails smoke. The Hangar's "Test attack" alternates the two.
+- Lancer (Sniper): drops into a low kneel, holds the aim, fires with a big kick, then rises. The kneel is made by taking whole rows out of the existing leg art at the knees (no stretching); a real drawn one-knee pose needs new leg art.
+- Warden (Assault): assault rifle / shotgun / plasma bursts, or the sword raise-and-cut (unchanged).
+- Vanguard (Melee): with a blade, an 8-frame combo: overhead cut with a blade trail, shield bash, spin, lunging thrust, hopping rising slash. Unarmed: jab, cross, spinning back-fist, hopping uppercut. Every hit flashes and shakes.
+- Gatling and Rocket Launcher hand weapons are no longer offered (kept in data for old saves; a Bastion carrying one drops it).
+Read "vanguard can use assault weapons" as the assault class (Warden), since the same message lists melee separately.
+
 ## 0.14.33 • Weapons locked to each pilot class
 
 Creator ask: weapons only for certain builds. Each pilot class now has its own weapon list (data/prototype_rules.json arsenal.class_items, defaults in arsenal.class_default):

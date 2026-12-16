@@ -35,14 +35,41 @@ const IDLE := {
 	],
 }
 const ATTACKS := {
-	# Vanguard: wind-up holds, the swing is a quick smear, the impact holds, then settle.
+	# Vanguard (v0.14.34, creator: melee has the most animated martial arts): jab, cross,
+	# a spinning back-fist and a hopping uppercut. Frames with "hit" flash at the fist;
+	# "spin" mirrors the whole mech for one frame (the turn of a spin); "l" moves the legs.
 	"melee": {
-		"ms": [150, 60, 190, 150], "impact": 2, "tip": ["left_arm", "punch"], "fx": "punch",
+		"ms": [110, 100, 110, 70, 110, 130, 160], "impact": 1, "tip": ["left_arm", "punch"], "fx": "combo",
 		"frames": [
 			{"b": [-1, 1], "h": [-1, 1], "a": [-1, 1], "left_arm": "cock", "right_arm": "brace"},
-			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "reach", "right_arm": "swing"},
-			{"b": [3, 0], "h": [3, 0], "a": [3, 0], "la": [1, 0], "left_arm": "punch", "right_arm": "swing"},
-			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "reach", "right_arm": "brace"},
+			{"b": [2, 0], "h": [2, 0], "a": [2, 0], "la": [1, 0], "left_arm": "punch", "right_arm": "brace", "hit": "spark"},
+			{"b": [3, 0], "h": [3, 0], "a": [3, 0], "ra": [3, 0], "left_arm": "reach", "right_arm": "bash", "hit": "bash"},
+			{"b": [3, 0], "h": [3, 0], "a": [3, 0], "l": [2, 0], "left_arm": "cock", "right_arm": "swing", "spin": true},
+			{"b": [5, 0], "h": [5, 0], "a": [5, 0], "l": [3, 0], "la": [2, 0], "left_arm": "punch", "right_arm": "brace", "hit": "spark"},
+			{"b": [5, -4], "h": [5, -4], "a": [5, -4], "l": [3, -4], "left_arm": "raise", "right_arm": "brace", "hit": "spark"},
+			{"b": [2, 1], "h": [2, 1], "a": [2, 1], "l": [1, 0], "left_arm": "reach", "right_arm": "brace"},
+		],
+	},
+	# Bastion up close (v0.14.34): a heavy jab, then the trailing haymaker.
+	"heavy_punch": {
+		"ms": [170, 190, 200, 180], "impact": 1, "tip": ["left_arm", "punch"], "fx": "combo",
+		"frames": [
+			{"b": [-1, 1], "h": [-1, 1], "a": [-1, 1], "left_arm": "cock", "right_arm": "brace"},
+			{"b": [2, 0], "h": [2, 0], "a": [2, 0], "la": [1, 0], "left_arm": "punch", "right_arm": "brace", "hit": "spark"},
+			{"b": [3, 1], "h": [4, 1], "a": [3, 1], "ra": [3, 0], "left_arm": "reach", "right_arm": "bash", "hit": "bash"},
+			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "rest", "right_arm": "rest"},
+		],
+	},
+	# Bastion at range (v0.14.34): braces, and the back launcher fires a missile volley.
+	"missile": {
+		"ms": [150, 130, 170, 200, 240, 160], "impact": 1, "tip": ["", ""], "fx": "missile",
+		"frames": [
+			{"b": [0, 1], "h": [0, 1], "a": [0, 1], "left_arm": "cock", "right_arm": "brace"},
+			{"b": [-1, 2], "h": [-1, 2], "a": [-1, 2], "left_arm": "cock", "right_arm": "brace"},
+			{"b": [0, 1], "h": [0, 1], "a": [0, 1], "left_arm": "cock", "right_arm": "brace"},
+			{"b": [-1, 2], "h": [-1, 2], "a": [-1, 2], "left_arm": "cock", "right_arm": "brace"},
+			{"b": [0, 1], "h": [0, 1], "a": [0, 1], "left_arm": "cock", "right_arm": "brace"},
+			{"b": [0, 0], "h": [0, 0], "a": [0, 0]},
 		],
 	},
 	# Bastion: both fists rise wide (body lifts), then a ground slam (body drops).
@@ -102,20 +129,56 @@ const WEAPON_ATTACKS := {
 		],
 	},
 }
+## v0.14.34 Vanguard with a blade: overhead cut, shield bash, spin, thrust, rising slash.
+const BLADE_COMBO := {
+	"ms": [110, 90, 120, 120, 70, 130, 140, 160], "impact": 2, "fx": "combo",
+	"frames": [
+		{"b": [-1, 1], "h": [-1, 1], "a": [-1, 1], "left_arm": "guard", "right_arm": "brace"},
+		{"b": [-1, -1], "h": [-1, -1], "a": [-1, -1], "left_arm": "raise", "blade": "up", "right_arm": "brace"},
+		{"b": [3, 1], "h": [3, 1], "a": [3, 1], "l": [1, 0], "left_arm": "cut", "right_arm": "brace", "hit": "slash", "arc": "down"},
+		{"b": [4, 0], "h": [4, 0], "a": [4, 0], "l": [2, 0], "ra": [3, 0], "left_arm": "cut", "right_arm": "bash", "hit": "bash"},
+		{"b": [4, 0], "h": [4, 0], "a": [4, 0], "l": [3, 0], "left_arm": "guard", "right_arm": "swing", "spin": true},
+		{"b": [6, 0], "h": [6, 0], "a": [6, 0], "l": [4, 0], "la": [3, 0], "left_arm": "thrust", "right_arm": "brace", "hit": "spark"},
+		{"b": [6, -4], "h": [6, -4], "a": [6, -4], "l": [4, -4], "left_arm": "raise", "blade": "up", "right_arm": "brace", "hit": "slash", "arc": "up"},
+		{"b": [3, 1], "h": [3, 1], "a": [3, 1], "l": [2, 0], "left_arm": "guard", "right_arm": "brace"},
+	],
+}
+## v0.14.34 Lancer: drops to a kneel, holds the aim, fires with a big kick, rises.
+## "kneel" is 0..1 of the drop (the leg art is squashed from the knees, the body sinks).
+const SNIPE := {
+	"ms": [100, 90, 260, 150, 220, 130], "impact": 3, "fx": "gun",
+	"frames": [
+		{"b": [0, 0], "h": [0, 0], "a": [0, 0], "kneel": 0.4},
+		{"b": [0, 0], "h": [0, 0], "a": [0, 0], "kneel": 0.85},
+		{"b": [1, 0], "h": [1, 0], "a": [1, 0], "kneel": 1.0},
+		{"b": [-2, 0], "h": [-2, 0], "a": [-3, 0], "kneel": 1.0},
+		{"b": [-1, 0], "h": [-1, 0], "a": [-1, 0], "kneel": 1.0},
+		{"b": [0, 0], "h": [0, 0], "a": [0, 0], "kneel": 0.5},
+	],
+}
 const ITEMS := "res://assets/arsenal_v21/%s.png"
 
 
 ## The animation style of a design: "rifle" / "sword" when it holds one, else its class.
-static func style_of(r: Dictionary, loadout: Dictionary = {}) -> String:
+## v0.14.34 class fighting styles: Bastion punches up close (near) and fires back missiles
+## at range; Lancer kneels to fire its rifle; Vanguard chains a blade or martial-art combo.
+static func style_of(r: Dictionary, loadout: Dictionary = {}, near: bool = false) -> String:
+	var role: String = str(r.get("role", ""))
 	var w: String = str(loadout.get("rifle", ""))
+	if role == "heavy":
+		return "heavy_punch" if near else "missile"
 	if w.begins_with("rifle_"):
-		return "rifle"
+		return "snipe" if role == "sniper" else "rifle"
 	if w.begins_with("sword_"):
-		return "sword"
-	return str(r.get("role", ""))
+		return "blade" if role == "melee" else "sword"
+	return role
 
 
 static func clips_of(style: String) -> Dictionary:
+	if style == "blade":
+		return {"idle": IDLE, "attack": BLADE_COMBO}
+	if style == "snipe":
+		return {"idle": IDLE, "attack": SNIPE}
 	if WEAPON_ATTACKS.has(style):
 		return {"idle": IDLE, "attack": WEAPON_ATTACKS[style]}
 	return {"idle": IDLE, "attack": ATTACKS.get(style, ATTACKS.melee)}
@@ -192,18 +255,19 @@ static func _pt(a: Variant, fallback: Vector2) -> Vector2:
 ## {"idle": [Texture2D...], "attack": [...], "feet": Vector2, "fist": Vector2, "fx": String,
 ## "style": String} for a saved rig at Mk 1-3 with its loadout (rifle / sword in hand,
 ## shield, backpack, shoulder), or {} when the class has no baked poses. Cached per design.
-static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary:
+static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}, near: bool = false) -> Dictionary:
 	var role: String = str(r.get("role", ""))
 	var m: Dictionary = manifest(role)
 	if m.is_empty():
 		return {}
 	mk = clampi(mk, 1, 3)
-	var style: String = style_of(r, loadout)
-	var weapon: String = str(loadout.get("rifle", "")) if style in ["rifle", "sword"] else ""
-	var shield: String = str(loadout.get("shield", "")) if style != "rifle" else ""
+	var style: String = style_of(r, loadout, near)
+	var gun_style: bool = style in ["rifle", "snipe"]
+	var weapon: String = str(loadout.get("rifle", "")) if style in ["rifle", "sword", "snipe", "blade"] else ""
+	var shield: String = str(loadout.get("shield", "")) if not gun_style else ""
 	var back: String = str(loadout.get("backpack", ""))
 	var shoulder: String = str(loadout.get("shoulder", ""))
-	var key: String = "%s|%s|%s|%s|%s|%s|%d|%s|%s|%s|%s" % [role, r.head, r.chest, r.left_arm, r.right_arm, r.legs, mk, weapon, shield, back, shoulder]
+	var key: String = "%s|%s|%s|%s|%s|%s|%d|%s|%s|%s|%s|%s" % [role, r.head, r.chest, r.left_arm, r.right_arm, r.legs, mk, weapon, shield, back, shoulder, style]
 	if _baked.has(key):
 		return _baked[key]
 	var frames: Dictionary = m.get("frames", {})
@@ -222,7 +286,7 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 	var hold := {}
 	var grip := Vector2.ZERO
 	var muzzle := Vector2.ZERO
-	if style == "rifle" and gun != null:
+	if gun_style and gun != null:
 		var gw: int = gun.get_width()
 		var gh: int = gun.get_height()
 		var info: Dictionary = _item_info(weapon)
@@ -249,6 +313,12 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 	var out: Dictionary = {}
 	var clips: Dictionary = {}
 	var fist := Vector2.ZERO
+	var hits: Dictionary = {}
+	var launch := Vector2.ZERO
+	var legs_h: int = 0
+	var lrest: Dictionary = arm_parts.call("legs").get("rest", {})
+	if not lrest.is_empty() and _image(role, str(lrest.file)) != null:
+		legs_h = _image(role, str(lrest.file)).get_height()
 	var plays: Dictionary = clips_of(style)
 	var tip: Array = plays.attack.get("tip", ["", ""])
 	for clip in plays:
@@ -258,8 +328,16 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 			if not hold.is_empty():
 				f["left_arm"] = hold.left_arm
 				f["right_arm"] = hold.right_arm
-			elif style == "sword" and not f.has("left_arm"):
+			elif style in ["sword", "blade"] and not f.has("left_arm"):
 				f["left_arm"] = "guard"
+			# Kneel and hop: the whole upper body follows the legs.
+			var drop: int = int(round(float(f.get("kneel", 0.0)) * 0.4 * legs_h))
+			var lv := Vector2i(int(f.get("l", [0, 0])[0]), int(f.get("l", [0, 0])[1]))
+			if drop != 0 or lv != Vector2i.ZERO:
+				for k in ["b", "h", "a"]:
+					var o: Array = f.get(k, [0, 0])
+					f[k] = [int(o[0]) + lv.x, int(o[1]) + lv.y + drop]
+			var fi_now: int = raw.size()
 			var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
 			var a_off: Array = f.get("a", [0, 0])
 			var av := Vector2i(int(a_off[0]), int(a_off[1]))
@@ -268,7 +346,12 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 			var bp: Image = _item(back)
 			if bp != null:
 				var mid: Vector2i = (socket.call("left_arm") + socket.call("right_arm")) / 2
-				img.blend_rect(bp, Rect2i(Vector2i.ZERO, bp.get_size()), mid + bv - bp.get_size() / 2 + Vector2i(0, 4))
+				var bp_at: Vector2i = mid + bv - bp.get_size() / 2 + Vector2i(0, 4)
+				img.blend_rect(bp, Rect2i(Vector2i.ZERO, bp.get_size()), bp_at)
+				if clip == "attack" and launch == Vector2.ZERO:
+					launch = Vector2(bp_at + Vector2i(bp.get_width() / 2, 1) - FEET)
+			elif clip == "attack" and launch == Vector2.ZERO:
+				launch = Vector2((socket.call("left_arm") + socket.call("right_arm")) / 2 + bv + Vector2i(-4, -6) - FEET)
 			# Joint pads: a dark socket behind any arm that left its rest pose, so the
 			# shoulder never opens a gap to the background.
 			for arm in ["left_arm", "right_arm"]:
@@ -289,6 +372,10 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 					continue
 				var d: Array = [0, 0]
 				match slot:
+					"legs":
+						d = [lv.x, lv.y + drop]
+						if drop > 0:
+							src = _squash(role, str(p.file), drop)
 					"chest": d = f.get("b", [0, 0])
 					"head": d = f.get("h", [0, 0])
 					"left_arm", "right_arm": d = a_off
@@ -296,7 +383,7 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 				var extra: String = {"left_arm": "la", "right_arm": "ra"}.get(slot, "")
 				if extra != "" and f.has(extra):
 					at += Vector2i(int(f[extra][0]), int(f[extra][1]))
-				if slot == "right_arm" and gun != null and style == "rifle":
+				if slot == "right_arm" and gun != null and gun_style:
 					# The rifle sits in front of the body, behind the grip arm.
 					var g_at: Vector2i = Vector2i((hold.grip_at as Vector2).round()) + av - Vector2i(grip)
 					img.blend_rect(gun, Rect2i(Vector2i.ZERO, gun.get_size()), g_at)
@@ -312,7 +399,7 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 					lead_fist = socket.call("left_arm") + Vector2i(int(p.fist[0]), int(p.fist[1])) + Vector2i(int(d[0]), int(d[1]))
 					lead_img = src
 					lead_at = at
-				if slot == "left_arm" and gun != null and style == "sword":
+				if slot == "left_arm" and gun != null and style in ["sword", "blade"]:
 					var blade: Image = gun
 					var hilt := Vector2i(int(0.12 * gun.get_width()), gun.get_height() / 2)
 					if str(f.get("blade", "")) == "up":
@@ -322,18 +409,31 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 					var b_at: Vector2i = lead_fist - hilt
 					img.blend_rect(blade, Rect2i(Vector2i.ZERO, blade.get_size()), b_at)
 					_wrap(img, lead_img, lead_at, lead_fist)
+					if clip == "attack" and f.has("hit") and str(f.hit) != "bash":
+						var btip: Vector2i = b_at + (Vector2i(blade.get_width() / 2, 0) if str(f.get("blade", "")) == "up" else Vector2i(blade.get_width() - 1, blade.get_height() / 2))
+						hits[fi_now] = {"kind": str(f.hit), "at": btip, "c": socket.call("left_arm") + av, "arc": str(f.get("arc", "down"))}
 					if clip == "attack" and f.get("left_arm", "") == "cut" and fist == Vector2.ZERO:
 						fist = Vector2(b_at + Vector2i(blade.get_width() - 1, blade.get_height() / 2) - FEET)
 				if slot == "right_arm":
-					if style == "rifle" and lead_img != null:
+					if gun_style and lead_img != null:
 						# The lead fist closes over the barrel.
 						_wrap(img, lead_img, lead_at, lead_fist)
 					var shd: Image = _item(shield)
 					if shd != null and p.has("fist"):
 						var rf: Vector2i = socket.call("right_arm") + Vector2i(int(p.fist[0]), int(p.fist[1])) + av
 						img.blend_rect(shd, Rect2i(Vector2i.ZERO, shd.get_size()), rf - shd.get_size() / 2 + Vector2i(-2, -2))
+					if clip == "attack" and str(f.get("hit", "")) == "bash" and p.has("fist"):
+						var bf: Vector2i = socket.call("right_arm") + Vector2i(int(p.fist[0]), int(p.fist[1])) + av
+						if f.has("ra"):
+							bf += Vector2i(int(f.ra[0]), int(f.ra[1]))
+						var sw: int = shd.get_width() / 2 if shd != null else 0
+						hits[fi_now] = {"kind": "bash", "at": bf + Vector2i(sw, 0), "c": bf, "arc": ""}
 				if clip == "attack" and slot == tip[0] and pose == tip[1] and fist == Vector2.ZERO:
 					fist = Vector2(_tip(src, pose == "slam") + at - FEET)
+				if clip == "attack" and slot == "left_arm" and f.has("hit") and not hits.has(fi_now) and str(f.hit) != "bash" and gun == null:
+					hits[fi_now] = {"kind": str(f.hit), "at": _tip(src) + at, "c": socket.call("left_arm") + av, "arc": ""}
+			if clip == "attack" and bool(f.get("spin", false)):
+				img.flip_x()
 			raw.append(img)
 		clips[clip] = raw
 	# One crop for every frame so the feet never jump, then one outline round the whole mech.
@@ -351,11 +451,19 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 			texs.append(ImageTexture.create_from_image(cut))
 		out[clip] = texs
 	out["feet"] = Vector2(FEET - box.position)
+	var rel: Dictionary = {}
+	for i in hits:
+		var hh: Dictionary = hits[i]
+		rel[i] = {"kind": hh.kind, "at": Vector2(hh.at - FEET), "c": Vector2(hh.c - FEET), "arc": hh.arc}
+	out["hits"] = rel
+	out["launch"] = launch
+	if fist == Vector2.ZERO and not rel.is_empty():
+		fist = (rel[rel.keys().min()] as Dictionary).at
 	out["fist"] = fist
 	out["fx"] = str(plays.attack.fx)
 	out["style"] = style
 	out["plasma"] = weapon.contains("plasma")
-	out["heavy_gun"] = weapon in ["rifle_rocket", "rifle_antimat", "rifle_gatling"]
+	out["heavy_gun"] = weapon in ["rifle_rocket", "rifle_antimat", "rifle_gatling", "rifle_longshot"]
 	_baked[key] = out
 	return out
 
@@ -369,6 +477,31 @@ static func _wrap(img: Image, arm: Image, at: Vector2i, fist_px: Vector2i) -> vo
 	var r := Rect2i(local - Vector2i(3, 3), Vector2i(7, 7)).intersection(Rect2i(Vector2i.ZERO, arm.get_size()))
 	if r.has_area():
 		img.blend_rect(arm, r, at + r.position)
+
+
+## The leg art with `k` rows taken out between hip and shin, spread evenly, so the mech
+## sinks into a kneel without any row being stretched or blurred.
+static func _squash(role: String, file: String, k: int) -> Image:
+	var key: String = "sq/%s/%s/%d" % [role, file, k]
+	if _images.has(key):
+		return _images[key]
+	var src: Image = _image(role, file)
+	var h: int = src.get_height()
+	var a: int = int(h * 0.3)
+	var band: int = maxi(1, int(h * 0.75) - a)
+	k = mini(k, band - 1)
+	var drop_rows: Dictionary = {}
+	for i in k:
+		drop_rows[a + int((i + 0.5) * band / float(k))] = true
+	var out := Image.create(src.get_width(), h - k, false, Image.FORMAT_RGBA8)
+	var y2: int = 0
+	for y in h:
+		if drop_rows.has(y):
+			continue
+		out.blit_rect(src, Rect2i(0, y, src.get_width(), 1), Vector2i(0, y2))
+		y2 += 1
+	_images[key] = out
+	return out
 
 
 static func _pad(img: Image, c: Vector2i, radius: int) -> void:
@@ -454,8 +587,8 @@ static func impact_time(role: String = "melee") -> float:
 ## t_attack < 0 plays idle at `clock`; otherwise the attack clip at t_attack with its
 ## impact flash, dust and a 1 px shake. Returns false when the class has no poses.
 static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet: Vector2, zoom: float,
-		flip: float, mod: Color, clock: float, t_attack: float = -1.0, loadout: Dictionary = {}) -> bool:
-	var b: Dictionary = bake(r, mk, loadout)
+		flip: float, mod: Color, clock: float, t_attack: float = -1.0, loadout: Dictionary = {}, near: bool = false) -> bool:
+	var b: Dictionary = bake(r, mk, loadout, near)
 	if b.is_empty():
 		return false
 	var role: String = str(b.get("style", r.get("role", "")))
@@ -468,6 +601,15 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 	var hit: float = t_attack - impact_time(role) if t_attack >= 0.0 else -1.0
 	# A slam shakes harder (2 px, up and down); a shot only kicks.
 	var shake: float = (1.0 if b.get("heavy_gun", false) else 0.0) if fx == "gun" else (0.0 if fx == "shot" else (2.0 if fx == "slam" else 1.0))
+	# Combos: every hit frame shakes and flashes, not only the first.
+	var combo_hit: Dictionary = {}
+	var combo_t: float = -1.0
+	if fx == "combo" and t_attack >= 0.0 and (b.get("hits", {}) as Dictionary).has(fi):
+		combo_hit = b.hits[fi]
+		combo_t = t_attack - _frame_start(clip, fi, role)
+		hit = combo_t
+	elif fx == "combo":
+		hit = -1.0
 	if hit >= 0.0 and hit < 0.12 and shake > 0.0:
 		var sgn: float = 1.0 if int(hit * 40.0) % 2 == 0 else -1.0
 		if fx == "slam":
@@ -478,13 +620,21 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 		if hit >= 0.0:
 			_dust(ci, origin, zoom, flip, hit)
 			_dust(ci, origin, zoom, -flip, hit)
-	elif fx == "punch" and t_attack >= 0.0 and fi >= 1:
+	elif fx in ["punch", "combo"] and t_attack >= 0.0 and fi >= 1:
 		_dust(ci, origin, zoom, flip, t_attack - float(clips_of(role).attack.ms[0]) / 1000.0)
 	ci.draw_set_transform(origin, 0.0, Vector2(flip * zoom, zoom))
 	ci.draw_texture(tex, -b.feet, tint)
 	var atk: Dictionary = clips_of(role).attack
+	if fx == "missile" and t_attack >= 0.0:
+		_missiles(ci, b.get("launch", Vector2(-6, -60)), t_attack - impact_time(role))
+	if not combo_hit.is_empty():
+		if combo_t < 0.14:
+			match str(combo_hit.kind):
+				"slash": _slash(ci, combo_hit.c, combo_hit.at, combo_t, str(combo_hit.arc) == "up")
+				"bash": _flash(ci, combo_hit.at, combo_t, Color("fff6c8"), Color("ff8a1c"))
+				_: _flash(ci, combo_hit.at + Vector2(2, 0), combo_t)
 	# The flash belongs to the impact frame only: once the arm moves on, it is gone.
-	if hit >= 0.0 and hit < float(atk.ms[int(atk.impact)]) / 1000.0:
+	elif fx != "combo" and fx != "missile" and hit >= 0.0 and hit < float(atk.ms[int(atk.impact)]) / 1000.0:
 		match fx:
 			"shot":
 				# A short energy streak leaves the hand, then the muzzle star.
@@ -508,6 +658,73 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 			_: _flash(ci, b.fist + Vector2(3, 0), hit)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
+
+
+static func _frame_start(clip: String, fi: int, role: String) -> float:
+	var ms: Array = clips_of(role).get(clip, IDLE).ms
+	var t: int = 0
+	for i in mini(fi, ms.size()):
+		t += int(ms[i])
+	return float(t) / 1000.0
+
+
+## A blade trail: a bright crescent swept behind the blade tip round the shoulder, gone in
+## 0.14 s. Whole mech pixels only.
+static func _slash(ci: CanvasItem, c: Vector2, tip: Vector2, t: float, up: bool) -> void:
+	var v: Vector2 = tip - c
+	var rad: float = maxf(8.0, v.length())
+	var a1: float = v.angle()
+	var sweep: float = deg_to_rad(120.0) * (1.0 if up else -1.0)
+	var fade: float = 1.0 - clampf(t / 0.14, 0.0, 1.0)
+	var steps: int = int(absf(sweep) * rad / 1.5)
+	for i in steps:
+		var u: float = float(i) / float(maxi(1, steps - 1))   # 0 at the tip, 1 at the tail
+		var ang: float = a1 + sweep * u
+		var thick: int = maxi(1, int(round(4.0 * (1.0 - u) * fade + 0.5)))
+		var p: Vector2 = (c + Vector2(cos(ang), sin(ang)) * rad).round()
+		var col: Color = Color("ffffff") if u < 0.35 else Color("9ef6ff")
+		col.a = (1.0 - u * 0.7) * fade
+		var inward: Vector2 = -Vector2(cos(ang), sin(ang))
+		for k in thick:
+			ci.draw_rect(Rect2((p + inward * k).round(), Vector2.ONE), col if k < thick - 1 else Color(Color("38d8ff"), col.a))
+
+
+## Bastion's missile volley: four missiles leave the back launcher one after another, climb,
+## then arc forward over the target with a smoke trail. t = seconds since the launch.
+static func _missiles(ci: CanvasItem, launch: Vector2, t: float) -> void:
+	if t < 0.0:
+		return
+	for i in 4:
+		var s: float = t - 0.08 * i
+		if s < 0.0 or s > 0.62:
+			continue
+		for k in range(4, -1, -1):
+			var sk: float = s - 0.035 * k
+			if sk < 0.0:
+				continue
+			var p: Vector2 = _missile_at(launch, i, sk).round()
+			if k == 0:
+				var q: Vector2 = _missile_at(launch, i, maxf(0.0, s - 0.02)).round()
+				var dir: Vector2 = (p - q).normalized() if p != q else Vector2(0, -1)
+				var back: Vector2 = (p - dir * 3.0).round()
+				ci.draw_rect(Rect2(back - Vector2(1, 1), Vector2(3, 3)), Color("ff8a1c"))
+				ci.draw_rect(Rect2(back, Vector2(1, 1)), Color("fff6c8"))
+				ci.draw_rect(Rect2(p - Vector2(1, 1), Vector2(3, 3)), Color("3a3d4a"))
+				ci.draw_rect(Rect2((p + dir * 2.0).round(), Vector2(2, 2)), Color("d8323c"))
+			else:
+				var g: float = 0.75 - 0.13 * k
+				var w: float = 3.0 if k < 3 else 4.0
+				ci.draw_rect(Rect2(p - Vector2(w * 0.5, w * 0.5).round(), Vector2(w, w)), Color(0.72, 0.7, 0.68, g))
+	if t < 0.1:
+		_flash(ci, launch + Vector2(0, -2), t, Color("fff6c8"), Color("ff8a1c"))
+
+
+static func _missile_at(launch: Vector2, i: int, s: float) -> Vector2:
+	var off := Vector2(float(i % 2) * 3.0 - 1.0, 0.0)
+	if s < 0.12:
+		return launch + off + Vector2(-2.0 * s / 0.12, -18.0 * s / 0.12)
+	var u: float = s - 0.12
+	return launch + off + Vector2(-2.0 + 210.0 * u, -18.0 - 34.0 * u + 160.0 * u * u)
 
 
 ## Pixel impact star at the fist: big, then smaller, then gone (in mech pixels).

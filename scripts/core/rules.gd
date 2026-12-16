@@ -261,8 +261,13 @@ func class_allows(role: String, slot: String, item: String) -> bool:
 func fit_class(lo: Dictionary, role: String) -> Dictionary:
 	if role == "" or not (get_value(["arsenal", "class_items"], {}) as Dictionary).has(role):
 		return fit_hands(lo)
-	for slot in ["rifle", "shield"]:
+	for slot in get_value(["arsenal", "class_items", role], {}):
 		if not class_allows(role, slot, str(lo.get(slot, ""))):
+			lo[slot] = str(get_value(["arsenal", "class_default", role, slot], ""))
+	# A class whose only weapon is a required mount (Bastion's back launcher) always has it.
+	for slot in ["backpack"]:
+		var allowed: Variant = get_value(["arsenal", "class_items", role, slot], null)
+		if allowed is Array and not (allowed as Array).is_empty() and str(lo.get(slot, "")) == "":
 			lo[slot] = str(get_value(["arsenal", "class_default", role, slot], ""))
 	return fit_hands(lo)
 
