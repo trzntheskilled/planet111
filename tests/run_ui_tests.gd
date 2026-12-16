@@ -197,13 +197,20 @@ func _init() -> void:
 	await process_frame
 	await click(screen_pos(main, wind.cell))
 	await process_frame
-	var fbtn: Button = _find_button(main.actions_box, "Skyscout")
+	# Creator 2026-12-15: your unit standing on your node is selected; the node sheet opens from
+	# the small "Open node" button (or a double-click on the node).
+	check(main.board.selected_uid == ks.id and main.node_btn.visible, "clicking your node with your unit on it selects the unit and shows Open node")
+	await click(main.node_btn.get_global_rect().get_center())
+	await process_frame
+	# v0.14.22 broods rename the Kaiju Wind recruits; look the name up instead of hardcoding it.
+	var sky_name: String = str(g.rules.support_stats("kaiju_wind_1").get("name", "Skyscout"))
+	var fbtn: Button = _find_button(main.actions_box, sky_name)
 	check(fbtn != null, "Wind node lists Skyscout for Kaiju")
 	if fbtn != null:
 		await _scroll_into_view(fbtn)
 		await click(fbtn.get_global_rect().get_center())
 		await process_frame
-	var rec: Button = _find_button(main.actions_box, "RECRUIT Skyscout")
+	var rec: Button = _find_button(main.actions_box, "RECRUIT " + sky_name)
 	check(rec != null and not rec.disabled, "picking Skyscout enables its RECRUIT button")
 	if rec != null:
 		await _scroll_into_view(rec)

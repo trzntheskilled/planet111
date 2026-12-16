@@ -55,6 +55,9 @@ var recruit_tab: String = "units"  # node popup tab: "units" or "commanders"
 var recruit_pick: String = ""      # catalog id or reserve slot id highlighted in the node popup
 var show_details: bool = false     # unit popup "Info" toggle
 var toast_msg: String = ""
+var show_node: bool = false        # creator 2026-12-15: a node's sheet opens only on purpose when your unit stands on it
+var node_btn: Button = null
+var _last_click: Array = [Vector2i(-99, -99), 0]   # cell, msec: double-click on a node opens its sheet
 var show_support: bool = false     # SUPPORT action: popup with land/take off, upgrade, wait, info
 var show_radar: bool = false       # RADAR action: enemy threat overlay
 
@@ -582,6 +585,15 @@ func _build_bottom_hud() -> void:
 	grid_btn.tooltip_text = "Hex grid lines: Immersive (none), Normal (faint, hidden when zoomed out), Full. Key: G"
 	grid_btn.pressed.connect(cycle_grid)
 	lcol.add_child(grid_btn)
+	node_btn = _bar_button("Open node", 118)
+	node_btn.add_theme_font_size_override("font_size", 13)
+	node_btn.custom_minimum_size = Vector2(124, 32)
+	node_btn.tooltip_text = "Your unit is standing on a node: open the node's recruit sheet (or double-click the node)."
+	node_btn.visible = false
+	node_btn.pressed.connect(func() -> void:
+		show_node = true
+		_refresh())
+	lcol.add_child(node_btn)
 	row.add_child(lcol)
 	var mframe := PanelContainer.new()
 	mframe.add_theme_stylebox_override("panel", UiKit.box("minimap_frame"))
@@ -1106,6 +1118,9 @@ func _on_cell_clicked(cell: Vector2i) -> void:
 	_toast("")
 	show_research = false
 	research_btn.set_pressed_no_signal(false)
+	var now: int = Time.get_ticks_msec()
+	show_node = cell == _last_click[0] and now - int(_last_click[1]) < 450
+	_last_click = [cell, now]
 	var sel = game.get_unit(board.selected_uid)
 	var acting: int = _acting_side()
 	if sel != null and sel.owner == acting:
@@ -1463,9 +1478,12 @@ func _fill_card() -> void:
 		card_portrait.frame_color = Color(col)
 		card_portrait.show_pilot(u.reserve_slot_id)
 		card_mech.show_sprite(u.asset)
-		s += "[font_size=10][color=#b6c4d2]PILOT[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
+		# Oni powers ride on the PILOT line so the card never grows taller than the bottom bar
+		# (an extra line pushed the action buttons off a 720 px screen).
+		var oni_txt: String = ""
 		if not u.oni.is_empty():
-			s += "[font_size=12]Lv %d · %s · %s ward • %s[/font_size]\n" % [u.oni.level,str(u.oni.mark).capitalize(),str(u.oni.ward).capitalize(),", ".join(u.oni.powers)]
+			oni_txt = "   Lv %d · %s · %s ward • %s" % [u.oni.level, str(u.oni.mark).capitalize(), str(u.oni.ward).capitalize(), ", ".join(u.oni.powers)]
+		s += "[font_size=10][color=#b6c4d2]PILOT%s[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % [oni_txt, _strip_placeholder(u.display_name).to_upper()]
 		s += "%s affinity  //  %s chassis  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("affinity", "")).capitalize(), str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
 	elif u.is_commander():
 		var slot2: Dictionary = p.slot(u.reserve_slot_id)
@@ -1692,7 +1710,11 @@ func _fill_info() -> void:
 			_section(_node_text(n))
 		_fill_city_upgrades(n)
 		shown = true
-	if n != null and n.owner == game.active and not n.is_hq and n.element != "city" and human:
+	var unit_here: bool = sel != null and sel.owner == game.active and sel.cell == cell and not show_node
+	if node_btn != null:
+		var hq_sheet: bool = n != null and n.is_hq and n.home_player == game.active and bool(game.v2.get("commanders_hq_only", false))
+		node_btn.visible = unit_here and n != null and n.owner == game.active and (not n.is_hq or hq_sheet) and n.element != "city" and human
+	if n != null and n.owner == game.active and not n.is_hq and n.element != "city" and human and not unit_here:
 		if not shown:
 			info_label.text = _node_header(n)
 		else:
@@ -1704,7 +1726,7 @@ func _fill_info() -> void:
 		if n.element != "adaptive" and n.converting_to == "":
 			_fill_node_recruit(n)
 		shown = true
-	if n != null and n.is_hq and n.home_player == game.active and n.owner == game.active and human and bool(game.v2.get("commanders_hq_only", false)) and not shown:
+	if n != null and n.is_hq and n.home_player == game.active and n.owner == game.active and human and bool(game.v2.get("commanders_hq_only", false)) and not shown and not unit_here:
 		info_label.text = "[font_size=19][b]%s[/b][/font_size]  (your HQ)\nCommanders deploy only from here." % game.hq_name(game.active)
 		recruit_tab = "commanders"
 		_fill_node_recruit(n, true)

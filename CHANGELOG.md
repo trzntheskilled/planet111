@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.26 • Playtest fixes, Angular design, facing
+
+Units face the enemy side on every map (TERA starting on the right now faces left). Only commanders leave remains: a dead mech leaves a wreck and a dead Kaiju commander leaves a carcass; support units and scouts leave nothing. Clicking your own unit that stands on your node now selects the unit instead of opening the recruit sheet; open the node with the small OPEN NODE button (bottom right, under Grid) or double-click the node. NEW BATTLE character screen: the reshaped Angular joins Jackrabbit and Juggernaut as a mech design. The Oni power line now sits on the PILOT line of the unit card, so the action buttons stay on screen at 1280x720.
+
 ## 0.14.24 • Faction realms and pilot classes
 
 New Battle now includes Leviathan and Tidewing in Water. Tentacle leads Void. Open Portal / Broods to see all stages of each commander, click portraits for stats, then Use Brood. Water, Earth, Wind and Void join Fire with illustrated environments. Leviathan shares Tidewing's Water rules. Tentacle uses standard commander stats without Water bonuses. Earlier saves keep their recorded scenarios.

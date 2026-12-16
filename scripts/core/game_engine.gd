@@ -1793,7 +1793,9 @@ func _remove_unit(u: UnitState, announce: bool = false) -> Array[String]:
 		var egg: UnitState = _lay_egg(u, s)
 		ev.append(_log("%s fell, and collapsed into a smouldering %s. It hatches again in %d of %s's turns unless the egg is destroyed." % [u.display_name, egg.display_name, egg_turns_left(egg), players[u.owner].label]))
 		return ev
-	_leave_remains(u)
+	# Creator 2026-12-15: only commanders (TERA mechs, Kaiju) leave a wreck or carcass.
+	if u.is_commander() or u.is_egg() or not rules.get_bool(["remains", "commanders_only"], false):
+		_leave_remains(u)
 	if not s.is_empty():
 		s["state"] = "destroyed"
 	if announce:

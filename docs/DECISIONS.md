@@ -168,3 +168,9 @@ Source: ONI's message (spec design_notes/LOCKDOWN_BATTLE_SPEC_v0_1.md) plus Chat
 - No private handoff during lockdown rounds in 2-player mode (both players watch the fight).
 - Sword stats are placeholders.
 - APPROVED by ONI 2026-12-15 (ChatGPT's answers to the six questions, no longer provisional): only commander attacks trigger a lockdown; ring radius 3, at most 4 rounds; a commander may be the rearguard; the Kaiju HQ building is the Brood Nest (Hive = devoured city); two Biomass pools (faction + per-commander Evolution Biomass); node upgrades cost 5/10/15. Still awaiting ONI's playtest: lone unit cannot retreat, gear moves stack on tier moves, fighters spent for the turn, all other numbers.
+
+## 2026-12-15 (creator playtest, built in 0.14.26)
+- Units face the enemy side: board_view.face(u) compares the two HQs' x positions.
+- Only commanders (TERA mechs, Kaiju commanders) leave remains: prototype_rules remains.commanders_only = true. Eggs still leave their ash egg.
+- A unit standing on its own node is selected on click; the node sheet opens from OPEN NODE or a double-click (450 ms).
+- Reshaped Angular added as a commander design (assets/units/leads/angular_roster_*.png, borrows the pilot's line stats like Jackrabbit and Juggernaut). Stats and names of all designs remain the creator's call.

@@ -1,6 +1,6 @@
 extends RefCounted
 ## A visual choice on the active reserve slot. The existing line owns stats and combat.
-const MECHS := ["", "jackrabbit", "juggernaut"]
+const MECHS := ["", "jackrabbit", "juggernaut", "angular_roster"]
 const BEASTS := ["", "stone_titan", "storm_beast", "inferno", "tentacle", "leviathan", "solar_lion"]
 const LINES := {"stone_titan": "stonewing", "storm_beast": "galewing", "inferno": "ashwing", "tentacle": "tentacle", "leviathan": "tidewing", "solar_lion":"solar_lion"}
 

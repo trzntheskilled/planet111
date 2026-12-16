@@ -47,6 +47,7 @@ func _init() -> void:
 	var r: Dictionary = ld.start(g, [])
 	check(r["ok"], "the test match starts on the standard map")
 	check(g.v2.has("node_cap") and g.v2.has("evo_bio") and g.v2.has("salvage"), "the test economy is switched on")
+	g.rules.proto["remains"]["commanders_only"] = false   # small bodies below test eating / salvage
 	var tera: int = 0 if g.players[0].faction == "tera" else 1
 	var kai: int = 1 - tera
 

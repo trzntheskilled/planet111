@@ -754,6 +754,19 @@ func unit_scheme(u: RefCounted) -> Dictionary:
 	return {}
 
 
+## Creator 2026-12-15: every unit faces the enemy side. The art faces right, so a side whose
+## enemy HQ lies to its left is mirrored (whatever map or seat it plays from).
+func face(u: RefCounted) -> float:
+	var own = game.hq_of(u.owner)
+	var foe = null
+	for n in game.nodes:
+		if n.is_hq and n.home_player >= 0 and n.home_player != u.owner:
+			foe = n
+	if own != null and foe != null and cell_center(foe.cell).x != cell_center(own.cell).x:
+		return 1.0 if cell_center(foe.cell).x > cell_center(own.cell).x else -1.0
+	return -1.0 if u.owner == 1 else 1.0
+
+
 func _draw_strip(an: Dictionary, frame: int, feet: Vector2, anchor: Vector2, scale: float, flip: float, mod: Color, scheme: Dictionary = {}) -> bool:
 	var t: Texture2D = PaintSwap.swap(tex(str(an.get("sheet", ""))), scheme)
 	if t == null:
@@ -822,7 +835,7 @@ func _draw_cocoon(u: RefCounted, feet: Vector2, mod: Color) -> bool:
 	draw_circle(feet + Vector2(0, -0.45 * h), 0.42 * h * (0.9 + 0.1 * pulse), Color(gcol, 0.08 + 0.12 * pulse))
 	var bright: float = 0.9 + 0.2 * pulse
 	var m := Color(mod.r * tint.r * bright, mod.g * tint.g * bright, mod.b * tint.b * bright, mod.a)
-	var flip: float = -1.0 if u.owner == 1 else 1.0
+	var flip: float = face(u)
 	draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
 	draw_texture(t, Vector2(-float(ff[0]), -float(ff[1])), m)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
@@ -946,19 +959,19 @@ func _draw_unit(u: RefCounted) -> void:
 		height_px = 96.0
 	elif not u.rig.is_empty():
 		height_px = 104.0 + 8.0 * u.tier
-		preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,-1.0 if u.owner==1 else 1.0,mod)
+		preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,face(u),mod)
 	elif design != null:
 		var extent: float = (86.0 if line_art else 98.0) + 14.0 * clampi(u.tier, 0, 2)
 		var size: Vector2 = design.get_size() * (extent / float(maxi(design.get_width(), design.get_height())))
 		height_px = size.y
-		draw_set_transform(feet, 0.0, Vector2(-1.0 if u.owner == 1 else 1.0, 1.0))
+		draw_set_transform(feet, 0.0, Vector2(face(u), 1.0))
 		draw_texture_rect(design, Rect2(Vector2(-size.x * 0.5, -size.y), size), false, mod)
 		draw_set_transform(Vector2.ZERO)
 	elif not kn.is_empty() and t != null:
 		# Approved true-pixel Kaiju art: integer zoom, feet anchored on the hex, facing the enemy.
 		var ks: float = float(kn.get("scale", 1))
 		var kf: Array = kn.get("feet", [48, 93])
-		var flip3: float = -1.0 if u.owner == 1 else 1.0
+		var flip3: float = face(u)
 		var anims3: Dictionary = unit_anims(u)
 		var an3: Dictionary = anims3.get(str(act.get("kind", "")), {}) if not act.is_empty() else anims3.get("idle", {})
 		var look3: Dictionary = kaiju_looks.get(u.line, {}) if str(game.players[u.owner].faction) == "kaiju" else {}
@@ -988,7 +1001,7 @@ func _draw_unit(u: RefCounted) -> void:
 		var sp: Dictionary = unit_sprite(u)
 		var ss: float = float(sp.get("scale", 1))
 		var sf: Array = sp.get("feet", [48, 93])
-		var flip4: float = -1.0 if u.owner == 1 else 1.0
+		var flip4: float = face(u)
 		var anims4: Dictionary = sp.get("anims", {})
 		var an4: Dictionary = anims4.get(str(act.get("kind", "")), {}) if not act.is_empty() else anims4.get("idle", {})
 		var drawn4: bool = false
@@ -1006,7 +1019,7 @@ func _draw_unit(u: RefCounted) -> void:
 		var spr: Dictionary = unit_sprite(u)
 		var ms: float = float(spr.get("scale", 1.0 if u.def_id.begins_with("tera_droid") else 2.0))
 		height_px = 61.0 * ms
-		var flip2: float = -1.0 if u.owner == 1 else 1.0
+		var flip2: float = face(u)
 		var parts: Array = _mech_parts(u.asset)
 		var anims5: Dictionary = spr.get("anims", {})
 		if parts.is_empty() and not anims5.is_empty() and _draw_unit_anim(u, spr, act, feet, ms, flip2, mod):
@@ -1019,7 +1032,7 @@ func _draw_unit(u: RefCounted) -> void:
 		# Old 256 px draft art: exact 1/2 or 1/4 so every source pixel lands the same size.
 		var s: float = 0.5 if (u.is_commander() or u.is_egg()) and u.layer != "air" else 0.25
 		height_px = 244.0 * s
-		var flip: float = -1.0 if u.owner == 1 else 1.0
+		var flip: float = face(u)
 		draw_set_transform(feet.round(), 0.0, Vector2(flip * s, s))
 		draw_texture(PaintSwap.swap(t, unit_scheme(u)), Vector2(-128, -244), mod)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
