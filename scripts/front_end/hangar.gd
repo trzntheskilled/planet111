@@ -24,6 +24,7 @@ const PIECE_NAMES: Dictionary = {"body": "Mech", "backpack": "Backpack", "should
 
 ## Big mech preview: the empty-hand mech with its items at a whole-number zoom.
 class MechPreview extends Control:
+	const MechPose = preload("res://scripts/ui/mech_pose.gd")
 	var rules: RefCounted = null
 	var frame: String = "biomech"
 	var mk: int = 1
@@ -32,9 +33,11 @@ class MechPreview extends Control:
 	var moving := false
 	var phase := 0.0
 	func _process(delta:float) -> void:
-		if moving and not rig.is_empty() and unit_path=="" and is_visible_in_tree():
-			phase+=delta*2.0
-			queue_redraw()
+		if not rig.is_empty() and unit_path=="" and is_visible_in_tree():
+			if moving:
+				phase+=delta*2.0
+			if moving or MechPose.has_poses(str(rig.get("role",""))):
+				queue_redraw()
 
 	var rig: Dictionary = {}
 	var zoom: float = 5.0
@@ -62,6 +65,15 @@ class MechPreview extends Control:
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 			return
 		if not rig.is_empty():
+			# v0.14.28: pose-baked classes play their drawn idle; "Test attack" loops the swing.
+			var clock: float = Time.get_ticks_msec() / 1000.0
+			var ta: float = -1.0
+			if moving:
+				ta = fmod(phase * 0.5, 1.6)
+				if ta > MechPose.clip_time("attack"):
+					ta = -1.0
+			if MechPose.draw(self, rig, mk, paint, feet, 2.0, 1.0, Color.WHITE, clock, ta):
+				return
 			var angle:float=0.15*(1.0+sin(phase)) if moving else 0.0
 			Rig.new().render(self,rig,mk,paint,feet,minf(zoom,(size.y-31.0)/61.0),1.0,Color.WHITE,{"left_arm":-angle,"right_arm":angle})
 			return
@@ -808,7 +820,7 @@ func _rig_controls(native:String,r:Dictionary) -> void:
 		b.pressed.connect(select_rig.bind(id))
 		bar.add_child(b)
 	if r.is_empty(): return
-	var motion:=S.row_button("Stop test" if preview.moving else "Test joints",preview.moving,34)
+	var motion:=S.row_button("Stop test" if preview.moving else ("Test attack" if MechPreview.MechPose.has_poses(r.get("role","")) else "Test joints"),preview.moving,34)
 	motion.custom_minimum_size.x=115
 	motion.pressed.connect(func(): preview.moving=not preview.moving; refresh())
 	bar.add_child(motion)

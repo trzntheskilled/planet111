@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Bake drawn-style pose parts for the modular mech rig (v0.14.28 Vanguard test).
+
+Input: the high-res cut parts of assets/units/rig/<class>_<series>_<mk>.res, dumped to PNG
+plus meta.json by tools/dump_rig_parts.gd. Output: assets/units/rig_pose/<class>/ holding
+one true-pixel PNG per part pose and manifest.json.
+
+Every pose is made ONCE, offline, at the source resolution (about 3 source px per game
+pixel), then reduced to whole game pixels with a palette-locked majority vote. Nothing is
+rotated at runtime: the game only stacks these finished pieces with whole-pixel nudges and
+draws one outer outline round the finished mech (scripts/ui/mech_pose.gd).
+
+usage: python3 -I tools/bake_rig_poses.py <dumped parts dir> <project dir> [class]
+"""
+import json, math, os, sys
+from PIL import Image
+import numpy as np
+
+SLOTS = ["head", "chest", "left_arm", "right_arm", "legs"]
+# Game pixels per source pixel for Mk I-III: the same on-map size the rig drew before
+# (board_view: height (104 + 8 * tier) / 56, mech_rig: z / 5.6).
+SCALE = {1: 104 / 56 / 5.6, 2: 112 / 56 / 5.6, 3: 120 / 56 / 5.6}
+# Arm poses in degrees, screen clockwise (Godot sign). left_arm is the leading arm
+# (the side the mech faces), right_arm the trailing one.
+POSES = {
+    "left_arm": {"rest": 0, "cock": 16, "reach": -40, "punch": -80},
+    "right_arm": {"rest": 0, "brace": 10, "swing": 20},
+    "head": {"rest": 0}, "chest": {"rest": 0}, "legs": {"rest": 0},
+}
+
+
+def _cut(px, n):
+    strip = Image.fromarray(px.reshape(1, -1, 3).astype(np.uint8), "RGB")
+    q = strip.quantize(colors=n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    used = sorted(set(np.asarray(q).ravel().tolist()))
+    return np.asarray(q.getpalette()[: 3 * 256]).reshape(-1, 3)[used].tolist()
+
+
+def palette_of(images, colors=44):
+    """One palette for the whole class. The small glowing lights (cyan lamps, red
+    vents) get their own share so a majority of armour colours cannot swallow them."""
+    tiles = [np.asarray(im.convert("RGBA")) for im in images]
+    px = np.concatenate([t[t[..., 3] > 128][:, :3] for t in tiles]).astype(int)
+    mx, mn = px.max(1), px.min(1)
+    sat = (mx - mn) / np.maximum(mx, 1)
+    cyan = (px[:, 2] > px[:, 0] + 40) & (px[:, 1] > px[:, 0] + 30) & (sat > 0.35)
+    red = (px[:, 0] > px[:, 1] + 70) & (px[:, 0] > px[:, 2] + 50) & (px[:, 1] < 110)
+    cols = _cut(px[~(cyan | red)], colors) + _cut(px[cyan], 8) + _cut(px[red], 6)
+    pal = Image.new("P", (1, 1))
+    flat = [c for rgb in cols for c in rgb]
+    pal.putpalette(flat + flat[:3] * (256 - len(cols)))
+    return pal
+
+
+def reduce(img, pivot, s, pal):
+    """Majority-vote reduction on a grid anchored at the pivot (so every part of every
+    series shares one pixel grid). Returns (native RGBA image, native origin offset)."""
+    a = np.asarray(img.convert("RGBA"))
+    h, w = a.shape[:2]
+    q = np.asarray(img.convert("RGB").quantize(palette=pal, dither=Image.Dither.NONE))
+    lut = np.asarray(pal.getpalette()[: 3 * 256], dtype=np.uint8).reshape(-1, 3)
+    luma = lut.astype(int) @ np.array([3, 6, 1])
+    opaque = a[..., 3] > 128
+    px, py = pivot
+    x0 = math.floor((0 - px) * s)
+    x1 = math.ceil((w - px) * s)
+    y0 = math.floor((0 - py) * s)
+    y1 = math.ceil((h - py) * s)
+    out = np.zeros((y1 - y0, x1 - x0, 4), np.uint8)
+    for j in range(y0, y1):
+        sy0 = max(0, int(math.floor(py + j / s)))
+        sy1 = min(h, int(math.ceil(py + (j + 1) / s)))
+        for i in range(x0, x1):
+            sx0 = max(0, int(math.floor(px + i / s)))
+            sx1 = min(w, int(math.ceil(px + (i + 1) / s)))
+            if sx1 <= sx0 or sy1 <= sy0:
+                continue
+            m = opaque[sy0:sy1, sx0:sx1]
+            if m.mean() < 0.45:
+                continue
+            idx = q[sy0:sy1, sx0:sx1][m]
+            counts = np.bincount(idx, minlength=len(lut)).astype(float)
+            # Thin dark contour lines lose majority votes at ~3:1; weight them so the
+            # drawn panel lines survive the reduction.
+            counts[luma < 260] *= 1.7
+            c = lut[int(np.argmax(counts))]
+            out[j - y0, i - x0] = (c[0], c[1], c[2], 255)
+    return Image.fromarray(out, "RGBA"), (x0, y0)
+
+
+def posed(img, pivot, deg):
+    """Rotate a part about its pivot at source resolution (nearest, so no new colours)."""
+    if deg == 0:
+        return img, pivot
+    w, h = img.size
+    r = int(math.hypot(max(pivot[0], w - pivot[0]), max(pivot[1], h - pivot[1]))) + 2
+    canvas = Image.new("RGBA", (2 * r, 2 * r))
+    canvas.paste(img, (int(r - pivot[0]), int(r - pivot[1])))
+    # PIL turns counter-clockwise; the rig's angles are screen clockwise.
+    canvas = canvas.rotate(-deg, resample=Image.NEAREST, center=(r, r))
+    box = canvas.getbbox()
+    return canvas.crop(box), (r - box[0] - (pivot[0] - int(pivot[0])), r - box[1] - (pivot[1] - int(pivot[1])))
+
+
+def main():
+    src, project = sys.argv[1], sys.argv[2]
+    role = sys.argv[3] if len(sys.argv) > 3 else "melee"
+    meta = json.load(open(os.path.join(src, "meta.json")))
+    keys = sorted(k for k in meta if k.startswith(role + "_"))
+    files = {(k, s): Image.open(os.path.join(src, f"{k}_{s}.png")).convert("RGBA") for k in keys for s in SLOTS}
+    pal = palette_of(files.values())
+    out_dir = os.path.join(project, "assets/units/rig_pose", role)
+    os.makedirs(out_dir, exist_ok=True)
+    manifest = {"role": role, "scale": {str(k): v for k, v in SCALE.items()}, "poses": POSES, "frames": {}}
+    for k in keys:
+        mk = int(k.rsplit("_", 1)[1])
+        s = SCALE[mk]
+        m = meta[k]
+        entry = {
+            "sockets": {sl: [round(m["sockets"][sl][0] * s), round(m["sockets"][sl][1] * s)] for sl in SLOTS},
+            "rise": round(m["rise"] * s),
+            "parts": {},
+        }
+        for sl in SLOTS:
+            img = files[(k, sl)]
+            ox, oy = m["origins"][sl]
+            pivot = (-ox, -oy)  # the socket inside the part image
+            entry["parts"][sl] = {}
+            for pose, deg in POSES[sl].items():
+                im, pv = posed(img, pivot, deg)
+                nat, org = reduce(im, pv, s, pal)
+                name = f"{k}_{sl}_{pose}.png"
+                nat.save(os.path.join(out_dir, name))
+                entry["parts"][sl][pose] = {"file": name, "origin": list(org)}
+        manifest["frames"][k] = entry
+        print("baked", k)
+    json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

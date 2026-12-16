@@ -9,6 +9,7 @@ const Leads = preload("res://scripts/front_end/lead_designs.gd")
 const MechDraw = preload("res://scripts/ui/mech_draw.gd")
 const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 const KaijuLook = preload("res://scripts/ui/kaiju_look.gd")
+const MechPose = preload("res://scripts/ui/mech_pose.gd")
 
 ## v0.10.5 crisp pixels: one hex is exactly as wide as the 128 x 148 terrain tiles, so terrain draws 1:1.
 ## (v0.10.4 used 56, Milestone A 37.) Unit sprites are drawn at whole-number zoom only.
@@ -132,6 +133,8 @@ func _queue_action(uid: int, a: Dictionary) -> void:
 
 
 func _attack_time(u: RefCounted) -> float:
+	if not u.rig.is_empty() and MechPose.has_poses(str(u.rig.get("role", ""))):
+		return MechPose.clip_time("attack")
 	var an: Dictionary = unit_anims(u).get("attack", {})
 	var parts: Array = _mech_parts(u.asset)
 	if an.is_empty() and not parts.is_empty():
@@ -959,7 +962,11 @@ func _draw_unit(u: RefCounted) -> void:
 		height_px = 96.0
 	elif not u.rig.is_empty():
 		height_px = 104.0 + 8.0 * u.tier
-		preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,face(u),mod)
+		# v0.14.28: classes with baked poses play a drawn flipbook (idle / attack);
+		# the rest keep the part renderer.
+		var ta: float = float(act["t"]) if not act.is_empty() and act.get("kind", "") == "attack" else -1.0
+		if not MechPose.draw(self, u.rig, u.tier + 1, u.paint, feet, 1.0, face(u), mod, anim_clock + u.id * 0.37, ta):
+			preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,face(u),mod)
 	elif design != null:
 		var extent: float = (86.0 if line_art else 98.0) + 14.0 * clampi(u.tier, 0, 2)
 		var size: Vector2 = design.get_size() * (extent / float(maxi(design.get_width(), design.get_height())))

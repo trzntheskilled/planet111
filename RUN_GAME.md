@@ -1,5 +1,11 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.28 • Vanguard animation test
+
+Test before animating every modular mech. Vanguard (Melee) mechs now play a drawn idle (4 frames, a slow breathing bob) and a drawn attack (4 frames: wind-up, swing, impact, settle) on the battlefield and in the Hangar ("Test attack" button). Works for all four Vanguard part sets (Core, Crest, Relay, Forge), any mix of them, at Mk I, II and III.
+
+How it avoids the cheap, overlapped look: no part is rotated while the game runs. Each arm pose is made once, ahead of time, at the big source size and then reduced to whole game pixels in one shared palette. The game stacks the pieces with whole-pixel nudges and draws ONE dark outline round the whole finished mech, so the seams between parts sit inside the silhouette. The attack is sold with an impact flash at the fist, dust kicked from the feet and a 1 px shake. Bastion, Lancer and Warden keep the old part renderer until this test is approved. Walk (6 frames) and hit (1 frame) come later.
+
 ## 0.14.27 • Modular mechs stay in their class
 
 Creator call: modular mech parts mix only within the pilot's own class. All four part sets (Core, Crest, Relay, Forge) stay in every class (Vanguard, Bastion, Lancer, Warden), so each class has 1,024 combinations. Cross-training is gone: the Hangar offers Stock or the pilot's own class frame only, and the cross-class stat bonuses were removed. A pilot saved with another class's frame goes back to the stock mech.

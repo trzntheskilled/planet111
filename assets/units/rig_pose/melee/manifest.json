@@ -1,0 +1,1316 @@
+{
+ "role": "melee",
+ "scale": {
+  "1": 0.3316326530612245,
+  "2": 0.35714285714285715,
+  "3": 0.38265306122448983
+ },
+ "poses": {
+  "left_arm": {
+   "rest": 0,
+   "cock": 16,
+   "reach": -40,
+   "punch": -80
+  },
+  "right_arm": {
+   "rest": 0,
+   "brace": 10,
+   "swing": 20
+  },
+  "head": {
+   "rest": 0
+  },
+  "chest": {
+   "rest": 0
+  },
+  "legs": {
+   "rest": 0
+  }
+ },
+ "frames": {
+  "melee_0_1": {
+   "sockets": {
+    "head": [
+     0,
+     -18
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     7,
+     -15
+    ],
+    "right_arm": [
+     -8,
+     -16
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 57,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_0_1_head_rest.png",
+      "origin": [
+       -22,
+       -21
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_0_1_chest_rest.png",
+      "origin": [
+       -11,
+       -22
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_0_1_left_arm_rest.png",
+      "origin": [
+       -1,
+       -5
+      ]
+     },
+     "cock": {
+      "file": "melee_0_1_left_arm_cock.png",
+      "origin": [
+       -5,
+       -5
+      ]
+     },
+     "reach": {
+      "file": "melee_0_1_left_arm_reach.png",
+      "origin": [
+       -3,
+       -8
+      ]
+     },
+     "punch": {
+      "file": "melee_0_1_left_arm_punch.png",
+      "origin": [
+       -5,
+       -10
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_0_1_right_arm_rest.png",
+      "origin": [
+       -19,
+       -7
+      ]
+     },
+     "brace": {
+      "file": "melee_0_1_right_arm_brace.png",
+      "origin": [
+       -22,
+       -9
+      ]
+     },
+     "swing": {
+      "file": "melee_0_1_right_arm_swing.png",
+      "origin": [
+       -26,
+       -11
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_0_1_legs_rest.png",
+      "origin": [
+       -27,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_0_2": {
+   "sockets": {
+    "head": [
+     0,
+     -21
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     12,
+     -17
+    ],
+    "right_arm": [
+     -8,
+     -16
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 63,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_0_2_head_rest.png",
+      "origin": [
+       -28,
+       -26
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_0_2_chest_rest.png",
+      "origin": [
+       -14,
+       -43
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_0_2_left_arm_rest.png",
+      "origin": [
+       -2,
+       -9
+      ]
+     },
+     "cock": {
+      "file": "melee_0_2_left_arm_cock.png",
+      "origin": [
+       -7,
+       -8
+      ]
+     },
+     "reach": {
+      "file": "melee_0_2_left_arm_reach.png",
+      "origin": [
+       -5,
+       -11
+      ]
+     },
+     "punch": {
+      "file": "melee_0_2_left_arm_punch.png",
+      "origin": [
+       -9,
+       -12
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_0_2_right_arm_rest.png",
+      "origin": [
+       -28,
+       -12
+      ]
+     },
+     "brace": {
+      "file": "melee_0_2_right_arm_brace.png",
+      "origin": [
+       -31,
+       -15
+      ]
+     },
+     "swing": {
+      "file": "melee_0_2_right_arm_swing.png",
+      "origin": [
+       -34,
+       -17
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_0_2_legs_rest.png",
+      "origin": [
+       -31,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_0_3": {
+   "sockets": {
+    "head": [
+     2,
+     -23
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     13,
+     -16
+    ],
+    "right_arm": [
+     -8,
+     -16
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 69,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_0_3_head_rest.png",
+      "origin": [
+       -40,
+       -29
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_0_3_chest_rest.png",
+      "origin": [
+       -12,
+       -27
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_0_3_left_arm_rest.png",
+      "origin": [
+       -2,
+       -12
+      ]
+     },
+     "cock": {
+      "file": "melee_0_3_left_arm_cock.png",
+      "origin": [
+       -7,
+       -10
+      ]
+     },
+     "reach": {
+      "file": "melee_0_3_left_arm_reach.png",
+      "origin": [
+       -7,
+       -17
+      ]
+     },
+     "punch": {
+      "file": "melee_0_3_left_arm_punch.png",
+      "origin": [
+       -11,
+       -18
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_0_3_right_arm_rest.png",
+      "origin": [
+       -32,
+       -17
+      ]
+     },
+     "brace": {
+      "file": "melee_0_3_right_arm_brace.png",
+      "origin": [
+       -31,
+       -21
+      ]
+     },
+     "swing": {
+      "file": "melee_0_3_right_arm_swing.png",
+      "origin": [
+       -35,
+       -24
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_0_3_legs_rest.png",
+      "origin": [
+       -31,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_1_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -21
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     7,
+     -17
+    ],
+    "right_arm": [
+     -9,
+     -18
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 53,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_1_1_head_rest.png",
+      "origin": [
+       -15,
+       -18
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_1_1_chest_rest.png",
+      "origin": [
+       -12,
+       -26
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_1_1_left_arm_rest.png",
+      "origin": [
+       -2,
+       -6
+      ]
+     },
+     "cock": {
+      "file": "melee_1_1_left_arm_cock.png",
+      "origin": [
+       -4,
+       -5
+      ]
+     },
+     "reach": {
+      "file": "melee_1_1_left_arm_reach.png",
+      "origin": [
+       -3,
+       -7
+      ]
+     },
+     "punch": {
+      "file": "melee_1_1_left_arm_punch.png",
+      "origin": [
+       -5,
+       -17
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_1_1_right_arm_rest.png",
+      "origin": [
+       -26,
+       -6
+      ]
+     },
+     "brace": {
+      "file": "melee_1_1_right_arm_brace.png",
+      "origin": [
+       -30,
+       -8
+      ]
+     },
+     "swing": {
+      "file": "melee_1_1_right_arm_swing.png",
+      "origin": [
+       -33,
+       -9
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_1_1_legs_rest.png",
+      "origin": [
+       -29,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_1_2": {
+   "sockets": {
+    "head": [
+     -1,
+     -24
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     10,
+     -19
+    ],
+    "right_arm": [
+     -11,
+     -20
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 58,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_1_2_head_rest.png",
+      "origin": [
+       -19,
+       -19
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_1_2_chest_rest.png",
+      "origin": [
+       -20,
+       -32
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_1_2_left_arm_rest.png",
+      "origin": [
+       -3,
+       -10
+      ]
+     },
+     "cock": {
+      "file": "melee_1_2_left_arm_cock.png",
+      "origin": [
+       -5,
+       -9
+      ]
+     },
+     "reach": {
+      "file": "melee_1_2_left_arm_reach.png",
+      "origin": [
+       -7,
+       -11
+      ]
+     },
+     "punch": {
+      "file": "melee_1_2_left_arm_punch.png",
+      "origin": [
+       -10,
+       -19
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_1_2_right_arm_rest.png",
+      "origin": [
+       -33,
+       -12
+      ]
+     },
+     "brace": {
+      "file": "melee_1_2_right_arm_brace.png",
+      "origin": [
+       -36,
+       -14
+      ]
+     },
+     "swing": {
+      "file": "melee_1_2_right_arm_swing.png",
+      "origin": [
+       -39,
+       -16
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_1_2_legs_rest.png",
+      "origin": [
+       -35,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_1_3": {
+   "sockets": {
+    "head": [
+     1,
+     -29
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     13,
+     -21
+    ],
+    "right_arm": [
+     -9,
+     -24
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 63,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_1_3_head_rest.png",
+      "origin": [
+       -22,
+       -22
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_1_3_chest_rest.png",
+      "origin": [
+       -18,
+       -36
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_1_3_left_arm_rest.png",
+      "origin": [
+       -2,
+       -12
+      ]
+     },
+     "cock": {
+      "file": "melee_1_3_left_arm_cock.png",
+      "origin": [
+       -12,
+       -10
+      ]
+     },
+     "reach": {
+      "file": "melee_1_3_left_arm_reach.png",
+      "origin": [
+       -6,
+       -17
+      ]
+     },
+     "punch": {
+      "file": "melee_1_3_left_arm_punch.png",
+      "origin": [
+       -11,
+       -26
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_1_3_right_arm_rest.png",
+      "origin": [
+       -38,
+       -14
+      ]
+     },
+     "brace": {
+      "file": "melee_1_3_right_arm_brace.png",
+      "origin": [
+       -42,
+       -16
+      ]
+     },
+     "swing": {
+      "file": "melee_1_3_right_arm_swing.png",
+      "origin": [
+       -46,
+       -18
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_1_3_legs_rest.png",
+      "origin": [
+       -31,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_2_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -32
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     9,
+     -28
+    ],
+    "right_arm": [
+     -8,
+     -28
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 51,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_2_1_head_rest.png",
+      "origin": [
+       -15,
+       -17
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_2_1_chest_rest.png",
+      "origin": [
+       -11,
+       -35
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_2_1_left_arm_rest.png",
+      "origin": [
+       -3,
+       -6
+      ]
+     },
+     "cock": {
+      "file": "melee_2_1_left_arm_cock.png",
+      "origin": [
+       -7,
+       -4
+      ]
+     },
+     "reach": {
+      "file": "melee_2_1_left_arm_reach.png",
+      "origin": [
+       -3,
+       -9
+      ]
+     },
+     "punch": {
+      "file": "melee_2_1_left_arm_punch.png",
+      "origin": [
+       -5,
+       -8
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_2_1_right_arm_rest.png",
+      "origin": [
+       -18,
+       -8
+      ]
+     },
+     "brace": {
+      "file": "melee_2_1_right_arm_brace.png",
+      "origin": [
+       -22,
+       -9
+      ]
+     },
+     "swing": {
+      "file": "melee_2_1_right_arm_swing.png",
+      "origin": [
+       -27,
+       -11
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_2_1_legs_rest.png",
+      "origin": [
+       -29,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_2_2": {
+   "sockets": {
+    "head": [
+     -1,
+     -35
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     11,
+     -30
+    ],
+    "right_arm": [
+     -12,
+     -30
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 58,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_2_2_head_rest.png",
+      "origin": [
+       -20,
+       -18
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_2_2_chest_rest.png",
+      "origin": [
+       -17,
+       -39
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_2_2_left_arm_rest.png",
+      "origin": [
+       -3,
+       -9
+      ]
+     },
+     "cock": {
+      "file": "melee_2_2_left_arm_cock.png",
+      "origin": [
+       -6,
+       -9
+      ]
+     },
+     "reach": {
+      "file": "melee_2_2_left_arm_reach.png",
+      "origin": [
+       -6,
+       -10
+      ]
+     },
+     "punch": {
+      "file": "melee_2_2_left_arm_punch.png",
+      "origin": [
+       -9,
+       -12
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_2_2_right_arm_rest.png",
+      "origin": [
+       -23,
+       -13
+      ]
+     },
+     "brace": {
+      "file": "melee_2_2_right_arm_brace.png",
+      "origin": [
+       -28,
+       -15
+      ]
+     },
+     "swing": {
+      "file": "melee_2_2_right_arm_swing.png",
+      "origin": [
+       -34,
+       -17
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_2_2_legs_rest.png",
+      "origin": [
+       -33,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_2_3": {
+   "sockets": {
+    "head": [
+     0,
+     -39
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     12,
+     -33
+    ],
+    "right_arm": [
+     -13,
+     -30
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 63,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_2_3_head_rest.png",
+      "origin": [
+       -29,
+       -20
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_2_3_chest_rest.png",
+      "origin": [
+       -22,
+       -43
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_2_3_left_arm_rest.png",
+      "origin": [
+       -5,
+       -12
+      ]
+     },
+     "cock": {
+      "file": "melee_2_3_left_arm_cock.png",
+      "origin": [
+       -21,
+       -11
+      ]
+     },
+     "reach": {
+      "file": "melee_2_3_left_arm_reach.png",
+      "origin": [
+       -7,
+       -14
+      ]
+     },
+     "punch": {
+      "file": "melee_2_3_left_arm_punch.png",
+      "origin": [
+       -11,
+       -17
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_2_3_right_arm_rest.png",
+      "origin": [
+       -23,
+       -19
+      ]
+     },
+     "brace": {
+      "file": "melee_2_3_right_arm_brace.png",
+      "origin": [
+       -27,
+       -21
+      ]
+     },
+     "swing": {
+      "file": "melee_2_3_right_arm_swing.png",
+      "origin": [
+       -31,
+       -23
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_2_3_legs_rest.png",
+      "origin": [
+       -33,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_3_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -20
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     8,
+     -16
+    ],
+    "right_arm": [
+     -9,
+     -18
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 65,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_3_1_head_rest.png",
+      "origin": [
+       -13,
+       -25
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_3_1_chest_rest.png",
+      "origin": [
+       -12,
+       -24
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_3_1_left_arm_rest.png",
+      "origin": [
+       -1,
+       -8
+      ]
+     },
+     "cock": {
+      "file": "melee_3_1_left_arm_cock.png",
+      "origin": [
+       -5,
+       -6
+      ]
+     },
+     "reach": {
+      "file": "melee_3_1_left_arm_reach.png",
+      "origin": [
+       -3,
+       -12
+      ]
+     },
+     "punch": {
+      "file": "melee_3_1_left_arm_punch.png",
+      "origin": [
+       -6,
+       -10
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_3_1_right_arm_rest.png",
+      "origin": [
+       -21,
+       -9
+      ]
+     },
+     "brace": {
+      "file": "melee_3_1_right_arm_brace.png",
+      "origin": [
+       -25,
+       -12
+      ]
+     },
+     "swing": {
+      "file": "melee_3_1_right_arm_swing.png",
+      "origin": [
+       -29,
+       -14
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_3_1_legs_rest.png",
+      "origin": [
+       -28,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_3_2": {
+   "sockets": {
+    "head": [
+     -1,
+     -24
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     12,
+     -19
+    ],
+    "right_arm": [
+     -11,
+     -18
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 72,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_3_2_head_rest.png",
+      "origin": [
+       -15,
+       -25
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_3_2_chest_rest.png",
+      "origin": [
+       -24,
+       -33
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_3_2_left_arm_rest.png",
+      "origin": [
+       -4,
+       -9
+      ]
+     },
+     "cock": {
+      "file": "melee_3_2_left_arm_cock.png",
+      "origin": [
+       -7,
+       -8
+      ]
+     },
+     "reach": {
+      "file": "melee_3_2_left_arm_reach.png",
+      "origin": [
+       -5,
+       -13
+      ]
+     },
+     "punch": {
+      "file": "melee_3_2_left_arm_punch.png",
+      "origin": [
+       -8,
+       -15
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_3_2_right_arm_rest.png",
+      "origin": [
+       -28,
+       -16
+      ]
+     },
+     "brace": {
+      "file": "melee_3_2_right_arm_brace.png",
+      "origin": [
+       -30,
+       -19
+      ]
+     },
+     "swing": {
+      "file": "melee_3_2_right_arm_swing.png",
+      "origin": [
+       -33,
+       -21
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_3_2_legs_rest.png",
+      "origin": [
+       -33,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "melee_3_3": {
+   "sockets": {
+    "head": [
+     0,
+     -27
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     13,
+     -18
+    ],
+    "right_arm": [
+     -10,
+     -19
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 78,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "melee_3_3_head_rest.png",
+      "origin": [
+       -17,
+       -30
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "melee_3_3_chest_rest.png",
+      "origin": [
+       -29,
+       -42
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "melee_3_3_left_arm_rest.png",
+      "origin": [
+       -2,
+       -17
+      ]
+     },
+     "cock": {
+      "file": "melee_3_3_left_arm_cock.png",
+      "origin": [
+       -7,
+       -12
+      ]
+     },
+     "reach": {
+      "file": "melee_3_3_left_arm_reach.png",
+      "origin": [
+       -5,
+       -25
+      ]
+     },
+     "punch": {
+      "file": "melee_3_3_left_arm_punch.png",
+      "origin": [
+       -14,
+       -27
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "melee_3_3_right_arm_rest.png",
+      "origin": [
+       -35,
+       -23
+      ]
+     },
+     "brace": {
+      "file": "melee_3_3_right_arm_brace.png",
+      "origin": [
+       -33,
+       -27
+      ]
+     },
+     "swing": {
+      "file": "melee_3_3_right_arm_swing.png",
+      "origin": [
+       -35,
+       -30
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "melee_3_3_legs_rest.png",
+      "origin": [
+       -31,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}
