@@ -19,25 +19,25 @@ const OUTLINE := Color8(11, 9, 16)
 const CANVAS := Vector2i(176, 184)
 const FEET := Vector2i(88, 178)
 
-## One shared skeleton and pose list for the class. Offsets are whole game pixels:
-## b = chest, h = head, a = both arms, la = extra for the leading arm. legs stay planted.
-## left_arm is the leading arm (the side the mech faces); poses come from the manifest.
-const CLIPS := {
-	"idle": {
-		"loop": true,
-		"ms": [300, 220, 300, 220],
-		"frames": [
-			{"b": [0, 0], "h": [0, 0], "a": [0, 0]},
-			{"b": [0, 1], "h": [0, 1], "a": [0, 1]},
-			{"b": [0, 1], "h": [0, 1], "a": [0, 2]},
-			{"b": [0, 0], "h": [0, 1], "a": [0, 1]},
-		],
-	},
-	"attack": {
-		"loop": false,
-		# wind-up holds, the swing is a quick smear, the impact holds, then settle.
-		"ms": [150, 60, 190, 150],
-		"impact": 2,
+## One shared skeleton per class. Offsets are whole game pixels: b = chest, h = head,
+## a = both arms, la / ra = extra for the leading / trailing arm, legs stay planted.
+## left_arm is the leading arm (the side the mech faces); pose names come from the manifest.
+## Attack clips name their impact frame, the arm pose whose tip carries the flash, and the
+## effect: "punch" (spark at the fist), "shot" (cyan muzzle flash) or "slam" (ground burst).
+const IDLE := {
+	"loop": true,
+	"ms": [300, 220, 300, 220],
+	"frames": [
+		{"b": [0, 0], "h": [0, 0], "a": [0, 0]},
+		{"b": [0, 1], "h": [0, 1], "a": [0, 1]},
+		{"b": [0, 1], "h": [0, 1], "a": [0, 2]},
+		{"b": [0, 0], "h": [0, 1], "a": [0, 1]},
+	],
+}
+const ATTACKS := {
+	# Vanguard: wind-up holds, the swing is a quick smear, the impact holds, then settle.
+	"melee": {
+		"ms": [150, 60, 190, 150], "impact": 2, "tip": ["left_arm", "punch"], "fx": "punch",
 		"frames": [
 			{"b": [-1, 1], "h": [-1, 1], "a": [-1, 1], "left_arm": "cock", "right_arm": "brace"},
 			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "reach", "right_arm": "swing"},
@@ -45,7 +45,42 @@ const CLIPS := {
 			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "reach", "right_arm": "brace"},
 		],
 	},
+	# Bastion: both fists rise wide (body lifts), then a ground slam (body drops).
+	"heavy": {
+		"ms": [150, 190, 230, 180], "impact": 2, "tip": ["left_arm", "slam"], "fx": "slam",
+		"frames": [
+			{"b": [0, -1], "h": [0, -1], "a": [0, -2], "left_arm": "lift", "right_arm": "lift"},
+			{"b": [0, -3], "h": [0, -3], "a": [0, -5], "left_arm": "high", "right_arm": "high"},
+			{"b": [1, 3], "h": [1, 4], "a": [1, 5], "left_arm": "slam", "right_arm": "slam"},
+			{"b": [0, 1], "h": [0, 1], "a": [0, 1], "left_arm": "rest", "right_arm": "rest"},
+		],
+	},
+	# Lancer: raise, aim (held), fire with recoil, lower.
+	"sniper": {
+		"ms": [110, 220, 170, 160], "impact": 2, "tip": ["left_arm", "aim"], "fx": "shot",
+		"frames": [
+			{"b": [0, 0], "h": [0, 0], "a": [0, 0], "left_arm": "reach", "right_arm": "brace"},
+			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "aim", "right_arm": "brace"},
+			{"b": [-1, 0], "h": [-2, 0], "a": [-1, 0], "la": [-1, 0], "left_arm": "aim", "right_arm": "brace"},
+			{"b": [0, 0], "h": [0, 0], "a": [0, 0], "left_arm": "reach", "right_arm": "rest"},
+		],
+	},
+	# Warden: a quick lead jab lands, then the trailing arm follows through across the body.
+	"assault": {
+		"ms": [100, 180, 160, 150], "impact": 1, "tip": ["left_arm", "jab"], "fx": "punch",
+		"frames": [
+			{"b": [-1, 1], "h": [-1, 1], "a": [-1, 1], "left_arm": "cock", "right_arm": "brace"},
+			{"b": [2, 0], "h": [2, 0], "a": [2, 0], "la": [1, 0], "left_arm": "jab", "right_arm": "brace"},
+			{"b": [3, 0], "h": [4, 0], "a": [3, 0], "ra": [2, 0], "left_arm": "reach", "right_arm": "cross"},
+			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "rest", "right_arm": "brace"},
+		],
+	},
 }
+
+
+static func clips_of(role: String) -> Dictionary:
+	return {"idle": IDLE, "attack": ATTACKS.get(role, ATTACKS.melee)}
+
 
 static var _manifests: Dictionary = {}
 static var _images: Dictionary = {}
@@ -103,10 +138,20 @@ static func bake(r: Dictionary, mk: int) -> Dictionary:
 	var out: Dictionary = {}
 	var clips: Dictionary = {}
 	var fist := Vector2.ZERO
-	for clip in CLIPS:
+	var plays: Dictionary = clips_of(role)
+	var tip: Array = plays.attack.tip
+	for clip in plays:
 		var raw: Array[Image] = []
-		for f in CLIPS[clip].frames:
+		for f in plays[clip].frames:
 			var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+			# Joint pads: a dark socket behind any arm that left its rest pose, so the
+			# shoulder never opens a gap to the background.
+			for arm in ["left_arm", "right_arm"]:
+				if str(f.get(arm, "rest")) == "rest":
+					continue
+				var d: Array = f.get("a", [0, 0])
+				var c := FEET + Vector2i(int(chest.sockets[arm][0]), int(chest.sockets[arm][1]) - rise) + Vector2i(int(d[0]), int(d[1]))
+				_pad(img, c, 5 if role == "heavy" else 3)
 			for slot in ORDER:
 				var part_key: String = "%s_%s_%d" % [role, _series(r[slot]), mk]
 				var pose: String = str(f.get(slot, "rest"))
@@ -124,11 +169,12 @@ static func bake(r: Dictionary, mk: int) -> Dictionary:
 					"left_arm", "right_arm": d = f.get("a", [0, 0])
 				var at := FEET + Vector2i(int(chest.sockets[slot][0]), int(chest.sockets[slot][1]) - rise) \
 					+ Vector2i(int(p.origin[0]), int(p.origin[1])) + Vector2i(int(d[0]), int(d[1]))
-				if slot == "left_arm" and f.has("la"):
-					at += Vector2i(int(f.la[0]), int(f.la[1]))
+				var extra: String = {"left_arm": "la", "right_arm": "ra"}.get(slot, "")
+				if extra != "" and f.has(extra):
+					at += Vector2i(int(f[extra][0]), int(f[extra][1]))
 				img.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), at)
-				if clip == "attack" and slot == "left_arm" and pose == "punch":
-					fist = Vector2(_tip(src) + at - FEET)
+				if clip == "attack" and slot == tip[0] and pose == tip[1] and fist == Vector2.ZERO:
+					fist = Vector2(_tip(src, pose == "slam") + at - FEET)
 			raw.append(img)
 		clips[clip] = raw
 	# One crop for every frame so the feet never jump, then one outline round the whole mech.
@@ -147,13 +193,26 @@ static func bake(r: Dictionary, mk: int) -> Dictionary:
 		out[clip] = texs
 	out["feet"] = Vector2(FEET - box.position)
 	out["fist"] = fist
+	out["fx"] = str(plays.attack.fx)
 	_baked[key] = out
 	return out
 
 
+static func _pad(img: Image, c: Vector2i, radius: int) -> void:
+	for y in range(-radius, radius + 1):
+		for x in range(-radius, radius + 1):
+			var d2: int = x * x + y * y
+			if d2 > radius * radius + radius:
+				continue
+			var col: Color = OUTLINE if d2 > (radius - 1) * (radius - 1) else Color8(57, 55, 69)
+			img.set_pixelv(c + Vector2i(x, y), col)
+
+
 ## The far tip of an arm pose (its fist), in the part image.
-static func _tip(img: Image) -> Vector2i:
+static func _tip(img: Image, low: bool = false) -> Vector2i:
 	var used := img.get_used_rect()
+	if low:
+		return Vector2i(used.get_center().x, used.end.y - 1)
 	var x: int = used.end.x - 1
 	var ys: Array[int] = []
 	for y in range(used.position.y, used.end.y):
@@ -185,14 +244,14 @@ static func _outline(img: Image) -> void:
 
 
 ## Frame of a clip at time t (seconds). Idle loops; attack holds its last frame.
-static func frame_at(clip: String, t: float) -> int:
-	var c: Dictionary = CLIPS.get(clip, CLIPS.idle)
+static func frame_at(clip: String, t: float, role: String = "melee") -> int:
+	var c: Dictionary = clips_of(role).get(clip, IDLE)
 	var ms: Array = c.ms
 	var total: int = 0
 	for v in ms:
 		total += int(v)
 	var at: int = int(t * 1000.0)
-	if c.loop:
+	if c.get("loop", false):
 		at = posmod(at, total)
 	var acc: int = 0
 	for i in ms.size():
@@ -202,18 +261,19 @@ static func frame_at(clip: String, t: float) -> int:
 	return ms.size() - 1
 
 
-static func clip_time(clip: String) -> float:
+static func clip_time(clip: String, role: String = "melee") -> float:
 	var total: int = 0
-	for v in CLIPS.get(clip, CLIPS.idle).ms:
+	for v in clips_of(role).get(clip, IDLE).ms:
 		total += int(v)
 	return float(total) / 1000.0
 
 
 ## Start of the impact frame, in seconds.
-static func impact_time() -> float:
+static func impact_time(role: String = "melee") -> float:
+	var a: Dictionary = clips_of(role).attack
 	var t: int = 0
-	for i in int(CLIPS.attack.impact):
-		t += int(CLIPS.attack.ms[i])
+	for i in int(a.impact):
+		t += int(a.ms[i])
 	return float(t) / 1000.0
 
 
@@ -225,32 +285,69 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 	var b: Dictionary = bake(r, mk)
 	if b.is_empty():
 		return false
+	var role: String = str(r.get("role", ""))
 	var clip: String = "attack" if t_attack >= 0.0 else "idle"
-	var fi: int = frame_at(clip, t_attack if t_attack >= 0.0 else clock)
+	var fi: int = frame_at(clip, t_attack if t_attack >= 0.0 else clock, role)
 	var tex: Texture2D = Swap.swap(b[clip][fi], paint)
 	var tint: Color = MechDraw.tint(paint, "body", mod)
 	var origin: Vector2 = feet.round()
-	var hit: float = t_attack - impact_time() if t_attack >= 0.0 else -1.0
-	if hit >= 0.0 and hit < 0.12:
-		origin.x += flip * (1.0 if int(hit * 40.0) % 2 == 0 else -1.0) * zoom
-	if t_attack >= 0.0 and fi >= 1:
-		_dust(ci, origin, zoom, flip, t_attack - float(CLIPS.attack.ms[0]) / 1000.0)
+	var fx: String = str(b.get("fx", "punch"))
+	var hit: float = t_attack - impact_time(role) if t_attack >= 0.0 else -1.0
+	# A slam shakes harder (2 px, up and down); a shot only kicks.
+	var shake: float = 0.0 if fx == "shot" else (2.0 if fx == "slam" else 1.0)
+	if hit >= 0.0 and hit < 0.12 and shake > 0.0:
+		var sgn: float = 1.0 if int(hit * 40.0) % 2 == 0 else -1.0
+		if fx == "slam":
+			origin.y += sgn * shake * zoom
+		else:
+			origin.x += flip * sgn * shake * zoom
+	if fx == "slam":
+		if hit >= 0.0:
+			_dust(ci, origin, zoom, flip, hit)
+			_dust(ci, origin, zoom, -flip, hit)
+	elif fx == "punch" and t_attack >= 0.0 and fi >= 1:
+		_dust(ci, origin, zoom, flip, t_attack - float(clips_of(role).attack.ms[0]) / 1000.0)
 	ci.draw_set_transform(origin, 0.0, Vector2(flip * zoom, zoom))
 	ci.draw_texture(tex, -b.feet, tint)
-	if hit >= 0.0:
-		_flash(ci, b.fist + Vector2(3, 0), hit)
+	var atk: Dictionary = clips_of(role).attack
+	# The flash belongs to the impact frame only: once the arm moves on, it is gone.
+	if hit >= 0.0 and hit < float(atk.ms[int(atk.impact)]) / 1000.0:
+		match fx:
+			"shot":
+				# A short energy streak leaves the hand, then the muzzle star.
+				var step: int = mini(3, int(hit / 0.05))
+				var run: float = [30.0, 52.0, 26.0, 0.0][step]
+				if run > 0.0:
+					var start: Vector2 = (b.fist + Vector2(6, -1)).round()
+					ci.draw_rect(Rect2(start, Vector2(run, 2)), Color("38d8ff"))
+					ci.draw_rect(Rect2(start + Vector2(run * 0.3, 0), Vector2(run * 0.7, 1)), Color("e8ffff"))
+				_flash(ci, b.fist + Vector2(4, 0), hit, Color("e8ffff"), Color("38d8ff"))
+			"slam": _flash(ci, Vector2(4.0, 0.0), hit, Color("fff6c8"), Color("ff8a1c"), true)
+			_: _flash(ci, b.fist + Vector2(3, 0), hit)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
 
 
 ## Pixel impact star at the fist: big, then smaller, then gone (in mech pixels).
-static func _flash(ci: CanvasItem, at: Vector2, t: float) -> void:
+## A slam burst is flat (wide, short) along the ground.
+static func _flash(ci: CanvasItem, at: Vector2, t: float, hot_col: Color = Color("fff6c8"),
+		rim: Color = Color("ff8a1c"), ground: bool = false) -> void:
 	var step: int = int(t / 0.05)
 	if step > 3:
 		return
 	var reach: int = [9, 13, 9, 5][step]
-	var hot := Color("fff6c8") if step < 2 else Color("ffc040")
-	var rim := Color("ff8a1c")
+	var hot: Color = hot_col if step < 2 else hot_col.lerp(rim, 0.5)
+	if ground:
+		var c0 := at.round()
+		var half: int = [18, 28, 34, 38][step]
+		var tall: int = [6, 10, 7, 3][step]
+		var a: float = [1.0, 1.0, 0.7, 0.4][step]
+		ci.draw_rect(Rect2(c0 + Vector2(-half, -1), Vector2(half * 2, 2)), Color(rim, a))
+		for k in range(-half + 2, half - 1, 4):
+			var up: int = tall - (abs(k) * tall) / max(1, half)
+			ci.draw_rect(Rect2(c0 + Vector2(k, -1 - up), Vector2(2, up)), Color(hot, a))
+			ci.draw_rect(Rect2(c0 + Vector2(k, -2 - up), Vector2(2, 1)), Color(rim, a))
+		return
 	var c := at.round()
 	for k in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
 		for i in range(1, reach):

@@ -1,0 +1,1316 @@
+{
+ "role": "assault",
+ "scale": {
+  "1": 0.3316326530612245,
+  "2": 0.35714285714285715,
+  "3": 0.38265306122448983
+ },
+ "poses": {
+  "head": {
+   "rest": 0
+  },
+  "chest": {
+   "rest": 0
+  },
+  "legs": {
+   "rest": 0
+  },
+  "left_arm": {
+   "rest": 0,
+   "cock": 14,
+   "jab": -78,
+   "reach": -36
+  },
+  "right_arm": {
+   "rest": 0,
+   "brace": 10,
+   "cross": -40
+  }
+ },
+ "frames": {
+  "assault_0_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -21
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     8,
+     -16
+    ],
+    "right_arm": [
+     -10,
+     -17
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 56,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_0_1_head_rest.png",
+      "origin": [
+       -16,
+       -18
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_0_1_chest_rest.png",
+      "origin": [
+       -14,
+       -28
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_0_1_left_arm_rest.png",
+      "origin": [
+       -2,
+       -8
+      ]
+     },
+     "cock": {
+      "file": "assault_0_1_left_arm_cock.png",
+      "origin": [
+       -4,
+       -8
+      ]
+     },
+     "jab": {
+      "file": "assault_0_1_left_arm_jab.png",
+      "origin": [
+       -8,
+       -12
+      ]
+     },
+     "reach": {
+      "file": "assault_0_1_left_arm_reach.png",
+      "origin": [
+       -4,
+       -10
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_0_1_right_arm_rest.png",
+      "origin": [
+       -21,
+       -12
+      ]
+     },
+     "brace": {
+      "file": "assault_0_1_right_arm_brace.png",
+      "origin": [
+       -25,
+       -13
+      ]
+     },
+     "cross": {
+      "file": "assault_0_1_right_arm_cross.png",
+      "origin": [
+       -16,
+       -9
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_0_1_legs_rest.png",
+      "origin": [
+       -29,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_0_2": {
+   "sockets": {
+    "head": [
+     -1,
+     -24
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     12,
+     -17
+    ],
+    "right_arm": [
+     -10,
+     -18
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 61,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_0_2_head_rest.png",
+      "origin": [
+       -19,
+       -20
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_0_2_chest_rest.png",
+      "origin": [
+       -16,
+       -31
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_0_2_left_arm_rest.png",
+      "origin": [
+       -4,
+       -11
+      ]
+     },
+     "cock": {
+      "file": "assault_0_2_left_arm_cock.png",
+      "origin": [
+       -7,
+       -11
+      ]
+     },
+     "jab": {
+      "file": "assault_0_2_left_arm_jab.png",
+      "origin": [
+       -11,
+       -12
+      ]
+     },
+     "reach": {
+      "file": "assault_0_2_left_arm_reach.png",
+      "origin": [
+       -8,
+       -12
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_0_2_right_arm_rest.png",
+      "origin": [
+       -29,
+       -17
+      ]
+     },
+     "brace": {
+      "file": "assault_0_2_right_arm_brace.png",
+      "origin": [
+       -32,
+       -18
+      ]
+     },
+     "cross": {
+      "file": "assault_0_2_right_arm_cross.png",
+      "origin": [
+       -24,
+       -9
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_0_2_legs_rest.png",
+      "origin": [
+       -33,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_0_3": {
+   "sockets": {
+    "head": [
+     -1,
+     -26
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     11,
+     -17
+    ],
+    "right_arm": [
+     -15,
+     -17
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 66,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_0_3_head_rest.png",
+      "origin": [
+       -21,
+       -22
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_0_3_chest_rest.png",
+      "origin": [
+       -23,
+       -33
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_0_3_left_arm_rest.png",
+      "origin": [
+       -4,
+       -18
+      ]
+     },
+     "cock": {
+      "file": "assault_0_3_left_arm_cock.png",
+      "origin": [
+       -8,
+       -17
+      ]
+     },
+     "jab": {
+      "file": "assault_0_3_left_arm_jab.png",
+      "origin": [
+       -17,
+       -14
+      ]
+     },
+     "reach": {
+      "file": "assault_0_3_left_arm_reach.png",
+      "origin": [
+       -9,
+       -17
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_0_3_right_arm_rest.png",
+      "origin": [
+       -31,
+       -22
+      ]
+     },
+     "brace": {
+      "file": "assault_0_3_right_arm_brace.png",
+      "origin": [
+       -35,
+       -25
+      ]
+     },
+     "cross": {
+      "file": "assault_0_3_right_arm_cross.png",
+      "origin": [
+       -28,
+       -12
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_0_3_legs_rest.png",
+      "origin": [
+       -40,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_1_1": {
+   "sockets": {
+    "head": [
+     -2,
+     -21
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     12,
+     -17
+    ],
+    "right_arm": [
+     -8,
+     -17
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 57,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_1_1_head_rest.png",
+      "origin": [
+       -12,
+       -19
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_1_1_chest_rest.png",
+      "origin": [
+       -14,
+       -26
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_1_1_left_arm_rest.png",
+      "origin": [
+       -3,
+       -9
+      ]
+     },
+     "cock": {
+      "file": "assault_1_1_left_arm_cock.png",
+      "origin": [
+       -7,
+       -9
+      ]
+     },
+     "jab": {
+      "file": "assault_1_1_left_arm_jab.png",
+      "origin": [
+       -9,
+       -11
+      ]
+     },
+     "reach": {
+      "file": "assault_1_1_left_arm_reach.png",
+      "origin": [
+       -6,
+       -11
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_1_1_right_arm_rest.png",
+      "origin": [
+       -25,
+       -9
+      ]
+     },
+     "brace": {
+      "file": "assault_1_1_right_arm_brace.png",
+      "origin": [
+       -27,
+       -12
+      ]
+     },
+     "cross": {
+      "file": "assault_1_1_right_arm_cross.png",
+      "origin": [
+       -22,
+       -5
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_1_1_legs_rest.png",
+      "origin": [
+       -28,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_1_2": {
+   "sockets": {
+    "head": [
+     -2,
+     -24
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     13,
+     -19
+    ],
+    "right_arm": [
+     -11,
+     -18
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 61,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_1_2_head_rest.png",
+      "origin": [
+       -18,
+       -22
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_1_2_chest_rest.png",
+      "origin": [
+       -34,
+       -31
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_1_2_left_arm_rest.png",
+      "origin": [
+       -4,
+       -13
+      ]
+     },
+     "cock": {
+      "file": "assault_1_2_left_arm_cock.png",
+      "origin": [
+       -8,
+       -12
+      ]
+     },
+     "jab": {
+      "file": "assault_1_2_left_arm_jab.png",
+      "origin": [
+       -12,
+       -14
+      ]
+     },
+     "reach": {
+      "file": "assault_1_2_left_arm_reach.png",
+      "origin": [
+       -7,
+       -14
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_1_2_right_arm_rest.png",
+      "origin": [
+       -29,
+       -19
+      ]
+     },
+     "brace": {
+      "file": "assault_1_2_right_arm_brace.png",
+      "origin": [
+       -33,
+       -20
+      ]
+     },
+     "cross": {
+      "file": "assault_1_2_right_arm_cross.png",
+      "origin": [
+       -27,
+       -8
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_1_2_legs_rest.png",
+      "origin": [
+       -34,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_1_3": {
+   "sockets": {
+    "head": [
+     -1,
+     -26
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     14,
+     -19
+    ],
+    "right_arm": [
+     -15,
+     -20
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 67,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_1_3_head_rest.png",
+      "origin": [
+       -21,
+       -22
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_1_3_chest_rest.png",
+      "origin": [
+       -23,
+       -36
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_1_3_left_arm_rest.png",
+      "origin": [
+       -4,
+       -15
+      ]
+     },
+     "cock": {
+      "file": "assault_1_3_left_arm_cock.png",
+      "origin": [
+       -9,
+       -15
+      ]
+     },
+     "jab": {
+      "file": "assault_1_3_left_arm_jab.png",
+      "origin": [
+       -15,
+       -16
+      ]
+     },
+     "reach": {
+      "file": "assault_1_3_left_arm_reach.png",
+      "origin": [
+       -9,
+       -16
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_1_3_right_arm_rest.png",
+      "origin": [
+       -33,
+       -22
+      ]
+     },
+     "brace": {
+      "file": "assault_1_3_right_arm_brace.png",
+      "origin": [
+       -37,
+       -23
+      ]
+     },
+     "cross": {
+      "file": "assault_1_3_right_arm_cross.png",
+      "origin": [
+       -30,
+       -13
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_1_3_legs_rest.png",
+      "origin": [
+       -40,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_2_1": {
+   "sockets": {
+    "head": [
+     -3,
+     -19
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     11,
+     -16
+    ],
+    "right_arm": [
+     -10,
+     -16
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 55,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_2_1_head_rest.png",
+      "origin": [
+       -12,
+       -22
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_2_1_chest_rest.png",
+      "origin": [
+       -14,
+       -25
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_2_1_left_arm_rest.png",
+      "origin": [
+       -4,
+       -9
+      ]
+     },
+     "cock": {
+      "file": "assault_2_1_left_arm_cock.png",
+      "origin": [
+       -7,
+       -9
+      ]
+     },
+     "jab": {
+      "file": "assault_2_1_left_arm_jab.png",
+      "origin": [
+       -9,
+       -9
+      ]
+     },
+     "reach": {
+      "file": "assault_2_1_left_arm_reach.png",
+      "origin": [
+       -5,
+       -8
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_2_1_right_arm_rest.png",
+      "origin": [
+       -22,
+       -11
+      ]
+     },
+     "brace": {
+      "file": "assault_2_1_right_arm_brace.png",
+      "origin": [
+       -25,
+       -12
+      ]
+     },
+     "cross": {
+      "file": "assault_2_1_right_arm_cross.png",
+      "origin": [
+       -17,
+       -5
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_2_1_legs_rest.png",
+      "origin": [
+       -29,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_2_2": {
+   "sockets": {
+    "head": [
+     -2,
+     -22
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     12,
+     -18
+    ],
+    "right_arm": [
+     -14,
+     -17
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 60,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_2_2_head_rest.png",
+      "origin": [
+       -18,
+       -24
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_2_2_chest_rest.png",
+      "origin": [
+       -22,
+       -39
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_2_2_left_arm_rest.png",
+      "origin": [
+       -3,
+       -12
+      ]
+     },
+     "cock": {
+      "file": "assault_2_2_left_arm_cock.png",
+      "origin": [
+       -6,
+       -12
+      ]
+     },
+     "jab": {
+      "file": "assault_2_2_left_arm_jab.png",
+      "origin": [
+       -12,
+       -13
+      ]
+     },
+     "reach": {
+      "file": "assault_2_2_left_arm_reach.png",
+      "origin": [
+       -7,
+       -13
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_2_2_right_arm_rest.png",
+      "origin": [
+       -24,
+       -15
+      ]
+     },
+     "brace": {
+      "file": "assault_2_2_right_arm_brace.png",
+      "origin": [
+       -28,
+       -16
+      ]
+     },
+     "cross": {
+      "file": "assault_2_2_right_arm_cross.png",
+      "origin": [
+       -20,
+       -8
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_2_2_legs_rest.png",
+      "origin": [
+       -32,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_2_3": {
+   "sockets": {
+    "head": [
+     -2,
+     -25
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     17,
+     -18
+    ],
+    "right_arm": [
+     -15,
+     -18
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 65,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_2_3_head_rest.png",
+      "origin": [
+       -23,
+       -25
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_2_3_chest_rest.png",
+      "origin": [
+       -21,
+       -34
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_2_3_left_arm_rest.png",
+      "origin": [
+       -7,
+       -15
+      ]
+     },
+     "cock": {
+      "file": "assault_2_3_left_arm_cock.png",
+      "origin": [
+       -11,
+       -14
+      ]
+     },
+     "jab": {
+      "file": "assault_2_3_left_arm_jab.png",
+      "origin": [
+       -14,
+       -9
+      ]
+     },
+     "reach": {
+      "file": "assault_2_3_left_arm_reach.png",
+      "origin": [
+       -9,
+       -13
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_2_3_right_arm_rest.png",
+      "origin": [
+       -33,
+       -20
+      ]
+     },
+     "brace": {
+      "file": "assault_2_3_right_arm_brace.png",
+      "origin": [
+       -36,
+       -22
+      ]
+     },
+     "cross": {
+      "file": "assault_2_3_right_arm_cross.png",
+      "origin": [
+       -28,
+       -10
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_2_3_legs_rest.png",
+      "origin": [
+       -40,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_3_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -20
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     9,
+     -15
+    ],
+    "right_arm": [
+     -11,
+     -15
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 58,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_3_1_head_rest.png",
+      "origin": [
+       -14,
+       -23
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_3_1_chest_rest.png",
+      "origin": [
+       -19,
+       -25
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_3_1_left_arm_rest.png",
+      "origin": [
+       -1,
+       -7
+      ]
+     },
+     "cock": {
+      "file": "assault_3_1_left_arm_cock.png",
+      "origin": [
+       -5,
+       -7
+      ]
+     },
+     "jab": {
+      "file": "assault_3_1_left_arm_jab.png",
+      "origin": [
+       -7,
+       -12
+      ]
+     },
+     "reach": {
+      "file": "assault_3_1_left_arm_reach.png",
+      "origin": [
+       -4,
+       -9
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_3_1_right_arm_rest.png",
+      "origin": [
+       -19,
+       -9
+      ]
+     },
+     "brace": {
+      "file": "assault_3_1_right_arm_brace.png",
+      "origin": [
+       -23,
+       -11
+      ]
+     },
+     "cross": {
+      "file": "assault_3_1_right_arm_cross.png",
+      "origin": [
+       -15,
+       -6
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_3_1_legs_rest.png",
+      "origin": [
+       -27,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_3_2": {
+   "sockets": {
+    "head": [
+     -1,
+     -22
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     12,
+     -16
+    ],
+    "right_arm": [
+     -13,
+     -16
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 64,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_3_2_head_rest.png",
+      "origin": [
+       -17,
+       -27
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_3_2_chest_rest.png",
+      "origin": [
+       -22,
+       -28
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_3_2_left_arm_rest.png",
+      "origin": [
+       -4,
+       -11
+      ]
+     },
+     "cock": {
+      "file": "assault_3_2_left_arm_cock.png",
+      "origin": [
+       -7,
+       -11
+      ]
+     },
+     "jab": {
+      "file": "assault_3_2_left_arm_jab.png",
+      "origin": [
+       -11,
+       -13
+      ]
+     },
+     "reach": {
+      "file": "assault_3_2_left_arm_reach.png",
+      "origin": [
+       -8,
+       -12
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_3_2_right_arm_rest.png",
+      "origin": [
+       -26,
+       -13
+      ]
+     },
+     "brace": {
+      "file": "assault_3_2_right_arm_brace.png",
+      "origin": [
+       -30,
+       -14
+      ]
+     },
+     "cross": {
+      "file": "assault_3_2_right_arm_cross.png",
+      "origin": [
+       -21,
+       -9
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_3_2_legs_rest.png",
+      "origin": [
+       -31,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "assault_3_3": {
+   "sockets": {
+    "head": [
+     -2,
+     -24
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     14,
+     -17
+    ],
+    "right_arm": [
+     -17,
+     -17
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 69,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "assault_3_3_head_rest.png",
+      "origin": [
+       -27,
+       -29
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "assault_3_3_chest_rest.png",
+      "origin": [
+       -27,
+       -33
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "assault_3_3_left_arm_rest.png",
+      "origin": [
+       -6,
+       -12
+      ]
+     },
+     "cock": {
+      "file": "assault_3_3_left_arm_cock.png",
+      "origin": [
+       -10,
+       -12
+      ]
+     },
+     "jab": {
+      "file": "assault_3_3_left_arm_jab.png",
+      "origin": [
+       -12,
+       -13
+      ]
+     },
+     "reach": {
+      "file": "assault_3_3_left_arm_reach.png",
+      "origin": [
+       -7,
+       -12
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "assault_3_3_right_arm_rest.png",
+      "origin": [
+       -30,
+       -16
+      ]
+     },
+     "brace": {
+      "file": "assault_3_3_right_arm_brace.png",
+      "origin": [
+       -33,
+       -18
+      ]
+     },
+     "cross": {
+      "file": "assault_3_3_right_arm_cross.png",
+      "origin": [
+       -25,
+       -12
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "assault_3_3_legs_rest.png",
+      "origin": [
+       -38,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

@@ -70,7 +70,7 @@ class MechPreview extends Control:
 			var ta: float = -1.0
 			if moving:
 				ta = fmod(phase * 0.5, 1.6)
-				if ta > MechPose.clip_time("attack"):
+				if ta > MechPose.clip_time("attack", str(rig.get("role", ""))):
 					ta = -1.0
 			if MechPose.draw(self, rig, mk, paint, feet, 2.0, 1.0, Color.WHITE, clock, ta):
 				return
@@ -820,7 +820,7 @@ func _rig_controls(native:String,r:Dictionary) -> void:
 		b.pressed.connect(select_rig.bind(id))
 		bar.add_child(b)
 	if r.is_empty(): return
-	var motion:=S.row_button("Stop test" if preview.moving else ("Test attack" if MechPreview.MechPose.has_poses(r.get("role","")) else "Test joints"),preview.moving,34)
+	var motion:=S.row_button("Stop test" if preview.moving else "Test attack",preview.moving,34)
 	motion.custom_minimum_size.x=115
 	motion.pressed.connect(func(): preview.moving=not preview.moving; refresh())
 	bar.add_child(motion)

@@ -6,6 +6,15 @@
   "3": 0.38265306122448983
  },
  "poses": {
+  "head": {
+   "rest": 0
+  },
+  "chest": {
+   "rest": 0
+  },
+  "legs": {
+   "rest": 0
+  },
   "left_arm": {
    "rest": 0,
    "cock": 16,
@@ -16,15 +25,6 @@
    "rest": 0,
    "brace": 10,
    "swing": 20
-  },
-  "head": {
-   "rest": 0
-  },
-  "chest": {
-   "rest": 0
-  },
-  "legs": {
-   "rest": 0
   }
  },
  "frames": {

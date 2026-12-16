@@ -1,0 +1,1401 @@
+{
+ "role": "heavy",
+ "scale": {
+  "1": 0.3316326530612245,
+  "2": 0.35714285714285715,
+  "3": 0.38265306122448983
+ },
+ "poses": {
+  "head": {
+   "rest": 0
+  },
+  "chest": {
+   "rest": 0
+  },
+  "legs": {
+   "rest": 0
+  },
+  "left_arm": {
+   "rest": 0,
+   "lift": -16,
+   "high": -28,
+   "slam": 10
+  },
+  "right_arm": {
+   "rest": 0,
+   "lift": 16,
+   "high": 28,
+   "slam": -10
+  }
+ },
+ "frames": {
+  "heavy_0_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -21
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     9,
+     -20
+    ],
+    "right_arm": [
+     -14,
+     -20
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 53,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_0_1_head_rest.png",
+      "origin": [
+       -12,
+       -16
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_0_1_chest_rest.png",
+      "origin": [
+       -27,
+       -45
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_0_1_left_arm_rest.png",
+      "origin": [
+       -2,
+       -10
+      ]
+     },
+     "lift": {
+      "file": "heavy_0_1_left_arm_lift.png",
+      "origin": [
+       -2,
+       -11
+      ]
+     },
+     "high": {
+      "file": "heavy_0_1_left_arm_high.png",
+      "origin": [
+       -4,
+       -12
+      ]
+     },
+     "slam": {
+      "file": "heavy_0_1_left_arm_slam.png",
+      "origin": [
+       -4,
+       -9
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_0_1_right_arm_rest.png",
+      "origin": [
+       -27,
+       -11
+      ]
+     },
+     "lift": {
+      "file": "heavy_0_1_right_arm_lift.png",
+      "origin": [
+       -33,
+       -16
+      ]
+     },
+     "high": {
+      "file": "heavy_0_1_right_arm_high.png",
+      "origin": [
+       -38,
+       -19
+      ]
+     },
+     "slam": {
+      "file": "heavy_0_1_right_arm_slam.png",
+      "origin": [
+       -26,
+       -11
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_0_1_legs_rest.png",
+      "origin": [
+       -35,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_0_2": {
+   "sockets": {
+    "head": [
+     0,
+     -23
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     14,
+     -20
+    ],
+    "right_arm": [
+     -13,
+     -21
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 58,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_0_2_head_rest.png",
+      "origin": [
+       -11,
+       -18
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_0_2_chest_rest.png",
+      "origin": [
+       -31,
+       -49
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_0_2_left_arm_rest.png",
+      "origin": [
+       -2,
+       -13
+      ]
+     },
+     "lift": {
+      "file": "heavy_0_2_left_arm_lift.png",
+      "origin": [
+       -2,
+       -15
+      ]
+     },
+     "high": {
+      "file": "heavy_0_2_left_arm_high.png",
+      "origin": [
+       -4,
+       -16
+      ]
+     },
+     "slam": {
+      "file": "heavy_0_2_left_arm_slam.png",
+      "origin": [
+       -4,
+       -12
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_0_2_right_arm_rest.png",
+      "origin": [
+       -32,
+       -14
+      ]
+     },
+     "lift": {
+      "file": "heavy_0_2_right_arm_lift.png",
+      "origin": [
+       -39,
+       -19
+      ]
+     },
+     "high": {
+      "file": "heavy_0_2_right_arm_high.png",
+      "origin": [
+       -44,
+       -23
+      ]
+     },
+     "slam": {
+      "file": "heavy_0_2_right_arm_slam.png",
+      "origin": [
+       -33,
+       -14
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_0_2_legs_rest.png",
+      "origin": [
+       -37,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_0_3": {
+   "sockets": {
+    "head": [
+     0,
+     -27
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     15,
+     -23
+    ],
+    "right_arm": [
+     -17,
+     -24
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 63,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_0_3_head_rest.png",
+      "origin": [
+       -14,
+       -19
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_0_3_chest_rest.png",
+      "origin": [
+       -35,
+       -57
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_0_3_left_arm_rest.png",
+      "origin": [
+       -2,
+       -15
+      ]
+     },
+     "lift": {
+      "file": "heavy_0_3_left_arm_lift.png",
+      "origin": [
+       -4,
+       -16
+      ]
+     },
+     "high": {
+      "file": "heavy_0_3_left_arm_high.png",
+      "origin": [
+       -7,
+       -17
+      ]
+     },
+     "slam": {
+      "file": "heavy_0_3_left_arm_slam.png",
+      "origin": [
+       -5,
+       -15
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_0_3_right_arm_rest.png",
+      "origin": [
+       -41,
+       -19
+      ]
+     },
+     "lift": {
+      "file": "heavy_0_3_right_arm_lift.png",
+      "origin": [
+       -48,
+       -25
+      ]
+     },
+     "high": {
+      "file": "heavy_0_3_right_arm_high.png",
+      "origin": [
+       -53,
+       -28
+      ]
+     },
+     "slam": {
+      "file": "heavy_0_3_right_arm_slam.png",
+      "origin": [
+       -40,
+       -18
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_0_3_legs_rest.png",
+      "origin": [
+       -48,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_1_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -18
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     14,
+     -22
+    ],
+    "right_arm": [
+     -15,
+     -22
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 49,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_1_1_head_rest.png",
+      "origin": [
+       -12,
+       -16
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_1_1_chest_rest.png",
+      "origin": [
+       -21,
+       -41
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_1_1_left_arm_rest.png",
+      "origin": [
+       -7,
+       -14
+      ]
+     },
+     "lift": {
+      "file": "heavy_1_1_left_arm_lift.png",
+      "origin": [
+       -5,
+       -14
+      ]
+     },
+     "high": {
+      "file": "heavy_1_1_left_arm_high.png",
+      "origin": [
+       -7,
+       -13
+      ]
+     },
+     "slam": {
+      "file": "heavy_1_1_left_arm_slam.png",
+      "origin": [
+       -9,
+       -13
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_1_1_right_arm_rest.png",
+      "origin": [
+       -35,
+       -16
+      ]
+     },
+     "lift": {
+      "file": "heavy_1_1_right_arm_lift.png",
+      "origin": [
+       -44,
+       -16
+      ]
+     },
+     "high": {
+      "file": "heavy_1_1_right_arm_high.png",
+      "origin": [
+       -49,
+       -18
+      ]
+     },
+     "slam": {
+      "file": "heavy_1_1_right_arm_slam.png",
+      "origin": [
+       -30,
+       -15
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_1_1_legs_rest.png",
+      "origin": [
+       -37,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_1_2": {
+   "sockets": {
+    "head": [
+     -2,
+     -18
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     16,
+     -21
+    ],
+    "right_arm": [
+     -14,
+     -24
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 54,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_1_2_head_rest.png",
+      "origin": [
+       -12,
+       -19
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_1_2_chest_rest.png",
+      "origin": [
+       -23,
+       -47
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_1_2_left_arm_rest.png",
+      "origin": [
+       -6,
+       -20
+      ]
+     },
+     "lift": {
+      "file": "heavy_1_2_left_arm_lift.png",
+      "origin": [
+       -8,
+       -19
+      ]
+     },
+     "high": {
+      "file": "heavy_1_2_left_arm_high.png",
+      "origin": [
+       -11,
+       -18
+      ]
+     },
+     "slam": {
+      "file": "heavy_1_2_left_arm_slam.png",
+      "origin": [
+       -9,
+       -19
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_1_2_right_arm_rest.png",
+      "origin": [
+       -45,
+       -21
+      ]
+     },
+     "lift": {
+      "file": "heavy_1_2_right_arm_lift.png",
+      "origin": [
+       -54,
+       -22
+      ]
+     },
+     "high": {
+      "file": "heavy_1_2_right_arm_high.png",
+      "origin": [
+       -60,
+       -23
+      ]
+     },
+     "slam": {
+      "file": "heavy_1_2_right_arm_slam.png",
+      "origin": [
+       -39,
+       -21
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_1_2_legs_rest.png",
+      "origin": [
+       -46,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_1_3": {
+   "sockets": {
+    "head": [
+     2,
+     -21
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     23,
+     -24
+    ],
+    "right_arm": [
+     -12,
+     -24
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 57,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_1_3_head_rest.png",
+      "origin": [
+       -12,
+       -20
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_1_3_chest_rest.png",
+      "origin": [
+       -32,
+       -52
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_1_3_left_arm_rest.png",
+      "origin": [
+       -6,
+       -22
+      ]
+     },
+     "lift": {
+      "file": "heavy_1_3_left_arm_lift.png",
+      "origin": [
+       -8,
+       -21
+      ]
+     },
+     "high": {
+      "file": "heavy_1_3_left_arm_high.png",
+      "origin": [
+       -10,
+       -20
+      ]
+     },
+     "slam": {
+      "file": "heavy_1_3_left_arm_slam.png",
+      "origin": [
+       -9,
+       -22
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_1_3_right_arm_rest.png",
+      "origin": [
+       -52,
+       -30
+      ]
+     },
+     "lift": {
+      "file": "heavy_1_3_right_arm_lift.png",
+      "origin": [
+       -62,
+       -33
+      ]
+     },
+     "high": {
+      "file": "heavy_1_3_right_arm_high.png",
+      "origin": [
+       -67,
+       -35
+      ]
+     },
+     "slam": {
+      "file": "heavy_1_3_right_arm_slam.png",
+      "origin": [
+       -45,
+       -28
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_1_3_legs_rest.png",
+      "origin": [
+       -49,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_2_1": {
+   "sockets": {
+    "head": [
+     -1,
+     -19
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     11,
+     -20
+    ],
+    "right_arm": [
+     -14,
+     -19
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 56,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_2_1_head_rest.png",
+      "origin": [
+       -10,
+       -10
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_2_1_chest_rest.png",
+      "origin": [
+       -22,
+       -45
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_2_1_left_arm_rest.png",
+      "origin": [
+       -1,
+       -9
+      ]
+     },
+     "lift": {
+      "file": "heavy_2_1_left_arm_lift.png",
+      "origin": [
+       -2,
+       -11
+      ]
+     },
+     "high": {
+      "file": "heavy_2_1_left_arm_high.png",
+      "origin": [
+       -4,
+       -11
+      ]
+     },
+     "slam": {
+      "file": "heavy_2_1_left_arm_slam.png",
+      "origin": [
+       -5,
+       -9
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_2_1_right_arm_rest.png",
+      "origin": [
+       -24,
+       -13
+      ]
+     },
+     "lift": {
+      "file": "heavy_2_1_right_arm_lift.png",
+      "origin": [
+       -31,
+       -14
+      ]
+     },
+     "high": {
+      "file": "heavy_2_1_right_arm_high.png",
+      "origin": [
+       -36,
+       -15
+      ]
+     },
+     "slam": {
+      "file": "heavy_2_1_right_arm_slam.png",
+      "origin": [
+       -20,
+       -13
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_2_1_legs_rest.png",
+      "origin": [
+       -33,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_2_2": {
+   "sockets": {
+    "head": [
+     0,
+     -21
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     14,
+     -21
+    ],
+    "right_arm": [
+     -16,
+     -22
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 62,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_2_2_head_rest.png",
+      "origin": [
+       -13,
+       -14
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_2_2_chest_rest.png",
+      "origin": [
+       -29,
+       -50
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_2_2_left_arm_rest.png",
+      "origin": [
+       -3,
+       -12
+      ]
+     },
+     "lift": {
+      "file": "heavy_2_2_left_arm_lift.png",
+      "origin": [
+       -5,
+       -13
+      ]
+     },
+     "high": {
+      "file": "heavy_2_2_left_arm_high.png",
+      "origin": [
+       -7,
+       -13
+      ]
+     },
+     "slam": {
+      "file": "heavy_2_2_left_arm_slam.png",
+      "origin": [
+       -6,
+       -12
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_2_2_right_arm_rest.png",
+      "origin": [
+       -33,
+       -14
+      ]
+     },
+     "lift": {
+      "file": "heavy_2_2_right_arm_lift.png",
+      "origin": [
+       -42,
+       -17
+      ]
+     },
+     "high": {
+      "file": "heavy_2_2_right_arm_high.png",
+      "origin": [
+       -47,
+       -19
+      ]
+     },
+     "slam": {
+      "file": "heavy_2_2_right_arm_slam.png",
+      "origin": [
+       -29,
+       -14
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_2_2_legs_rest.png",
+      "origin": [
+       -42,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_2_3": {
+   "sockets": {
+    "head": [
+     1,
+     -24
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     16,
+     -23
+    ],
+    "right_arm": [
+     -17,
+     -23
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 67,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_2_3_head_rest.png",
+      "origin": [
+       -14,
+       -17
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_2_3_chest_rest.png",
+      "origin": [
+       -55,
+       -57
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_2_3_left_arm_rest.png",
+      "origin": [
+       -3,
+       -18
+      ]
+     },
+     "lift": {
+      "file": "heavy_2_3_left_arm_lift.png",
+      "origin": [
+       -7,
+       -18
+      ]
+     },
+     "high": {
+      "file": "heavy_2_3_left_arm_high.png",
+      "origin": [
+       -9,
+       -18
+      ]
+     },
+     "slam": {
+      "file": "heavy_2_3_left_arm_slam.png",
+      "origin": [
+       -6,
+       -18
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_2_3_right_arm_rest.png",
+      "origin": [
+       -39,
+       -18
+      ]
+     },
+     "lift": {
+      "file": "heavy_2_3_right_arm_lift.png",
+      "origin": [
+       -47,
+       -22
+      ]
+     },
+     "high": {
+      "file": "heavy_2_3_right_arm_high.png",
+      "origin": [
+       -52,
+       -25
+      ]
+     },
+     "slam": {
+      "file": "heavy_2_3_right_arm_slam.png",
+      "origin": [
+       -36,
+       -17
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_2_3_legs_rest.png",
+      "origin": [
+       -46,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_3_1": {
+   "sockets": {
+    "head": [
+     -3,
+     -22
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     13,
+     -16
+    ],
+    "right_arm": [
+     -17,
+     -18
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 52,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_3_1_head_rest.png",
+      "origin": [
+       -12,
+       -16
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_3_1_chest_rest.png",
+      "origin": [
+       -22,
+       -32
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_3_1_left_arm_rest.png",
+      "origin": [
+       -3,
+       -10
+      ]
+     },
+     "lift": {
+      "file": "heavy_3_1_left_arm_lift.png",
+      "origin": [
+       -3,
+       -11
+      ]
+     },
+     "high": {
+      "file": "heavy_3_1_left_arm_high.png",
+      "origin": [
+       -5,
+       -11
+      ]
+     },
+     "slam": {
+      "file": "heavy_3_1_left_arm_slam.png",
+      "origin": [
+       -5,
+       -10
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_3_1_right_arm_rest.png",
+      "origin": [
+       -33,
+       -15
+      ]
+     },
+     "lift": {
+      "file": "heavy_3_1_right_arm_lift.png",
+      "origin": [
+       -41,
+       -16
+      ]
+     },
+     "high": {
+      "file": "heavy_3_1_right_arm_high.png",
+      "origin": [
+       -45,
+       -16
+      ]
+     },
+     "slam": {
+      "file": "heavy_3_1_right_arm_slam.png",
+      "origin": [
+       -28,
+       -15
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_3_1_legs_rest.png",
+      "origin": [
+       -46,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_3_2": {
+   "sockets": {
+    "head": [
+     -2,
+     -26
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     18,
+     -20
+    ],
+    "right_arm": [
+     -22,
+     -20
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 56,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_3_2_head_rest.png",
+      "origin": [
+       -15,
+       -19
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_3_2_chest_rest.png",
+      "origin": [
+       -27,
+       -45
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_3_2_left_arm_rest.png",
+      "origin": [
+       -4,
+       -18
+      ]
+     },
+     "lift": {
+      "file": "heavy_3_2_left_arm_lift.png",
+      "origin": [
+       -7,
+       -17
+      ]
+     },
+     "high": {
+      "file": "heavy_3_2_left_arm_high.png",
+      "origin": [
+       -9,
+       -16
+      ]
+     },
+     "slam": {
+      "file": "heavy_3_2_left_arm_slam.png",
+      "origin": [
+       -6,
+       -18
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_3_2_right_arm_rest.png",
+      "origin": [
+       -37,
+       -20
+      ]
+     },
+     "lift": {
+      "file": "heavy_3_2_right_arm_lift.png",
+      "origin": [
+       -46,
+       -23
+      ]
+     },
+     "high": {
+      "file": "heavy_3_2_right_arm_high.png",
+      "origin": [
+       -51,
+       -23
+      ]
+     },
+     "slam": {
+      "file": "heavy_3_2_right_arm_slam.png",
+      "origin": [
+       -33,
+       -20
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_3_2_legs_rest.png",
+      "origin": [
+       -53,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "heavy_3_3": {
+   "sockets": {
+    "head": [
+     -1,
+     -29
+    ],
+    "chest": [
+     0,
+     0
+    ],
+    "left_arm": [
+     22,
+     -23
+    ],
+    "right_arm": [
+     -25,
+     -22
+    ],
+    "legs": [
+     0,
+     0
+    ]
+   },
+   "rise": 62,
+   "parts": {
+    "head": {
+     "rest": {
+      "file": "heavy_3_3_head_rest.png",
+      "origin": [
+       -16,
+       -21
+      ]
+     }
+    },
+    "chest": {
+     "rest": {
+      "file": "heavy_3_3_chest_rest.png",
+      "origin": [
+       -34,
+       -54
+      ]
+     }
+    },
+    "left_arm": {
+     "rest": {
+      "file": "heavy_3_3_left_arm_rest.png",
+      "origin": [
+       -7,
+       -24
+      ]
+     },
+     "lift": {
+      "file": "heavy_3_3_left_arm_lift.png",
+      "origin": [
+       -8,
+       -23
+      ]
+     },
+     "high": {
+      "file": "heavy_3_3_left_arm_high.png",
+      "origin": [
+       -12,
+       -22
+      ]
+     },
+     "slam": {
+      "file": "heavy_3_3_left_arm_slam.png",
+      "origin": [
+       -10,
+       -24
+      ]
+     }
+    },
+    "right_arm": {
+     "rest": {
+      "file": "heavy_3_3_right_arm_rest.png",
+      "origin": [
+       -41,
+       -27
+      ]
+     },
+     "lift": {
+      "file": "heavy_3_3_right_arm_lift.png",
+      "origin": [
+       -52,
+       -29
+      ]
+     },
+     "high": {
+      "file": "heavy_3_3_right_arm_high.png",
+      "origin": [
+       -59,
+       -29
+      ]
+     },
+     "slam": {
+      "file": "heavy_3_3_right_arm_slam.png",
+      "origin": [
+       -39,
+       -27
+      ]
+     }
+    },
+    "legs": {
+     "rest": {
+      "file": "heavy_3_3_legs_rest.png",
+      "origin": [
+       -62,
+       0
+      ]
+     }
+    }
+   }
+  }
+ }
+}

@@ -134,7 +134,7 @@ func _queue_action(uid: int, a: Dictionary) -> void:
 
 func _attack_time(u: RefCounted) -> float:
 	if not u.rig.is_empty() and MechPose.has_poses(str(u.rig.get("role", ""))):
-		return MechPose.clip_time("attack")
+		return MechPose.clip_time("attack", str(u.rig.get("role", "")))
 	var an: Dictionary = unit_anims(u).get("attack", {})
 	var parts: Array = _mech_parts(u.asset)
 	if an.is_empty() and not parts.is_empty():

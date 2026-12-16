@@ -1,5 +1,9 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.29 • Every modular mech class animates
+
+Creator approved the Vanguard test, so Bastion, Lancer and Warden now use the same drawn idle (4 frames) and attack (4 frames), for all four part sets and Mk I-III. Each class has its own attack. Vanguard throws a lead punch. Bastion raises both fists and slams the ground, with a ground burst and a 2 px shake. Lancer raises its arm and fires a cyan energy shot. Warden jabs, then follows with a cross. Raised arms now sit on a dark shoulder socket, so no gap opens at the joint. Walk (6 frames), hit (1 frame) and per-move animations come later.
+
 ## 0.14.28 • Vanguard animation test
 
 Test before animating every modular mech. Vanguard (Melee) mechs now play a drawn idle (4 frames, a slow breathing bob) and a drawn attack (4 frames: wind-up, swing, impact, settle) on the battlefield and in the Hangar ("Test attack" button). Works for all four Vanguard part sets (Core, Crest, Relay, Forge), any mix of them, at Mk I, II and III.

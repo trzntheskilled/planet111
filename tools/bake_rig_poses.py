@@ -20,12 +20,22 @@ SLOTS = ["head", "chest", "left_arm", "right_arm", "legs"]
 # Game pixels per source pixel for Mk I-III: the same on-map size the rig drew before
 # (board_view: height (104 + 8 * tier) / 56, mech_rig: z / 5.6).
 SCALE = {1: 104 / 56 / 5.6, 2: 112 / 56 / 5.6, 3: 120 / 56 / 5.6}
-# Arm poses in degrees, screen clockwise (Godot sign). left_arm is the leading arm
-# (the side the mech faces), right_arm the trailing one.
+# Arm poses in degrees, screen clockwise (Godot sign), per class. left_arm is the leading
+# arm (the side the mech faces), right_arm the trailing one (drawn in front of the chest).
+BODY = {"head": {"rest": 0}, "chest": {"rest": 0}, "legs": {"rest": 0}}
 POSES = {
-    "left_arm": {"rest": 0, "cock": 16, "reach": -40, "punch": -80},
-    "right_arm": {"rest": 0, "brace": 10, "swing": 20},
-    "head": {"rest": 0}, "chest": {"rest": 0}, "legs": {"rest": 0},
+    # Vanguard: a lead-hand punch.
+    "melee": {"left_arm": {"rest": 0, "cock": 16, "reach": -40, "punch": -80},
+              "right_arm": {"rest": 0, "brace": 10, "swing": 20}},
+    # Bastion: both fists rise out wide, then slam down into the ground.
+    "heavy": {"left_arm": {"rest": 0, "lift": -16, "high": -28, "slam": 10},
+              "right_arm": {"rest": 0, "lift": 16, "high": 28, "slam": -10}},
+    # Lancer: raises the lead arm level and fires an energy shot from the hand.
+    "sniper": {"left_arm": {"rest": 0, "reach": -45, "aim": -86, "kick": -92},
+               "right_arm": {"rest": 0, "brace": 8}},
+    # Warden: a one-two, lead jab then the trailing arm crosses the body.
+    "assault": {"left_arm": {"rest": 0, "cock": 14, "jab": -78, "reach": -36},
+                "right_arm": {"rest": 0, "brace": 10, "cross": -40}},
 }
 
 
@@ -111,7 +121,8 @@ def main():
     pal = palette_of(files.values())
     out_dir = os.path.join(project, "assets/units/rig_pose", role)
     os.makedirs(out_dir, exist_ok=True)
-    manifest = {"role": role, "scale": {str(k): v for k, v in SCALE.items()}, "poses": POSES, "frames": {}}
+    poses = dict(BODY, **POSES[role])
+    manifest = {"role": role, "scale": {str(k): v for k, v in SCALE.items()}, "poses": poses, "frames": {}}
     for k in keys:
         mk = int(k.rsplit("_", 1)[1])
         s = SCALE[mk]
@@ -126,7 +137,7 @@ def main():
             ox, oy = m["origins"][sl]
             pivot = (-ox, -oy)  # the socket inside the part image
             entry["parts"][sl] = {}
-            for pose, deg in POSES[sl].items():
+            for pose, deg in poses[sl].items():
                 im, pv = posed(img, pivot, deg)
                 nat, org = reduce(im, pv, s, pal)
                 name = f"{k}_{sl}_{pose}.png"
