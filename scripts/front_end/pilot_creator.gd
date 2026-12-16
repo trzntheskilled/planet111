@@ -70,7 +70,7 @@ func _ready() -> void:
 		_refresh_status())
 	top.add_child(name_edit)
 	dp_label = S.label("", 18, S.GOLD)
-	dp_label.custom_minimum_size = Vector2(120, 0)
+	dp_label.custom_minimum_size = Vector2(108, 0)
 	dp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(dp_label)
 	save_btn = S.gold_button("SAVE ROSTER", 170, 48)
@@ -82,12 +82,12 @@ func _ready() -> void:
 
 	var cols := HBoxContainer.new()
 	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	cols.add_theme_constant_override("separation", 12)
+	cols.add_theme_constant_override("separation", 8)
 	outer.add_child(cols)
 
 	# Left: roster list
 	var lp := S.gold_panel()
-	lp.custom_minimum_size = Vector2(250, 0)
+	lp.custom_minimum_size = Vector2(232, 0)
 	cols.add_child(lp)
 	var lv := VBoxContainer.new()
 	lv.add_theme_constant_override("separation", 6)
@@ -107,6 +107,7 @@ func _ready() -> void:
 	lsp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lv.add_child(lsp)
 	var reset := S.plate_button("Reset to Four Horsemen", 0, 40)
+	reset.add_theme_font_size_override("font_size", 14)
 	reset.pressed.connect(func() -> void:
 		roster = PilotRoster.default_roster(rules)
 		sel = 0
@@ -126,7 +127,7 @@ func _ready() -> void:
 	ms.add_child(mv)
 	# XCOM-style dresser: big portrait and mech on the left, a swatch row per look part on the right.
 	var two := HBoxContainer.new()
-	two.add_theme_constant_override("separation", 18)
+	two.add_theme_constant_override("separation", 12)
 	mv.add_child(two)
 	var lcol := VBoxContainer.new()
 	lcol.add_theme_constant_override("separation", 8)
@@ -143,7 +144,7 @@ func _ready() -> void:
 	mrow.add_child(mech)
 	var mnote := VBoxContainer.new()
 	mnote.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mnote.custom_minimum_size = Vector2(120, 0)
+	mnote.custom_minimum_size = Vector2(108, 0)
 	mnote.add_child(S.heading("MECH", 15))
 	mnote.add_child(S.label("Chassis sets size, stats and DP. Open the TERA TEK HANGAR from the main menu to change this mech's line, arsenal and paint.", 11, S.TEXT_DIM, true))
 	mrow.add_child(mnote)
@@ -158,13 +159,15 @@ func _ready() -> void:
 	var rl := S.plate_button("Random look", 0, 36)
 	rl.pressed.connect(func() -> void:
 		var fresh: Dictionary = PilotRoster.new_pilot(rng)
+		var faces := PilotKit.faces_for(PilotKit.role(_pilot()["look"]))
+		fresh["look"]["face"] = faces[rng.randi_range(0, faces.size() - 1)]
 		_pilot()["look"] = fresh["look"]
 		_refresh_all())
 	rcol.add_child(rl)
 
 	# Right: details
 	var rp := S.gold_panel()
-	rp.custom_minimum_size = Vector2(330, 0)
+	rp.custom_minimum_size = Vector2(322, 0)
 	cols.add_child(rp)
 	var rs := ScrollContainer.new()
 	rs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -274,7 +277,7 @@ func _refresh_list() -> void:
 		var star: String = "▶ " if str(p["id"]) == str(roster.get("active", "")) else ""
 		var dp: int = rules.commander_dp("tera", str(p.get("chassis", "")))
 		var cs: String = str(p.get("callsign", "")) if str(p.get("callsign", "")).strip_edges() != "" else "(no callsign)"
-		var b := S.row_button("%s%s · %s · %d DP" % [star, cs, str(p.get("chassis", "")).capitalize(), dp], i == sel)
+		var b := S.row_button("%s%s · %d DP" % [star, cs, dp], i == sel)
 		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.clip_text = true
 		b.add_theme_font_size_override("font_size", 13)
@@ -303,9 +306,30 @@ func _refresh_pilot() -> void:
 
 	for c in look_box.get_children():
 		c.queue_free()
+	var current_role := PilotKit.role(p["look"])
+	var roles := HBoxContainer.new()
+	roles.add_theme_constant_override("separation", 4)
+	look_box.add_child(S.label("PILOT CLASS    /    " + current_role.to_upper(), 12, S.GOLD))
+	look_box.add_child(roles)
+	for id in PilotKit.CLASS_NAMES:
+		var role_id: String = id
+		var display: String = PilotKit.CLASS_NAMES[id]
+		var btn := S.gold_button(display, 84, 36) if id == current_role else S.plate_button(display, 84, 36)
+		btn.name = "role_" + role_id
+		btn.add_theme_font_size_override("font_size", 14)
+		btn.tooltip_text = display + " · " + role_id.capitalize() + "   /   Combat stats come from the mech."
+		btn.pressed.connect(func() -> void:
+			if role_id == current_role:
+				return
+			var memory: Dictionary = p.get("class_looks", {})
+			memory[current_role] = p["look"].duplicate(true)
+			p["class_looks"] = memory
+			p["look"] = memory.get(role_id, {"face": PilotKit.faces_for(role_id)[0], "hair": "none", "skin": "none", "background": p["look"]["background"], "extras": []}).duplicate(true)
+			_refresh_pilot())
+		roles.add_child(btn)
 	for layer in o.get("portrait_layers", []):
 		var part: String = str(layer[0])
-		var choices: Array = layer[1]
+		var choices: Array = PilotKit.faces_for(current_role) if part == "face" else layer[1]
 		var cur: String = str(p["look"].get(part, choices[0]))
 		look_box.add_child(S.label(part.to_upper(), 11, S.TEXT_DIM))
 		look_box.add_child(_swatch_row(p, part, choices, cur))
@@ -327,16 +351,16 @@ func _refresh_pilot() -> void:
 			cnote = str(k["note"])
 	details_box.add_child(S.stepper("Oni class", cname, func(step: int) -> void:
 		p["oni_class"] = _cycle(class_ids, str(p.get("oni_class", "")), step)
-		_refresh_pilot(), 84.0, 150.0))
-	details_box.add_child(S.label(cnote + "  (Lore only in this build: no stat effect yet.)", 12, S.TEXT_DIM, true))
+		_refresh_pilot(), 78.0, 132.0))
+	details_box.add_child(S.label(cnote + "  Random power at deployment. Mutate every 3 attacks.", 12, S.TEXT_DIM, true))
 	details_box.add_child(S.stepper("Attribute", str(p.get("attribute", "")).capitalize(), func(step: int) -> void:
 		p["attribute"] = _cycle(o.get("attributes", []), str(p.get("attribute", "")), step)
-		_refresh_pilot(), 84.0, 150.0))
+		_refresh_pilot(), 78.0, 132.0))
 	details_box.add_child(HSeparator.new())
 	details_box.add_child(S.heading("MECH AND DEPLOYMENT", 16))
 	details_box.add_child(S.stepper("Chassis", str(p.get("chassis", "")).capitalize(), func(step: int) -> void:
 		p["chassis"] = _cycle(o.get("chassis", []), str(p.get("chassis", "")), step)
-		_refresh_all(), 84.0, 150.0))
+		_refresh_all(), 78.0, 132.0))
 	var cls: String = str(p.get("chassis", "light"))
 	var st: Dictionary = rules.commander_stats("tera", cls)
 	details_box.add_child(S.label("HP %d   ATK %d   ARM %d   MOVE %d   RANGE %d" % [int(st.get("hp", 0)), int(st.get("attack", 0)), int(st.get("armor", 0)), int(st.get("move", 0)), int(st.get("range", 0))], 14, S.TEXT))
@@ -344,7 +368,7 @@ func _refresh_pilot() -> void:
 	var aff: String = str(p.get("affinity", "")).capitalize()
 	details_box.add_child(S.stepper("Deploys at", "Earth only" if aff == "Earth" else "Earth or " + aff, func(step: int) -> void:
 		p["affinity"] = _cycle(o.get("deploy_affinities", []), str(p.get("affinity", "")), step)
-		_refresh_pilot(), 84.0, 150.0))
+		_refresh_pilot(), 78.0, 132.0))
 	if str(p["id"]) == str(roster.get("active", "")):
 		details_box.add_child(S.label("This pilot STARTS ON THE FIELD.", 15, S.GOOD))
 	else:
@@ -390,6 +414,8 @@ func _swatch_row(p: Dictionary, part: String, choices: Array, cur: String) -> HB
 		pv.size = Vector2(36, 36)
 		pv.frame_color = Color(0, 0, 0, 0)
 		pv.src_rect = SWATCH_SRC.get(part, Rect2(40, 26, 48, 48))
+		if PilotKit.role(p["look"]) != "assault" and part in ["face", "skin"]:
+			pv.src_rect = Rect2(12, 0, 116, 116)
 		var look: Dictionary = (p["look"] as Dictionary).duplicate()
 		look[part] = c
 		pv.show_look(look)
@@ -428,7 +454,7 @@ func _extras_row(p: Dictionary, extras: Array) -> HBoxContainer:
 		pv.position = Vector2(2, 2)
 		pv.size = Vector2(36, 36)
 		pv.frame_color = Color(0, 0, 0, 0)
-		pv.src_rect = SWATCH_SRC["extras"]
+		pv.src_rect = SWATCH_SRC["extras"] if PilotKit.role(p["look"]) == "assault" else Rect2(23, 17, 91, 91)
 		var look: Dictionary = (p["look"] as Dictionary).duplicate(true)
 		look["extras"] = [e]
 		pv.show_look(look)

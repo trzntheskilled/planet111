@@ -123,6 +123,8 @@ func blocks_los(t: String) -> bool:
 
 
 func catalog_for(element: String, fid: String) -> Array:
+	if fid == "kaiju" and scenario.get("brood_catalog", {}).has(element):
+		return scenario["brood_catalog"][element].duplicate(true)
 	var ck: String = str(faction(fid).get("catalog_key", fid))
 	var out: Array = (get_value(["catalog", element, ck], []) as Array).duplicate()
 	if get_bool(["layers", "submerged_enabled"], false):

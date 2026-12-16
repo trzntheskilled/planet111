@@ -1,6 +1,8 @@
 extends RefCounted
 ## One unit on the battlefield (runtime state only).
 
+var rig: Dictionary = {}
+var oni: Dictionary = {}
 var id: int = 0
 var owner: int = 0
 var kind: String = "support"      # "commander", "scout" or "support"

@@ -2,6 +2,8 @@ extends Control
 ## Main menu, battle screen, Pass & Play handoff screen and game-over screen.
 ## All rules live in scripts/core/game_engine.gd; this file only shows state and sends commands.
 
+const Broods = preload("res://scripts/core/broods.gd")
+const Leads = preload("res://scripts/front_end/lead_designs.gd")
 const Rules = preload("res://scripts/core/rules.gd")
 const Hex = preload("res://scripts/core/hex.gd")
 const GameEngine = preload("res://scripts/core/game_engine.gd")
@@ -157,9 +159,6 @@ func _build_menu() -> void:
 		if slot != "":
 			_load_slot(slot))
 	menu.load_pressed.connect(func() -> void: save_panel.open(false))
-	menu.brood_pressed.connect(func() -> void:
-		BroodPick.cycle(Rules.load_default())
-		_update_scenario_btn())
 	menu.hangar_pressed.connect(func() -> void:
 		menu_root.visible = false
 		hangar.open())
@@ -798,6 +797,13 @@ func _load_slot(slot: String) -> void:
 
 ## A unit's card picture; Kaiju commanders show their Hollow Earth chamber look.
 func _card_sprite(pic: PilotPortrait, u: RefCounted) -> void:
+	if u.asset.begins_with(Broods.DIR):
+		pic.show_texture(Broods.texture(u.asset, game.rules.scenario.get("brood_colors", {})))
+		return
+	var design: String = Leads.sprite(game, u)
+	if design != "":
+		pic.show_sprite(design)
+		return
 	var lk: Dictionary = board.kaiju_looks.get(u.line, {}) if u.line != "" and u.is_commander() else {}
 	if lk.is_empty() or not ResourceLoader.exists("res://" + u.asset):
 		# v0.14.14: mechs show their Art Standard v2.1 body on the cards too.
@@ -854,9 +860,13 @@ func _start(p_mode: String, p_lockdown: bool = false) -> void:
 		scenario_id = "standard"
 		match_rules = CustomMaps.rules_for(scenario_id)
 	var presets: Dictionary = PilotRoster.battle_presets(match_rules)
-	var kp: Dictionary = BroodPick.preset(match_rules, BroodPick.current())
+	var menu := menu_root as MenuScreen
+	menu.apply_pilot(presets, match_rules)
+	Broods.apply(match_rules, menu.brood_faction(), menu.brood_colors)
+	var kp: Dictionary = BroodPick.preset(match_rules, menu.selected_line())
 	if not kp.is_empty():
 		presets["kaiju"] = kp
+	Leads.apply(presets, match_rules, Leads.MECHS[menu.mech_choice], Leads.BEASTS[menu.beast_choice])
 	var r: Dictionary = game.new_match(match_rules, ai_players, presets)
 	if not r["ok"]:
 		push_error(r["error"])
@@ -1454,6 +1464,8 @@ func _fill_card() -> void:
 		card_portrait.show_pilot(u.reserve_slot_id)
 		card_mech.show_sprite(u.asset)
 		s += "[font_size=10][color=#b6c4d2]PILOT[/color][/font_size]\n[font_size=18][b]%s[/b][/font_size]\n" % _strip_placeholder(u.display_name).to_upper()
+		if not u.oni.is_empty():
+			s += "[font_size=12]Lv %d · %s · %s ward • %s[/font_size]\n" % [u.oni.level,str(u.oni.mark).capitalize(),str(u.oni.ward).capitalize(),", ".join(u.oni.powers)]
 		s += "%s affinity  //  %s chassis  [color=#e0b030][b]%s[/b][/color]\n" % [str(slot.get("affinity", "")).capitalize(), str(slot.get("cls", "")).capitalize(), game.tier_name(u.tier, u.owner).to_upper()]
 	elif u.is_commander():
 		var slot2: Dictionary = p.slot(u.reserve_slot_id)
@@ -1967,7 +1979,7 @@ func _row_button(text: String, asset: String, picked: bool, ok: bool, cb: Callab
 	b.add_theme_stylebox_override("hover_pressed", UiKit.box("row_selected"))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if asset != "" and ResourceLoader.exists("res://" + asset):
-		b.icon = load("res://" + asset)
+		b.icon = Broods.texture(asset, game.rules.scenario.get("brood_colors", {})) if asset.begins_with(Broods.DIR) else load("res://" + asset)
 		b.expand_icon = false
 		b.add_theme_constant_override("icon_max_width", 56)
 	b.pressed.connect(cb)

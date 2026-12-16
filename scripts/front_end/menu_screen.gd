@@ -1,4 +1,6 @@
 extends Control
+const Broods = preload("res://scripts/core/broods.gd")
+const Leads = preload("res://scripts/front_end/lead_designs.gd")
 ## Main menu v1 (art thread, approved 2026-12-15): key art, logo and an 8-button column
 ## (Continue, NEW BATTLE, Load Game, Hangar & Pilots, Hollow Earth, Map Builder, How to Play
 ## with settings, Quit). NEW BATTLE opens a setup page: mode, map, Kaiju brood, Create Pilots,
@@ -14,11 +16,12 @@ signal load_pressed
 signal hangar_pressed
 signal chamber_pressed
 signal lab_pressed(style: String, lab_mode: String)   # COMBAT LAB experiment (2026-12-14)
-signal brood_pressed
+
 
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const CustomMaps = preload("res://scripts/front_end/custom_maps.gd")
+const PilotKit = preload("res://scripts/ui/pilot_kit.gd")
 const PilotPortrait = preload("res://scripts/ui/pilot_portrait.gd")
 const MapCanvas = preload("res://scripts/front_end/map_canvas.gd")
 const S = preload("res://scripts/front_end/fe_style.gd")
@@ -28,7 +31,7 @@ var map_button: Button
 var roster_title: Label
 var roster_row: HBoxContainer
 var map_preview: MapCanvas
-var map_title: Label
+
 var howto: Control
 var version_label: Label
 var continue_btn: Button
@@ -37,7 +40,21 @@ var hangar_btn: Button
 var chamber_btn: Button
 var lab_side: String = "ai_kaiju"     # lab: you play TERA (ai_kaiju) or Kaiju (ai_tera)
 var lab_buttons: Dictionary = {}
-var brood_button: Button
+var original_line: String = BroodPick.current()
+var mech_choice: int = 0
+var beast_choice: int = 0
+var pilot_id := ""
+var frame_id := ""
+var roster: Dictionary = {}
+var setup_rules: Rules
+var kaiju_grid: GridContainer
+var mech_row: HBoxContainer
+var mech_title: Label
+var kaiju_title: Label
+const Portal = preload("res://scripts/front_end/brood_portal.gd")
+var portal: Portal
+var portal_btn: Button
+var brood_colors: Dictionary = Storage.load_json(Broods.FILE)
 var dev_btn: Button = null
 var grid_btn: Button = null
 
@@ -251,14 +268,21 @@ func _build_new_battle_page() -> void:
 	cols.add_theme_constant_override("separation", 32)
 	page_new.add_child(cols)
 	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 10)
+	left.add_theme_constant_override("separation", 7)
 	left.custom_minimum_size = Vector2(430, 0)
 	cols.add_child(left)
 	left.add_child(S.heading("NEW BATTLE", 40))
-	left.add_child(S.label("Pick who plays, the map and the Kaiju brood.", 15, S.TEXT_DIM))
-	var gap := Control.new()
-	gap.custom_minimum_size = Vector2(0, 6)
-	left.add_child(gap)
+	left.add_child(S.label("Pick a Kaiju or a pilot and mech, then choose a side.", 15, S.TEXT_DIM))
+	map_button = S.plate_button("", 430, 42)
+	map_button.clip_text = true
+	map_button.pressed.connect(func() -> void: map_cycle_pressed.emit())
+	left.add_child(map_button)
+	map_preview = MapCanvas.new()
+	map_preview.interactive = false
+	map_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	map_preview.custom_minimum_size = Vector2(0, 128)
+	left.add_child(map_preview)
+	left.add_child(S.heading("STANDARD", 17))
 	var pp := S.gold_button("Pass & Play  (2 players, one device)", 430, 56)
 	pp.pressed.connect(func() -> void: play_pressed.emit("hotseat"))
 	left.add_child(pp)
@@ -273,30 +297,11 @@ func _build_new_battle_page() -> void:
 	a2.pressed.connect(func() -> void: play_pressed.emit("ai_tera"))
 	ai_row.add_child(a2)
 	left.add_child(ai_row)
-	var pick_row := HBoxContainer.new()
-	pick_row.add_theme_constant_override("separation", 8)
-	map_button = S.plate_button("", 211, 46)
-	map_button.add_theme_font_size_override("font_size", 13)
-	map_button.clip_text = true
-	map_button.pressed.connect(func() -> void: map_cycle_pressed.emit())
-	pick_row.add_child(map_button)
-	brood_button = S.plate_button("", 211, 46)
-	brood_button.add_theme_font_size_override("font_size", 13)
-	brood_button.clip_text = true
-	brood_button.tooltip_text = "Which bird leads the Kaiju side. Click to change."
-	brood_button.pressed.connect(func() -> void: brood_pressed.emit())
-	pick_row.add_child(brood_button)
-	left.add_child(pick_row)
-	var gap2 := Control.new()
-	gap2.custom_minimum_size = Vector2(0, 6)
-	left.add_child(gap2)
 	pilots_btn = S.gold_button("CREATE PILOTS", 430, 52)
 	pilots_btn.add_theme_font_size_override("font_size", 17)
 	pilots_btn.tooltip_text = "Pilot Foundry: design your Oni pilots and pick who starts on the field."
 	pilots_btn.pressed.connect(func() -> void: pilots_pressed.emit())
-	left.add_child(pilots_btn)
-	# LOCKDOWN TEST (2026-12-15): ONI's new combat direction, playable on the picked map.
-	left.add_child(S.label("TEST: LOCKDOWN BATTLE (new combat + economy, numbers provisional)", 13, S.TEXT_DIM))
+	left.add_child(S.heading("LOCKDOWN   /   DROP RING", 17))
 	var ld_row := HBoxContainer.new()
 	ld_row.add_theme_constant_override("separation", 6)
 	for pair in [["TERA vs AI", "ai_kaiju"], ["Kaiju vs AI", "ai_tera"], ["2 Players", "hotseat"]]:
@@ -307,40 +312,53 @@ func _build_new_battle_page() -> void:
 		ld_row.add_child(lb)
 		lockdown_btns[lm] = lb
 	left.add_child(ld_row)
-	var spacer := Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(spacer)
-	var back := S.plate_button("Back", 211, 46)
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
+	left.add_child(footer)
+	var back := S.plate_button("Back", 140, 46)
 	back.pressed.connect(show_main)
-	left.add_child(back)
+	footer.add_child(back)
+	pilots_btn.custom_minimum_size = Vector2(282, 46)
+	footer.add_child(pilots_btn)
 
-	# Right: roster and map preview
+	var panel := S.gold_panel()
+	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cols.add_child(panel)
 	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 12)
-	cols.add_child(right)
-	var rp := S.gold_panel()
-	right.add_child(rp)
-	var rv := VBoxContainer.new()
-	rv.add_theme_constant_override("separation", 6)
-	rp.add_child(rv)
-	roster_title = S.heading("YOUR TERA ROSTER", 18)
-	rv.add_child(roster_title)
+	right.add_theme_constant_override("separation", 8)
+	panel.add_child(right)
+	var inset := Control.new()
+	inset.custom_minimum_size.y = 6
+	right.add_child(inset)
+	kaiju_title = S.heading("KAIJU", 19)
+	var heading := HBoxContainer.new()
+	right.add_child(heading)
+	kaiju_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(kaiju_title)
+	portal_btn = S.gold_button("FACTION PORTALS", 254, 40)
+	portal_btn.add_theme_font_size_override("font_size", 15)
+	heading.add_child(portal_btn)
+	portal = Portal.new()
+	page_new.add_child(S.full_rect(portal))
+	portal.hide()
+	portal_btn.pressed.connect(func() -> void: portal.open(brood_faction(), beast_choice != 0, brood_colors, setup_rules))
+	portal.chosen.connect(_portal_choice)
+	kaiju_grid = GridContainer.new()
+	kaiju_grid.columns = 5
+	kaiju_grid.add_theme_constant_override("h_separation", 8)
+	kaiju_grid.add_theme_constant_override("v_separation", 6)
+	kaiju_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	right.add_child(kaiju_grid)
+	roster_title = S.heading("TERA PILOT", 18)
+	right.add_child(roster_title)
 	roster_row = HBoxContainer.new()
 	roster_row.add_theme_constant_override("separation", 8)
-	rv.add_child(roster_row)
-	var mp := S.gold_panel()
-	mp.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(mp)
-	var mv := VBoxContainer.new()
-	mp.add_child(mv)
-	map_title = S.heading("MAP", 18)
-	mv.add_child(map_title)
-	map_preview = MapCanvas.new()
-	map_preview.interactive = false
-	map_preview.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	map_preview.custom_minimum_size = Vector2(0, 200)
-	mv.add_child(map_preview)
+	right.add_child(roster_row)
+	mech_title = S.heading("MECH", 18)
+	right.add_child(mech_title)
+	mech_row = HBoxContainer.new()
+	mech_row.add_theme_constant_override("separation", 8)
+	right.add_child(mech_row)
 
 
 func _build_howto() -> void:
@@ -425,39 +443,185 @@ func set_continue(slot_label: String) -> void:
 	continue_btn.tooltip_text = "Resume: " + slot_label if slot_label != "" else "No saved battle yet"
 
 
+func selected_line() -> String:
+	return str(Leads.LINES.get(Leads.BEASTS[beast_choice], original_line))
+
+
+func apply_pilot(presets: Dictionary, rules: Rules) -> void:
+	var base: Dictionary = presets.get("tera", rules.scenario.get("presets", {}).get("tera", {}))
+	var team := base.duplicate(true)
+	for slot in team.get("slots", []):
+		for pilot in roster.get("pilots",[]):
+			if pilot.id == slot.id:
+				slot.oni = preload("res://scripts/core/oni.gd").roll(pilot)
+				if pilot.has("rig"): slot.rig = pilot.rig.duplicate(true)
+	for slot in team.get("slots", []):
+		if slot["id"] == pilot_id:
+			team["active_slot"] = pilot_id
+			if frame_id in rules.frames_for_chassis(slot["chassis"]):
+				slot["frame"] = frame_id
+			presets["tera"] = team
+			return
+
+
+func _clear_cards(row: Container) -> void:
+	for child in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+
+
+func _card(row: Container, title: String, detail: String, asset: String, picked: bool, action: Callable, pilot: String = "") -> void:
+	var b := Button.new()
+	b.name = "Pick_" + title.validate_node_name()
+	b.custom_minimum_size = Vector2(92, 124 if row == kaiju_grid else 116)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	b.tooltip_text = title + "  /  " + detail
+	b.pressed.connect(action)
+	for state in ["normal", "hover", "pressed", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("#263a46") if picked else Color("#111c29")
+		box.border_color = S.GOLD if picked else Color("#354b60")
+		if state != "normal":
+			box.border_color = S.CYAN
+			box.bg_color = Color("#223748")
+		box.set_border_width_all(2 if picked or state != "normal" else 1)
+		box.set_corner_radius_all(6)
+		b.add_theme_stylebox_override(state, box)
+	row.add_child(b)
+	var art: Control
+	if pilot != "":
+		var pic := PilotPortrait.new()
+		pic.show_pilot(pilot)
+		pic.frame_color = S.GOLD if picked else Color("#354b60")
+		art = pic
+	else:
+		var image := TextureRect.new()
+		image.texture = load("res://" + asset)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art = image
+	b.add_child(art)
+	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	art.offset_top = 6
+	art.offset_bottom = -43
+	art.offset_left = 6
+	art.offset_right = -6
+	if pilot != "":
+		art.anchor_left = 0.5
+		art.anchor_right = 0.5
+		art.offset_left = -34
+		art.offset_right = 34
+	for j in 2:
+		var label := S.label(title if j == 0 else detail, 14 if j == 0 else 12, (S.GOLD if picked else S.TEXT) if j == 0 else S.TEXT_DIM)
+		b.add_child(label)
+		label.clip_text = true
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		label.offset_top = -42 + 19 * j
+		label.offset_bottom = label.offset_top + 19
+		label.offset_left = 4
+		label.offset_right = -4
+	if picked:
+		var mark := S.label("✓", 17, S.GOLD)
+		b.add_child(mark)
+		mark.position = Vector2(7, 1)
+	for child in b.get_children():
+		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func brood_faction() -> String:
+	return str(setup_rules.kaiju_line(selected_line()).get("element", "fire"))
+
+
+func _portal_choice(group: String, alt: bool, colors: Dictionary) -> void:
+	brood_colors = colors
+	_choose_kaiju(Broods.LINES[group], Broods.LEADS[group] if alt or group in ["void","energy"] else 0)
+
+
+func _choose_kaiju(line: String, index: int) -> void:
+	beast_choice = index
+	if index == 0:
+		original_line = line
+		BroodPick.set_current(line)
+	_draw_kaiju()
+
+
+func _draw_kaiju() -> void:
+	portal_btn.text = brood_faction().to_upper() + " PORTAL  /  BROODS"
+	_clear_cards(kaiju_grid)
+	for i in (4 + Leads.BEASTS.size() - 1):
+		var idx: int = maxi(0, i - 3)
+		var id: String = Leads.BEASTS[idx]
+		var line: String = BroodPick.ORDER[i] if i < 4 else Leads.LINES[id]
+		var data: Dictionary = setup_rules.kaiju_line(line)
+		var el: String = data.get("element", "fire")
+		var title: String = data.get("name", line.capitalize()) if i < 4 else Leads.title(id)
+		var asset := "assets/units/kaiju_v2/ashwing_s1_%s.png" % el if i < 4 else "assets/units/leads/%s_0.png" % id
+		var chosen := line == selected_line() and idx == beast_choice
+		if chosen:
+			kaiju_title.text = "KAIJU   /   " + title.to_upper()
+		_card(kaiju_grid, title, el.capitalize(), asset, chosen, _choose_kaiju.bind(line, idx))
+
+
+func _choose_pilot(id: String) -> void:
+	pilot_id = id
+	frame_id = ""
+	mech_choice = 0
+	_draw_team()
+
+
+func _choose_mech(frame: String, index: int) -> void:
+	frame_id = frame
+	mech_choice = index
+	_draw_team()
+
+
+func _draw_team() -> void:
+	_clear_cards(roster_row)
+	_clear_cards(mech_row)
+	for pilot in roster.get("pilots", []):
+		var id: String = pilot["id"]
+		var cls: String = pilot["chassis"]
+		var selected := id == pilot_id
+		var role := PilotKit.role(pilot.get("look", {}))
+		var class_name_text: String = PilotKit.CLASS_NAMES[role]
+		var detail := role.capitalize() if pilot["callsign"] == class_name_text else class_name_text + " · " + role.capitalize()
+		_card(roster_row, pilot["callsign"], detail, "", selected, _choose_pilot.bind(id), id)
+		if not selected:
+			continue
+		roster_title.text = "TERA PILOT   /   " + class_name_text.to_upper() + "   ·   " + role.to_upper()
+		if not frame_id in setup_rules.frames_for_chassis(cls):
+			frame_id = setup_rules.mech_frame(cls, pilot.get("frame", ""))
+		for frame in setup_rules.frames_for_chassis(cls):
+			var asset := "assets/units/mechs_v21/%s_mk1.png" % frame
+			_card(mech_row, str(frame).capitalize(), cls.capitalize(), asset, mech_choice == 0 and frame_id == frame, _choose_mech.bind(frame, 0))
+		for i in range(1, Leads.MECHS.size()):
+			var key: String = Leads.MECHS[i]
+			_card(mech_row, Leads.title(key), "Variant", "assets/units/leads/%s_0.png" % key, mech_choice == i, _choose_mech.bind(frame_id, i))
+		var model: String = frame_id.capitalize() if mech_choice == 0 else Leads.title(Leads.MECHS[mech_choice])
+		mech_title.text = "MECH   /   " + model.to_upper() + "     ·     " + cls.to_upper()
+		if mech_choice == 0 and preload("res://scripts/ui/mech_rig.gd").valid(pilot.get("rig",{}),role):
+			mech_title.text = PilotKit.CLASS_NAMES[pilot.rig.role].to_upper()+"   /   HANGAR RIG • "+model.to_upper()
+
+
 func refresh(scenario_id: String, scenario_name: String) -> void:
 	map_button.text = "Map: %s" % scenario_name
 	map_button.tooltip_text = "Click to change the map."
-	brood_button.text = "Kaiju: " + BroodPick.label(Rules.load_default(), BroodPick.current())
-	var rules: Rules = CustomMaps.rules_for(scenario_id)
-	if rules == null:
-		rules = Rules.load_default()
-		map_title.text = "MAP: %s  (needs fixing in the Map Builder)" % scenario_name.to_upper()
-	else:
-		map_title.text = "MAP: " + scenario_name.to_upper()
-	map_preview.rules = rules
-	var m: Dictionary = rules.scenario.get("map", {})
+	setup_rules = CustomMaps.rules_for(scenario_id)
+	if setup_rules == null:
+		setup_rules = Rules.load_default()
+		map_button.text = "Map needs repair / using standard"
+	map_preview.rules = setup_rules
+	var m: Dictionary = setup_rules.scenario.get("map", {})
 	map_preview.set_map(m, m)
-
-	for c in roster_row.get_children():
-		c.queue_free()
-	var base: Rules = Rules.load_default()
-	var saved: Dictionary = PilotRoster.load_saved()
-	var use_saved: bool = not saved.is_empty() and PilotRoster.validate(saved, base)["ok"]
-	var roster: Dictionary = saved if use_saved else PilotRoster.default_roster(base)
-	roster_title.text = "YOUR TERA ROSTER: %s%s" % [str(roster.get("name", "")).to_upper(), "" if use_saved else "  (default)"]
-	for p in roster.get("pilots", []):
-		var card := VBoxContainer.new()
-		card.add_theme_constant_override("separation", 2)
-		var pic := PilotPortrait.new()
-		pic.custom_minimum_size = Vector2(74, 74)
-		pic.frame_color = S.GOLD if str(p["id"]) == str(roster.get("active", "")) else Color("#3a3d4a")
-		card.add_child(pic)
-		pic.show_look(p.get("look", {}))
-		var nm := S.label(str(p.get("callsign", "")), 12, S.TEXT)
-		nm.custom_minimum_size = Vector2(74, 0)
-		nm.clip_text = true
-		card.add_child(nm)
-		var tag: String = "START" if str(p["id"]) == str(roster.get("active", "")) else "reserve"
-		card.add_child(S.label("%s · %s" % [str(p.get("chassis", "")).capitalize(), tag], 11, S.GOLD if tag == "START" else S.TEXT_DIM))
-		roster_row.add_child(card)
+	var saved := PilotRoster.load_saved()
+	var next: Dictionary = saved if not saved.is_empty() and PilotRoster.validate(saved, setup_rules)["ok"] else PilotRoster.default_roster(setup_rules)
+	if next != roster:
+		roster = next
+		pilot_id = roster.get("active", "")
+		frame_id = ""
+		mech_choice = 0
+	_draw_kaiju()
+	_draw_team()

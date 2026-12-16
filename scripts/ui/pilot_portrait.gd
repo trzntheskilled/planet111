@@ -25,7 +25,7 @@ func show_pilot(pilot_id: String) -> void:
 	if not custom.is_empty():
 		show_look(custom)
 		return
-	show_look(PilotKit.from_hash(pilot_id))
+	show_look(PilotKit.starter(pilot_id))
 
 
 ## Show an exact look (v2 { face, hair, skin, background, extras }; v1 layer looks are mapped).

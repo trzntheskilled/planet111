@@ -1,5 +1,39 @@
 # Changelog
 
+## 0.14.24 • Faction realms and pilot classes
+
+New Battle now includes Leviathan and Tidewing in Water. Tentacle leads Void. Open Portal / Broods to see all stages of each commander, click portraits for stats, then Use Brood. Water, Earth, Wind and Void join Fire with illustrated environments. Leviathan shares Tidewing's Water rules. Tentacle uses standard commander stats without Water bonuses. Earlier saves keep their recorded scenarios.
+
+Create Pilots offers Vanguard (Melee), Bastion (Heavy), Lancer (Sniper) and Warden (Assault). The default lineup uses one of each. Custom callsigns, saved looks and mech stats are unchanged. Class choices control portrait style.
+
+## 0.14.23 • Clickable faction stats
+
+Open NEW BATTLE and choose PORTAL / BROODS. Click a support card to see HP, attack, armor, movement, range and actions. Click a node tier to compare cost, movement type, research and stats. Each commander has three stage portraits. Picking a stage previews its base stats and selects that commander. Matches start at Stage I. Void retains your existing commander. USE BROOD confirms your choices. Cancel leaves them unchanged.
+
+## 0.14.22 • Fire realm and five support broods
+
+Choose NEW BATTLE, select Ashwing or Inferno, then open FIRE PORTAL / BROODS. Choose a commander, select any of the six creatures and click the color swatch. Original resets that creature. USE BROOD saves the palette and applies the selected brood. Cancel discards unsaved edits. Start a new Standard or Lockdown battle. Choosing a different commander card switches its brood too.
+
+Water, Earth, Wind and Void have roster previews. Void keeps your current commander. Color choices apply to new battles and are stored in each match. Existing saves keep their previous art and rules. New support art is static. Biographies and additional illustrated realms remain pending.
+
+Recruit at the matching node. Energy shares the basic Fire profile and Void shares the basic Earth profile because neither has an active production node. Advanced profiles retain research requirements. Fire retains Ashbellow as its original advanced Fire recruit and also shows its approved design at Wind nodes. No new combat statistics.
+
+## 0.14.21 • Pilot classes
+
+Open NEW BATTLE, choose CREATE PILOTS, then select Assault, Heavy, Sniper or Melee. Pick a face and customize the hair, skin, background and extras. Random look stays within the selected class. SAVE ROSTER keeps your choices, including the last look for each class. Existing saved pilots keep their portraits. Classes affect appearance only.
+
+## 0.14.20 local playtest • Character selection
+
+Open NEW BATTLE. Click a Kaiju card or choose a pilot and then a compatible mech. A gold outline marks each choice. Changing the pilot resets the mech to that pilot's usual frame. You can choose both sides before starting. Pick a side under Standard or Lockdown, or play together on one PC.
+
+CREATE PILOTS edits your saved roster. Choices on the character screen apply to the battle without rewriting that roster. Jackrabbit and Juggernaut use the selected pilot's underlying frame. The four new Kaiju use their corresponding elemental brood rules.
+
+## 0.14.19 local playtest • Commander designs
+
+Choose NEW BATTLE. Click Mech to cycle Original, Jackrabbit and Juggernaut. Click Beast to cycle Original, Stone Titan (Earth), Storm Beast (Wind), Inferno (Fire) and Tentacle (Water). The Kaiju button returns to original broods. Pick a mode under LOCKDOWN BATTLE for the drop ring. Attack with or against a commander to trigger it.
+
+These are visual variants of starting commanders. Your existing pilot or elemental brood supplies the stats and moves. The three static forms follow Mk or evolution stage on the board and cards. Custom paint, equipment and mutation layers are visible on original designs only. Selection is stored per match. Start a new match to see different designs.
+
 ## 0.14.18, 2026-12-15: rifles take both hands
 
 - Creator: rifles are two-handed (arsenal items two_handed). Rules.fit_hands drops the shield from any loadout with a rifle (engine spawn, Hangar, saved rosters); default loadouts carry a rifle and no shield. Hangar: picking a rifle takes the shield off, picking a shield takes the rifle off; swords and shields go together. Until the art thread's two-handed stance sprites arrive, rifles keep the one-hand placement.

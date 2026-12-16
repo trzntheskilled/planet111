@@ -29,7 +29,48 @@ static func look_ids() -> Array:
 	return ids
 
 
+const ROLES := ["assault", "heavy", "sniper", "melee"]
+const CLASS_NAMES := {"melee":"Vanguard", "heavy":"Bastion", "sniper":"Lancer", "assault":"Warden"}
+const DEFAULTS := {"tera_bastion": "look_heavy_1", "tera_lancer": "look_sniper_3", "tera_vanguard": "look_melee_3"}
+# Ear, eye and cheek positions in 128 px coordinates.
+const POINTS := [
+	[92,43,63,27,64,36], [90,47,62,34,63,43], [90,43,57,30,57,41], [70,46,48,32,50,42],
+	[59,48,89,53,86,61], [53,46,94,51,89,60], [64,47,97,55,94,64], [56,45,92,54,89,62],
+	[98,76,84,71,84,80], [96,68,80,67,82,76], [94,65,81,66,82,76], [91,67,78,67,80,76]
+]
+
+
+static func role(look: Dictionary) -> String:
+	for id in ROLES:
+		if str(look.get("face", "")).begins_with("look_" + id + "_"):
+			return id
+	return "assault"
+
+
+static func faces_for(id: String) -> Array:
+	if id == "assault":
+		return look_ids()
+	var out: Array = []
+	for i in range(1, 5):
+		out.append("look_%s_%d" % [id, i])
+	return out
+
+
+static func starter(id: String) -> Dictionary:
+	var look := from_hash(id)
+	if DEFAULTS.has(id):
+		look["face"] = DEFAULTS[id]
+	return look
+
+
 static func look_def(id: String) -> Dictionary:
+	var group := role({"face": id})
+	if group != "assault" and id in faces_for(group):
+		var index: int = (ROLES.find(group) - 1) * 4 + faces_for(group).find(id)
+		var pt: Array = POINTS[index]
+		var base := "assets/pilots_v2/classes/" + id
+		return {"file": base + ".png", "hair_mask": base + "_hair.png", "skin_mask": base + "_skin.png",
+			"anchors": {"ear": [pt[0], pt[1]], "eye": [pt[2], pt[3]], "cheek": [pt[4], pt[5]]}}
 	for l in kit().get("looks", []):
 		if str(l["id"]) == id:
 			return l

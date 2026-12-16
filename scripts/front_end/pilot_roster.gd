@@ -4,6 +4,7 @@ extends RefCounted
 ## "Four Horsemen" formation at the start of every battle. The DP rules are the engine's own
 ## (GameEngine.build_reserve), so the creator can never save a roster the battle would reject.
 
+const PilotKit = preload("res://scripts/ui/pilot_kit.gd")
 const Storage = preload("res://scripts/front_end/storage.gd")
 const Rules = preload("res://scripts/core/rules.gd")
 const GameEngine = preload("res://scripts/core/game_engine.gd")
@@ -55,6 +56,7 @@ static func default_roster(rules: Rules) -> Dictionary:
 	for s in preset.get("slots", []):
 		var p: Dictionary = new_pilot(rng)
 		p["id"] = str(s["id"])
+		p["look"] = PilotKit.starter(p["id"])
 		var cs: String = str(s.get("pilot", s["id"]))
 		p["callsign"] = cs.replace(" (placeholder Oni pilot)", "")
 		p["chassis"] = str(s.get("chassis", "light"))
@@ -82,7 +84,7 @@ static func to_preset(roster: Dictionary) -> Dictionary:
 			"affinity": str(p.get("affinity", "earth")),
 		})
 		# Hangar (v0.13): mech line, arsenal loadout and paint.
-		for k in ["frame", "loadout", "paint"]:
+		for k in ["frame", "loadout", "paint", "rig"]:
 			if p.has(k):
 				slots[-1][k] = p[k]
 	return {"id": "custom_roster", "name": str(roster.get("name", "My Squad")), "active_slot": str(roster.get("active", "")), "slots": slots}

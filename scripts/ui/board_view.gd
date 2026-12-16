@@ -4,6 +4,8 @@ extends Node2D
 signal cell_clicked(cell: Vector2i)
 
 const Hex = preload("res://scripts/core/hex.gd")
+const Broods = preload("res://scripts/core/broods.gd")
+const Leads = preload("res://scripts/front_end/lead_designs.gd")
 const MechDraw = preload("res://scripts/ui/mech_draw.gd")
 const PaintSwap = preload("res://scripts/ui/paint_swap.gd")
 const KaijuLook = preload("res://scripts/ui/kaiju_look.gd")
@@ -918,6 +920,8 @@ func _draw_unit(u: RefCounted) -> void:
 	if u.layer == "air":
 		height_px = 46.0
 	var t: Texture2D = tex(u.asset)
+	if u.asset.begins_with(Broods.DIR):
+		t = Broods.texture(u.asset, game.rules.scenario.get("brood_colors", {}))
 	var dim: bool = u.owner == game.active and u.ap <= 0
 	var mod: Color = Color(0.55, 0.55, 0.6) if dim else Color.WHITE
 	var native: bool = t != null and t.get_width() == 64
@@ -936,9 +940,20 @@ func _draw_unit(u: RefCounted) -> void:
 		var natives: Array = game.rules.kaiju_line(u.line).get("stage_native", [])
 		if u.tier < natives.size() and natives[u.tier] is Dictionary:
 			kn = natives[u.tier]
+	var design: Texture2D = tex(Leads.sprite(game, u))
 	var cocooned: bool = line_art and u.status == "upgrading"
 	if cocooned and _draw_cocoon(u, feet, mod):
 		height_px = 96.0
+	elif not u.rig.is_empty():
+		height_px = 104.0 + 8.0 * u.tier
+		preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,-1.0 if u.owner==1 else 1.0,mod)
+	elif design != null:
+		var extent: float = (86.0 if line_art else 98.0) + 14.0 * clampi(u.tier, 0, 2)
+		var size: Vector2 = design.get_size() * (extent / float(maxi(design.get_width(), design.get_height())))
+		height_px = size.y
+		draw_set_transform(feet, 0.0, Vector2(-1.0 if u.owner == 1 else 1.0, 1.0))
+		draw_texture_rect(design, Rect2(Vector2(-size.x * 0.5, -size.y), size), false, mod)
+		draw_set_transform(Vector2.ZERO)
 	elif not kn.is_empty() and t != null:
 		# Approved true-pixel Kaiju art: integer zoom, feet anchored on the hex, facing the enemy.
 		var ks: float = float(kn.get("scale", 1))

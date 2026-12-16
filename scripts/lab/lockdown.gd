@@ -411,6 +411,9 @@ func use_move(uid: int, move_id: String, cell: Vector2i) -> Dictionary:
 			for o in locked():
 				if o.owner != u.owner and o != t and Hex.distance(o.cell, t.cell) <= int(mv["splash"]) and o.layer in u.targets:
 					victims.append([o, move_damage(u, o, mv, "splash_power")])
+	if not victims.is_empty():
+		var growth:=preload("res://scripts/core/oni.gd").advance(u)
+		if growth!="": ev.append(game._log(growth))
 	for v in victims:
 		var t: RefCounted = v[0]
 		var dmg: int = int(v[1])

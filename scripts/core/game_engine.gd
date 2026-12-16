@@ -166,8 +166,10 @@ func build_reserve(fid: String, preset: Dictionary) -> Dictionary:
 			"affinity": str(s.get("affinity", "")),
 			"state": "reserved",
 		})
+		if s.has("lead_design"):
+			slots[-1]["lead_design"] = str(s["lead_design"])
 		# Hangar (v0.13): a pilot's saved loadout and paint ride along with the slot.
-		for extra in ["loadout", "paint"]:
+		for extra in ["loadout", "paint", "rig", "oni"]:
 			if s.get(extra) is Dictionary and not (s[extra] as Dictionary).is_empty():
 				slots[-1][extra] = (s[extra] as Dictionary).duplicate(true)
 	if total > cap:
@@ -436,7 +438,7 @@ func damage_preview(att: UnitState, def: UnitState) -> int:
 	var ac: NodeState = city_at(att.cell)
 	if ac != null and is_hive(ac) and players[att.owner].faction == "kaiju":
 		bonus = rules.get_int(["cities", "hive_attack_bonus"], 2)
-	return maxi(rules.get_int(["combat", "minimum_damage"], 1), att.attack + bonus - def.armor - cover)
+	return maxi(rules.get_int(["combat", "minimum_damage"], 1), att.attack + bonus + preload("res://scripts/core/oni.gd").bonus(att,def,str(rules.kaiju_line(att.line).get("element","")) if att.line!="" else "") - def.armor - cover)
 
 
 func income_for(pi: int) -> int:
@@ -1299,6 +1301,8 @@ func cmd_attack(uid: int, target_id: int) -> Dictionary:
 	u.ap -= 1
 	u.attacks_made += 1
 	var ev: Array[String] = []
+	var growth:=preload("res://scripts/core/oni.gd").advance(u)
+	if growth!="": ev.append(_log(growth))
 	if u.layer == "submerged":
 		# Attacking gives the position away until the end of the enemy's next turn.
 		u.revealed_until = turn + rules.get_int(["layers", "submerged_attack_reveals_turns"], 1)
@@ -1695,6 +1699,7 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 		var pt: Variant = slot.get("paint", null)
 		u.paint = (pt as Dictionary).duplicate() if pt is Dictionary else {}
 		_apply_loadout_stats(u, rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))
+		preload("res://scripts/core/oni.gd").deploy(u,slot)
 	if not ld.is_empty():
 		u.line = str(slot["line"])
 		u.fireproof = bool(ld.get("fireproof", false))

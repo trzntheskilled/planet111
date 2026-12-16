@@ -2751,6 +2751,28 @@
     }
   },
   "kaiju_lines": {
+    "tentacle": {
+      "name": "Tentacle",
+      "element": "void",
+      "faction_name": "Void Brood",
+      "stage_assets": [
+        "assets/units/leads/tentacle_0.png",
+        "assets/units/leads/tentacle_1.png",
+        "assets/units/leads/tentacle_2.png"
+      ],
+      "powers": {}
+    },
+    "solar_lion": {
+      "name": "Solar Lion",
+      "element": "energy",
+      "faction_name": "Energy Brood",
+      "stage_assets": [
+        "assets/units/leads/solar_lion_0.png",
+        "assets/units/leads/solar_lion_1.png",
+        "assets/units/leads/solar_lion_2.png"
+      ],
+      "powers": {}
+    },
     "ashwing": {
       "name": "Ashwing",
       "element": "fire",

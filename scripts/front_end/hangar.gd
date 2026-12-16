@@ -7,6 +7,7 @@ extends Control
 
 signal closed
 
+const Rig = preload("res://scripts/ui/mech_rig.gd")
 const Rules = preload("res://scripts/core/rules.gd")
 const PilotRoster = preload("res://scripts/front_end/pilot_roster.gd")
 const Storage = preload("res://scripts/front_end/storage.gd")
@@ -28,6 +29,14 @@ class MechPreview extends Control:
 	var mk: int = 1
 	var loadout: Dictionary = {}
 	var paint: Dictionary = {}
+	var moving := false
+	var phase := 0.0
+	func _process(delta:float) -> void:
+		if moving and not rig.is_empty() and unit_path=="" and is_visible_in_tree():
+			phase+=delta*2.0
+			queue_redraw()
+
+	var rig: Dictionary = {}
 	var zoom: float = 5.0
 	## Unit colours mode: a support / droid sprite (64 cell, feet 32,61) with a scheme.
 	var unit_path: String = ""
@@ -51,6 +60,10 @@ class MechPreview extends Control:
 				draw_set_transform(feet, 0.0, Vector2(z, z))
 				draw_texture(t, -anchor)
 				draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			return
+		if not rig.is_empty():
+			var angle:float=0.15*(1.0+sin(phase)) if moving else 0.0
+			Rig.new().render(self,rig,mk,paint,feet,minf(zoom,(size.y-31.0)/61.0),1.0,Color.WHITE,{"left_arm":-angle,"right_arm":angle})
 			return
 		MechDraw.draw(self, rules, frame, mk, loadout, paint, feet, zoom, 1.0)
 
@@ -343,6 +356,7 @@ func keep_loadout(nm: String) -> bool:
 	if nm == "":
 		nm = "Loadout %d" % (saved_loadouts.size() + 1)
 	var entry: Dictionary = {"name": nm, "frame": frame_of(p), "loadout": loadout_of(p).duplicate(), "paint": paint_of(p).duplicate()}
+	if p.has("rig"): entry.rig=p.rig.duplicate(true)
 	for i in saved_loadouts.size():
 		if str(saved_loadouts[i].get("name", "")) == nm:
 			saved_loadouts[i] = entry
@@ -367,6 +381,13 @@ func apply_loadout(i: int) -> void:
 		return
 	var e: Dictionary = saved_loadouts[i]
 	var p: Dictionary = _pilot()
+	if e.has("rig"):
+		if not Rig.valid(e.rig,Rig.Kit.role(p.get("look",{}))):
+			status_label.text="This pilot cannot operate that frame."
+			return
+		p.rig=e.rig.duplicate(true)
+	else:
+		p.erase("rig")
 	if str(e.get("frame", "")) in rules.frames_for_chassis(str(p.get("chassis", ""))):
 		p["frame"] = str(e["frame"])
 	else:
@@ -644,6 +665,9 @@ func refresh() -> void:
 	preview.mk = preview_mk
 	preview.loadout = lo
 	preview.paint = pt
+	var native := Rig.Kit.role(p.get("look",{}))
+	var rig:Dictionary = p.get("rig",{})
+	preview.rig = rig if Rig.valid(rig,native) else {}
 	preview.queue_redraw()
 
 	for c in line_row.get_children():
@@ -661,6 +685,10 @@ func refresh() -> void:
 	var cls: String = str(p.get("chassis", "medium"))
 	var base: Dictionary = rules.commander_stats("tera", cls)
 	var bon: Dictionary = rules.loadout_bonus(frame, lo)
+	if not preview.rig.is_empty():
+		var extra := Rig.stats(rig.role,native)
+		for key in extra:
+			bon[key] = int(bon.get(key,0))+int(extra[key])
 	var parts: Array[String] = []
 	for k in [["hp", "HP"], ["attack", "ATK"], ["armor", "ARM"], ["move", "MOV"], ["range", "RNG"]]:
 		var bv: int = int(base.get(k[0], 1 if k[0] == "range" else 0))
@@ -669,10 +697,11 @@ func refresh() -> void:
 		parts.append("%s [color=%s]%d[/color]%s" % [k[1], col, bv + dv, (" (%+d)" % dv) if dv != 0 else ""])
 	if int(bon["detect"]) != 0:
 		parts.append("[color=#7dffa0]detects subs %d hexes[/color]" % int(bon["detect"]))
-	stats_label.text = "[b]%s[/b]  ·  %s chassis, %s line\n%s\n[color=#b6c4d2][font_size=12]Stats change against the %s line's standard loadout (provisional values).[/font_size][/color]" % [str(p.get("callsign", "")), cls.capitalize(), frame.capitalize(), "   ".join(parts), frame.capitalize()]
+	stats_label.text = "[b]%s[/b]  ·  %s chassis, %s line\n%s\n[color=#b6c4d2][font_size=12]Includes frame and training bonuses over stock %s.[/font_size][/color]" % [str(p.get("callsign", "")), cls.capitalize(), frame.capitalize(), "   ".join(parts), frame.capitalize()]
 
 	for c in slots_box.get_children():
 		c.queue_free()
+	_rig_controls(native,preview.rig)
 	var items: Dictionary = rules.get_value(["arsenal", "items"], {})
 	for slot in ["rifle", "shield", "backpack", "shoulder"]:
 		slots_box.add_child(S.label(SLOT_NAMES[slot], 13, S.GOLD))
@@ -768,3 +797,61 @@ func refresh() -> void:
 		r.add_child(dl)
 		buttons["delete:%d" % i] = dl
 		loadouts_box.add_child(r)
+
+func _rig_controls(native:String,r:Dictionary) -> void:
+	slots_box.add_child(S.label("MODULAR FRAME   /   CLASS LOCKED",14,S.GOLD))
+	var bar:=HBoxContainer.new()
+	slots_box.add_child(bar)
+	for id in ["",native,Rig.OTHER[native]]:
+		var b:=S.row_button("Stock" if id=="" else Rig.Kit.CLASS_NAMES[id],id==r.get("role",""),34)
+		b.custom_minimum_size.x=102
+		b.pressed.connect(select_rig.bind(id))
+		bar.add_child(b)
+	if r.is_empty(): return
+	var motion:=S.row_button("Stop test" if preview.moving else "Test joints",preview.moving,34)
+	motion.custom_minimum_size.x=115
+	motion.pressed.connect(func(): preview.moving=not preview.moving; refresh())
+	bar.add_child(motion)
+	slots_box.add_child(S.label("Fit a full set or swap individual parts. Equipment stays hidden.",12,S.TEXT_DIM,true))
+	var sets:=HBoxContainer.new()
+	slots_box.add_child(sets)
+	for idx in Rig.SERIES.size():
+		var id:String=r.role+":"+str(idx)
+		var active:=Rig.SLOTS.all(func(key): return r[key]==id)
+		var btn:=S.row_button("%d  %s" % [idx+1,Rig.SERIES[idx]],active,32)
+		btn.custom_minimum_size.x=106
+		btn.alignment=HORIZONTAL_ALIGNMENT_CENTER
+		btn.pressed.connect(fit_series.bind(idx))
+		sets.add_child(btn)
+	for slot in Rig.SLOTS:
+		var i:=int(str(r[slot]).get_slice(":",1))
+		slots_box.add_child(S.stepper(slot.capitalize(),Rig.SERIES[i],cycle_part.bind(slot),))
+
+func fit_series(idx:int) -> void:
+	var p:=_pilot()
+	var r:Dictionary=p.get("rig",{})
+	if idx<0 or idx>=Rig.SERIES.size() or not Rig.valid(r,Rig.Kit.role(p.get("look",{}))): return
+	for slot in Rig.SLOTS: r[slot]=r.role+":"+str(idx)
+	_touch("Fitted "+Rig.SERIES[idx])
+
+func select_rig(id:String) -> void:
+	var p:=_pilot()
+	var native:=Rig.Kit.role(p.get("look",{}))
+	if not p.has("rig_bank"): p.rig_bank={}
+	if p.has("rig"): p.rig_bank[p.rig.role]=p.rig.duplicate(true)
+	if id=="":
+		p.erase("rig")
+	elif id in [native,Rig.OTHER[native]]:
+		if p.get("rig",{}).get("role","")==id: return
+		p.rig=p.rig_bank.get(id,Rig.fresh(id)).duplicate(true)
+		if not Rig.valid(p.rig,native) or p.rig.role!=id: p.rig=Rig.fresh(id)
+	else: return
+	_touch("Frame selected")
+
+func cycle_part(step:int,slot:String) -> void:
+	var p:=_pilot()
+	var r:Dictionary=p.get("rig",{})
+	if slot not in Rig.SLOTS or not Rig.valid(r,Rig.Kit.role(p.get("look",{}))): return
+	var i:=wrapi(int(str(r[slot]).get_slice(":",1))+step,0,4)
+	r[slot]=r.role+":"+str(i)
+	_touch(slot.capitalize()+" / "+Rig.SERIES[i])
