@@ -1350,6 +1350,97 @@
           "hp": -4
         },
         "note": "PLACEHOLDER stats (creator to decide)"
+      },
+      "rifle_gatling": {
+        "name": "Gatling Cannon",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v21/rifle_gatling.png",
+        "stats": {
+          "attack": 2,
+          "move": -1
+        },
+        "two_handed": true,
+        "grip": [
+          14,
+          13
+        ],
+        "fore": [
+          30,
+          6
+        ],
+        "muzzle": [
+          47,
+          6
+        ]
+      },
+      "rifle_rocket": {
+        "name": "Rocket Launcher",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v21/rifle_rocket.png",
+        "stats": {
+          "attack": 2,
+          "range": 1,
+          "move": -1,
+          "armor": -1
+        },
+        "two_handed": true,
+        "grip": [
+          16,
+          14
+        ],
+        "fore": [
+          30,
+          7
+        ],
+        "muzzle": [
+          47,
+          6
+        ]
+      },
+      "rifle_longshot": {
+        "name": "Longshot Rail",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v21/rifle_longshot.png",
+        "stats": {
+          "range": 2,
+          "move": -1
+        },
+        "two_handed": true,
+        "grip": [
+          12,
+          13
+        ],
+        "fore": [
+          32,
+          9
+        ],
+        "muzzle": [
+          83,
+          8
+        ]
+      },
+      "rifle_antimat": {
+        "name": "Anti-Materiel Cannon",
+        "slot": "rifle",
+        "asset": "assets/arsenal_v21/rifle_antimat.png",
+        "stats": {
+          "attack": 2,
+          "range": 1,
+          "move": -1
+        },
+        "two_handed": true,
+        "grip": [
+          12,
+          12
+        ],
+        "fore": [
+          34,
+          7
+        ],
+        "muzzle": [
+          76,
+          4
+        ]
       }
     },
     "default_loadout": {
@@ -1992,6 +2083,68 @@
         }
       },
       "item_path": "assets/arsenal_v21/%s.png"
+    },
+    "class_items": {
+      "note": "v0.14.33 creator 2026-12-16: hand weapons and shields are locked to the pilot's class (modular mechs). Bastion (heavy) = rocket launchers and gatlings; Lancer (sniper) = bigger-than-life rifles (Mecharashi feel); Warden (assault) = swords / melee OR assault rifles; Vanguard (melee) = melee weapons and shields. Backpacks and shoulder mounts stay open to every class. New items' art is spliced from arsenal_v21 (PLACEHOLDER) and their stats are PROVISIONAL.",
+      "melee": {
+        "rifle": [
+          "sword_cleaver",
+          "sword_katana",
+          "sword_chain",
+          "sword_plasma"
+        ],
+        "shield": [
+          "shield_buckler",
+          "shield_tower",
+          "shield_spiked_ram",
+          "shield_deploy_wall"
+        ]
+      },
+      "assault": {
+        "rifle": [
+          "sword_cleaver",
+          "sword_katana",
+          "sword_chain",
+          "sword_plasma",
+          "rifle_assault",
+          "rifle_shotgun",
+          "rifle_plasma"
+        ],
+        "shield": []
+      },
+      "heavy": {
+        "rifle": [
+          "rifle_gatling",
+          "rifle_rocket"
+        ],
+        "shield": []
+      },
+      "sniper": {
+        "rifle": [
+          "rifle_longshot",
+          "rifle_antimat",
+          "rifle_rail_sniper"
+        ],
+        "shield": []
+      }
+    },
+    "class_default": {
+      "melee": {
+        "rifle": "sword_cleaver",
+        "shield": "shield_buckler"
+      },
+      "assault": {
+        "rifle": "rifle_assault",
+        "shield": ""
+      },
+      "heavy": {
+        "rifle": "rifle_gatling",
+        "shield": ""
+      },
+      "sniper": {
+        "rifle": "rifle_longshot",
+        "shield": ""
+      }
     }
   },
   "hangar": {

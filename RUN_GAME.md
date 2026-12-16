@@ -1,5 +1,15 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.33 • Weapons locked to each pilot class
+
+Creator ask: weapons only for certain builds. Each pilot class now has its own weapon list (data/prototype_rules.json arsenal.class_items, defaults in arsenal.class_default):
+- Bastion (Heavy): Gatling Cannon or Rocket Launcher, both two-handed. Firing shakes the screen harder with a bigger tracer.
+- Lancer (Sniper): Longshot Rifle, Anti-Materiel Rifle (both oversized, nearly as long as the mech) or the Rail Sniper.
+- Warden (Assault): any sword, or the Assault Rifle, Shotgun or Plasma Rifle. No shield.
+- Vanguard (Melee): any sword plus any shield.
+The Hangar only lists the pilot's class weapons and refuses others ("<Class> pilots can't use that."). A kept loadout applied to a pilot of another class swaps in that class's default weapon and keeps the paint. Battle commanders get the same check, so an old save with a wrong weapon falls back to the class default.
+The four new weapons are placeholder art spliced from existing v2.1 pieces (tools/make_class_weapons.py); the art thread can redraw them under the same file names.
+
 ## 0.14.32 • Weapons in the modular mechs' hands
 
 Creator ask: put the weapons in the mech hands, and rifles must be held with two hands. Modular (Vanguard, Bastion, Lancer, Warden) mechs now carry their Hangar loadout on the battlefield and in the Hangar preview:

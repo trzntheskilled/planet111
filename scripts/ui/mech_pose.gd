@@ -173,6 +173,22 @@ static func _item(id: String) -> Image:
 	return _images[key]
 
 
+static var _arsenal: Variant = null
+
+
+## An item's art points (grip / fore / muzzle) from data/prototype_rules.json arsenal.items.
+static func _item_info(id: String) -> Dictionary:
+	if _arsenal == null:
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/prototype_rules.json"))
+		_arsenal = (d as Dictionary).get("arsenal", {}).get("items", {}) if d is Dictionary else {}
+	var it: Variant = (_arsenal as Dictionary).get(id, {})
+	return it if it is Dictionary else {}
+
+
+static func _pt(a: Variant, fallback: Vector2) -> Vector2:
+	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() == 2 else fallback
+
+
 ## {"idle": [Texture2D...], "attack": [...], "feet": Vector2, "fist": Vector2, "fx": String,
 ## "style": String} for a saved rig at Mk 1-3 with its loadout (rifle / sword in hand,
 ## shield, backpack, shoulder), or {} when the class has no baked poses. Cached per design.
@@ -204,11 +220,15 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 	# Two hands on the rifle: pick the lead (barrel) and grip (stock) poses whose fists sit
 	# where the rifle's foregrip and grip are.
 	var hold := {}
+	var grip := Vector2.ZERO
+	var muzzle := Vector2.ZERO
 	if style == "rifle" and gun != null:
 		var gw: int = gun.get_width()
 		var gh: int = gun.get_height()
-		var grip := Vector2(int(0.25 * gw) + 4, int(0.75 * gh) - 1)
-		var fore := Vector2(int(0.62 * gw), int(0.6 * gh))
+		var info: Dictionary = _item_info(weapon)
+		grip = _pt(info.get("grip", []), Vector2(int(0.25 * gw) + 4, int(0.75 * gh) - 1))
+		var fore: Vector2 = _pt(info.get("fore", []), Vector2(int(0.62 * gw), int(0.6 * gh)))
+		muzzle = _pt(info.get("muzzle", []), Vector2(gw - 1, int(0.3 * gh)))
 		var want: Vector2 = fore - grip
 		var best := INF
 		var lp: Dictionary = arm_parts.call("left_arm")
@@ -278,10 +298,10 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 					at += Vector2i(int(f[extra][0]), int(f[extra][1]))
 				if slot == "right_arm" and gun != null and style == "rifle":
 					# The rifle sits in front of the body, behind the grip arm.
-					var g_at: Vector2i = Vector2i((hold.grip_at as Vector2).round()) + av - Vector2i(int(0.25 * gun.get_width()) + 4, int(0.75 * gun.get_height()) - 1)
+					var g_at: Vector2i = Vector2i((hold.grip_at as Vector2).round()) + av - Vector2i(grip)
 					img.blend_rect(gun, Rect2i(Vector2i.ZERO, gun.get_size()), g_at)
 					if clip == "attack" and fist == Vector2.ZERO:
-						fist = Vector2(g_at + Vector2i(gun.get_width() - 1, int(0.3 * gun.get_height())) - FEET)
+						fist = Vector2(g_at + Vector2i(muzzle) - FEET)
 				if slot == "right_arm" and shoulder != "":
 					var sh: Image = _item(shoulder)
 					if sh != null:
@@ -335,6 +355,7 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary
 	out["fx"] = str(plays.attack.fx)
 	out["style"] = style
 	out["plasma"] = weapon.contains("plasma")
+	out["heavy_gun"] = weapon in ["rifle_rocket", "rifle_antimat", "rifle_gatling"]
 	_baked[key] = out
 	return out
 
@@ -446,7 +467,7 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 	var fx: String = str(b.get("fx", "punch"))
 	var hit: float = t_attack - impact_time(role) if t_attack >= 0.0 else -1.0
 	# A slam shakes harder (2 px, up and down); a shot only kicks.
-	var shake: float = 0.0 if fx in ["shot", "gun"] else (2.0 if fx == "slam" else 1.0)
+	var shake: float = (1.0 if b.get("heavy_gun", false) else 0.0) if fx == "gun" else (0.0 if fx == "shot" else (2.0 if fx == "slam" else 1.0))
 	if hit >= 0.0 and hit < 0.12 and shake > 0.0:
 		var sgn: float = 1.0 if int(hit * 40.0) % 2 == 0 else -1.0
 		if fx == "slam":
@@ -480,7 +501,7 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 				var hot: Color = Color("e8ffff") if b.get("plasma", false) else Color("fff6c8")
 				var rim: Color = Color("38d8ff") if b.get("plasma", false) else Color("ff9a2c")
 				var stepg: int = mini(3, int(hit / 0.05))
-				var rung: float = [22.0, 40.0, 18.0, 0.0][stepg]
+				var rung: float = [22.0, 40.0, 18.0, 0.0][stepg] * (1.6 if b.get("heavy_gun", false) else 1.0)
 				if rung > 0.0:
 					ci.draw_rect(Rect2((b.fist + Vector2(4, 0)).round(), Vector2(rung, 1)), rim)
 				_flash(ci, b.fist + Vector2(2, 0), hit, hot, rim)

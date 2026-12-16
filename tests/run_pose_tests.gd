@@ -68,6 +68,17 @@ func run():
 				var bw: Dictionary = Pose.bake(rw, 2, lo)
 				var want: String = "sword" if str(lo.rifle).begins_with("sword") else "rifle"
 				assert(bw.style == want and bw.attack.size() == 4 and bw.fist != Vector2.ZERO)
+	# v0.14.33 creator: weapons locked to class.
+	var rules = load("res://scripts/core/rules.gd").load_default()
+	assert(rules.fit_class({"rifle": "rifle_assault", "shield": ""}, "heavy").rifle == "rifle_gatling")
+	assert(rules.fit_class({"rifle": "rifle_assault", "shield": "shield_tower"}, "melee").rifle == "sword_cleaver")
+	assert(rules.fit_class({"rifle": "sword_katana", "shield": "shield_tower"}, "melee").shield == "shield_tower")
+	assert(rules.fit_class({"rifle": "sword_katana", "shield": "shield_tower"}, "assault").shield == "")
+	assert(rules.fit_class({"rifle": "sword_katana"}, "assault").rifle == "sword_katana")
+	assert(rules.fit_class({"rifle": "rifle_plasma"}, "sniper").rifle == "rifle_longshot")
+	assert(rules.class_allows("sniper", "rifle", "rifle_antimat") and not rules.class_allows("sniper", "rifle", "sword_katana"))
+	for it in ["rifle_gatling", "rifle_rocket", "rifle_longshot", "rifle_antimat"]:
+		assert(rules.arsenal_item(it).get("two_handed", false) and load("res://assets/arsenal_v21/%s.png" % it) != null)
 	assert(Pose.style_of(Rig.fresh("melee"), {}) == "melee" and Pose.style_of(Rig.fresh("heavy"), {"rifle": "rifle_shotgun"}) == "rifle")
 	assert(Pose.frame_at("attack", 0.25, "heavy") == 1 and Pose.impact_time("heavy") > Pose.impact_time("melee"))
 	print("POSE PASS %d designs x Mk baked (4 classes, idle 4 + attack 4, one crop, outline)" % checks)

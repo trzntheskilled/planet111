@@ -1696,6 +1696,8 @@ func _spawn_commander(p: PlayerState, slot: Dictionary, cell: Vector2i, ap: int)
 	if p.faction == "tera":
 		var lo: Variant = slot.get("loadout", null)
 		u.loadout = rules.fit_hands((lo as Dictionary).duplicate()) if lo is Dictionary else rules.default_loadout(rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))
+		# v0.14.33: weapons locked to the pilot's class.
+		u.loadout = rules.fit_class(u.loadout, str((slot.get("oni", {}) as Dictionary).get("native", "")))
 		var pt: Variant = slot.get("paint", null)
 		u.paint = (pt as Dictionary).duplicate() if pt is Dictionary else {}
 		_apply_loadout_stats(u, rules.mech_frame(str(slot["cls"]), str(slot.get("frame", ""))))

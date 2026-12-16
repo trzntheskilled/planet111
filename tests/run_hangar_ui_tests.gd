@@ -54,8 +54,13 @@ func _init() -> void:
 	await press(main.menu_root.hangar_btn)
 	var h = main.hangar
 	check(h.visible and not main.menu_root.visible, "menu button opens the Hangar")
-	await press(h.buttons["pilot:1"])
-	check(h.sel == 1, "click a pilot")
+	var wi: int = 0
+	for i in (h.roster["pilots"] as Array).size():
+		if h.class_of(h.roster["pilots"][i]) == "assault":
+			wi = i
+	await press(h.buttons["pilot:%d" % wi])
+	check(h.sel == wi, "click a pilot")
+	check(not h.buttons.has("item:rifle:rifle_gatling") and not h.buttons.has("item:shield:shield_buckler"), "only the class's weapons are offered")
 	await press(h.buttons["item:rifle:rifle_shotgun"])
 	check(str(h.loadout_of(h._pilot())["rifle"]) == "rifle_shotgun", "click an item to equip it")
 	await press(h.buttons["piece:shield"])
@@ -71,7 +76,7 @@ func _init() -> void:
 	await press(h.buttons["mode:pilots"])
 	await press(h.buttons["save"])
 	var saved: Dictionary = PilotRoster.load_saved()
-	check(not saved.is_empty() and str(saved["pilots"][1]["loadout"]["rifle"]) == "rifle_shotgun", "SAVE HANGAR click saves")
+	check(not saved.is_empty() and str(saved["pilots"][wi]["loadout"]["rifle"]) == "rifle_shotgun", "SAVE HANGAR click saves")
 	await press(h.buttons["back"])
 	check(main.menu_root.visible and not h.visible, "Back returns to the menu")
 	PilotRoster.clear_saved()

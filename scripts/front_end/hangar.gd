@@ -293,7 +293,13 @@ func frame_of(p: Dictionary) -> String:
 
 func loadout_of(p: Dictionary) -> Dictionary:
 	var lo: Variant = p.get("loadout", null)
-	return rules.fit_hands((lo as Dictionary).duplicate()) if lo is Dictionary else rules.default_loadout(frame_of(p))
+	var out: Dictionary = rules.fit_hands((lo as Dictionary).duplicate()) if lo is Dictionary else rules.default_loadout(frame_of(p))
+	return rules.fit_class(out, class_of(p))
+
+
+## The pilot's class (melee / assault / heavy / sniper); weapons are locked to it (v0.14.33).
+func class_of(p: Dictionary) -> String:
+	return Rig.Kit.role(p.get("look", {}))
 
 
 func paint_of(p: Dictionary) -> Dictionary:
@@ -329,6 +335,9 @@ func set_item(slot: String, item: String) -> void:
 	var p: Dictionary = _pilot()
 	var lo: Dictionary = loadout_of(p).duplicate()
 	if item != "" and str(rules.arsenal_item(item).get("slot", "")) != slot:
+		return
+	if not rules.class_allows(class_of(p), slot, item):
+		status_label.text = "%s pilots can't use that." % Rig.Kit.CLASS_NAMES.get(class_of(p), "This class")
 		return
 	lo[slot] = item
 	# Rifles take both hands: a rifle drops the shield, a shield drops a rifle (swords stay).
@@ -729,6 +738,8 @@ func refresh() -> void:
 		buttons["none:" + slot] = none
 		for id in items.keys():
 			if str(items[id].get("slot", "")) != slot:
+				continue
+			if not rules.class_allows(class_of(_pilot()), slot, str(id)):
 				continue
 			var picked: bool = str(lo.get(slot, "")) == str(id)
 			var ib := S.row_button("", picked, 54)

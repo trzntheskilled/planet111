@@ -248,6 +248,25 @@ func fit_hands(lo: Dictionary) -> Dictionary:
 	return lo
 
 
+## Creator 2026-12-16 (v0.14.33): hand weapons and shields are locked to the pilot's class
+## (melee / assault / heavy / sniper, data arsenal.class_items). A hand item the class can't
+## use becomes the class default; a shield the class can't use comes off. "" role = no lock.
+func class_allows(role: String, slot: String, item: String) -> bool:
+	if role == "" or item == "":
+		return true
+	var allowed: Variant = get_value(["arsenal", "class_items", role, slot], null)
+	return not (allowed is Array) or item in (allowed as Array)
+
+
+func fit_class(lo: Dictionary, role: String) -> Dictionary:
+	if role == "" or not (get_value(["arsenal", "class_items"], {}) as Dictionary).has(role):
+		return fit_hands(lo)
+	for slot in ["rifle", "shield"]:
+		if not class_allows(role, slot, str(lo.get(slot, ""))):
+			lo[slot] = str(get_value(["arsenal", "class_default", role, slot], ""))
+	return fit_hands(lo)
+
+
 ## Mech lines a chassis may use in the Hangar (v0.13).
 func frames_for_chassis(cls: String) -> Array:
 	return get_value(["hangar", "frames_by_chassis", cls], [get_value(["mech_sprites", "frame_by_chassis", cls], "biomech")])
