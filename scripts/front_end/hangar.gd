@@ -70,9 +70,9 @@ class MechPreview extends Control:
 			var ta: float = -1.0
 			if moving:
 				ta = fmod(phase * 0.5, 1.6)
-				if ta > MechPose.clip_time("attack", str(rig.get("role", ""))):
+				if ta > MechPose.clip_time("attack", MechPose.style_of(rig, loadout)):
 					ta = -1.0
-			if MechPose.draw(self, rig, mk, paint, feet, 2.0, 1.0, Color.WHITE, clock, ta):
+			if MechPose.draw(self, rig, mk, paint, feet, 2.0, 1.0, Color.WHITE, clock, ta, loadout):
 				return
 			var angle:float=0.15*(1.0+sin(phase)) if moving else 0.0
 			Rig.new().render(self,rig,mk,paint,feet,minf(zoom,(size.y-31.0)/61.0),1.0,Color.WHITE,{"left_arm":-angle,"right_arm":angle})

@@ -135,7 +135,7 @@ func _queue_action(uid: int, a: Dictionary) -> void:
 
 func _attack_time(u: RefCounted) -> float:
 	if not u.rig.is_empty() and MechPose.has_poses(str(u.rig.get("role", ""))):
-		return MechPose.clip_time("attack", str(u.rig.get("role", "")))
+		return MechPose.clip_time("attack", MechPose.style_of(u.rig, u.loadout))
 	var an: Dictionary = unit_anims(u).get("attack", {})
 	var parts: Array = _mech_parts(u.asset)
 	if an.is_empty() and not parts.is_empty():
@@ -979,7 +979,7 @@ func _draw_unit(u: RefCounted) -> void:
 		# v0.14.28: classes with baked poses play a drawn flipbook (idle / attack);
 		# the rest keep the part renderer.
 		var ta: float = float(act["t"]) if not act.is_empty() and act.get("kind", "") == "attack" else -1.0
-		if not MechPose.draw(self, u.rig, u.tier + 1, u.paint, feet, 1.0, face(u), mod, anim_clock + u.id * 0.37, ta):
+		if not MechPose.draw(self, u.rig, u.tier + 1, u.paint, feet, 1.0, face(u), mod, anim_clock + u.id * 0.37, ta, u.loadout):
 			preload("res://scripts/ui/mech_rig.gd").new().render(self,u.rig,u.tier+1,u.paint,feet,height_px/56.0,face(u),mod)
 	elif design != null and not BeastAnim.anims(Leads.sprite(game, u)).is_empty():
 		# v0.14.30: Kaiju lead designs, baked to the board size and animated, drawn 1:1.

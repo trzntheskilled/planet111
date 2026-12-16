@@ -1,5 +1,13 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.32 • Weapons in the modular mechs' hands
+
+Creator ask: put the weapons in the mech hands, and rifles must be held with two hands. Modular (Vanguard, Bastion, Lancer, Warden) mechs now carry their Hangar loadout on the battlefield and in the Hangar preview:
+- Rifles (Assault, Rail Sniper, Shotgun, Plasma) are held in BOTH hands: the grip hand on the stock, the lead hand closed over the barrel. Every design picks, from a set of drawn hold poses, the pair whose fists meet the rifle best. Firing kicks the rifle and arms back with a muzzle flash and tracer (Plasma burns cyan).
+- Swords are held in the lead hand: raised overhead, then brought down in a cut with a spark at the tip. A sword can carry a shield on the other arm.
+- Backpacks sit behind the torso and shoulder weapons on the lead shoulder.
+The hand closes over the grip (the fist is drawn over the weapon), and the whole mech, weapon included, still gets one outer outline. Rifles and shields still can't be equipped together.
+
 ## 0.14.31 • Living monsters
 
 Creator ask: better monster animation, with flames that move, birds that fly, a serpent water dragon that twirls, and more. Every baked Kaiju flipbook now has a 6-frame idle and its own motion recipe:

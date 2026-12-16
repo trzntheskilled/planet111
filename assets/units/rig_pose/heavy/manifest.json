@@ -19,13 +19,29 @@
    "rest": 0,
    "lift": -16,
    "high": -28,
-   "slam": 10
+   "slam": 10,
+   "hold5": -5,
+   "hold15": -15,
+   "hold25": -25,
+   "hold35": -35,
+   "hold45": -45,
+   "hold55": -55,
+   "hold65": -65,
+   "guard": -60,
+   "raise": -125,
+   "cut": -20
   },
   "right_arm": {
    "rest": 0,
    "lift": 16,
    "high": 28,
-   "slam": -10
+   "slam": -10,
+   "grip30": -30,
+   "grip42": -42,
+   "grip54": -54,
+   "grip66": -66,
+   "grip78": -78,
+   "grip90": -90
   }
  },
  "frames": {
@@ -78,6 +94,10 @@
       "origin": [
        -2,
        -10
+      ],
+      "fist": [
+       11,
+       65
       ]
      },
      "lift": {
@@ -85,6 +105,10 @@
       "origin": [
        -2,
        -11
+      ],
+      "fist": [
+       28,
+       60
       ]
      },
      "high": {
@@ -92,6 +116,10 @@
       "origin": [
        -4,
        -12
+      ],
+      "fist": [
+       40,
+       53
       ]
      },
      "slam": {
@@ -99,6 +127,120 @@
       "origin": [
        -4,
        -9
+      ],
+      "fist": [
+       -1,
+       66
+      ]
+     },
+     "hold5": {
+      "file": "heavy_0_1_left_arm_hold5.png",
+      "origin": [
+       -2,
+       -10
+      ],
+      "fist": [
+       16,
+       64
+      ]
+     },
+     "hold15": {
+      "file": "heavy_0_1_left_arm_hold15.png",
+      "origin": [
+       -2,
+       -11
+      ],
+      "fist": [
+       27,
+       60
+      ]
+     },
+     "hold25": {
+      "file": "heavy_0_1_left_arm_hold25.png",
+      "origin": [
+       -3,
+       -11
+      ],
+      "fist": [
+       37,
+       55
+      ]
+     },
+     "hold35": {
+      "file": "heavy_0_1_left_arm_hold35.png",
+      "origin": [
+       -5,
+       -12
+      ],
+      "fist": [
+       30,
+       24
+      ]
+     },
+     "hold45": {
+      "file": "heavy_0_1_left_arm_hold45.png",
+      "origin": [
+       -6,
+       -12
+      ],
+      "fist": [
+       54,
+       38
+      ]
+     },
+     "hold55": {
+      "file": "heavy_0_1_left_arm_hold55.png",
+      "origin": [
+       -7,
+       -13
+      ],
+      "fist": [
+       60,
+       29
+      ]
+     },
+     "hold65": {
+      "file": "heavy_0_1_left_arm_hold65.png",
+      "origin": [
+       -8,
+       -14
+      ],
+      "fist": [
+       64,
+       18
+      ]
+     },
+     "guard": {
+      "file": "heavy_0_1_left_arm_guard.png",
+      "origin": [
+       -8,
+       -14
+      ],
+      "fist": [
+       62,
+       23
+      ]
+     },
+     "raise": {
+      "file": "heavy_0_1_left_arm_raise.png",
+      "origin": [
+       -12,
+       -34
+      ],
+      "fist": [
+       24,
+       -30
+      ]
+     },
+     "cut": {
+      "file": "heavy_0_1_left_arm_cut.png",
+      "origin": [
+       -2,
+       -11
+      ],
+      "fist": [
+       32,
+       58
       ]
      }
     },
@@ -108,6 +250,10 @@
       "origin": [
        -27,
        -11
+      ],
+      "fist": [
+       -16,
+       38
       ]
      },
      "lift": {
@@ -115,6 +261,10 @@
       "origin": [
        -33,
        -16
+      ],
+      "fist": [
+       -25,
+       33
       ]
      },
      "high": {
@@ -122,6 +272,10 @@
       "origin": [
        -38,
        -19
+      ],
+      "fist": [
+       -32,
+       27
       ]
      },
      "slam": {
@@ -129,6 +283,76 @@
       "origin": [
        -26,
        -11
+      ],
+      "fist": [
+       -9,
+       40
+      ]
+     },
+     "grip30": {
+      "file": "heavy_0_1_right_arm_grip30.png",
+      "origin": [
+       -24,
+       -9
+      ],
+      "fist": [
+       6,
+       41
+      ]
+     },
+     "grip42": {
+      "file": "heavy_0_1_right_arm_grip42.png",
+      "origin": [
+       -22,
+       -8
+      ],
+      "fist": [
+       14,
+       39
+      ]
+     },
+     "grip54": {
+      "file": "heavy_0_1_right_arm_grip54.png",
+      "origin": [
+       -20,
+       -6
+      ],
+      "fist": [
+       22,
+       35
+      ]
+     },
+     "grip66": {
+      "file": "heavy_0_1_right_arm_grip66.png",
+      "origin": [
+       -18,
+       -4
+      ],
+      "fist": [
+       29,
+       29
+      ]
+     },
+     "grip78": {
+      "file": "heavy_0_1_right_arm_grip78.png",
+      "origin": [
+       -15,
+       -2
+      ],
+      "fist": [
+       34,
+       23
+      ]
+     },
+     "grip90": {
+      "file": "heavy_0_1_right_arm_grip90.png",
+      "origin": [
+       -11,
+       0
+      ],
+      "fist": [
+       38,
+       15
       ]
      }
     },
@@ -192,6 +416,10 @@
       "origin": [
        -2,
        -13
+      ],
+      "fist": [
+       13,
+       39
       ]
      },
      "lift": {
@@ -199,6 +427,10 @@
       "origin": [
        -2,
        -15
+      ],
+      "fist": [
+       23,
+       34
       ]
      },
      "high": {
@@ -206,6 +438,10 @@
       "origin": [
        -4,
        -16
+      ],
+      "fist": [
+       30,
+       28
       ]
      },
      "slam": {
@@ -213,6 +449,120 @@
       "origin": [
        -4,
        -12
+      ],
+      "fist": [
+       6,
+       41
+      ]
+     },
+     "hold5": {
+      "file": "heavy_0_2_left_arm_hold5.png",
+      "origin": [
+       -2,
+       -14
+      ],
+      "fist": [
+       16,
+       38
+      ]
+     },
+     "hold15": {
+      "file": "heavy_0_2_left_arm_hold15.png",
+      "origin": [
+       -2,
+       -15
+      ],
+      "fist": [
+       23,
+       34
+      ]
+     },
+     "hold25": {
+      "file": "heavy_0_2_left_arm_hold25.png",
+      "origin": [
+       -3,
+       -15
+      ],
+      "fist": [
+       28,
+       30
+      ]
+     },
+     "hold35": {
+      "file": "heavy_0_2_left_arm_hold35.png",
+      "origin": [
+       -5,
+       -16
+      ],
+      "fist": [
+       33,
+       25
+      ]
+     },
+     "hold45": {
+      "file": "heavy_0_2_left_arm_hold45.png",
+      "origin": [
+       -8,
+       -17
+      ],
+      "fist": [
+       37,
+       18
+      ]
+     },
+     "hold55": {
+      "file": "heavy_0_2_left_arm_hold55.png",
+      "origin": [
+       -9,
+       -18
+      ],
+      "fist": [
+       39,
+       12
+      ]
+     },
+     "hold65": {
+      "file": "heavy_0_2_left_arm_hold65.png",
+      "origin": [
+       -11,
+       -19
+      ],
+      "fist": [
+       41,
+       5
+      ]
+     },
+     "guard": {
+      "file": "heavy_0_2_left_arm_guard.png",
+      "origin": [
+       -10,
+       -18
+      ],
+      "fist": [
+       40,
+       8
+      ]
+     },
+     "raise": {
+      "file": "heavy_0_2_left_arm_raise.png",
+      "origin": [
+       -16,
+       -38
+      ],
+      "fist": [
+       25,
+       -33
+      ]
+     },
+     "cut": {
+      "file": "heavy_0_2_left_arm_cut.png",
+      "origin": [
+       -3,
+       -15
+      ],
+      "fist": [
+       25,
+       32
       ]
      }
     },
@@ -222,6 +572,10 @@
       "origin": [
        -32,
        -14
+      ],
+      "fist": [
+       -20,
+       41
       ]
      },
      "lift": {
@@ -229,6 +583,10 @@
       "origin": [
        -39,
        -19
+      ],
+      "fist": [
+       -31,
+       35
       ]
      },
      "high": {
@@ -236,6 +594,10 @@
       "origin": [
        -44,
        -23
+      ],
+      "fist": [
+       -37,
+       27
       ]
      },
      "slam": {
@@ -243,6 +605,76 @@
       "origin": [
        -33,
        -14
+      ],
+      "fist": [
+       -12,
+       44
+      ]
+     },
+     "grip30": {
+      "file": "heavy_0_2_right_arm_grip30.png",
+      "origin": [
+       -31,
+       -12
+      ],
+      "fist": [
+       4,
+       46
+      ]
+     },
+     "grip42": {
+      "file": "heavy_0_2_right_arm_grip42.png",
+      "origin": [
+       -28,
+       -10
+      ],
+      "fist": [
+       13,
+       44
+      ]
+     },
+     "grip54": {
+      "file": "heavy_0_2_right_arm_grip54.png",
+      "origin": [
+       -25,
+       -8
+      ],
+      "fist": [
+       22,
+       40
+      ]
+     },
+     "grip66": {
+      "file": "heavy_0_2_right_arm_grip66.png",
+      "origin": [
+       -22,
+       -5
+      ],
+      "fist": [
+       30,
+       35
+      ]
+     },
+     "grip78": {
+      "file": "heavy_0_2_right_arm_grip78.png",
+      "origin": [
+       -18,
+       -3
+      ],
+      "fist": [
+       37,
+       28
+      ]
+     },
+     "grip90": {
+      "file": "heavy_0_2_right_arm_grip90.png",
+      "origin": [
+       -14,
+       -2
+      ],
+      "fist": [
+       41,
+       19
       ]
      }
     },
@@ -306,6 +738,10 @@
       "origin": [
        -2,
        -15
+      ],
+      "fist": [
+       12,
+       48
       ]
      },
      "lift": {
@@ -313,6 +749,10 @@
       "origin": [
        -4,
        -16
+      ],
+      "fist": [
+       25,
+       43
       ]
      },
      "high": {
@@ -320,6 +760,10 @@
       "origin": [
        -7,
        -17
+      ],
+      "fist": [
+       33,
+       37
       ]
      },
      "slam": {
@@ -327,6 +771,120 @@
       "origin": [
        -5,
        -15
+      ],
+      "fist": [
+       3,
+       50
+      ]
+     },
+     "hold5": {
+      "file": "heavy_0_3_left_arm_hold5.png",
+      "origin": [
+       -2,
+       -15
+      ],
+      "fist": [
+       16,
+       47
+      ]
+     },
+     "hold15": {
+      "file": "heavy_0_3_left_arm_hold15.png",
+      "origin": [
+       -4,
+       -16
+      ],
+      "fist": [
+       24,
+       44
+      ]
+     },
+     "hold25": {
+      "file": "heavy_0_3_left_arm_hold25.png",
+      "origin": [
+       -6,
+       -17
+      ],
+      "fist": [
+       31,
+       39
+      ]
+     },
+     "hold35": {
+      "file": "heavy_0_3_left_arm_hold35.png",
+      "origin": [
+       -9,
+       -17
+      ],
+      "fist": [
+       38,
+       33
+      ]
+     },
+     "hold45": {
+      "file": "heavy_0_3_left_arm_hold45.png",
+      "origin": [
+       -10,
+       -18
+      ],
+      "fist": [
+       43,
+       26
+      ]
+     },
+     "hold55": {
+      "file": "heavy_0_3_left_arm_hold55.png",
+      "origin": [
+       -12,
+       -19
+      ],
+      "fist": [
+       47,
+       18
+      ]
+     },
+     "hold65": {
+      "file": "heavy_0_3_left_arm_hold65.png",
+      "origin": [
+       -14,
+       -20
+      ],
+      "fist": [
+       49,
+       9
+      ]
+     },
+     "guard": {
+      "file": "heavy_0_3_left_arm_guard.png",
+      "origin": [
+       -13,
+       -19
+      ],
+      "fist": [
+       48,
+       14
+      ]
+     },
+     "raise": {
+      "file": "heavy_0_3_left_arm_raise.png",
+      "origin": [
+       -17,
+       -43
+      ],
+      "fist": [
+       33,
+       -38
+      ]
+     },
+     "cut": {
+      "file": "heavy_0_3_left_arm_cut.png",
+      "origin": [
+       -5,
+       -16
+      ],
+      "fist": [
+       28,
+       41
       ]
      }
     },
@@ -336,6 +894,10 @@
       "origin": [
        -41,
        -19
+      ],
+      "fist": [
+       -22,
+       48
       ]
      },
      "lift": {
@@ -343,6 +905,10 @@
       "origin": [
        -48,
        -25
+      ],
+      "fist": [
+       -35,
+       40
       ]
      },
      "high": {
@@ -350,6 +916,10 @@
       "origin": [
        -53,
        -28
+      ],
+      "fist": [
+       -43,
+       32
       ]
      },
      "slam": {
@@ -357,6 +927,76 @@
       "origin": [
        -40,
        -18
+      ],
+      "fist": [
+       -14,
+       51
+      ]
+     },
+     "grip30": {
+      "file": "heavy_0_3_right_arm_grip30.png",
+      "origin": [
+       -37,
+       -15
+      ],
+      "fist": [
+       5,
+       53
+      ]
+     },
+     "grip42": {
+      "file": "heavy_0_3_right_arm_grip42.png",
+      "origin": [
+       -35,
+       -13
+      ],
+      "fist": [
+       16,
+       51
+      ]
+     },
+     "grip54": {
+      "file": "heavy_0_3_right_arm_grip54.png",
+      "origin": [
+       -31,
+       -9
+      ],
+      "fist": [
+       26,
+       46
+      ]
+     },
+     "grip66": {
+      "file": "heavy_0_3_right_arm_grip66.png",
+      "origin": [
+       -27,
+       -6
+      ],
+      "fist": [
+       35,
+       40
+      ]
+     },
+     "grip78": {
+      "file": "heavy_0_3_right_arm_grip78.png",
+      "origin": [
+       -23,
+       -2
+      ],
+      "fist": [
+       43,
+       32
+      ]
+     },
+     "grip90": {
+      "file": "heavy_0_3_right_arm_grip90.png",
+      "origin": [
+       -19,
+       -2
+      ],
+      "fist": [
+       48,
+       22
       ]
      }
     },
@@ -420,6 +1060,10 @@
       "origin": [
        -7,
        -14
+      ],
+      "fist": [
+       10,
+       45
       ]
      },
      "lift": {
@@ -427,6 +1071,10 @@
       "origin": [
        -5,
        -14
+      ],
+      "fist": [
+       22,
+       41
       ]
      },
      "high": {
@@ -434,6 +1082,10 @@
       "origin": [
        -7,
        -13
+      ],
+      "fist": [
+       30,
+       35
       ]
      },
      "slam": {
@@ -441,6 +1093,120 @@
       "origin": [
        -9,
        -13
+      ],
+      "fist": [
+       2,
+       46
+      ]
+     },
+     "hold5": {
+      "file": "heavy_1_1_left_arm_hold5.png",
+      "origin": [
+       -5,
+       -14
+      ],
+      "fist": [
+       14,
+       44
+      ]
+     },
+     "hold15": {
+      "file": "heavy_1_1_left_arm_hold15.png",
+      "origin": [
+       -5,
+       -14
+      ],
+      "fist": [
+       22,
+       41
+      ]
+     },
+     "hold25": {
+      "file": "heavy_1_1_left_arm_hold25.png",
+      "origin": [
+       -6,
+       -13
+      ],
+      "fist": [
+       28,
+       37
+      ]
+     },
+     "hold35": {
+      "file": "heavy_1_1_left_arm_hold35.png",
+      "origin": [
+       -8,
+       -13
+      ],
+      "fist": [
+       34,
+       31
+      ]
+     },
+     "hold45": {
+      "file": "heavy_1_1_left_arm_hold45.png",
+      "origin": [
+       -9,
+       -13
+      ],
+      "fist": [
+       39,
+       25
+      ]
+     },
+     "hold55": {
+      "file": "heavy_1_1_left_arm_hold55.png",
+      "origin": [
+       -11,
+       -13
+      ],
+      "fist": [
+       43,
+       17
+      ]
+     },
+     "hold65": {
+      "file": "heavy_1_1_left_arm_hold65.png",
+      "origin": [
+       -12,
+       -14
+      ],
+      "fist": [
+       45,
+       10
+      ]
+     },
+     "guard": {
+      "file": "heavy_1_1_left_arm_guard.png",
+      "origin": [
+       -12,
+       -14
+      ],
+      "fist": [
+       44,
+       14
+      ]
+     },
+     "raise": {
+      "file": "heavy_1_1_left_arm_raise.png",
+      "origin": [
+       -13,
+       -40
+      ],
+      "fist": [
+       31,
+       -35
+      ]
+     },
+     "cut": {
+      "file": "heavy_1_1_left_arm_cut.png",
+      "origin": [
+       -6,
+       -13
+      ],
+      "fist": [
+       25,
+       39
       ]
      }
     },
@@ -450,6 +1216,10 @@
       "origin": [
        -35,
        -16
+      ],
+      "fist": [
+       -23,
+       46
       ]
      },
      "lift": {
@@ -457,6 +1227,10 @@
       "origin": [
        -44,
        -16
+      ],
+      "fist": [
+       -35,
+       38
       ]
      },
      "high": {
@@ -464,6 +1238,10 @@
       "origin": [
        -49,
        -18
+      ],
+      "fist": [
+       -42,
+       30
       ]
      },
      "slam": {
@@ -471,6 +1249,76 @@
       "origin": [
        -30,
        -15
+      ],
+      "fist": [
+       -15,
+       50
+      ]
+     },
+     "grip30": {
+      "file": "heavy_1_1_right_arm_grip30.png",
+      "origin": [
+       -23,
+       -14
+      ],
+      "fist": [
+       3,
+       52
+      ]
+     },
+     "grip42": {
+      "file": "heavy_1_1_right_arm_grip42.png",
+      "origin": [
+       -21,
+       -12
+      ],
+      "fist": [
+       14,
+       50
+      ]
+     },
+     "grip54": {
+      "file": "heavy_1_1_right_arm_grip54.png",
+      "origin": [
+       -19,
+       -10
+      ],
+      "fist": [
+       24,
+       46
+      ]
+     },
+     "grip66": {
+      "file": "heavy_1_1_right_arm_grip66.png",
+      "origin": [
+       -17,
+       -8
+      ],
+      "fist": [
+       33,
+       40
+      ]
+     },
+     "grip78": {
+      "file": "heavy_1_1_right_arm_grip78.png",
+      "origin": [
+       -16,
+       -6
+      ],
+      "fist": [
+       41,
+       32
+      ]
+     },
+     "grip90": {
+      "file": "heavy_1_1_right_arm_grip90.png",
+      "origin": [
+       -16,
+       -4
+      ],
+      "fist": [
+       46,
+       23
       ]
      }
     },
@@ -534,6 +1382,10 @@
       "origin": [
        -6,
        -20
+      ],
+      "fist": [
+       15,
+       48
       ]
      },
      "lift": {
@@ -541,6 +1393,10 @@
       "origin": [
        -8,
        -19
+      ],
+      "fist": [
+       28,
+       42
       ]
      },
      "high": {
@@ -548,6 +1404,10 @@
       "origin": [
        -11,
        -18
+      ],
+      "fist": [
+       36,
+       35
       ]
      },
      "slam": {
@@ -555,6 +1415,120 @@
       "origin": [
        -9,
        -19
+      ],
+      "fist": [
+       7,
+       50
+      ]
+     },
+     "hold5": {
+      "file": "heavy_1_2_left_arm_hold5.png",
+      "origin": [
+       -5,
+       -20
+      ],
+      "fist": [
+       19,
+       47
+      ]
+     },
+     "hold15": {
+      "file": "heavy_1_2_left_arm_hold15.png",
+      "origin": [
+       -8,
+       -19
+      ],
+      "fist": [
+       27,
+       43
+      ]
+     },
+     "hold25": {
+      "file": "heavy_1_2_left_arm_hold25.png",
+      "origin": [
+       -10,
+       -19
+      ],
+      "fist": [
+       34,
+       37
+      ]
+     },
+     "hold35": {
+      "file": "heavy_1_2_left_arm_hold35.png",
+      "origin": [
+       -13,
+       -18
+      ],
+      "fist": [
+       40,
+       31
+      ]
+     },
+     "hold45": {
+      "file": "heavy_1_2_left_arm_hold45.png",
+      "origin": [
+       -14,
+       -18
+      ],
+      "fist": [
+       45,
+       23
+      ]
+     },
+     "hold55": {
+      "file": "heavy_1_2_left_arm_hold55.png",
+      "origin": [
+       -16,
+       -18
+      ],
+      "fist": [
+       48,
+       15
+      ]
+     },
+     "hold65": {
+      "file": "heavy_1_2_left_arm_hold65.png",
+      "origin": [
+       -18,
+       -19
+      ],
+      "fist": [
+       50,
+       6
+      ]
+     },
+     "guard": {
+      "file": "heavy_1_2_left_arm_guard.png",
+      "origin": [
+       -17,
+       -18
+      ],
+      "fist": [
+       50,
+       11
+      ]
+     },
+     "raise": {
+      "file": "heavy_1_2_left_arm_raise.png",
+      "origin": [
+       -18,
+       -46
+      ],
+      "fist": [
+       31,
+       -41
+      ]
+     },
+     "cut": {
+      "file": "heavy_1_2_left_arm_cut.png",
+      "origin": [
+       -9,
+       -19
+      ],
+      "fist": [
+       31,
+       40
       ]
      }
     },
@@ -564,6 +1538,10 @@
       "origin": [
        -45,
        -21
+      ],
+      "fist": [
+       -29,
+       52
       ]
      },
      "lift": {
@@ -571,6 +1549,10 @@
       "origin": [
        -54,
        -22
+      ],
+      "fist": [
+       -42,
+       43
       ]
      },
      "high": {
@@ -578,6 +1560,10 @@
       "origin": [
        -60,
        -23
+      ],
+      "fist": [
+       -50,
+       33
       ]
      },
      "slam": {
@@ -585,6 +1571,76 @@
       "origin": [
        -39,
        -21
+      ],
+      "fist": [
+       -19,
+       57
+      ]
+     },
+     "grip30": {
+      "file": "heavy_1_2_right_arm_grip30.png",
+      "origin": [
+       -30,
+       -19
+      ],
+      "fist": [
+       1,
+       60
+      ]
+     },
+     "grip42": {
+      "file": "heavy_1_2_right_arm_grip42.png",
+      "origin": [
+       -27,
+       -16
+      ],
+      "fist": [
+       14,
+       58
+      ]
+     },
+     "grip54": {
+      "file": "heavy_1_2_right_arm_grip54.png",
+      "origin": [
+       -25,
+       -13
+      ],
+      "fist": [
+       26,
+       54
+      ]
+     },
+     "grip66": {
+      "file": "heavy_1_2_right_arm_grip66.png",
+      "origin": [
+       -23,
+       -9
+      ],
+      "fist": [
+       36,
+       47
+      ]
+     },
+     "grip78": {
+      "file": "heavy_1_2_right_arm_grip78.png",
+      "origin": [
+       -21,
+       -5
+      ],
+      "fist": [
+       45,
+       39
+      ]
+     },
+     "grip90": {
+      "file": "heavy_1_2_right_arm_grip90.png",
+      "origin": [
+       -21,
+       -2
+      ],
+      "fist": [
+       52,
+       28
       ]
      }
     },
@@ -648,6 +1704,10 @@
       "origin": [
        -6,
        -22
+      ],
+      "fist": [
+       15,
+       54
       ]
      },
      "lift": {
@@ -655,6 +1715,10 @@
       "origin": [
        -8,
        -21
+      ],
+      "fist": [
+       29,
+       48
       ]
      },
      "high": {
@@ -662,6 +1726,10 @@
       "origin": [
        -10,
        -20
+      ],
+      "fist": [
+       39,
+       41
       ]
      },
      "slam": {
@@ -669,6 +1737,120 @@
       "origin": [
        -9,
        -22
+      ],
+      "fist": [
+       5,
+       56
+      ]
+     },
+     "hold5": {
+      "file": "heavy_1_3_left_arm_hold5.png",
+      "origin": [
+       -5,
+       -22
+      ],
+      "fist": [
+       20,
+       53
+      ]
+     },
+     "hold15": {
+      "file": "heavy_1_3_left_arm_hold15.png",
+      "origin": [
+       -8,
+       -21
+      ],
+      "fist": [
+       29,
+       49
+      ]
+     },
+     "hold25": {
+      "file": "heavy_1_3_left_arm_hold25.png",
+      "origin": [
+       -10,
+       -20
+      ],
+      "fist": [
+       37,
+       43
+      ]
+     },
+     "hold35": {
+      "file": "heavy_1_3_left_arm_hold35.png",
+      "origin": [
+       -12,
+       -18
+      ],
+      "fist": [
+       44,
+       36
+      ]
+     },
+     "hold45": {
+      "file": "heavy_1_3_left_arm_hold45.png",
+      "origin": [
+       -15,
+       -17
+      ],
+      "fist": [
+       49,
+       28
+      ]
+     },
+     "hold55": {
+      "file": "heavy_1_3_left_arm_hold55.png",
+      "origin": [
+       -18,
+       -17
+      ],
+      "fist": [
+       53,
+       19
+      ]
+     },
+     "hold65": {
+      "file": "heavy_1_3_left_arm_hold65.png",
+      "origin": [
+       -20,
+       -18
+      ],
+      "fist": [
+       56,
+       9
+      ]
+     },
+     "guard": {
+      "file": "heavy_1_3_left_arm_guard.png",
+      "origin": [
+       -19,
+       -17
+      ],
+      "fist": [
+       55,
+       14
+      ]
+     },
+     "raise": {
+      "file": "heavy_1_3_left_arm_raise.png",
+      "origin": [
+       -18,
+       -49
+      ],
+      "fist": [
+       36,
+       -44
+      ]
+     },
+     "cut": {
+      "file": "heavy_1_3_left_arm_cut.png",
+      "origin": [
+       -9,
+       -21
+      ],
+      "fist": [
+       33,
+       46
       ]
      }
     },
@@ -678,6 +1860,10 @@
       "origin": [
        -52,
        -30
+      ],
+      "fist": [
+       -32,
+       55
       ]
      },
      "lift": {
@@ -685,6 +1871,10 @@
       "origin": [
        -62,
        -33
+      ],
+      "fist": [
+       -46,
+       44
       ]
      },
      "high": {
@@ -692,6 +1882,10 @@
       "origin": [
        -67,
        -35
+      ],
+      "fist": [
+       -55,
+       34
       ]
      },
      "slam": {
@@ -699,6 +1893,76 @@
       "origin": [
        -45,
        -28
+      ],
+      "fist": [
+       -22,
+       60
+      ]
+     },
+     "grip30": {
+      "file": "heavy_1_3_right_arm_grip30.png",
+      "origin": [
+       -40,
+       -22
+      ],
+      "fist": [
+       0,
+       64
+      ]
+     },
+     "grip42": {
+      "file": "heavy_1_3_right_arm_grip42.png",
+      "origin": [
+       -36,
+       -18
+      ],
+      "fist": [
+       13,
+       62
+      ]
+     },
+     "grip54": {
+      "file": "heavy_1_3_right_arm_grip54.png",
+      "origin": [
+       -35,
+       -15
+      ],
+      "fist": [
+       26,
+       58
+      ]
+     },
+     "grip66": {
+      "file": "heavy_1_3_right_arm_grip66.png",
+      "origin": [
+       -34,
+       -10
+      ],
+      "fist": [
+       37,
+       52
+      ]
+     },
+     "grip78": {
+      "file": "heavy_1_3_right_arm_grip78.png",
+      "origin": [
+       -33,
+       -5
+      ],
+      "fist": [
+       47,
+       43
+      ]
+     },
+     "grip90": {
+      "file": "heavy_1_3_right_arm_grip90.png",
+      "origin": [
+       -30,
+       -10
+      ],
+      "fist": [
+       55,
+       32
       ]
      }
     },
@@ -762,6 +2026,10 @@
       "origin": [
        -1,
        -9
+      ],
+      "fist": [
+       9,
+       41
       ]
      },
      "lift": {
@@ -769,6 +2037,10 @@
       "origin": [
        -2,
        -11
+      ],
+      "fist": [
+       20,
+       37
       ]
      },
      "high": {
@@ -776,6 +2048,10 @@
       "origin": [
        -4,
        -11
+      ],
+      "fist": [
+       27,
+       32
       ]
      },
      "slam": {
@@ -783,6 +2059,120 @@
       "origin": [
        -5,
        -9
+      ],
+      "fist": [
+       2,
+       42
+      ]
+     },
+     "hold5": {
+      "file": "heavy_2_1_left_arm_hold5.png",
+      "origin": [
+       -1,
+       -10
+      ],
+      "fist": [
+       12,
+       40
+      ]
+     },
+     "hold15": {
+      "file": "heavy_2_1_left_arm_hold15.png",
+      "origin": [
+       -2,
+       -10
+      ],
+      "fist": [
+       19,
+       37
+      ]
+     },
+     "hold25": {
+      "file": "heavy_2_1_left_arm_hold25.png",
+      "origin": [
+       -4,
+       -11
+      ],
+      "fist": [
+       25,
+       33
+      ]
+     },
+     "hold35": {
+      "file": "heavy_2_1_left_arm_hold35.png",
+      "origin": [
+       -5,
+       -11
+      ],
+      "fist": [
+       31,
+       28
+      ]
+     },
+     "hold45": {
+      "file": "heavy_2_1_left_arm_hold45.png",
+      "origin": [
+       -6,
+       -11
+      ],
+      "fist": [
+       35,
+       23
+      ]
+     },
+     "hold55": {
+      "file": "heavy_2_1_left_arm_hold55.png",
+      "origin": [
+       -7,
+       -12
+      ],
+      "fist": [
+       39,
+       16
+      ]
+     },
+     "hold65": {
+      "file": "heavy_2_1_left_arm_hold65.png",
+      "origin": [
+       -8,
+       -13
+      ],
+      "fist": [
+       41,
+       9
+      ]
+     },
+     "guard": {
+      "file": "heavy_2_1_left_arm_guard.png",
+      "origin": [
+       -8,
+       -12
+      ],
+      "fist": [
+       40,
+       13
+      ]
+     },
+     "raise": {
+      "file": "heavy_2_1_left_arm_raise.png",
+      "origin": [
+       -11,
+       -36
+      ],
+      "fist": [
+       28,
+       -31
+      ]
+     },
+     "cut": {
+      "file": "heavy_2_1_left_arm_cut.png",
+      "origin": [
+       -3,
+       -11
+      ],
+      "fist": [
+       22,
+       35
       ]
      }
     },
@@ -792,6 +2182,10 @@
       "origin": [
        -24,
        -13
+      ],
+      "fist": [
+       -10,
+       41
       ]
      },
      "lift": {
@@ -799,6 +2193,10 @@
       "origin": [
        -31,
        -14
+      ],
+      "fist": [
+       -21,
+       36
       ]
      },
      "high": {
@@ -806,6 +2204,10 @@
       "origin": [
        -36,
        -15
+      ],
+      "fist": [
+       -28,
+       31
       ]
      },
      "slam": {
@@ -813,6 +2215,76 @@
       "origin": [
        -20,
        -13
+      ],
+      "fist": [
+       -3,
+       42
+      ]
+     },
+     "grip30": {
+      "file": "heavy_2_1_right_arm_grip30.png",
+      "origin": [
+       -19,
+       -11
+      ],
+      "fist": [
+       12,
+       40
+      ]
+     },
+     "grip42": {
+      "file": "heavy_2_1_right_arm_grip42.png",
+      "origin": [
+       -17,
+       -10
+      ],
+      "fist": [
+       20,
+       37
+      ]
+     },
+     "grip54": {
+      "file": "heavy_2_1_right_arm_grip54.png",
+      "origin": [
+       -15,
+       -8
+      ],
+      "fist": [
+       27,
+       32
+      ]
+     },
+     "grip66": {
+      "file": "heavy_2_1_right_arm_grip66.png",
+      "origin": [
+       -15,
+       -7
+      ],
+      "fist": [
+       33,
+       26
+      ]
+     },
+     "grip78": {
+      "file": "heavy_2_1_right_arm_grip78.png",
+      "origin": [
+       -14,
+       -5
+      ],
+      "fist": [
+       38,
+       18
+      ]
+     },
+     "grip90": {
+      "file": "heavy_2_1_right_arm_grip90.png",
+      "origin": [
+       -13,
+       -3
+      ],
+      "fist": [
+       41,
+       10
       ]
      }
     },
@@ -876,6 +2348,10 @@
       "origin": [
        -3,
        -12
+      ],
+      "fist": [
+       10,
+       46
       ]
      },
      "lift": {
@@ -883,6 +2359,10 @@
       "origin": [
        -5,
        -13
+      ],
+      "fist": [
+       22,
+       41
       ]
      },
      "high": {
@@ -890,6 +2370,10 @@
       "origin": [
        -7,
        -13
+      ],
+      "fist": [
+       30,
+       36
       ]
      },
      "slam": {
@@ -897,6 +2381,120 @@
       "origin": [
        -6,
        -12
+      ],
+      "fist": [
+       1,
+       47
+      ]
+     },
+     "hold5": {
+      "file": "heavy_2_2_left_arm_hold5.png",
+      "origin": [
+       -3,
+       -13
+      ],
+      "fist": [
+       14,
+       45
+      ]
+     },
+     "hold15": {
+      "file": "heavy_2_2_left_arm_hold15.png",
+      "origin": [
+       -5,
+       -13
+      ],
+      "fist": [
+       21,
+       42
+      ]
+     },
+     "hold25": {
+      "file": "heavy_2_2_left_arm_hold25.png",
+      "origin": [
+       -7,
+       -13
+      ],
+      "fist": [
+       28,
+       37
+      ]
+     },
+     "hold35": {
+      "file": "heavy_2_2_left_arm_hold35.png",
+      "origin": [
+       -8,
+       -13
+      ],
+      "fist": [
+       34,
+       32
+      ]
+     },
+     "hold45": {
+      "file": "heavy_2_2_left_arm_hold45.png",
+      "origin": [
+       -10,
+       -14
+      ],
+      "fist": [
+       39,
+       25
+      ]
+     },
+     "hold55": {
+      "file": "heavy_2_2_left_arm_hold55.png",
+      "origin": [
+       -11,
+       -14
+      ],
+      "fist": [
+       43,
+       18
+      ]
+     },
+     "hold65": {
+      "file": "heavy_2_2_left_arm_hold65.png",
+      "origin": [
+       -12,
+       -15
+      ],
+      "fist": [
+       46,
+       10
+      ]
+     },
+     "guard": {
+      "file": "heavy_2_2_left_arm_guard.png",
+      "origin": [
+       -11,
+       -15
+      ],
+      "fist": [
+       44,
+       14
+      ]
+     },
+     "raise": {
+      "file": "heavy_2_2_left_arm_raise.png",
+      "origin": [
+       -13,
+       -39
+      ],
+      "fist": [
+       32,
+       -35
+      ]
+     },
+     "cut": {
+      "file": "heavy_2_2_left_arm_cut.png",
+      "origin": [
+       -6,
+       -13
+      ],
+      "fist": [
+       25,
+       40
       ]
      }
     },
@@ -906,6 +2504,10 @@
       "origin": [
        -33,
        -14
+      ],
+      "fist": [
+       -18,
+       45
       ]
      },
      "lift": {
@@ -913,6 +2515,10 @@
       "origin": [
        -42,
        -17
+      ],
+      "fist": [
+       -30,
+       38
       ]
      },
      "high": {
@@ -920,6 +2526,10 @@
       "origin": [
        -47,
        -19
+      ],
+      "fist": [
+       -38,
+       31
       ]
      },
      "slam": {
@@ -927,6 +2537,76 @@
       "origin": [
        -29,
        -14
+      ],
+      "fist": [
+       -10,
+       48
+      ]
+     },
+     "grip30": {
+      "file": "heavy_2_2_right_arm_grip30.png",
+      "origin": [
+       -26,
+       -14
+      ],
+      "fist": [
+       7,
+       48
+      ]
+     },
+     "grip42": {
+      "file": "heavy_2_2_right_arm_grip42.png",
+      "origin": [
+       -24,
+       -13
+      ],
+      "fist": [
+       17,
+       46
+      ]
+     },
+     "grip54": {
+      "file": "heavy_2_2_right_arm_grip54.png",
+      "origin": [
+       -21,
+       -11
+      ],
+      "fist": [
+       26,
+       41
+      ]
+     },
+     "grip66": {
+      "file": "heavy_2_2_right_arm_grip66.png",
+      "origin": [
+       -18,
+       -9
+      ],
+      "fist": [
+       34,
+       35
+      ]
+     },
+     "grip78": {
+      "file": "heavy_2_2_right_arm_grip78.png",
+      "origin": [
+       -16,
+       -7
+      ],
+      "fist": [
+       40,
+       27
+      ]
+     },
+     "grip90": {
+      "file": "heavy_2_2_right_arm_grip90.png",
+      "origin": [
+       -14,
+       -4
+      ],
+      "fist": [
+       45,
+       18
       ]
      }
     },
@@ -990,6 +2670,10 @@
       "origin": [
        -3,
        -18
+      ],
+      "fist": [
+       18,
+       49
       ]
      },
      "lift": {
@@ -997,6 +2681,10 @@
       "origin": [
        -7,
        -18
+      ],
+      "fist": [
+       31,
+       42
       ]
      },
      "high": {
@@ -1004,6 +2692,10 @@
       "origin": [
        -9,
        -18
+      ],
+      "fist": [
+       39,
+       35
       ]
      },
      "slam": {
@@ -1011,6 +2703,120 @@
       "origin": [
        -6,
        -18
+      ],
+      "fist": [
+       9,
+       51
+      ]
+     },
+     "hold5": {
+      "file": "heavy_2_3_left_arm_hold5.png",
+      "origin": [
+       -4,
+       -18
+      ],
+      "fist": [
+       22,
+       47
+      ]
+     },
+     "hold15": {
+      "file": "heavy_2_3_left_arm_hold15.png",
+      "origin": [
+       -6,
+       -18
+      ],
+      "fist": [
+       30,
+       43
+      ]
+     },
+     "hold25": {
+      "file": "heavy_2_3_left_arm_hold25.png",
+      "origin": [
+       -9,
+       -18
+      ],
+      "fist": [
+       37,
+       37
+      ]
+     },
+     "hold35": {
+      "file": "heavy_2_3_left_arm_hold35.png",
+      "origin": [
+       -11,
+       -19
+      ],
+      "fist": [
+       43,
+       30
+      ]
+     },
+     "hold45": {
+      "file": "heavy_2_3_left_arm_hold45.png",
+      "origin": [
+       -13,
+       -20
+      ],
+      "fist": [
+       47,
+       22
+      ]
+     },
+     "hold55": {
+      "file": "heavy_2_3_left_arm_hold55.png",
+      "origin": [
+       -15,
+       -22
+      ],
+      "fist": [
+       51,
+       13
+      ]
+     },
+     "hold65": {
+      "file": "heavy_2_3_left_arm_hold65.png",
+      "origin": [
+       -16,
+       -24
+      ],
+      "fist": [
+       52,
+       4
+      ]
+     },
+     "guard": {
+      "file": "heavy_2_3_left_arm_guard.png",
+      "origin": [
+       -15,
+       -23
+      ],
+      "fist": [
+       52,
+       9
+      ]
+     },
+     "raise": {
+      "file": "heavy_2_3_left_arm_raise.png",
+      "origin": [
+       -19,
+       -48
+      ],
+      "fist": [
+       30,
+       -43
+      ]
+     },
+     "cut": {
+      "file": "heavy_2_3_left_arm_cut.png",
+      "origin": [
+       -7,
+       -18
+      ],
+      "fist": [
+       34,
+       40
       ]
      }
     },
@@ -1020,6 +2826,10 @@
       "origin": [
        -39,
        -18
+      ],
+      "fist": [
+       -23,
+       50
       ]
      },
      "lift": {
@@ -1027,6 +2837,10 @@
       "origin": [
        -47,
        -22
+      ],
+      "fist": [
+       -36,
+       42
       ]
      },
      "high": {
@@ -1034,6 +2848,10 @@
       "origin": [
        -52,
        -25
+      ],
+      "fist": [
+       -44,
+       34
       ]
      },
      "slam": {
@@ -1041,6 +2859,76 @@
       "origin": [
        -36,
        -17
+      ],
+      "fist": [
+       -14,
+       54
+      ]
+     },
+     "grip30": {
+      "file": "heavy_2_3_right_arm_grip30.png",
+      "origin": [
+       -33,
+       -15
+      ],
+      "fist": [
+       5,
+       55
+      ]
+     },
+     "grip42": {
+      "file": "heavy_2_3_right_arm_grip42.png",
+      "origin": [
+       -31,
+       -13
+      ],
+      "fist": [
+       17,
+       53
+      ]
+     },
+     "grip54": {
+      "file": "heavy_2_3_right_arm_grip54.png",
+      "origin": [
+       -28,
+       -11
+      ],
+      "fist": [
+       27,
+       48
+      ]
+     },
+     "grip66": {
+      "file": "heavy_2_3_right_arm_grip66.png",
+      "origin": [
+       -24,
+       -9
+      ],
+      "fist": [
+       37,
+       41
+      ]
+     },
+     "grip78": {
+      "file": "heavy_2_3_right_arm_grip78.png",
+      "origin": [
+       -21,
+       -7
+      ],
+      "fist": [
+       45,
+       33
+      ]
+     },
+     "grip90": {
+      "file": "heavy_2_3_right_arm_grip90.png",
+      "origin": [
+       -18,
+       -4
+      ],
+      "fist": [
+       50,
+       22
       ]
      }
     },
@@ -1104,6 +2992,10 @@
       "origin": [
        -3,
        -10
+      ],
+      "fist": [
+       13,
+       38
       ]
      },
      "lift": {
@@ -1111,6 +3003,10 @@
       "origin": [
        -3,
        -11
+      ],
+      "fist": [
+       23,
+       33
       ]
      },
      "high": {
@@ -1118,6 +3014,10 @@
       "origin": [
        -5,
        -11
+      ],
+      "fist": [
+       30,
+       28
       ]
      },
      "slam": {
@@ -1125,6 +3025,120 @@
       "origin": [
        -5,
        -10
+      ],
+      "fist": [
+       6,
+       40
+      ]
+     },
+     "hold5": {
+      "file": "heavy_3_1_left_arm_hold5.png",
+      "origin": [
+       -3,
+       -10
+      ],
+      "fist": [
+       17,
+       37
+      ]
+     },
+     "hold15": {
+      "file": "heavy_3_1_left_arm_hold15.png",
+      "origin": [
+       -3,
+       -10
+      ],
+      "fist": [
+       23,
+       34
+      ]
+     },
+     "hold25": {
+      "file": "heavy_3_1_left_arm_hold25.png",
+      "origin": [
+       -5,
+       -11
+      ],
+      "fist": [
+       28,
+       29
+      ]
+     },
+     "hold35": {
+      "file": "heavy_3_1_left_arm_hold35.png",
+      "origin": [
+       -6,
+       -11
+      ],
+      "fist": [
+       33,
+       24
+      ]
+     },
+     "hold45": {
+      "file": "heavy_3_1_left_arm_hold45.png",
+      "origin": [
+       -7,
+       -11
+      ],
+      "fist": [
+       37,
+       17
+      ]
+     },
+     "hold55": {
+      "file": "heavy_3_1_left_arm_hold55.png",
+      "origin": [
+       -8,
+       -11
+      ],
+      "fist": [
+       39,
+       11
+      ]
+     },
+     "hold65": {
+      "file": "heavy_3_1_left_arm_hold65.png",
+      "origin": [
+       -9,
+       -12
+      ],
+      "fist": [
+       40,
+       4
+      ]
+     },
+     "guard": {
+      "file": "heavy_3_1_left_arm_guard.png",
+      "origin": [
+       -9,
+       -12
+      ],
+      "fist": [
+       40,
+       7
+      ]
+     },
+     "raise": {
+      "file": "heavy_3_1_left_arm_raise.png",
+      "origin": [
+       -11,
+       -39
+      ],
+      "fist": [
+       24,
+       -33
+      ]
+     },
+     "cut": {
+      "file": "heavy_3_1_left_arm_cut.png",
+      "origin": [
+       -4,
+       -11
+      ],
+      "fist": [
+       26,
+       31
       ]
      }
     },
@@ -1134,6 +3148,10 @@
       "origin": [
        -33,
        -15
+      ],
+      "fist": [
+       -20,
+       38
       ]
      },
      "lift": {
@@ -1141,6 +3159,10 @@
       "origin": [
        -41,
        -16
+      ],
+      "fist": [
+       -30,
+       31
       ]
      },
      "high": {
@@ -1148,6 +3170,10 @@
       "origin": [
        -45,
        -16
+      ],
+      "fist": [
+       -36,
+       24
       ]
      },
      "slam": {
@@ -1155,6 +3181,76 @@
       "origin": [
        -28,
        -15
+      ],
+      "fist": [
+       -13,
+       41
+      ]
+     },
+     "grip30": {
+      "file": "heavy_3_1_right_arm_grip30.png",
+      "origin": [
+       -21,
+       -14
+      ],
+      "fist": [
+       1,
+       43
+      ]
+     },
+     "grip42": {
+      "file": "heavy_3_1_right_arm_grip42.png",
+      "origin": [
+       -19,
+       -12
+      ],
+      "fist": [
+       10,
+       42
+      ]
+     },
+     "grip54": {
+      "file": "heavy_3_1_right_arm_grip54.png",
+      "origin": [
+       -17,
+       -10
+      ],
+      "fist": [
+       19,
+       39
+      ]
+     },
+     "grip66": {
+      "file": "heavy_3_1_right_arm_grip66.png",
+      "origin": [
+       -16,
+       -7
+      ],
+      "fist": [
+       26,
+       34
+      ]
+     },
+     "grip78": {
+      "file": "heavy_3_1_right_arm_grip78.png",
+      "origin": [
+       -16,
+       -4
+      ],
+      "fist": [
+       33,
+       27
+      ]
+     },
+     "grip90": {
+      "file": "heavy_3_1_right_arm_grip90.png",
+      "origin": [
+       -15,
+       -2
+      ],
+      "fist": [
+       38,
+       20
       ]
      }
     },
@@ -1218,6 +3314,10 @@
       "origin": [
        -4,
        -18
+      ],
+      "fist": [
+       16,
+       45
       ]
      },
      "lift": {
@@ -1225,6 +3325,10 @@
       "origin": [
        -7,
        -17
+      ],
+      "fist": [
+       28,
+       39
       ]
      },
      "high": {
@@ -1232,6 +3336,10 @@
       "origin": [
        -9,
        -16
+      ],
+      "fist": [
+       35,
+       32
       ]
      },
      "slam": {
@@ -1239,6 +3347,120 @@
       "origin": [
        -6,
        -18
+      ],
+      "fist": [
+       8,
+       47
+      ]
+     },
+     "hold5": {
+      "file": "heavy_3_2_left_arm_hold5.png",
+      "origin": [
+       -4,
+       -18
+      ],
+      "fist": [
+       20,
+       43
+      ]
+     },
+     "hold15": {
+      "file": "heavy_3_2_left_arm_hold15.png",
+      "origin": [
+       -6,
+       -18
+      ],
+      "fist": [
+       27,
+       39
+      ]
+     },
+     "hold25": {
+      "file": "heavy_3_2_left_arm_hold25.png",
+      "origin": [
+       -8,
+       -17
+      ],
+      "fist": [
+       34,
+       34
+      ]
+     },
+     "hold35": {
+      "file": "heavy_3_2_left_arm_hold35.png",
+      "origin": [
+       -10,
+       -15
+      ],
+      "fist": [
+       39,
+       27
+      ]
+     },
+     "hold45": {
+      "file": "heavy_3_2_left_arm_hold45.png",
+      "origin": [
+       -13,
+       -15
+      ],
+      "fist": [
+       43,
+       20
+      ]
+     },
+     "hold55": {
+      "file": "heavy_3_2_left_arm_hold55.png",
+      "origin": [
+       -15,
+       -15
+      ],
+      "fist": [
+       46,
+       12
+      ]
+     },
+     "hold65": {
+      "file": "heavy_3_2_left_arm_hold65.png",
+      "origin": [
+       -16,
+       -16
+      ],
+      "fist": [
+       48,
+       4
+      ]
+     },
+     "guard": {
+      "file": "heavy_3_2_left_arm_guard.png",
+      "origin": [
+       -15,
+       -16
+      ],
+      "fist": [
+       47,
+       8
+      ]
+     },
+     "raise": {
+      "file": "heavy_3_2_left_arm_raise.png",
+      "origin": [
+       -15,
+       -44
+      ],
+      "fist": [
+       27,
+       -39
+      ]
+     },
+     "cut": {
+      "file": "heavy_3_2_left_arm_cut.png",
+      "origin": [
+       -7,
+       -17
+      ],
+      "fist": [
+       31,
+       37
       ]
      }
     },
@@ -1248,6 +3470,10 @@
       "origin": [
        -37,
        -20
+      ],
+      "fist": [
+       -23,
+       44
       ]
      },
      "lift": {
@@ -1255,6 +3481,10 @@
       "origin": [
        -46,
        -23
+      ],
+      "fist": [
+       -34,
+       36
       ]
      },
      "high": {
@@ -1262,6 +3492,10 @@
       "origin": [
        -51,
        -23
+      ],
+      "fist": [
+       -41,
+       28
       ]
      },
      "slam": {
@@ -1269,6 +3503,76 @@
       "origin": [
        -33,
        -20
+      ],
+      "fist": [
+       -15,
+       47
+      ]
+     },
+     "grip30": {
+      "file": "heavy_3_2_right_arm_grip30.png",
+      "origin": [
+       -29,
+       -19
+      ],
+      "fist": [
+       2,
+       49
+      ]
+     },
+     "grip42": {
+      "file": "heavy_3_2_right_arm_grip42.png",
+      "origin": [
+       -27,
+       -17
+      ],
+      "fist": [
+       12,
+       48
+      ]
+     },
+     "grip54": {
+      "file": "heavy_3_2_right_arm_grip54.png",
+      "origin": [
+       -23,
+       -14
+      ],
+      "fist": [
+       22,
+       44
+      ]
+     },
+     "grip66": {
+      "file": "heavy_3_2_right_arm_grip66.png",
+      "origin": [
+       -23,
+       -10
+      ],
+      "fist": [
+       31,
+       38
+      ]
+     },
+     "grip78": {
+      "file": "heavy_3_2_right_arm_grip78.png",
+      "origin": [
+       -22,
+       -7
+      ],
+      "fist": [
+       38,
+       31
+      ]
+     },
+     "grip90": {
+      "file": "heavy_3_2_right_arm_grip90.png",
+      "origin": [
+       -20,
+       -3
+      ],
+      "fist": [
+       44,
+       22
       ]
      }
     },
@@ -1332,6 +3636,10 @@
       "origin": [
        -7,
        -24
+      ],
+      "fist": [
+       22,
+       50
       ]
      },
      "lift": {
@@ -1339,6 +3647,10 @@
       "origin": [
        -8,
        -23
+      ],
+      "fist": [
+       35,
+       42
       ]
      },
      "high": {
@@ -1346,6 +3658,10 @@
       "origin": [
        -12,
        -22
+      ],
+      "fist": [
+       43,
+       34
       ]
      },
      "slam": {
@@ -1353,6 +3669,120 @@
       "origin": [
        -10,
        -24
+      ],
+      "fist": [
+       13,
+       53
+      ]
+     },
+     "hold5": {
+      "file": "heavy_3_3_left_arm_hold5.png",
+      "origin": [
+       -5,
+       -24
+      ],
+      "fist": [
+       27,
+       48
+      ]
+     },
+     "hold15": {
+      "file": "heavy_3_3_left_arm_hold15.png",
+      "origin": [
+       -8,
+       -23
+      ],
+      "fist": [
+       35,
+       43
+      ]
+     },
+     "hold25": {
+      "file": "heavy_3_3_left_arm_hold25.png",
+      "origin": [
+       -11,
+       -22
+      ],
+      "fist": [
+       42,
+       36
+      ]
+     },
+     "hold35": {
+      "file": "heavy_3_3_left_arm_hold35.png",
+      "origin": [
+       -14,
+       -22
+      ],
+      "fist": [
+       47,
+       28
+      ]
+     },
+     "hold45": {
+      "file": "heavy_3_3_left_arm_hold45.png",
+      "origin": [
+       -17,
+       -23
+      ],
+      "fist": [
+       51,
+       19
+      ]
+     },
+     "hold55": {
+      "file": "heavy_3_3_left_arm_hold55.png",
+      "origin": [
+       -20,
+       -24
+      ],
+      "fist": [
+       54,
+       10
+      ]
+     },
+     "hold65": {
+      "file": "heavy_3_3_left_arm_hold65.png",
+      "origin": [
+       -22,
+       -25
+      ],
+      "fist": [
+       55,
+       1
+      ]
+     },
+     "guard": {
+      "file": "heavy_3_3_left_arm_guard.png",
+      "origin": [
+       -21,
+       -24
+      ],
+      "fist": [
+       55,
+       5
+      ]
+     },
+     "raise": {
+      "file": "heavy_3_3_left_arm_raise.png",
+      "origin": [
+       -22,
+       -54
+      ],
+      "fist": [
+       28,
+       -48
+      ]
+     },
+     "cut": {
+      "file": "heavy_3_3_left_arm_cut.png",
+      "origin": [
+       -9,
+       -23
+      ],
+      "fist": [
+       38,
+       39
       ]
      }
     },
@@ -1362,6 +3792,10 @@
       "origin": [
        -41,
        -27
+      ],
+      "fist": [
+       -28,
+       50
       ]
      },
      "lift": {
@@ -1369,6 +3803,10 @@
       "origin": [
        -52,
        -29
+      ],
+      "fist": [
+       -40,
+       40
       ]
      },
      "high": {
@@ -1376,6 +3814,10 @@
       "origin": [
        -59,
        -29
+      ],
+      "fist": [
+       -48,
+       31
       ]
      },
      "slam": {
@@ -1383,6 +3825,76 @@
       "origin": [
        -39,
        -27
+      ],
+      "fist": [
+       -19,
+       54
+      ]
+     },
+     "grip30": {
+      "file": "heavy_3_3_right_arm_grip30.png",
+      "origin": [
+       -36,
+       -23
+      ],
+      "fist": [
+       1,
+       57
+      ]
+     },
+     "grip42": {
+      "file": "heavy_3_3_right_arm_grip42.png",
+      "origin": [
+       -33,
+       -20
+      ],
+      "fist": [
+       13,
+       55
+      ]
+     },
+     "grip54": {
+      "file": "heavy_3_3_right_arm_grip54.png",
+      "origin": [
+       -30,
+       -16
+      ],
+      "fist": [
+       24,
+       51
+      ]
+     },
+     "grip66": {
+      "file": "heavy_3_3_right_arm_grip66.png",
+      "origin": [
+       -29,
+       -11
+      ],
+      "fist": [
+       34,
+       45
+      ]
+     },
+     "grip78": {
+      "file": "heavy_3_3_right_arm_grip78.png",
+      "origin": [
+       -28,
+       -6
+      ],
+      "fist": [
+       43,
+       37
+      ]
+     },
+     "grip90": {
+      "file": "heavy_3_3_right_arm_grip90.png",
+      "origin": [
+       -27,
+       -4
+      ],
+      "fist": [
+       50,
+       27
       ]
      }
     },

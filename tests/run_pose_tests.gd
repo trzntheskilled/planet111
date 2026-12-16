@@ -58,6 +58,17 @@ func run():
 		await process_frame
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../Kaiju-Validation/vanguard_poses.png"))
+	# v0.14.32 weapons: a rifle is held in both hands, a sword cuts, items bake into the frames.
+	for role in Rig.ROLES:
+		for lo in [{"rifle": "rifle_assault"}, {"rifle": "rifle_rail_sniper", "shoulder": "sh_radar", "backpack": "bp_jumpjet"}, {"rifle": "sword_katana", "shield": "shield_tower"}]:
+			for d in 4:
+				var rw := Rig.fresh(role)
+				for sl in Rig.SLOTS:
+					rw[sl] = "%s:%d" % [role, d]
+				var bw: Dictionary = Pose.bake(rw, 2, lo)
+				var want: String = "sword" if str(lo.rifle).begins_with("sword") else "rifle"
+				assert(bw.style == want and bw.attack.size() == 4 and bw.fist != Vector2.ZERO)
+	assert(Pose.style_of(Rig.fresh("melee"), {}) == "melee" and Pose.style_of(Rig.fresh("heavy"), {"rifle": "rifle_shotgun"}) == "rifle")
 	assert(Pose.frame_at("attack", 0.25, "heavy") == 1 and Pose.impact_time("heavy") > Pose.impact_time("melee"))
 	print("POSE PASS %d designs x Mk baked (4 classes, idle 4 + attack 4, one crop, outline)" % checks)
 	quit()

@@ -39,6 +39,26 @@ POSES = {
 }
 
 
+# Weapon holds, shared by every class (v0.14.32, creator: rifles take both hands).
+# The game picks, per design, the lead / grip pair whose fists meet a rifle best.
+HOLD_LEAD = {f"hold{-a}": a for a in (-5, -15, -25, -35, -45, -55, -65)}
+HOLD_GRIP = {f"grip{-a}": a for a in (-30, -42, -54, -66, -78, -90)}
+# Sword: the lead hand raises the blade, then cuts.
+SWORD = {"left_arm": {"guard": -60, "raise": -125, "cut": -20}}
+
+
+def fist(img, pivot, deg):
+    """The fist of an arm pose: centre of the pixels farthest along the arm, relative to the
+    pivot, in source pixels."""
+    a = np.asarray(img)[..., 3] > 0
+    ys, xs = np.nonzero(a)
+    rad = math.radians(deg)
+    d = np.array([-math.sin(rad), math.cos(rad)])
+    proj = (xs - pivot[0]) * d[0] + (ys - pivot[1]) * d[1]
+    m = proj >= proj.max() - 12
+    return float(xs[m].mean() - pivot[0]), float(ys[m].mean() - pivot[1])
+
+
 def _cut(px, n):
     strip = Image.fromarray(px.reshape(1, -1, 3).astype(np.uint8), "RGB")
     q = strip.quantize(colors=n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
@@ -121,7 +141,10 @@ def main():
     pal = palette_of(files.values())
     out_dir = os.path.join(project, "assets/units/rig_pose", role)
     os.makedirs(out_dir, exist_ok=True)
-    poses = dict(BODY, **POSES[role])
+    poses = {k: dict(v) for k, v in dict(BODY, **POSES[role]).items()}
+    poses["left_arm"].update(HOLD_LEAD)
+    poses["left_arm"].update(SWORD["left_arm"])
+    poses["right_arm"].update(HOLD_GRIP)
     manifest = {"role": role, "scale": {str(k): v for k, v in SCALE.items()}, "poses": poses, "frames": {}}
     for k in keys:
         mk = int(k.rsplit("_", 1)[1])
@@ -143,6 +166,9 @@ def main():
                 name = f"{k}_{sl}_{pose}.png"
                 nat.save(os.path.join(out_dir, name))
                 entry["parts"][sl][pose] = {"file": name, "origin": list(org)}
+                if sl in ("left_arm", "right_arm"):
+                    fx, fy = fist(im, pv, deg)
+                    entry["parts"][sl][pose]["fist"] = [round(fx * s), round(fy * s)]
         manifest["frames"][k] = entry
         print("baked", k)
     json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w"), indent=1)

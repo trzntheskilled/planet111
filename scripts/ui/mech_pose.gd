@@ -78,8 +78,47 @@ const ATTACKS := {
 }
 
 
-static func clips_of(role: String) -> Dictionary:
-	return {"idle": IDLE, "attack": ATTACKS.get(role, ATTACKS.melee)}
+## v0.14.32 weapons in hand (creator: rifles take both hands). A rifle is held in both
+## fists (lead hand on the barrel, grip hand on the stock) and fires with a kick; a sword is
+## raised and brought down. The hold poses come from the manifest; bake() picks the pair
+## whose fists meet the rifle best for each design.
+const WEAPON_ATTACKS := {
+	"rifle": {
+		"ms": [120, 70, 150, 160], "impact": 1, "fx": "gun",
+		"frames": [
+			{"b": [0, 0], "h": [0, 0], "a": [0, 0]},
+			{"b": [-1, 0], "h": [-1, 0], "a": [-2, 0]},
+			{"b": [-1, 0], "h": [-1, 0], "a": [-1, 0]},
+			{"b": [0, 0], "h": [0, 0], "a": [0, 0]},
+		],
+	},
+	"sword": {
+		"ms": [130, 150, 200, 160], "impact": 2, "fx": "punch",
+		"frames": [
+			{"b": [0, 0], "h": [0, 0], "a": [0, 0], "left_arm": "guard"},
+			{"b": [-1, -1], "h": [-1, -1], "a": [-1, -1], "left_arm": "raise", "blade": "up"},
+			{"b": [3, 1], "h": [3, 1], "a": [3, 1], "left_arm": "cut"},
+			{"b": [1, 0], "h": [1, 0], "a": [1, 0], "left_arm": "guard"},
+		],
+	},
+}
+const ITEMS := "res://assets/arsenal_v21/%s.png"
+
+
+## The animation style of a design: "rifle" / "sword" when it holds one, else its class.
+static func style_of(r: Dictionary, loadout: Dictionary = {}) -> String:
+	var w: String = str(loadout.get("rifle", ""))
+	if w.begins_with("rifle_"):
+		return "rifle"
+	if w.begins_with("sword_"):
+		return "sword"
+	return str(r.get("role", ""))
+
+
+static func clips_of(style: String) -> Dictionary:
+	if WEAPON_ATTACKS.has(style):
+		return {"idle": IDLE, "attack": WEAPON_ATTACKS[style]}
+	return {"idle": IDLE, "attack": ATTACKS.get(style, ATTACKS.melee)}
 
 
 static var _manifests: Dictionary = {}
@@ -118,15 +157,37 @@ static func _series(id: String) -> String:
 	return id.get_slice(":", 1)
 
 
-## {"idle": [Texture2D...], "attack": [...], "feet": Vector2, "fist": Vector2} for a saved
-## rig at Mk 1-3, or {} when the class has no baked poses. Cached per design.
-static func bake(r: Dictionary, mk: int) -> Dictionary:
+static func _item(id: String) -> Image:
+	if id == "":
+		return null
+	var key: String = "item/" + id
+	if not _images.has(key):
+		var img: Image = null
+		if ResourceLoader.exists(ITEMS % id):
+			var t: Texture2D = load(ITEMS % id)
+			img = t.get_image().duplicate()
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+		_images[key] = img
+	return _images[key]
+
+
+## {"idle": [Texture2D...], "attack": [...], "feet": Vector2, "fist": Vector2, "fx": String,
+## "style": String} for a saved rig at Mk 1-3 with its loadout (rifle / sword in hand,
+## shield, backpack, shoulder), or {} when the class has no baked poses. Cached per design.
+static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}) -> Dictionary:
 	var role: String = str(r.get("role", ""))
 	var m: Dictionary = manifest(role)
 	if m.is_empty():
 		return {}
 	mk = clampi(mk, 1, 3)
-	var key: String = "%s|%s|%s|%s|%s|%s|%d" % [role, r.head, r.chest, r.left_arm, r.right_arm, r.legs, mk]
+	var style: String = style_of(r, loadout)
+	var weapon: String = str(loadout.get("rifle", "")) if style in ["rifle", "sword"] else ""
+	var shield: String = str(loadout.get("shield", "")) if style != "rifle" else ""
+	var back: String = str(loadout.get("backpack", ""))
+	var shoulder: String = str(loadout.get("shoulder", ""))
+	var key: String = "%s|%s|%s|%s|%s|%s|%d|%s|%s|%s|%s" % [role, r.head, r.chest, r.left_arm, r.right_arm, r.legs, mk, weapon, shield, back, shoulder]
 	if _baked.has(key):
 		return _baked[key]
 	var frames: Dictionary = m.get("frames", {})
@@ -135,27 +196,71 @@ static func bake(r: Dictionary, mk: int) -> Dictionary:
 	if chest.is_empty() or legs.is_empty():
 		return {}
 	var rise: int = int(legs.rise)
+	var arm_parts := func(slot: String) -> Dictionary:
+		return frames.get("%s_%s_%d" % [role, _series(r[slot]), mk], {}).get("parts", {}).get(slot, {})
+	var socket := func(slot: String) -> Vector2i:
+		return FEET + Vector2i(int(chest.sockets[slot][0]), int(chest.sockets[slot][1]) - rise)
+	var gun: Image = _item(weapon)
+	# Two hands on the rifle: pick the lead (barrel) and grip (stock) poses whose fists sit
+	# where the rifle's foregrip and grip are.
+	var hold := {}
+	if style == "rifle" and gun != null:
+		var gw: int = gun.get_width()
+		var gh: int = gun.get_height()
+		var grip := Vector2(int(0.25 * gw) + 4, int(0.75 * gh) - 1)
+		var fore := Vector2(int(0.62 * gw), int(0.6 * gh))
+		var want: Vector2 = fore - grip
+		var best := INF
+		var lp: Dictionary = arm_parts.call("left_arm")
+		var rp: Dictionary = arm_parts.call("right_arm")
+		for ln in lp:
+			if not str(ln).begins_with("hold") or not lp[ln].has("fist"):
+				continue
+			for rn in rp:
+				if not str(rn).begins_with("grip") or not rp[rn].has("fist"):
+					continue
+				var lf := Vector2(socket.call("left_arm")) + Vector2(lp[ln].fist[0], lp[ln].fist[1])
+				var gf := Vector2(socket.call("right_arm")) + Vector2(rp[rn].fist[0], rp[rn].fist[1])
+				var d: Vector2 = lf - gf
+				var score: float = absf(d.x - want.x) + 2.0 * absf(d.y - want.y)
+				if score < best:
+					best = score
+					hold = {"left_arm": ln, "right_arm": rn, "grip_at": gf}
 	var out: Dictionary = {}
 	var clips: Dictionary = {}
 	var fist := Vector2.ZERO
-	var plays: Dictionary = clips_of(role)
-	var tip: Array = plays.attack.tip
+	var plays: Dictionary = clips_of(style)
+	var tip: Array = plays.attack.get("tip", ["", ""])
 	for clip in plays:
 		var raw: Array[Image] = []
-		for f in plays[clip].frames:
+		for f0 in plays[clip].frames:
+			var f: Dictionary = (f0 as Dictionary).duplicate()
+			if not hold.is_empty():
+				f["left_arm"] = hold.left_arm
+				f["right_arm"] = hold.right_arm
+			elif style == "sword" and not f.has("left_arm"):
+				f["left_arm"] = "guard"
 			var img := Image.create(CANVAS.x, CANVAS.y, false, Image.FORMAT_RGBA8)
+			var a_off: Array = f.get("a", [0, 0])
+			var av := Vector2i(int(a_off[0]), int(a_off[1]))
+			var bv := Vector2i(int(f.get("b", [0, 0])[0]), int(f.get("b", [0, 0])[1]))
+			# Backpack behind everything, centred on the torso.
+			var bp: Image = _item(back)
+			if bp != null:
+				var mid: Vector2i = (socket.call("left_arm") + socket.call("right_arm")) / 2
+				img.blend_rect(bp, Rect2i(Vector2i.ZERO, bp.get_size()), mid + bv - bp.get_size() / 2 + Vector2i(0, 4))
 			# Joint pads: a dark socket behind any arm that left its rest pose, so the
 			# shoulder never opens a gap to the background.
 			for arm in ["left_arm", "right_arm"]:
 				if str(f.get(arm, "rest")) == "rest":
 					continue
-				var d: Array = f.get("a", [0, 0])
-				var c := FEET + Vector2i(int(chest.sockets[arm][0]), int(chest.sockets[arm][1]) - rise) + Vector2i(int(d[0]), int(d[1]))
-				_pad(img, c, 5 if role == "heavy" else 3)
+				_pad(img, socket.call(arm) + av, 5 if role == "heavy" else 3)
+			var lead_fist := Vector2i(-999, -999)
+			var lead_img: Image = null
+			var lead_at := Vector2i.ZERO
 			for slot in ORDER:
-				var part_key: String = "%s_%s_%d" % [role, _series(r[slot]), mk]
 				var pose: String = str(f.get(slot, "rest"))
-				var parts: Dictionary = frames.get(part_key, {}).get("parts", {}).get(slot, {})
+				var parts: Dictionary = arm_parts.call(slot)
 				var p: Dictionary = parts.get(pose, parts.get("rest", {}))
 				if p.is_empty():
 					continue
@@ -166,13 +271,47 @@ static func bake(r: Dictionary, mk: int) -> Dictionary:
 				match slot:
 					"chest": d = f.get("b", [0, 0])
 					"head": d = f.get("h", [0, 0])
-					"left_arm", "right_arm": d = f.get("a", [0, 0])
-				var at := FEET + Vector2i(int(chest.sockets[slot][0]), int(chest.sockets[slot][1]) - rise) \
-					+ Vector2i(int(p.origin[0]), int(p.origin[1])) + Vector2i(int(d[0]), int(d[1]))
+					"left_arm", "right_arm": d = a_off
+				var at: Vector2i = socket.call(slot) + Vector2i(int(p.origin[0]), int(p.origin[1])) + Vector2i(int(d[0]), int(d[1]))
 				var extra: String = {"left_arm": "la", "right_arm": "ra"}.get(slot, "")
 				if extra != "" and f.has(extra):
 					at += Vector2i(int(f[extra][0]), int(f[extra][1]))
+				if slot == "right_arm" and gun != null and style == "rifle":
+					# The rifle sits in front of the body, behind the grip arm.
+					var g_at: Vector2i = Vector2i((hold.grip_at as Vector2).round()) + av - Vector2i(int(0.25 * gun.get_width()) + 4, int(0.75 * gun.get_height()) - 1)
+					img.blend_rect(gun, Rect2i(Vector2i.ZERO, gun.get_size()), g_at)
+					if clip == "attack" and fist == Vector2.ZERO:
+						fist = Vector2(g_at + Vector2i(gun.get_width() - 1, int(0.3 * gun.get_height())) - FEET)
+				if slot == "right_arm" and shoulder != "":
+					var sh: Image = _item(shoulder)
+					if sh != null:
+						var s_at: Vector2i = socket.call("left_arm") + bv - Vector2i(sh.get_width() / 2 - 2, sh.get_height() - 3)
+						img.blend_rect(sh, Rect2i(Vector2i.ZERO, sh.get_size()), s_at)
 				img.blend_rect(src, Rect2i(Vector2i.ZERO, src.get_size()), at)
+				if slot == "left_arm" and p.has("fist"):
+					lead_fist = socket.call("left_arm") + Vector2i(int(p.fist[0]), int(p.fist[1])) + Vector2i(int(d[0]), int(d[1]))
+					lead_img = src
+					lead_at = at
+				if slot == "left_arm" and gun != null and style == "sword":
+					var blade: Image = gun
+					var hilt := Vector2i(int(0.12 * gun.get_width()), gun.get_height() / 2)
+					if str(f.get("blade", "")) == "up":
+						blade = gun.duplicate()
+						blade.rotate_90(COUNTERCLOCKWISE)
+						hilt = Vector2i(gun.get_height() / 2, gun.get_width() - 1 - int(0.12 * gun.get_width()))
+					var b_at: Vector2i = lead_fist - hilt
+					img.blend_rect(blade, Rect2i(Vector2i.ZERO, blade.get_size()), b_at)
+					_wrap(img, lead_img, lead_at, lead_fist)
+					if clip == "attack" and f.get("left_arm", "") == "cut" and fist == Vector2.ZERO:
+						fist = Vector2(b_at + Vector2i(blade.get_width() - 1, blade.get_height() / 2) - FEET)
+				if slot == "right_arm":
+					if style == "rifle" and lead_img != null:
+						# The lead fist closes over the barrel.
+						_wrap(img, lead_img, lead_at, lead_fist)
+					var shd: Image = _item(shield)
+					if shd != null and p.has("fist"):
+						var rf: Vector2i = socket.call("right_arm") + Vector2i(int(p.fist[0]), int(p.fist[1])) + av
+						img.blend_rect(shd, Rect2i(Vector2i.ZERO, shd.get_size()), rf - shd.get_size() / 2 + Vector2i(-2, -2))
 				if clip == "attack" and slot == tip[0] and pose == tip[1] and fist == Vector2.ZERO:
 					fist = Vector2(_tip(src, pose == "slam") + at - FEET)
 			raw.append(img)
@@ -194,8 +333,21 @@ static func bake(r: Dictionary, mk: int) -> Dictionary:
 	out["feet"] = Vector2(FEET - box.position)
 	out["fist"] = fist
 	out["fx"] = str(plays.attack.fx)
+	out["style"] = style
+	out["plasma"] = weapon.contains("plasma")
 	_baked[key] = out
 	return out
+
+
+## Redraws the fist of an arm pose (a 7x7 patch round its fist) over a held item, so the
+## hand wraps the grip instead of the item floating over it.
+static func _wrap(img: Image, arm: Image, at: Vector2i, fist_px: Vector2i) -> void:
+	if arm == null or fist_px.x < -900:
+		return
+	var local: Vector2i = fist_px - at
+	var r := Rect2i(local - Vector2i(3, 3), Vector2i(7, 7)).intersection(Rect2i(Vector2i.ZERO, arm.get_size()))
+	if r.has_area():
+		img.blend_rect(arm, r, at + r.position)
 
 
 static func _pad(img: Image, c: Vector2i, radius: int) -> void:
@@ -281,11 +433,11 @@ static func impact_time(role: String = "melee") -> float:
 ## t_attack < 0 plays idle at `clock`; otherwise the attack clip at t_attack with its
 ## impact flash, dust and a 1 px shake. Returns false when the class has no poses.
 static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet: Vector2, zoom: float,
-		flip: float, mod: Color, clock: float, t_attack: float = -1.0) -> bool:
-	var b: Dictionary = bake(r, mk)
+		flip: float, mod: Color, clock: float, t_attack: float = -1.0, loadout: Dictionary = {}) -> bool:
+	var b: Dictionary = bake(r, mk, loadout)
 	if b.is_empty():
 		return false
-	var role: String = str(r.get("role", ""))
+	var role: String = str(b.get("style", r.get("role", "")))
 	var clip: String = "attack" if t_attack >= 0.0 else "idle"
 	var fi: int = frame_at(clip, t_attack if t_attack >= 0.0 else clock, role)
 	var tex: Texture2D = Swap.swap(b[clip][fi], paint)
@@ -294,7 +446,7 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 	var fx: String = str(b.get("fx", "punch"))
 	var hit: float = t_attack - impact_time(role) if t_attack >= 0.0 else -1.0
 	# A slam shakes harder (2 px, up and down); a shot only kicks.
-	var shake: float = 0.0 if fx == "shot" else (2.0 if fx == "slam" else 1.0)
+	var shake: float = 0.0 if fx in ["shot", "gun"] else (2.0 if fx == "slam" else 1.0)
 	if hit >= 0.0 and hit < 0.12 and shake > 0.0:
 		var sgn: float = 1.0 if int(hit * 40.0) % 2 == 0 else -1.0
 		if fx == "slam":
@@ -323,6 +475,15 @@ static func draw(ci: CanvasItem, r: Dictionary, mk: int, paint: Dictionary, feet
 					ci.draw_rect(Rect2(start + Vector2(run * 0.3, 0), Vector2(run * 0.7, 1)), Color("e8ffff"))
 				_flash(ci, b.fist + Vector2(4, 0), hit, Color("e8ffff"), Color("38d8ff"))
 			"slam": _flash(ci, Vector2(4.0, 0.0), hit, Color("fff6c8"), Color("ff8a1c"), true)
+			"gun":
+				# Muzzle flash and a tracer from the barrel (plasma burns cyan).
+				var hot: Color = Color("e8ffff") if b.get("plasma", false) else Color("fff6c8")
+				var rim: Color = Color("38d8ff") if b.get("plasma", false) else Color("ff9a2c")
+				var stepg: int = mini(3, int(hit / 0.05))
+				var rung: float = [22.0, 40.0, 18.0, 0.0][stepg]
+				if rung > 0.0:
+					ci.draw_rect(Rect2((b.fist + Vector2(4, 0)).round(), Vector2(rung, 1)), rim)
+				_flash(ci, b.fist + Vector2(2, 0), hit, hot, rim)
 			_: _flash(ci, b.fist + Vector2(3, 0), hit)
 	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	return true
