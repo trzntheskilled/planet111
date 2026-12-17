@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.38 • New Ashwing art
+
+Folds in the Ashwing art thread's commit (992c9bf, applied as 0fce292): new fire Ashwing Stage I-III art with idle, fly and fire-breath strips (tools/bake_ashwing_nb.py, tools/pixelize.py, palette tools/kn_palette_v1.png), ashwing entry in data/milestone_a_scenario.json updated. No mech or weapon changes.
+
 ## 0.14.37 • Rifle holds solved per mech
 
 Creator: the way the mech holds the guns needed work.
