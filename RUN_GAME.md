@@ -1,5 +1,12 @@
 # How to open and play KAIJU NOIDS (Milestone B2, v0.3.1)
 
+## 0.14.37 • Rifle holds solved per mech
+
+Creator: the way the mech holds the guns needed work.
+- Lancer and Warden arms are now solved for every design with two-bone IK at bake time (tools/bake_rig_poses.py solve2): the upper arm and forearm turn separately about the real elbow (found from the arm art, not a straight line), so the grip hand lands exactly on a fixed aim line at chest height and the lead hand lands 16-44 px farther along it. In game, each rifle picks the lead reach that matches its foregrip; the grip hand sits on the pistol grip and the stock rests at the shoulder.
+- Fixes the forearm that floated away from the elbow on shoulder-pad arms (Warden design 3).
+- The earlier guessed "aim" pose sets were removed (smaller build).
+
 ## 0.14.36 • Gun art and holds, second pass
 
 Creator: "still can use better work".

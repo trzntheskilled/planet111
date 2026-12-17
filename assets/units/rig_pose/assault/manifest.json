@@ -29,71 +29,7 @@
    "hold65": -65,
    "guard": -60,
    "raise": -125,
-   "cut": -20,
-   "aimL15_95": [
-    -15,
-    -95
-   ],
-   "aimL15_110": [
-    -15,
-    -110
-   ],
-   "aimL15_125": [
-    -15,
-    -125
-   ],
-   "aimL15_140": [
-    -15,
-    -140
-   ],
-   "aimL35_95": [
-    -35,
-    -95
-   ],
-   "aimL35_110": [
-    -35,
-    -110
-   ],
-   "aimL35_125": [
-    -35,
-    -125
-   ],
-   "aimL35_140": [
-    -35,
-    -140
-   ],
-   "aimL55_95": [
-    -55,
-    -95
-   ],
-   "aimL55_110": [
-    -55,
-    -110
-   ],
-   "aimL55_125": [
-    -55,
-    -125
-   ],
-   "aimL55_140": [
-    -55,
-    -140
-   ],
-   "aimL75_95": [
-    -75,
-    -95
-   ],
-   "aimL75_110": [
-    -75,
-    -110
-   ],
-   "aimL75_125": [
-    -75,
-    -125
-   ],
-   "aimL75_140": [
-    -75,
-    -140
-   ]
+   "cut": -20
   },
   "right_arm": {
    "rest": 0,
@@ -104,67 +40,7 @@
    "grip54": -54,
    "grip66": -66,
    "grip78": -78,
-   "grip90": -90,
-   "aimR-15_100": [
-    15,
-    -100
-   ],
-   "aimR-15_120": [
-    15,
-    -120
-   ],
-   "aimR-15_140": [
-    15,
-    -140
-   ],
-   "aimR0_100": [
-    0,
-    -100
-   ],
-   "aimR0_120": [
-    0,
-    -120
-   ],
-   "aimR0_140": [
-    0,
-    -140
-   ],
-   "aimR20_100": [
-    -20,
-    -100
-   ],
-   "aimR20_120": [
-    -20,
-    -120
-   ],
-   "aimR20_140": [
-    -20,
-    -140
-   ],
-   "aimR40_100": [
-    -40,
-    -100
-   ],
-   "aimR40_120": [
-    -40,
-    -120
-   ],
-   "aimR40_140": [
-    -40,
-    -140
-   ],
-   "aimR60_100": [
-    -60,
-    -100
-   ],
-   "aimR60_120": [
-    -60,
-    -120
-   ],
-   "aimR60_140": [
-    -60,
-    -140
-   ]
+   "grip90": -90
   }
  },
  "frames": {
@@ -366,181 +242,101 @@
        26
       ]
      },
-     "aimL15_95": {
-      "file": "assault_0_1_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_0_1_left_arm_ikL16.png",
       "origin": [
-       -2,
-       -9
+       -10,
+       -6
       ],
       "fist": [
-       24,
+       10,
        6
-      ]
-     },
-     "aimL15_110": {
-      "file": "assault_0_1_left_arm_aimL15_110.png",
-      "origin": [
-       -2,
-       -9
       ],
-      "fist": [
-       22,
-       2
-      ]
+      "reached": true
      },
-     "aimL15_125": {
-      "file": "assault_0_1_left_arm_aimL15_125.png",
+     "ikL20": {
+      "file": "assault_0_1_left_arm_ikL20.png",
       "origin": [
-       -2,
-       -9
-      ],
-      "fist": [
-       18,
-       0
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_0_1_left_arm_aimL15_140.png",
-      "origin": [
-       -2,
-       -9
+       -5,
+       -7
       ],
       "fist": [
        14,
-       -2
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_0_1_left_arm_aimL35_95.png",
-      "origin": [
-       -4,
-       -10
+       6
       ],
-      "fist": [
-       29,
-       2
-      ]
+      "reached": true
      },
-     "aimL35_110": {
-      "file": "assault_0_1_left_arm_aimL35_110.png",
+     "ikL24": {
+      "file": "assault_0_1_left_arm_ikL24.png",
       "origin": [
-       -4,
-       -10
-      ],
-      "fist": [
-       26,
-       -2
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_0_1_left_arm_aimL35_125.png",
-      "origin": [
-       -4,
-       -10
-      ],
-      "fist": [
-       22,
-       -5
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_0_1_left_arm_aimL35_140.png",
-      "origin": [
-       -4,
-       -10
+       -2,
+       -8
       ],
       "fist": [
        18,
-       -6
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_0_1_left_arm_aimL55_95.png",
-      "origin": [
-       -6,
-       -11
+       6
       ],
-      "fist": [
-       31,
-       -3
-      ]
+      "reached": true
      },
-     "aimL55_110": {
-      "file": "assault_0_1_left_arm_aimL55_110.png",
+     "ikL28": {
+      "file": "assault_0_1_left_arm_ikL28.png",
       "origin": [
-       -6,
-       -11
-      ],
-      "fist": [
-       28,
-       -7
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_0_1_left_arm_aimL55_125.png",
-      "origin": [
-       -6,
-       -13
-      ],
-      "fist": [
-       25,
-       -10
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_0_1_left_arm_aimL55_140.png",
-      "origin": [
-       -6,
-       -14
-      ],
-      "fist": [
-       21,
-       -12
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_0_1_left_arm_aimL75_95.png",
-      "origin": [
-       -8,
-       -14
-      ],
-      "fist": [
-       32,
+       -2,
        -9
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_0_1_left_arm_aimL75_110.png",
-      "origin": [
-       -8,
-       -17
-      ],
-      "fist": [
-       29,
-       -13
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_0_1_left_arm_aimL75_125.png",
-      "origin": [
-       -8,
-       -19
-      ],
-      "fist": [
-       26,
-       -16
-      ]
-     },
-     "aimL75_140": {
-      "file": "assault_0_1_left_arm_aimL75_140.png",
-      "origin": [
-       -8,
-       -20
       ],
       "fist": [
        22,
-       -17
-      ]
+       6
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_0_1_left_arm_ikL32.png",
+      "origin": [
+       -2,
+       -10
+      ],
+      "fist": [
+       26,
+       6
+      ],
+      "reached": true
+     },
+     "ikL36": {
+      "file": "assault_0_1_left_arm_ikL36.png",
+      "origin": [
+       -4,
+       -10
+      ],
+      "fist": [
+       30,
+       6
+      ],
+      "reached": true
+     },
+     "ikL40": {
+      "file": "assault_0_1_left_arm_ikL40.png",
+      "origin": [
+       -5,
+       -11
+      ],
+      "fist": [
+       33,
+       6
+      ],
+      "reached": false
+     },
+     "ikL44": {
+      "file": "assault_0_1_left_arm_ikL44.png",
+      "origin": [
+       -5,
+       -11
+      ],
+      "fist": [
+       33,
+       5
+      ],
+      "reached": false
      }
     },
     "right_arm": {
@@ -643,170 +439,17 @@
        12
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_0_1_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_0_1_right_arm_ikR.png",
       "origin": [
-       -22,
-       -14
-      ],
-      "fist": [
-       8,
-       19
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_0_1_right_arm_aimR-15_120.png",
-      "origin": [
-       -22,
-       -14
-      ],
-      "fist": [
-       8,
-       13
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_0_1_right_arm_aimR-15_140.png",
-      "origin": [
-       -22,
-       -14
-      ],
-      "fist": [
-       6,
-       7
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_0_1_right_arm_aimR0_100.png",
-      "origin": [
-       -20,
-       -12
+       -17,
+       -10
       ],
       "fist": [
        12,
-       21
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_0_1_right_arm_aimR0_120.png",
-      "origin": [
-       -20,
-       -12
+       8
       ],
-      "fist": [
-       12,
-       15
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_0_1_right_arm_aimR0_140.png",
-      "origin": [
-       -20,
-       -12
-      ],
-      "fist": [
-       10,
-       9
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_0_1_right_arm_aimR20_100.png",
-      "origin": [
-       -18,
-       -11
-      ],
-      "fist": [
-       18,
-       22
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_0_1_right_arm_aimR20_120.png",
-      "origin": [
-       -18,
-       -11
-      ],
-      "fist": [
-       18,
-       16
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_0_1_right_arm_aimR20_140.png",
-      "origin": [
-       -18,
-       -11
-      ],
-      "fist": [
-       17,
-       10
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_0_1_right_arm_aimR40_100.png",
-      "origin": [
-       -16,
-       -9
-      ],
-      "fist": [
-       24,
-       21
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_0_1_right_arm_aimR40_120.png",
-      "origin": [
-       -16,
-       -9
-      ],
-      "fist": [
-       25,
-       15
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_0_1_right_arm_aimR40_140.png",
-      "origin": [
-       -16,
-       -9
-      ],
-      "fist": [
-       23,
-       9
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_0_1_right_arm_aimR60_100.png",
-      "origin": [
-       -14,
-       -6
-      ],
-      "fist": [
-       29,
-       18
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_0_1_right_arm_aimR60_120.png",
-      "origin": [
-       -14,
-       -6
-      ],
-      "fist": [
-       30,
-       12
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_0_1_right_arm_aimR60_140.png",
-      "origin": [
-       -14,
-       -6
-      ],
-      "fist": [
-       28,
-       6
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -1018,181 +661,101 @@
        28
       ]
      },
-     "aimL15_95": {
-      "file": "assault_0_2_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_0_2_left_arm_ikL16.png",
       "origin": [
-       -6,
-       -12
+       -15,
+       -8
       ],
       "fist": [
-       24,
-       8
-      ]
+       6,
+       6
+      ],
+      "reached": true
      },
-     "aimL15_110": {
-      "file": "assault_0_2_left_arm_aimL15_110.png",
+     "ikL20": {
+      "file": "assault_0_2_left_arm_ikL20.png",
       "origin": [
-       -6,
+       -11,
+       -10
+      ],
+      "fist": [
+       10,
+       6
+      ],
+      "reached": true
+     },
+     "ikL24": {
+      "file": "assault_0_2_left_arm_ikL24.png",
+      "origin": [
+       -7,
+       -11
+      ],
+      "fist": [
+       14,
+       6
+      ],
+      "reached": true
+     },
+     "ikL28": {
+      "file": "assault_0_2_left_arm_ikL28.png",
+      "origin": [
+       -4,
+       -11
+      ],
+      "fist": [
+       18,
+       6
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_0_2_left_arm_ikL32.png",
+      "origin": [
+       -5,
        -12
       ],
       "fist": [
        22,
-       4
-      ]
-     },
-     "aimL15_125": {
-      "file": "assault_0_2_left_arm_aimL15_125.png",
-      "origin": [
-       -6,
-       -12
+       6
       ],
-      "fist": [
-       19,
-       1
-      ]
+      "reached": true
      },
-     "aimL15_140": {
-      "file": "assault_0_2_left_arm_aimL15_140.png",
+     "ikL36": {
+      "file": "assault_0_2_left_arm_ikL36.png",
       "origin": [
-       -6,
-       -12
-      ],
-      "fist": [
-       15,
-       -1
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_0_2_left_arm_aimL35_95.png",
-      "origin": [
-       -8,
-       -12
-      ],
-      "fist": [
-       29,
-       4
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_0_2_left_arm_aimL35_110.png",
-      "origin": [
-       -8,
-       -12
-      ],
-      "fist": [
-       27,
-       0
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_0_2_left_arm_aimL35_125.png",
-      "origin": [
-       -8,
-       -12
-      ],
-      "fist": [
-       23,
-       -3
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_0_2_left_arm_aimL35_140.png",
-      "origin": [
-       -8,
-       -12
-      ],
-      "fist": [
-       19,
-       -5
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_0_2_left_arm_aimL55_95.png",
-      "origin": [
-       -9,
-       -12
-      ],
-      "fist": [
-       32,
-       -1
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_0_2_left_arm_aimL55_110.png",
-      "origin": [
-       -9,
-       -12
-      ],
-      "fist": [
-       29,
-       -5
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_0_2_left_arm_aimL55_125.png",
-      "origin": [
-       -9,
+       -7,
        -12
       ],
       "fist": [
        26,
-       -8
-      ]
+       6
+      ],
+      "reached": true
      },
-     "aimL55_140": {
-      "file": "assault_0_2_left_arm_aimL55_140.png",
+     "ikL40": {
+      "file": "assault_0_2_left_arm_ikL40.png",
       "origin": [
-       -9,
-       -13
+       -8,
+       -12
       ],
       "fist": [
-       22,
-       -10
-      ]
+       30,
+       6
+      ],
+      "reached": true
      },
-     "aimL75_95": {
-      "file": "assault_0_2_left_arm_aimL75_95.png",
+     "ikL44": {
+      "file": "assault_0_2_left_arm_ikL44.png",
       "origin": [
-       -11,
+       -9,
        -12
       ],
       "fist": [
        33,
-       -7
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_0_2_left_arm_aimL75_110.png",
-      "origin": [
-       -11,
-       -15
+       6
       ],
-      "fist": [
-       31,
-       -11
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_0_2_left_arm_aimL75_125.png",
-      "origin": [
-       -11,
-       -18
-      ],
-      "fist": [
-       27,
-       -14
-      ]
-     },
-     "aimL75_140": {
-      "file": "assault_0_2_left_arm_aimL75_140.png",
-      "origin": [
-       -11,
-       -19
-      ],
-      "fist": [
-       23,
-       -16
-      ]
+      "reached": false
      }
     },
     "right_arm": {
@@ -1295,170 +858,17 @@
        15
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_0_2_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_0_2_right_arm_ikR.png",
       "origin": [
-       -28,
-       -19
-      ],
-      "fist": [
-       7,
-       22
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_0_2_right_arm_aimR-15_120.png",
-      "origin": [
-       -28,
-       -19
-      ],
-      "fist": [
-       8,
-       15
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_0_2_right_arm_aimR-15_140.png",
-      "origin": [
-       -28,
-       -19
-      ],
-      "fist": [
-       7,
-       8
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_0_2_right_arm_aimR0_100.png",
-      "origin": [
-       -27,
-       -17
+       -24,
+       -9
       ],
       "fist": [
        12,
-       24
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_0_2_right_arm_aimR0_120.png",
-      "origin": [
-       -27,
-       -17
+       7
       ],
-      "fist": [
-       13,
-       17
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_0_2_right_arm_aimR0_140.png",
-      "origin": [
-       -27,
-       -17
-      ],
-      "fist": [
-       11,
-       10
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_0_2_right_arm_aimR20_100.png",
-      "origin": [
-       -26,
-       -12
-      ],
-      "fist": [
-       18,
-       26
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_0_2_right_arm_aimR20_120.png",
-      "origin": [
-       -26,
-       -12
-      ],
-      "fist": [
-       19,
-       19
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_0_2_right_arm_aimR20_140.png",
-      "origin": [
-       -26,
-       -12
-      ],
-      "fist": [
-       18,
-       12
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_0_2_right_arm_aimR40_100.png",
-      "origin": [
-       -24,
-       -9
-      ],
-      "fist": [
-       25,
-       25
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_0_2_right_arm_aimR40_120.png",
-      "origin": [
-       -24,
-       -9
-      ],
-      "fist": [
-       26,
-       18
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_0_2_right_arm_aimR40_140.png",
-      "origin": [
-       -24,
-       -9
-      ],
-      "fist": [
-       24,
-       11
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_0_2_right_arm_aimR60_100.png",
-      "origin": [
-       -20,
-       -6
-      ],
-      "fist": [
-       31,
-       22
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_0_2_right_arm_aimR60_120.png",
-      "origin": [
-       -20,
-       -6
-      ],
-      "fist": [
-       32,
-       15
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_0_2_right_arm_aimR60_140.png",
-      "origin": [
-       -20,
-       -6
-      ],
-      "fist": [
-       30,
-       8
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -1670,181 +1080,101 @@
        30
       ]
      },
-     "aimL15_95": {
-      "file": "assault_0_3_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_0_3_left_arm_ikL16.png",
+      "origin": [
+       -21,
+       -4
+      ],
+      "fist": [
+       2,
+       7
+      ],
+      "reached": true
+     },
+     "ikL20": {
+      "file": "assault_0_3_left_arm_ikL20.png",
+      "origin": [
+       -18,
+       -10
+      ],
+      "fist": [
+       6,
+       7
+      ],
+      "reached": true
+     },
+     "ikL24": {
+      "file": "assault_0_3_left_arm_ikL24.png",
+      "origin": [
+       -13,
+       -14
+      ],
+      "fist": [
+       10,
+       7
+      ],
+      "reached": true
+     },
+     "ikL28": {
+      "file": "assault_0_3_left_arm_ikL28.png",
+      "origin": [
+       -9,
+       -17
+      ],
+      "fist": [
+       14,
+       7
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_0_3_left_arm_ikL32.png",
+      "origin": [
+       -5,
+       -18
+      ],
+      "fist": [
+       18,
+       7
+      ],
+      "reached": true
+     },
+     "ikL36": {
+      "file": "assault_0_3_left_arm_ikL36.png",
+      "origin": [
+       -3,
+       -18
+      ],
+      "fist": [
+       22,
+       7
+      ],
+      "reached": true
+     },
+     "ikL40": {
+      "file": "assault_0_3_left_arm_ikL40.png",
       "origin": [
        -5,
        -18
       ],
       "fist": [
        26,
-       9
-      ]
-     },
-     "aimL15_110": {
-      "file": "assault_0_3_left_arm_aimL15_110.png",
-      "origin": [
-       -5,
-       -18
+       7
       ],
-      "fist": [
-       24,
-       5
-      ]
+      "reached": true
      },
-     "aimL15_125": {
-      "file": "assault_0_3_left_arm_aimL15_125.png",
+     "ikL44": {
+      "file": "assault_0_3_left_arm_ikL44.png",
       "origin": [
-       -5,
-       -18
-      ],
-      "fist": [
-       20,
-       1
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_0_3_left_arm_aimL15_140.png",
-      "origin": [
-       -5,
-       -18
-      ],
-      "fist": [
-       16,
-       -1
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_0_3_left_arm_aimL35_95.png",
-      "origin": [
-       -9,
+       -7,
        -17
       ],
       "fist": [
-       31,
-       5
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_0_3_left_arm_aimL35_110.png",
-      "origin": [
-       -9,
-       -17
+       30,
+       7
       ],
-      "fist": [
-       29,
-       1
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_0_3_left_arm_aimL35_125.png",
-      "origin": [
-       -9,
-       -17
-      ],
-      "fist": [
-       25,
-       -3
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_0_3_left_arm_aimL35_140.png",
-      "origin": [
-       -9,
-       -17
-      ],
-      "fist": [
-       21,
-       -5
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_0_3_left_arm_aimL55_95.png",
-      "origin": [
-       -14,
-       -14
-      ],
-      "fist": [
-       34,
-       -1
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_0_3_left_arm_aimL55_110.png",
-      "origin": [
-       -14,
-       -14
-      ],
-      "fist": [
-       32,
-       -5
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_0_3_left_arm_aimL55_125.png",
-      "origin": [
-       -14,
-       -14
-      ],
-      "fist": [
-       28,
-       -8
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_0_3_left_arm_aimL55_140.png",
-      "origin": [
-       -14,
-       -14
-      ],
-      "fist": [
-       24,
-       -11
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_0_3_left_arm_aimL75_95.png",
-      "origin": [
-       -17,
-       -14
-      ],
-      "fist": [
-       35,
-       -7
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_0_3_left_arm_aimL75_110.png",
-      "origin": [
-       -17,
-       -16
-      ],
-      "fist": [
-       33,
-       -11
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_0_3_left_arm_aimL75_125.png",
-      "origin": [
-       -17,
-       -18
-      ],
-      "fist": [
-       29,
-       -14
-      ]
-     },
-     "aimL75_140": {
-      "file": "assault_0_3_left_arm_aimL75_140.png",
-      "origin": [
-       -17,
-       -20
-      ],
-      "fist": [
-       25,
-       -17
-      ]
+      "reached": true
      }
     },
     "right_arm": {
@@ -1947,170 +1277,17 @@
        9
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_0_3_right_arm_aimR-15_100.png",
-      "origin": [
-       -34,
-       -26
-      ],
-      "fist": [
-       10,
-       23
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_0_3_right_arm_aimR-15_120.png",
-      "origin": [
-       -34,
-       -26
-      ],
-      "fist": [
-       11,
-       16
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_0_3_right_arm_aimR-15_140.png",
-      "origin": [
-       -34,
-       -26
-      ],
-      "fist": [
-       9,
-       9
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_0_3_right_arm_aimR0_100.png",
-      "origin": [
-       -31,
-       -22
-      ],
-      "fist": [
-       15,
-       25
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_0_3_right_arm_aimR0_120.png",
-      "origin": [
-       -31,
-       -22
-      ],
-      "fist": [
-       16,
-       18
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_0_3_right_arm_aimR0_140.png",
-      "origin": [
-       -31,
-       -22
-      ],
-      "fist": [
-       14,
-       11
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_0_3_right_arm_aimR20_100.png",
-      "origin": [
-       -30,
-       -17
-      ],
-      "fist": [
-       22,
-       25
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_0_3_right_arm_aimR20_120.png",
-      "origin": [
-       -30,
-       -17
-      ],
-      "fist": [
-       23,
-       18
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_0_3_right_arm_aimR20_140.png",
-      "origin": [
-       -30,
-       -17
-      ],
-      "fist": [
-       21,
-       11
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_0_3_right_arm_aimR40_100.png",
+     "ikR": {
+      "file": "assault_0_3_right_arm_ikR.png",
       "origin": [
        -28,
-       -12
+       -14
       ],
       "fist": [
-       29,
-       23
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_0_3_right_arm_aimR40_120.png",
-      "origin": [
-       -28,
-       -12
+       12,
+       6
       ],
-      "fist": [
-       29,
-       16
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_0_3_right_arm_aimR40_140.png",
-      "origin": [
-       -28,
-       -12
-      ],
-      "fist": [
-       28,
-       9
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_0_3_right_arm_aimR60_100.png",
-      "origin": [
-       -28,
-       -8
-      ],
-      "fist": [
-       34,
-       19
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_0_3_right_arm_aimR60_120.png",
-      "origin": [
-       -28,
-       -8
-      ],
-      "fist": [
-       35,
-       12
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_0_3_right_arm_aimR60_140.png",
-      "origin": [
-       -28,
-       -8
-      ],
-      "fist": [
-       33,
-       5
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -2322,181 +1499,101 @@
        30
       ]
      },
-     "aimL15_95": {
-      "file": "assault_1_1_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_1_1_left_arm_ikL16.png",
       "origin": [
-       -4,
-       -10
+       -13,
+       -7
       ],
       "fist": [
-       24,
-       10
-      ]
+       8,
+       8
+      ],
+      "reached": true
      },
-     "aimL15_110": {
-      "file": "assault_1_1_left_arm_aimL15_110.png",
+     "ikL20": {
+      "file": "assault_1_1_left_arm_ikL20.png",
       "origin": [
-       -4,
-       -10
+       -9,
+       -8
       ],
       "fist": [
-       22,
-       6
-      ]
+       12,
+       8
+      ],
+      "reached": true
      },
-     "aimL15_125": {
-      "file": "assault_1_1_left_arm_aimL15_125.png",
+     "ikL24": {
+      "file": "assault_1_1_left_arm_ikL24.png",
       "origin": [
-       -4,
-       -10
+       -5,
+       -9
       ],
       "fist": [
-       19,
-       3
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_1_1_left_arm_aimL15_140.png",
-      "origin": [
-       -4,
-       -10
+       16,
+       8
       ],
-      "fist": [
-       15,
-       0
-      ]
+      "reached": true
      },
-     "aimL35_95": {
-      "file": "assault_1_1_left_arm_aimL35_95.png",
+     "ikL28": {
+      "file": "assault_1_1_left_arm_ikL28.png",
       "origin": [
-       -6,
-       -11
-      ],
-      "fist": [
-       29,
-       7
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_1_1_left_arm_aimL35_110.png",
-      "origin": [
-       -6,
-       -11
-      ],
-      "fist": [
-       27,
-       2
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_1_1_left_arm_aimL35_125.png",
-      "origin": [
-       -6,
-       -11
-      ],
-      "fist": [
-       24,
-       -1
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_1_1_left_arm_aimL35_140.png",
-      "origin": [
-       -6,
-       -11
+       -3,
+       -9
       ],
       "fist": [
        20,
-       -3
-      ]
+       8
+      ],
+      "reached": true
      },
-     "aimL55_95": {
-      "file": "assault_1_1_left_arm_aimL55_95.png",
+     "ikL32": {
+      "file": "assault_1_1_left_arm_ikL32.png",
       "origin": [
-       -7,
-       -11
+       -5,
+       -10
       ],
       "fist": [
-       32,
-       2
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_1_1_left_arm_aimL55_110.png",
-      "origin": [
-       -7,
-       -11
+       24,
+       8
       ],
-      "fist": [
-       30,
-       -3
-      ]
+      "reached": true
      },
-     "aimL55_125": {
-      "file": "assault_1_1_left_arm_aimL55_125.png",
+     "ikL36": {
+      "file": "assault_1_1_left_arm_ikL36.png",
       "origin": [
-       -7,
-       -11
-      ],
-      "fist": [
-       27,
-       -6
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_1_1_left_arm_aimL55_140.png",
-      "origin": [
-       -7,
-       -11
-      ],
-      "fist": [
-       23,
-       -8
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_1_1_left_arm_aimL75_95.png",
-      "origin": [
-       -9,
-       -11
-      ],
-      "fist": [
-       34,
-       -4
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_1_1_left_arm_aimL75_110.png",
-      "origin": [
-       -9,
-       -14
-      ],
-      "fist": [
-       32,
-       -8
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_1_1_left_arm_aimL75_125.png",
-      "origin": [
-       -9,
-       -16
+       -6,
+       -10
       ],
       "fist": [
        28,
-       -12
-      ]
+       8
+      ],
+      "reached": true
      },
-     "aimL75_140": {
-      "file": "assault_1_1_left_arm_aimL75_140.png",
+     "ikL40": {
+      "file": "assault_1_1_left_arm_ikL40.png",
       "origin": [
-       -9,
-       -17
+       -7,
+       -11
       ],
       "fist": [
-       25,
-       -14
-      ]
+       32,
+       7
+      ],
+      "reached": true
+     },
+     "ikL44": {
+      "file": "assault_1_1_left_arm_ikL44.png",
+      "origin": [
+       -7,
+       -11
+      ],
+      "fist": [
+       33,
+       7
+      ],
+      "reached": false
      }
     },
     "right_arm": {
@@ -2599,170 +1696,17 @@
        13
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_1_1_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_1_1_right_arm_ikR.png",
       "origin": [
-       -25,
-       -14
-      ],
-      "fist": [
-       7,
-       21
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_1_1_right_arm_aimR-15_120.png",
-      "origin": [
-       -25,
-       -14
-      ],
-      "fist": [
-       8,
-       14
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_1_1_right_arm_aimR-15_140.png",
-      "origin": [
-       -25,
-       -14
-      ],
-      "fist": [
-       6,
-       8
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_1_1_right_arm_aimR0_100.png",
-      "origin": [
-       -25,
-       -9
-      ],
-      "fist": [
-       11,
-       23
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_1_1_right_arm_aimR0_120.png",
-      "origin": [
-       -25,
-       -9
+       -23,
+       -5
       ],
       "fist": [
        12,
-       16
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_1_1_right_arm_aimR0_140.png",
-      "origin": [
-       -25,
-       -9
+       8
       ],
-      "fist": [
-       11,
-       10
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_1_1_right_arm_aimR20_100.png",
-      "origin": [
-       -25,
-       -7
-      ],
-      "fist": [
-       18,
-       24
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_1_1_right_arm_aimR20_120.png",
-      "origin": [
-       -25,
-       -7
-      ],
-      "fist": [
-       18,
-       18
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_1_1_right_arm_aimR20_140.png",
-      "origin": [
-       -25,
-       -7
-      ],
-      "fist": [
-       17,
-       11
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_1_1_right_arm_aimR40_100.png",
-      "origin": [
-       -22,
-       -5
-      ],
-      "fist": [
-       24,
-       23
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_1_1_right_arm_aimR40_120.png",
-      "origin": [
-       -22,
-       -5
-      ],
-      "fist": [
-       25,
-       17
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_1_1_right_arm_aimR40_140.png",
-      "origin": [
-       -22,
-       -5
-      ],
-      "fist": [
-       23,
-       10
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_1_1_right_arm_aimR60_100.png",
-      "origin": [
-       -18,
-       -3
-      ],
-      "fist": [
-       30,
-       20
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_1_1_right_arm_aimR60_120.png",
-      "origin": [
-       -18,
-       -3
-      ],
-      "fist": [
-       31,
-       14
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_1_1_right_arm_aimR60_140.png",
-      "origin": [
-       -18,
-       -3
-      ],
-      "fist": [
-       29,
-       7
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -2974,181 +1918,101 @@
        30
       ]
      },
-     "aimL15_95": {
-      "file": "assault_1_2_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_1_2_left_arm_ikL16.png",
       "origin": [
-       -5,
-       -13
+       -20,
+       -7
       ],
       "fist": [
-       26,
+       5,
        8
-      ]
+      ],
+      "reached": true
      },
-     "aimL15_110": {
-      "file": "assault_1_2_left_arm_aimL15_110.png",
+     "ikL20": {
+      "file": "assault_1_2_left_arm_ikL20.png",
       "origin": [
-       -5,
-       -13
+       -16,
+       -9
       ],
       "fist": [
-       24,
-       4
-      ]
+       8,
+       8
+      ],
+      "reached": true
      },
-     "aimL15_125": {
-      "file": "assault_1_2_left_arm_aimL15_125.png",
+     "ikL24": {
+      "file": "assault_1_2_left_arm_ikL24.png",
       "origin": [
-       -5,
+       -11,
+       -11
+      ],
+      "fist": [
+       12,
+       8
+      ],
+      "reached": true
+     },
+     "ikL28": {
+      "file": "assault_1_2_left_arm_ikL28.png",
+      "origin": [
+       -7,
+       -12
+      ],
+      "fist": [
+       16,
+       8
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_1_2_left_arm_ikL32.png",
+      "origin": [
+       -4,
        -13
       ],
       "fist": [
        20,
-       1
-      ]
+       8
+      ],
+      "reached": true
      },
-     "aimL15_140": {
-      "file": "assault_1_2_left_arm_aimL15_140.png",
+     "ikL36": {
+      "file": "assault_1_2_left_arm_ikL36.png",
       "origin": [
-       -5,
+       -4,
        -13
       ],
       "fist": [
-       16,
-       -2
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_1_2_left_arm_aimL35_95.png",
-      "origin": [
-       -7,
-       -14
-      ],
-      "fist": [
-       31,
-       4
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_1_2_left_arm_aimL35_110.png",
-      "origin": [
-       -7,
-       -14
-      ],
-      "fist": [
-       28,
-       0
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_1_2_left_arm_aimL35_125.png",
-      "origin": [
-       -7,
-       -14
-      ],
-      "fist": [
-       25,
-       -3
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_1_2_left_arm_aimL35_140.png",
-      "origin": [
-       -7,
-       -14
-      ],
-      "fist": [
-       21,
-       -6
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_1_2_left_arm_aimL55_95.png",
-      "origin": [
-       -10,
-       -14
-      ],
-      "fist": [
-       34,
-       -1
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_1_2_left_arm_aimL55_110.png",
-      "origin": [
-       -10,
-       -14
-      ],
-      "fist": [
-       31,
-       -5
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_1_2_left_arm_aimL55_125.png",
-      "origin": [
-       -10,
-       -14
-      ],
-      "fist": [
-       28,
-       -9
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_1_2_left_arm_aimL55_140.png",
-      "origin": [
-       -10,
-       -14
-      ],
-      "fist": [
        24,
-       -11
-      ]
+       8
+      ],
+      "reached": true
      },
-     "aimL75_95": {
-      "file": "assault_1_2_left_arm_aimL75_95.png",
+     "ikL40": {
+      "file": "assault_1_2_left_arm_ikL40.png",
       "origin": [
-       -12,
+       -6,
        -14
-      ],
-      "fist": [
-       35,
-       -7
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_1_2_left_arm_aimL75_110.png",
-      "origin": [
-       -12,
-       -17
-      ],
-      "fist": [
-       33,
-       -12
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_1_2_left_arm_aimL75_125.png",
-      "origin": [
-       -12,
-       -19
       ],
       "fist": [
        29,
-       -15
-      ]
+       8
+      ],
+      "reached": true
      },
-     "aimL75_140": {
-      "file": "assault_1_2_left_arm_aimL75_140.png",
+     "ikL44": {
+      "file": "assault_1_2_left_arm_ikL44.png",
       "origin": [
-       -12,
-       -20
+       -8,
+       -14
       ],
       "fist": [
-       25,
-       -17
-      ]
+       33,
+       8
+      ],
+      "reached": true
      }
     },
     "right_arm": {
@@ -3251,170 +2115,17 @@
        12
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_1_2_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_1_2_right_arm_ikR.png",
       "origin": [
-       -31,
-       -21
-      ],
-      "fist": [
-       8,
-       23
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_1_2_right_arm_aimR-15_120.png",
-      "origin": [
-       -31,
-       -21
-      ],
-      "fist": [
-       9,
-       16
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_1_2_right_arm_aimR-15_140.png",
-      "origin": [
-       -31,
-       -21
-      ],
-      "fist": [
-       7,
-       9
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_1_2_right_arm_aimR0_100.png",
-      "origin": [
-       -29,
-       -19
+       -28,
+       -10
       ],
       "fist": [
        12,
-       25
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_1_2_right_arm_aimR0_120.png",
-      "origin": [
-       -29,
-       -19
+       4
       ],
-      "fist": [
-       13,
-       18
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_1_2_right_arm_aimR0_140.png",
-      "origin": [
-       -29,
-       -19
-      ],
-      "fist": [
-       12,
-       11
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_1_2_right_arm_aimR20_100.png",
-      "origin": [
-       -29,
-       -14
-      ],
-      "fist": [
-       19,
-       26
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_1_2_right_arm_aimR20_120.png",
-      "origin": [
-       -29,
-       -14
-      ],
-      "fist": [
-       20,
-       19
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_1_2_right_arm_aimR20_140.png",
-      "origin": [
-       -29,
-       -14
-      ],
-      "fist": [
-       19,
-       12
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_1_2_right_arm_aimR40_100.png",
-      "origin": [
-       -27,
-       -8
-      ],
-      "fist": [
-       26,
-       25
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_1_2_right_arm_aimR40_120.png",
-      "origin": [
-       -27,
-       -8
-      ],
-      "fist": [
-       27,
-       18
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_1_2_right_arm_aimR40_140.png",
-      "origin": [
-       -27,
-       -8
-      ],
-      "fist": [
-       26,
-       11
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_1_2_right_arm_aimR60_100.png",
-      "origin": [
-       -23,
-       -5
-      ],
-      "fist": [
-       32,
-       21
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_1_2_right_arm_aimR60_120.png",
-      "origin": [
-       -23,
-       -5
-      ],
-      "fist": [
-       33,
-       14
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_1_2_right_arm_aimR60_140.png",
-      "origin": [
-       -23,
-       -5
-      ],
-      "fist": [
-       32,
-       7
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -3626,181 +2337,101 @@
        32
       ]
      },
-     "aimL15_95": {
-      "file": "assault_1_3_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_1_3_left_arm_ikL16.png",
       "origin": [
-       -6,
-       -16
+       -12,
+       -17
       ],
       "fist": [
-       28,
-       9
-      ]
+       -2,
+       8
+      ],
+      "reached": true
      },
-     "aimL15_110": {
-      "file": "assault_1_3_left_arm_aimL15_110.png",
+     "ikL20": {
+      "file": "assault_1_3_left_arm_ikL20.png",
       "origin": [
-       -6,
-       -16
-      ],
-      "fist": [
-       25,
-       4
-      ]
-     },
-     "aimL15_125": {
-      "file": "assault_1_3_left_arm_aimL15_125.png",
-      "origin": [
-       -6,
-       -16
-      ],
-      "fist": [
-       22,
-       1
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_1_3_left_arm_aimL15_140.png",
-      "origin": [
-       -6,
-       -16
-      ],
-      "fist": [
-       17,
-       -2
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_1_3_left_arm_aimL35_95.png",
-      "origin": [
-       -9,
-       -16
-      ],
-      "fist": [
-       33,
-       4
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_1_3_left_arm_aimL35_110.png",
-      "origin": [
-       -9,
-       -16
-      ],
-      "fist": [
-       31,
-       0
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_1_3_left_arm_aimL35_125.png",
-      "origin": [
-       -9,
-       -16
-      ],
-      "fist": [
-       27,
-       -4
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_1_3_left_arm_aimL35_140.png",
-      "origin": [
-       -9,
-       -16
-      ],
-      "fist": [
-       22,
+       -23,
        -6
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_1_3_left_arm_aimL55_95.png",
-      "origin": [
-       -12,
-       -17
       ],
       "fist": [
-       36,
-       -1
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_1_3_left_arm_aimL55_110.png",
-      "origin": [
-       -12,
-       -17
+       3,
+       6
       ],
-      "fist": [
-       34,
-       -6
-      ]
+      "reached": true
      },
-     "aimL55_125": {
-      "file": "assault_1_3_left_arm_aimL55_125.png",
+     "ikL24": {
+      "file": "assault_1_3_left_arm_ikL24.png",
       "origin": [
-       -12,
-       -17
-      ],
-      "fist": [
-       30,
+       -19,
        -10
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_1_3_left_arm_aimL55_140.png",
-      "origin": [
-       -12,
-       -17
       ],
       "fist": [
-       26,
-       -12
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_1_3_left_arm_aimL75_95.png",
-      "origin": [
-       -15,
-       -16
+       7,
+       6
       ],
-      "fist": [
-       38,
-       -8
-      ]
+      "reached": true
      },
-     "aimL75_110": {
-      "file": "assault_1_3_left_arm_aimL75_110.png",
+     "ikL28": {
+      "file": "assault_1_3_left_arm_ikL28.png",
       "origin": [
-       -15,
-       -18
-      ],
-      "fist": [
-       35,
+       -14,
        -13
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_1_3_left_arm_aimL75_125.png",
-      "origin": [
-       -15,
-       -20
       ],
       "fist": [
-       31,
-       -16
-      ]
+       11,
+       6
+      ],
+      "reached": true
      },
-     "aimL75_140": {
-      "file": "assault_1_3_left_arm_aimL75_140.png",
+     "ikL32": {
+      "file": "assault_1_3_left_arm_ikL32.png",
       "origin": [
-       -15,
-       -22
+       -10,
+       -15
+      ],
+      "fist": [
+       15,
+       6
+      ],
+      "reached": true
+     },
+     "ikL36": {
+      "file": "assault_1_3_left_arm_ikL36.png",
+      "origin": [
+       -6,
+       -15
+      ],
+      "fist": [
+       19,
+       6
+      ],
+      "reached": true
+     },
+     "ikL40": {
+      "file": "assault_1_3_left_arm_ikL40.png",
+      "origin": [
+       -4,
+       -15
+      ],
+      "fist": [
+       23,
+       6
+      ],
+      "reached": true
+     },
+     "ikL44": {
+      "file": "assault_1_3_left_arm_ikL44.png",
+      "origin": [
+       -6,
+       -16
       ],
       "fist": [
        27,
-       -19
-      ]
+       6
+      ],
+      "reached": true
      }
     },
     "right_arm": {
@@ -3903,170 +2534,17 @@
        13
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_1_3_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_1_3_right_arm_ikR.png",
       "origin": [
-       -34,
-       -24
+       -31,
+       -15
       ],
       "fist": [
-       9,
-       24
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_1_3_right_arm_aimR-15_120.png",
-      "origin": [
-       -34,
-       -24
+       12,
+       4
       ],
-      "fist": [
-       10,
-       16
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_1_3_right_arm_aimR-15_140.png",
-      "origin": [
-       -34,
-       -24
-      ],
-      "fist": [
-       8,
-       9
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_1_3_right_arm_aimR0_100.png",
-      "origin": [
-       -33,
-       -22
-      ],
-      "fist": [
-       15,
-       26
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_1_3_right_arm_aimR0_120.png",
-      "origin": [
-       -33,
-       -22
-      ],
-      "fist": [
-       15,
-       19
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_1_3_right_arm_aimR0_140.png",
-      "origin": [
-       -33,
-       -22
-      ],
-      "fist": [
-       13,
-       12
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_1_3_right_arm_aimR20_100.png",
-      "origin": [
-       -32,
-       -18
-      ],
-      "fist": [
-       22,
-       27
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_1_3_right_arm_aimR20_120.png",
-      "origin": [
-       -32,
-       -18
-      ],
-      "fist": [
-       23,
-       20
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_1_3_right_arm_aimR20_140.png",
-      "origin": [
-       -32,
-       -18
-      ],
-      "fist": [
-       21,
-       13
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_1_3_right_arm_aimR40_100.png",
-      "origin": [
-       -30,
-       -13
-      ],
-      "fist": [
-       29,
-       26
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_1_3_right_arm_aimR40_120.png",
-      "origin": [
-       -30,
-       -13
-      ],
-      "fist": [
-       30,
-       18
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_1_3_right_arm_aimR40_140.png",
-      "origin": [
-       -30,
-       -13
-      ],
-      "fist": [
-       28,
-       11
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_1_3_right_arm_aimR60_100.png",
-      "origin": [
-       -26,
-       -7
-      ],
-      "fist": [
-       36,
-       22
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_1_3_right_arm_aimR60_120.png",
-      "origin": [
-       -26,
-       -7
-      ],
-      "fist": [
-       37,
-       14
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_1_3_right_arm_aimR60_140.png",
-      "origin": [
-       -26,
-       -7
-      ],
-      "fist": [
-       35,
-       7
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -4278,181 +2756,101 @@
        29
       ]
      },
-     "aimL15_95": {
-      "file": "assault_2_1_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_2_1_left_arm_ikL16.png",
       "origin": [
-       -4,
-       -9
+       -14,
+       -6
       ],
       "fist": [
-       22,
-       9
-      ]
+       6,
+       7
+      ],
+      "reached": true
      },
-     "aimL15_110": {
-      "file": "assault_2_1_left_arm_aimL15_110.png",
+     "ikL20": {
+      "file": "assault_2_1_left_arm_ikL20.png",
       "origin": [
-       -4,
-       -9
+       -10,
+       -8
       ],
       "fist": [
-       20,
-       6
-      ]
-     },
-     "aimL15_125": {
-      "file": "assault_2_1_left_arm_aimL15_125.png",
-      "origin": [
-       -4,
-       -9
+       10,
+       7
       ],
-      "fist": [
-       17,
-       2
-      ]
+      "reached": true
      },
-     "aimL15_140": {
-      "file": "assault_2_1_left_arm_aimL15_140.png",
+     "ikL24": {
+      "file": "assault_2_1_left_arm_ikL24.png",
       "origin": [
-       -4,
+       -6,
        -9
       ],
       "fist": [
        14,
-       0
-      ]
+       7
+      ],
+      "reached": true
      },
-     "aimL35_95": {
-      "file": "assault_2_1_left_arm_aimL35_95.png",
+     "ikL28": {
+      "file": "assault_2_1_left_arm_ikL28.png",
       "origin": [
-       -5,
-       -8
+       -3,
+       -9
       ],
       "fist": [
-       27,
-       6
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_2_1_left_arm_aimL35_110.png",
-      "origin": [
-       -5,
-       -8
+       18,
+       7
       ],
-      "fist": [
-       25,
-       2
-      ]
+      "reached": true
      },
-     "aimL35_125": {
-      "file": "assault_2_1_left_arm_aimL35_125.png",
+     "ikL32": {
+      "file": "assault_2_1_left_arm_ikL32.png",
       "origin": [
-       -5,
-       -8
+       -4,
+       -9
       ],
       "fist": [
        22,
-       -1
-      ]
+       7
+      ],
+      "reached": true
      },
-     "aimL35_140": {
-      "file": "assault_2_1_left_arm_aimL35_140.png",
+     "ikL36": {
+      "file": "assault_2_1_left_arm_ikL36.png",
       "origin": [
        -5,
-       -8
+       -9
       ],
       "fist": [
-       19,
-       -3
-      ]
+       26,
+       7
+      ],
+      "reached": true
      },
-     "aimL55_95": {
-      "file": "assault_2_1_left_arm_aimL55_95.png",
+     "ikL40": {
+      "file": "assault_2_1_left_arm_ikL40.png",
       "origin": [
-       -7,
+       -6,
        -8
       ],
       "fist": [
        30,
-       1
-      ]
+       7
+      ],
+      "reached": true
      },
-     "aimL55_110": {
-      "file": "assault_2_1_left_arm_aimL55_110.png",
+     "ikL44": {
+      "file": "assault_2_1_left_arm_ikL44.png",
       "origin": [
        -7,
        -8
-      ],
-      "fist": [
-       28,
-       -3
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_2_1_left_arm_aimL55_125.png",
-      "origin": [
-       -7,
-       -10
-      ],
-      "fist": [
-       25,
-       -6
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_2_1_left_arm_aimL55_140.png",
-      "origin": [
-       -7,
-       -11
-      ],
-      "fist": [
-       22,
-       -8
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_2_1_left_arm_aimL75_95.png",
-      "origin": [
-       -9,
-       -10
       ],
       "fist": [
        32,
-       -4
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_2_1_left_arm_aimL75_110.png",
-      "origin": [
-       -9,
-       -13
+       6
       ],
-      "fist": [
-       30,
-       -8
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_2_1_left_arm_aimL75_125.png",
-      "origin": [
-       -9,
-       -15
-      ],
-      "fist": [
-       27,
-       -11
-      ]
-     },
-     "aimL75_140": {
-      "file": "assault_2_1_left_arm_aimL75_140.png",
-      "origin": [
-       -9,
-       -16
-      ],
-      "fist": [
-       23,
-       -13
-      ]
+      "reached": false
      }
     },
     "right_arm": {
@@ -4555,170 +2953,17 @@
        12
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_2_1_right_arm_aimR-15_100.png",
-      "origin": [
-       -23,
-       -13
-      ],
-      "fist": [
-       7,
-       18
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_2_1_right_arm_aimR-15_120.png",
-      "origin": [
-       -23,
-       -13
-      ],
-      "fist": [
-       7,
-       12
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_2_1_right_arm_aimR-15_140.png",
-      "origin": [
-       -23,
-       -13
-      ],
-      "fist": [
-       6,
-       6
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_2_1_right_arm_aimR0_100.png",
-      "origin": [
-       -21,
-       -11
-      ],
-      "fist": [
-       11,
-       20
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_2_1_right_arm_aimR0_120.png",
-      "origin": [
-       -21,
-       -11
-      ],
-      "fist": [
-       11,
-       14
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_2_1_right_arm_aimR0_140.png",
-      "origin": [
-       -21,
-       -11
-      ],
-      "fist": [
-       10,
-       9
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_2_1_right_arm_aimR20_100.png",
-      "origin": [
-       -18,
-       -8
-      ],
-      "fist": [
-       16,
-       22
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_2_1_right_arm_aimR20_120.png",
-      "origin": [
-       -18,
-       -8
-      ],
-      "fist": [
-       17,
-       16
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_2_1_right_arm_aimR20_140.png",
-      "origin": [
-       -18,
-       -8
-      ],
-      "fist": [
-       16,
-       10
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_2_1_right_arm_aimR40_100.png",
+     "ikR": {
+      "file": "assault_2_1_right_arm_ikR.png",
       "origin": [
        -17,
-       -5
+       -6
       ],
       "fist": [
-       22,
-       21
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_2_1_right_arm_aimR40_120.png",
-      "origin": [
-       -17,
-       -5
+       12,
+       8
       ],
-      "fist": [
-       23,
-       15
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_2_1_right_arm_aimR40_140.png",
-      "origin": [
-       -17,
-       -5
-      ],
-      "fist": [
-       21,
-       9
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_2_1_right_arm_aimR60_100.png",
-      "origin": [
-       -15,
-       -3
-      ],
-      "fist": [
-       28,
-       18
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_2_1_right_arm_aimR60_120.png",
-      "origin": [
-       -15,
-       -3
-      ],
-      "fist": [
-       28,
-       12
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_2_1_right_arm_aimR60_140.png",
-      "origin": [
-       -15,
-       -3
-      ],
-      "fist": [
-       27,
-       6
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -4930,181 +3175,101 @@
        29
       ]
      },
-     "aimL15_95": {
-      "file": "assault_2_2_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_2_2_left_arm_ikL16.png",
       "origin": [
-       -3,
-       -13
-      ],
-      "fist": [
-       26,
-       7
-      ]
-     },
-     "aimL15_110": {
-      "file": "assault_2_2_left_arm_aimL15_110.png",
-      "origin": [
-       -3,
-       -13
-      ],
-      "fist": [
-       23,
-       3
-      ]
-     },
-     "aimL15_125": {
-      "file": "assault_2_2_left_arm_aimL15_125.png",
-      "origin": [
-       -3,
-       -13
-      ],
-      "fist": [
-       20,
-       0
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_2_2_left_arm_aimL15_140.png",
-      "origin": [
-       -3,
-       -13
-      ],
-      "fist": [
-       15,
+       -21,
        -2
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_2_2_left_arm_aimL35_95.png",
-      "origin": [
-       -7,
-       -13
       ],
       "fist": [
-       31,
-       3
-      ]
+       1,
+       7
+      ],
+      "reached": true
      },
-     "aimL35_110": {
-      "file": "assault_2_2_left_arm_aimL35_110.png",
+     "ikL20": {
+      "file": "assault_2_2_left_arm_ikL20.png",
       "origin": [
-       -7,
-       -13
+       -18,
+       -6
       ],
       "fist": [
-       28,
-       -1
-      ]
+       5,
+       7
+      ],
+      "reached": true
      },
-     "aimL35_125": {
-      "file": "assault_2_2_left_arm_aimL35_125.png",
+     "ikL24": {
+      "file": "assault_2_2_left_arm_ikL24.png",
       "origin": [
-       -7,
+       -14,
+       -9
+      ],
+      "fist": [
+       9,
+       7
+      ],
+      "reached": true
+     },
+     "ikL28": {
+      "file": "assault_2_2_left_arm_ikL28.png",
+      "origin": [
+       -9,
+       -11
+      ],
+      "fist": [
+       13,
+       7
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_2_2_left_arm_ikL32.png",
+      "origin": [
+       -5,
+       -12
+      ],
+      "fist": [
+       17,
+       7
+      ],
+      "reached": true
+     },
+     "ikL36": {
+      "file": "assault_2_2_left_arm_ikL36.png",
+      "origin": [
+       -3,
+       -12
+      ],
+      "fist": [
+       21,
+       7
+      ],
+      "reached": true
+     },
+     "ikL40": {
+      "file": "assault_2_2_left_arm_ikL40.png",
+      "origin": [
+       -2,
        -13
       ],
       "fist": [
        25,
-       -4
-      ]
+       7
+      ],
+      "reached": true
      },
-     "aimL35_140": {
-      "file": "assault_2_2_left_arm_aimL35_140.png",
+     "ikL44": {
+      "file": "assault_2_2_left_arm_ikL44.png",
       "origin": [
-       -7,
+       -5,
        -13
       ],
       "fist": [
-       20,
-       -6
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_2_2_left_arm_aimL55_95.png",
-      "origin": [
-       -9,
-       -13
+       29,
+       7
       ],
-      "fist": [
-       34,
-       -2
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_2_2_left_arm_aimL55_110.png",
-      "origin": [
-       -9,
-       -13
-      ],
-      "fist": [
-       31,
-       -6
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_2_2_left_arm_aimL55_125.png",
-      "origin": [
-       -9,
-       -14
-      ],
-      "fist": [
-       28,
-       -10
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_2_2_left_arm_aimL55_140.png",
-      "origin": [
-       -9,
-       -15
-      ],
-      "fist": [
-       23,
-       -12
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_2_2_left_arm_aimL75_95.png",
-      "origin": [
-       -12,
-       -15
-      ],
-      "fist": [
-       35,
-       -9
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_2_2_left_arm_aimL75_110.png",
-      "origin": [
-       -12,
-       -18
-      ],
-      "fist": [
-       32,
-       -13
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_2_2_left_arm_aimL75_125.png",
-      "origin": [
-       -12,
-       -20
-      ],
-      "fist": [
-       28,
-       -16
-      ]
-     },
-     "aimL75_140": {
-      "file": "assault_2_2_left_arm_aimL75_140.png",
-      "origin": [
-       -12,
-       -22
-      ],
-      "fist": [
-       24,
-       -18
-      ]
+      "reached": true
      }
     },
     "right_arm": {
@@ -5207,170 +3372,17 @@
        11
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_2_2_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_2_2_right_arm_ikR.png",
       "origin": [
-       -25,
-       -17
+       -21,
+       -10
       ],
       "fist": [
-       9,
-       19
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_2_2_right_arm_aimR-15_120.png",
-      "origin": [
-       -25,
-       -17
-      ],
-      "fist": [
-       9,
-       12
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_2_2_right_arm_aimR-15_140.png",
-      "origin": [
-       -25,
-       -17
-      ],
-      "fist": [
-       7,
-       6
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_2_2_right_arm_aimR0_100.png",
-      "origin": [
-       -23,
-       -15
-      ],
-      "fist": [
-       13,
-       21
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_2_2_right_arm_aimR0_120.png",
-      "origin": [
-       -23,
-       -15
-      ],
-      "fist": [
-       13,
-       14
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_2_2_right_arm_aimR0_140.png",
-      "origin": [
-       -23,
-       -15
-      ],
-      "fist": [
-       11,
+       12,
        8
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_2_2_right_arm_aimR20_100.png",
-      "origin": [
-       -22,
-       -13
       ],
-      "fist": [
-       19,
-       22
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_2_2_right_arm_aimR20_120.png",
-      "origin": [
-       -22,
-       -13
-      ],
-      "fist": [
-       19,
-       15
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_2_2_right_arm_aimR20_140.png",
-      "origin": [
-       -22,
-       -13
-      ],
-      "fist": [
-       17,
-       9
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_2_2_right_arm_aimR40_100.png",
-      "origin": [
-       -20,
-       -8
-      ],
-      "fist": [
-       25,
-       20
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_2_2_right_arm_aimR40_120.png",
-      "origin": [
-       -20,
-       -8
-      ],
-      "fist": [
-       26,
-       14
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_2_2_right_arm_aimR40_140.png",
-      "origin": [
-       -20,
-       -8
-      ],
-      "fist": [
-       23,
-       8
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_2_2_right_arm_aimR60_100.png",
-      "origin": [
-       -18,
-       -5
-      ],
-      "fist": [
-       31,
-       17
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_2_2_right_arm_aimR60_120.png",
-      "origin": [
-       -18,
-       -5
-      ],
-      "fist": [
-       31,
-       10
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_2_2_right_arm_aimR60_140.png",
-      "origin": [
-       -18,
-       -5
-      ],
-      "fist": [
-       29,
-       4
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -5582,181 +3594,101 @@
        32
       ]
      },
-     "aimL15_95": {
-      "file": "assault_2_3_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_2_3_left_arm_ikL16.png",
       "origin": [
-       -6,
-       -15
-      ],
-      "fist": [
-       26,
-       11
-      ]
-     },
-     "aimL15_110": {
-      "file": "assault_2_3_left_arm_aimL15_110.png",
-      "origin": [
-       -6,
-       -15
-      ],
-      "fist": [
-       24,
-       7
-      ]
-     },
-     "aimL15_125": {
-      "file": "assault_2_3_left_arm_aimL15_125.png",
-      "origin": [
-       -6,
-       -15
-      ],
-      "fist": [
-       21,
-       3
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_2_3_left_arm_aimL15_140.png",
-      "origin": [
-       -6,
-       -15
-      ],
-      "fist": [
-       17,
-       0
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_2_3_left_arm_aimL35_95.png",
-      "origin": [
-       -9,
-       -13
-      ],
-      "fist": [
-       32,
-       7
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_2_3_left_arm_aimL35_110.png",
-      "origin": [
-       -9,
-       -13
-      ],
-      "fist": [
-       29,
-       3
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_2_3_left_arm_aimL35_125.png",
-      "origin": [
-       -9,
-       -13
-      ],
-      "fist": [
-       26,
-       -1
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_2_3_left_arm_aimL35_140.png",
-      "origin": [
-       -9,
-       -13
-      ],
-      "fist": [
-       22,
-       -4
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_2_3_left_arm_aimL55_95.png",
-      "origin": [
-       -12,
-       -11
-      ],
-      "fist": [
-       35,
-       2
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_2_3_left_arm_aimL55_110.png",
-      "origin": [
-       -12,
-       -11
-      ],
-      "fist": [
-       33,
-       -3
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_2_3_left_arm_aimL55_125.png",
-      "origin": [
-       -12,
-       -11
-      ],
-      "fist": [
-       30,
-       -6
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_2_3_left_arm_aimL55_140.png",
-      "origin": [
-       -12,
+       -10,
        -12
       ],
       "fist": [
-       26,
-       -9
-      ]
+       -5,
+       8
+      ],
+      "reached": true
      },
-     "aimL75_95": {
-      "file": "assault_2_3_left_arm_aimL75_95.png",
+     "ikL20": {
+      "file": "assault_2_3_left_arm_ikL20.png",
       "origin": [
        -14,
        -10
       ],
       "fist": [
-       37,
-       -4
-      ]
+       0,
+       8
+      ],
+      "reached": true
      },
-     "aimL75_110": {
-      "file": "assault_2_3_left_arm_aimL75_110.png",
+     "ikL24": {
+      "file": "assault_2_3_left_arm_ikL24.png",
       "origin": [
-       -14,
+       -19,
+       -9
+      ],
+      "fist": [
+       4,
+       7
+      ],
+      "reached": true
+     },
+     "ikL28": {
+      "file": "assault_2_3_left_arm_ikL28.png",
+      "origin": [
+       -15,
+       -12
+      ],
+      "fist": [
+       8,
+       7
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_2_3_left_arm_ikL32.png",
+      "origin": [
+       -12,
        -14
       ],
       "fist": [
-       35,
-       -9
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_2_3_left_arm_aimL75_125.png",
-      "origin": [
-       -14,
-       -17
+       12,
+       7
       ],
-      "fist": [
-       31,
-       -13
-      ]
+      "reached": true
      },
-     "aimL75_140": {
-      "file": "assault_2_3_left_arm_aimL75_140.png",
+     "ikL36": {
+      "file": "assault_2_3_left_arm_ikL36.png",
       "origin": [
-       -14,
-       -19
-      ],
-      "fist": [
-       27,
+       -8,
        -15
-      ]
+      ],
+      "fist": [
+       16,
+       7
+      ],
+      "reached": true
+     },
+     "ikL40": {
+      "file": "assault_2_3_left_arm_ikL40.png",
+      "origin": [
+       -5,
+       -15
+      ],
+      "fist": [
+       20,
+       7
+      ],
+      "reached": true
+     },
+     "ikL44": {
+      "file": "assault_2_3_left_arm_ikL44.png",
+      "origin": [
+       -6,
+       -14
+      ],
+      "fist": [
+       24,
+       7
+      ],
+      "reached": true
      }
     },
     "right_arm": {
@@ -5859,170 +3791,17 @@
        10
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_2_3_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_2_3_right_arm_ikR.png",
       "origin": [
-       -36,
-       -23
+       -30,
+       -13
       ],
       "fist": [
        12,
-       21
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_2_3_right_arm_aimR-15_120.png",
-      "origin": [
-       -36,
-       -23
-      ],
-      "fist": [
-       11,
-       13
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_2_3_right_arm_aimR-15_140.png",
-      "origin": [
-       -36,
-       -23
-      ],
-      "fist": [
-       8,
-       6
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_2_3_right_arm_aimR0_100.png",
-      "origin": [
-       -33,
-       -20
-      ],
-      "fist": [
-       17,
-       23
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_2_3_right_arm_aimR0_120.png",
-      "origin": [
-       -33,
-       -20
-      ],
-      "fist": [
-       16,
-       15
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_2_3_right_arm_aimR0_140.png",
-      "origin": [
-       -33,
-       -20
-      ],
-      "fist": [
-       13,
-       8
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_2_3_right_arm_aimR20_100.png",
-      "origin": [
-       -31,
-       -16
-      ],
-      "fist": [
-       25,
-       23
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_2_3_right_arm_aimR20_120.png",
-      "origin": [
-       -31,
-       -16
-      ],
-      "fist": [
-       24,
-       16
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_2_3_right_arm_aimR20_140.png",
-      "origin": [
-       -31,
-       -16
-      ],
-      "fist": [
-       21,
        9
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_2_3_right_arm_aimR40_100.png",
-      "origin": [
-       -28,
-       -10
       ],
-      "fist": [
-       32,
-       21
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_2_3_right_arm_aimR40_120.png",
-      "origin": [
-       -28,
-       -10
-      ],
-      "fist": [
-       31,
-       13
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_2_3_right_arm_aimR40_140.png",
-      "origin": [
-       -28,
-       -10
-      ],
-      "fist": [
-       28,
-       6
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_2_3_right_arm_aimR60_100.png",
-      "origin": [
-       -26,
-       -7
-      ],
-      "fist": [
-       38,
-       17
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_2_3_right_arm_aimR60_120.png",
-      "origin": [
-       -26,
-       -7
-      ],
-      "fist": [
-       38,
-       9
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_2_3_right_arm_aimR60_140.png",
-      "origin": [
-       -26,
-       -7
-      ],
-      "fist": [
-       34,
-       2
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -6234,181 +4013,101 @@
        28
       ]
      },
-     "aimL15_95": {
-      "file": "assault_3_1_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_3_1_left_arm_ikL16.png",
       "origin": [
-       -2,
-       -8
+       -13,
+       -4
       ],
       "fist": [
-       25,
+       7,
        7
-      ]
+      ],
+      "reached": true
      },
-     "aimL15_110": {
-      "file": "assault_3_1_left_arm_aimL15_110.png",
+     "ikL20": {
+      "file": "assault_3_1_left_arm_ikL20.png",
       "origin": [
-       -2,
-       -8
+       -8,
+       -6
       ],
       "fist": [
-       22,
-       3
-      ]
-     },
-     "aimL15_125": {
-      "file": "assault_3_1_left_arm_aimL15_125.png",
-      "origin": [
-       -2,
-       -8
+       11,
+       7
       ],
-      "fist": [
-       19,
-       0
-      ]
+      "reached": true
      },
-     "aimL15_140": {
-      "file": "assault_3_1_left_arm_aimL15_140.png",
+     "ikL24": {
+      "file": "assault_3_1_left_arm_ikL24.png",
       "origin": [
-       -2,
-       -8
+       -5,
+       -7
       ],
       "fist": [
        15,
-       -2
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_3_1_left_arm_aimL35_95.png",
-      "origin": [
-       -4,
-       -9
+       7
       ],
-      "fist": [
-       29,
-       3
-      ]
+      "reached": true
      },
-     "aimL35_110": {
-      "file": "assault_3_1_left_arm_aimL35_110.png",
+     "ikL28": {
+      "file": "assault_3_1_left_arm_ikL28.png",
       "origin": [
-       -4,
-       -9
-      ],
-      "fist": [
-       26,
-       -1
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_3_1_left_arm_aimL35_125.png",
-      "origin": [
-       -4,
-       -9
-      ],
-      "fist": [
-       23,
-       -4
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_3_1_left_arm_aimL35_140.png",
-      "origin": [
-       -4,
-       -9
+       -2,
+       -7
       ],
       "fist": [
        19,
-       -6
-      ]
+       7
+      ],
+      "reached": true
      },
-     "aimL55_95": {
-      "file": "assault_3_1_left_arm_aimL55_95.png",
+     "ikL32": {
+      "file": "assault_3_1_left_arm_ikL32.png",
       "origin": [
-       -5,
-       -11
+       -1,
+       -8
       ],
       "fist": [
-       32,
-       -3
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_3_1_left_arm_aimL55_110.png",
-      "origin": [
-       -5,
-       -11
+       23,
+       7
       ],
-      "fist": [
-       29,
-       -6
-      ]
+      "reached": true
      },
-     "aimL55_125": {
-      "file": "assault_3_1_left_arm_aimL55_125.png",
+     "ikL36": {
+      "file": "assault_3_1_left_arm_ikL36.png",
       "origin": [
-       -5,
-       -13
-      ],
-      "fist": [
-       26,
+       -2,
        -9
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_3_1_left_arm_aimL55_140.png",
-      "origin": [
-       -5,
-       -14
-      ],
-      "fist": [
-       22,
-       -11
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_3_1_left_arm_aimL75_95.png",
-      "origin": [
-       -7,
-       -14
-      ],
-      "fist": [
-       33,
-       -9
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_3_1_left_arm_aimL75_110.png",
-      "origin": [
-       -7,
-       -17
-      ],
-      "fist": [
-       30,
-       -12
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_3_1_left_arm_aimL75_125.png",
-      "origin": [
-       -7,
-       -19
       ],
       "fist": [
        27,
-       -15
-      ]
+       7
+      ],
+      "reached": true
      },
-     "aimL75_140": {
-      "file": "assault_3_1_left_arm_aimL75_140.png",
+     "ikL40": {
+      "file": "assault_3_1_left_arm_ikL40.png",
       "origin": [
-       -7,
-       -20
+       -4,
+       -10
       ],
       "fist": [
-       22,
-       -17
-      ]
+       32,
+       7
+      ],
+      "reached": true
+     },
+     "ikL44": {
+      "file": "assault_3_1_left_arm_ikL44.png",
+      "origin": [
+       -5,
+       -10
+      ],
+      "fist": [
+       33,
+       6
+      ],
+      "reached": false
      }
     },
     "right_arm": {
@@ -6511,170 +4210,17 @@
        10
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_3_1_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_3_1_right_arm_ikR.png",
       "origin": [
-       -22,
-       -11
+       -16,
+       -7
       ],
       "fist": [
-       9,
-       18
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_3_1_right_arm_aimR-15_120.png",
-      "origin": [
-       -22,
-       -11
-      ],
-      "fist": [
-       9,
-       12
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_3_1_right_arm_aimR-15_140.png",
-      "origin": [
-       -22,
-       -11
-      ],
-      "fist": [
-       6,
-       6
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_3_1_right_arm_aimR0_100.png",
-      "origin": [
-       -19,
-       -9
-      ],
-      "fist": [
-       13,
-       20
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_3_1_right_arm_aimR0_120.png",
-      "origin": [
-       -19,
-       -9
-      ],
-      "fist": [
-       13,
-       14
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_3_1_right_arm_aimR0_140.png",
-      "origin": [
-       -19,
-       -9
-      ],
-      "fist": [
-       11,
+       12,
        8
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_3_1_right_arm_aimR20_100.png",
-      "origin": [
-       -16,
-       -8
       ],
-      "fist": [
-       19,
-       21
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_3_1_right_arm_aimR20_120.png",
-      "origin": [
-       -16,
-       -8
-      ],
-      "fist": [
-       19,
-       14
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_3_1_right_arm_aimR20_140.png",
-      "origin": [
-       -16,
-       -8
-      ],
-      "fist": [
-       17,
-       9
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_3_1_right_arm_aimR40_100.png",
-      "origin": [
-       -15,
-       -6
-      ],
-      "fist": [
-       25,
-       19
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_3_1_right_arm_aimR40_120.png",
-      "origin": [
-       -15,
-       -6
-      ],
-      "fist": [
-       24,
-       13
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_3_1_right_arm_aimR40_140.png",
-      "origin": [
-       -15,
-       -6
-      ],
-      "fist": [
-       22,
-       7
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_3_1_right_arm_aimR60_100.png",
-      "origin": [
-       -13,
-       -4
-      ],
-      "fist": [
-       30,
-       16
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_3_1_right_arm_aimR60_120.png",
-      "origin": [
-       -13,
-       -4
-      ],
-      "fist": [
-       30,
-       10
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_3_1_right_arm_aimR60_140.png",
-      "origin": [
-       -13,
-       -4
-      ],
-      "fist": [
-       27,
-       4
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -6886,181 +4432,101 @@
        29
       ]
      },
-     "aimL15_95": {
-      "file": "assault_3_2_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_3_2_left_arm_ikL16.png",
+      "origin": [
+       -20,
+       -6
+      ],
+      "fist": [
+       3,
+       6
+      ],
+      "reached": true
+     },
+     "ikL20": {
+      "file": "assault_3_2_left_arm_ikL20.png",
+      "origin": [
+       -16,
+       -8
+      ],
+      "fist": [
+       7,
+       6
+      ],
+      "reached": true
+     },
+     "ikL24": {
+      "file": "assault_3_2_left_arm_ikL24.png",
+      "origin": [
+       -11,
+       -10
+      ],
+      "fist": [
+       11,
+       6
+      ],
+      "reached": true
+     },
+     "ikL28": {
+      "file": "assault_3_2_left_arm_ikL28.png",
+      "origin": [
+       -7,
+       -11
+      ],
+      "fist": [
+       15,
+       6
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_3_2_left_arm_ikL32.png",
+      "origin": [
+       -4,
+       -11
+      ],
+      "fist": [
+       19,
+       6
+      ],
+      "reached": true
+     },
+     "ikL36": {
+      "file": "assault_3_2_left_arm_ikL36.png",
       "origin": [
        -5,
+       -11
+      ],
+      "fist": [
+       23,
+       6
+      ],
+      "reached": true
+     },
+     "ikL40": {
+      "file": "assault_3_2_left_arm_ikL40.png",
+      "origin": [
+       -6,
        -12
       ],
       "fist": [
        27,
-       8
-      ]
-     },
-     "aimL15_110": {
-      "file": "assault_3_2_left_arm_aimL15_110.png",
-      "origin": [
-       -5,
-       -12
+       6
       ],
-      "fist": [
-       24,
-       3
-      ]
+      "reached": true
      },
-     "aimL15_125": {
-      "file": "assault_3_2_left_arm_aimL15_125.png",
+     "ikL44": {
+      "file": "assault_3_2_left_arm_ikL44.png",
       "origin": [
-       -5,
-       -12
-      ],
-      "fist": [
-       20,
-       0
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_3_2_left_arm_aimL15_140.png",
-      "origin": [
-       -5,
-       -12
-      ],
-      "fist": [
-       16,
-       -2
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_3_2_left_arm_aimL35_95.png",
-      "origin": [
-       -8,
+       -7,
        -12
       ],
       "fist": [
        31,
-       3
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_3_2_left_arm_aimL35_110.png",
-      "origin": [
-       -8,
-       -12
+       6
       ],
-      "fist": [
-       29,
-       -1
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_3_2_left_arm_aimL35_125.png",
-      "origin": [
-       -8,
-       -12
-      ],
-      "fist": [
-       25,
-       -4
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_3_2_left_arm_aimL35_140.png",
-      "origin": [
-       -8,
-       -12
-      ],
-      "fist": [
-       21,
-       -6
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_3_2_left_arm_aimL55_95.png",
-      "origin": [
-       -9,
-       -12
-      ],
-      "fist": [
-       34,
-       -2
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_3_2_left_arm_aimL55_110.png",
-      "origin": [
-       -9,
-       -12
-      ],
-      "fist": [
-       32,
-       -6
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_3_2_left_arm_aimL55_125.png",
-      "origin": [
-       -9,
-       -13
-      ],
-      "fist": [
-       28,
-       -10
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_3_2_left_arm_aimL55_140.png",
-      "origin": [
-       -9,
-       -15
-      ],
-      "fist": [
-       24,
-       -12
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_3_2_left_arm_aimL75_95.png",
-      "origin": [
-       -11,
-       -14
-      ],
-      "fist": [
-       35,
-       -9
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_3_2_left_arm_aimL75_110.png",
-      "origin": [
-       -11,
-       -18
-      ],
-      "fist": [
-       33,
-       -13
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_3_2_left_arm_aimL75_125.png",
-      "origin": [
-       -11,
-       -20
-      ],
-      "fist": [
-       29,
-       -16
-      ]
-     },
-     "aimL75_140": {
-      "file": "assault_3_2_left_arm_aimL75_140.png",
-      "origin": [
-       -11,
-       -22
-      ],
-      "fist": [
-       25,
-       -18
-      ]
+      "reached": true
      }
     },
     "right_arm": {
@@ -7163,170 +4629,17 @@
        11
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_3_2_right_arm_aimR-15_100.png",
+     "ikR": {
+      "file": "assault_3_2_right_arm_ikR.png",
       "origin": [
-       -32,
-       -15
-      ],
-      "fist": [
-       16,
-       27
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_3_2_right_arm_aimR-15_120.png",
-      "origin": [
-       -32,
-       -15
-      ],
-      "fist": [
-       -3,
-       28
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_3_2_right_arm_aimR-15_140.png",
-      "origin": [
-       -32,
-       -15
-      ],
-      "fist": [
-       10,
-       8
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_3_2_right_arm_aimR0_100.png",
-      "origin": [
-       -26,
-       -13
-      ],
-      "fist": [
-       24,
-       30
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_3_2_right_arm_aimR0_120.png",
-      "origin": [
-       -26,
-       -13
-      ],
-      "fist": [
-       4,
-       30
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_3_2_right_arm_aimR0_140.png",
-      "origin": [
-       -26,
-       -13
-      ],
-      "fist": [
-       17,
-       11
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_3_2_right_arm_aimR20_100.png",
-      "origin": [
-       -23,
+       -25,
        -12
       ],
       "fist": [
-       34,
-       30
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_3_2_right_arm_aimR20_120.png",
-      "origin": [
-       -23,
-       -12
+       12,
+       9
       ],
-      "fist": [
-       15,
-       31
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_3_2_right_arm_aimR20_140.png",
-      "origin": [
-       -23,
-       -12
-      ],
-      "fist": [
-       27,
-       11
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_3_2_right_arm_aimR40_100.png",
-      "origin": [
-       -21,
-       -9
-      ],
-      "fist": [
-       43,
-       27
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_3_2_right_arm_aimR40_120.png",
-      "origin": [
-       -21,
-       -9
-      ],
-      "fist": [
-       24,
-       27
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_3_2_right_arm_aimR40_140.png",
-      "origin": [
-       -21,
-       -9
-      ],
-      "fist": [
-       37,
-       8
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_3_2_right_arm_aimR60_100.png",
-      "origin": [
-       -18,
-       -7
-      ],
-      "fist": [
-       51,
-       20
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_3_2_right_arm_aimR60_120.png",
-      "origin": [
-       -18,
-       -7
-      ],
-      "fist": [
-       32,
-       21
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_3_2_right_arm_aimR60_140.png",
-      "origin": [
-       -18,
-       -7
-      ],
-      "fist": [
-       45,
-       1
-      ]
+      "reached": true
      }
     },
     "legs": {
@@ -7538,181 +4851,101 @@
        33
       ]
      },
-     "aimL15_95": {
-      "file": "assault_3_3_left_arm_aimL15_95.png",
+     "ikL16": {
+      "file": "assault_3_3_left_arm_ikL16.png",
+      "origin": [
+       -9,
+       -12
+      ],
+      "fist": [
+       -3,
+       9
+      ],
+      "reached": true
+     },
+     "ikL20": {
+      "file": "assault_3_3_left_arm_ikL20.png",
+      "origin": [
+       -23,
+       -4
+      ],
+      "fist": [
+       2,
+       7
+      ],
+      "reached": true
+     },
+     "ikL24": {
+      "file": "assault_3_3_left_arm_ikL24.png",
+      "origin": [
+       -20,
+       -8
+      ],
+      "fist": [
+       5,
+       6
+      ],
+      "reached": true
+     },
+     "ikL28": {
+      "file": "assault_3_3_left_arm_ikL28.png",
+      "origin": [
+       -15,
+       -10
+      ],
+      "fist": [
+       9,
+       7
+      ],
+      "reached": true
+     },
+     "ikL32": {
+      "file": "assault_3_3_left_arm_ikL32.png",
+      "origin": [
+       -11,
+       -11
+      ],
+      "fist": [
+       13,
+       7
+      ],
+      "reached": true
+     },
+     "ikL36": {
+      "file": "assault_3_3_left_arm_ikL36.png",
+      "origin": [
+       -7,
+       -12
+      ],
+      "fist": [
+       17,
+       7
+      ],
+      "reached": true
+     },
+     "ikL40": {
+      "file": "assault_3_3_left_arm_ikL40.png",
       "origin": [
        -4,
        -12
       ],
       "fist": [
-       28,
-       10
-      ]
+       21,
+       7
+      ],
+      "reached": true
      },
-     "aimL15_110": {
-      "file": "assault_3_3_left_arm_aimL15_110.png",
+     "ikL44": {
+      "file": "assault_3_3_left_arm_ikL44.png",
       "origin": [
        -4,
        -12
       ],
       "fist": [
        25,
-       5
-      ]
-     },
-     "aimL15_125": {
-      "file": "assault_3_3_left_arm_aimL15_125.png",
-      "origin": [
-       -4,
-       -12
+       7
       ],
-      "fist": [
-       22,
-       2
-      ]
-     },
-     "aimL15_140": {
-      "file": "assault_3_3_left_arm_aimL15_140.png",
-      "origin": [
-       -4,
-       -12
-      ],
-      "fist": [
-       17,
-       -1
-      ]
-     },
-     "aimL35_95": {
-      "file": "assault_3_3_left_arm_aimL35_95.png",
-      "origin": [
-       -7,
-       -12
-      ],
-      "fist": [
-       33,
-       6
-      ]
-     },
-     "aimL35_110": {
-      "file": "assault_3_3_left_arm_aimL35_110.png",
-      "origin": [
-       -7,
-       -12
-      ],
-      "fist": [
-       31,
-       1
-      ]
-     },
-     "aimL35_125": {
-      "file": "assault_3_3_left_arm_aimL35_125.png",
-      "origin": [
-       -7,
-       -12
-      ],
-      "fist": [
-       27,
-       -3
-      ]
-     },
-     "aimL35_140": {
-      "file": "assault_3_3_left_arm_aimL35_140.png",
-      "origin": [
-       -7,
-       -12
-      ],
-      "fist": [
-       23,
-       -5
-      ]
-     },
-     "aimL55_95": {
-      "file": "assault_3_3_left_arm_aimL55_95.png",
-      "origin": [
-       -10,
-       -12
-      ],
-      "fist": [
-       37,
-       0
-      ]
-     },
-     "aimL55_110": {
-      "file": "assault_3_3_left_arm_aimL55_110.png",
-      "origin": [
-       -10,
-       -12
-      ],
-      "fist": [
-       34,
-       -5
-      ]
-     },
-     "aimL55_125": {
-      "file": "assault_3_3_left_arm_aimL55_125.png",
-      "origin": [
-       -10,
-       -12
-      ],
-      "fist": [
-       31,
-       -8
-      ]
-     },
-     "aimL55_140": {
-      "file": "assault_3_3_left_arm_aimL55_140.png",
-      "origin": [
-       -10,
-       -15
-      ],
-      "fist": [
-       26,
-       -11
-      ]
-     },
-     "aimL75_95": {
-      "file": "assault_3_3_left_arm_aimL75_95.png",
-      "origin": [
-       -12,
-       -13
-      ],
-      "fist": [
-       38,
-       -7
-      ]
-     },
-     "aimL75_110": {
-      "file": "assault_3_3_left_arm_aimL75_110.png",
-      "origin": [
-       -12,
-       -17
-      ],
-      "fist": [
-       36,
-       -11
-      ]
-     },
-     "aimL75_125": {
-      "file": "assault_3_3_left_arm_aimL75_125.png",
-      "origin": [
-       -12,
-       -19
-      ],
-      "fist": [
-       32,
-       -15
-      ]
-     },
-     "aimL75_140": {
-      "file": "assault_3_3_left_arm_aimL75_140.png",
-      "origin": [
-       -12,
-       -22
-      ],
-      "fist": [
-       28,
-       -18
-      ]
+      "reached": true
      }
     },
     "right_arm": {
@@ -7815,170 +5048,17 @@
        10
       ]
      },
-     "aimR-15_100": {
-      "file": "assault_3_3_right_arm_aimR-15_100.png",
-      "origin": [
-       -31,
-       -19
-      ],
-      "fist": [
-       10,
-       22
-      ]
-     },
-     "aimR-15_120": {
-      "file": "assault_3_3_right_arm_aimR-15_120.png",
-      "origin": [
-       -31,
-       -19
-      ],
-      "fist": [
-       10,
-       15
-      ]
-     },
-     "aimR-15_140": {
-      "file": "assault_3_3_right_arm_aimR-15_140.png",
-      "origin": [
-       -31,
-       -19
-      ],
-      "fist": [
-       8,
-       8
-      ]
-     },
-     "aimR0_100": {
-      "file": "assault_3_3_right_arm_aimR0_100.png",
-      "origin": [
-       -30,
-       -16
-      ],
-      "fist": [
-       15,
-       24
-      ]
-     },
-     "aimR0_120": {
-      "file": "assault_3_3_right_arm_aimR0_120.png",
-      "origin": [
-       -30,
-       -16
-      ],
-      "fist": [
-       16,
-       17
-      ]
-     },
-     "aimR0_140": {
-      "file": "assault_3_3_right_arm_aimR0_140.png",
-      "origin": [
-       -30,
-       -16
-      ],
-      "fist": [
-       13,
-       10
-      ]
-     },
-     "aimR20_100": {
-      "file": "assault_3_3_right_arm_aimR20_100.png",
+     "ikR": {
+      "file": "assault_3_3_right_arm_ikR.png",
       "origin": [
        -27,
-       -15
+       -14
       ],
       "fist": [
-       23,
-       25
-      ]
-     },
-     "aimR20_120": {
-      "file": "assault_3_3_right_arm_aimR20_120.png",
-      "origin": [
-       -27,
-       -15
+       12,
+       4
       ],
-      "fist": [
-       23,
-       18
-      ]
-     },
-     "aimR20_140": {
-      "file": "assault_3_3_right_arm_aimR20_140.png",
-      "origin": [
-       -27,
-       -15
-      ],
-      "fist": [
-       20,
-       11
-      ]
-     },
-     "aimR40_100": {
-      "file": "assault_3_3_right_arm_aimR40_100.png",
-      "origin": [
-       -25,
-       -12
-      ],
-      "fist": [
-       30,
-       23
-      ]
-     },
-     "aimR40_120": {
-      "file": "assault_3_3_right_arm_aimR40_120.png",
-      "origin": [
-       -25,
-       -12
-      ],
-      "fist": [
-       30,
-       16
-      ]
-     },
-     "aimR40_140": {
-      "file": "assault_3_3_right_arm_aimR40_140.png",
-      "origin": [
-       -25,
-       -12
-      ],
-      "fist": [
-       28,
-       9
-      ]
-     },
-     "aimR60_100": {
-      "file": "assault_3_3_right_arm_aimR60_100.png",
-      "origin": [
-       -22,
-       -8
-      ],
-      "fist": [
-       36,
-       19
-      ]
-     },
-     "aimR60_120": {
-      "file": "assault_3_3_right_arm_aimR60_120.png",
-      "origin": [
-       -22,
-       -8
-      ],
-      "fist": [
-       36,
-       11
-      ]
-     },
-     "aimR60_140": {
-      "file": "assault_3_3_right_arm_aimR60_140.png",
-      "origin": [
-       -22,
-       -8
-      ],
-      "fist": [
-       34,
-       5
-      ]
+      "reached": true
      }
     },
     "legs": {

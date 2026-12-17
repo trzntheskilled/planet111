@@ -297,6 +297,24 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}, near: bool = 
 		var best := INF
 		var lp: Dictionary = arm_parts.call("left_arm")
 		var rp: Dictionary = arm_parts.call("right_arm")
+		# v0.14.37: arms solved offline onto one aim line (ikR = grip hand, ikL<d> = lead
+		# hand d px farther along): the grip hand sits exactly on the pistol grip and the
+		# lead hand picks the reach that lands on this rifle's foregrip.
+		if rp.has("ikR") and rp.ikR.has("fist"):
+			var gfi := Vector2(socket.call("right_arm")) + Vector2(rp.ikR.fist[0], rp.ikR.fist[1])
+			var bl: String = ""
+			var bs := INF
+			for ln in lp:
+				if not str(ln).begins_with("ikL"):
+					continue
+				var lfi := Vector2(socket.call("left_arm")) + Vector2(lp[ln].fist[0], lp[ln].fist[1])
+				var sc: float = absf((lfi - gfi).x - want.x) + 2.0 * absf((lfi - gfi).y - want.y)
+				if sc < bs:
+					bs = sc
+					bl = ln
+			if bl != "":
+				hold = {"left_arm": bl, "right_arm": "ikR", "grip_at": gfi}
+				best = -1.0
 		# v0.14.35: bent-elbow "aim" poses shoulder the rifle (level at chest height, the
 		# stock back at the shoulder); the straight-arm holds are the fallback.
 		var bent: bool = false
@@ -306,7 +324,7 @@ static func bake(r: Dictionary, mk: int, loadout: Dictionary = {}, near: bool = 
 		var lead_pre: String = "aimL" if bent else "hold"
 		var grip_pre: String = "aimR" if bent else "grip"
 		var chest_y: float = float(socket.call("right_arm").y) + 9.0
-		for ln in lp:
+		for ln in (lp if hold.is_empty() else {}):
 			if not str(ln).begins_with(lead_pre) or not lp[ln].has("fist"):
 				continue
 			for rn in rp:

@@ -47,8 +47,13 @@ HOLD_LEAD = {f"hold{-a}": a for a in (-5, -15, -25, -35, -45, -55, -65)}
 HOLD_GRIP = {f"grip{-a}": a for a in (-30, -42, -54, -66, -78, -90)}
 # v0.14.35 shouldered aim: the arm bends at the elbow (upper arm angle, forearm angle), so
 # the rifle sits level at chest height with the stock at the shoulder and both hands on it.
-AIM_LEAD = {f"aimL{-a}_{-b}": [a, b] for a in (-15, -35, -55, -75) for b in (-95, -110, -125, -140)}
-AIM_GRIP = {f"aimR{-a}_{-b}": [a, b] for a in (15, 0, -20, -40, -60) for b in (-100, -120, -140)}
+# v0.14.37: the bend is SOLVED per design (two-bone IK at bake time) so the fists land
+# exactly on a fixed aim line: the grip hand at AIM_GRIP (game px from the near shoulder),
+# the lead hand AIM_DIST px farther along the same line (the game picks the distance that
+# matches each rifle's grip-to-foregrip span).
+AIM_GRIP = (12, 9)
+AIM_DIST = (16, 20, 24, 28, 32, 36, 40, 44)
+IK_CLASSES = ("sniper", "assault")
 # Sword: the lead hand raises the blade, then cuts.
 SWORD = {"left_arm": {"guard": -60, "raise": -125, "cut": -20}}
 
@@ -138,26 +143,40 @@ def posed(img, pivot, deg):
     return canvas.crop(box), (r - box[0] - (pivot[0] - int(pivot[0])), r - box[1] - (pivot[1] - int(pivot[1])))
 
 
+def arm_geom(img, pivot, elbow=0.5):
+    """Shoulder-to-fist axis u, the split distance e along it, and the real elbow E (the
+    centre of the arm's pixels at the split, which need not lie on the straight line when
+    the socket sits at the edge of a shoulder pad), all relative to the pivot."""
+    fx, fy = fist(img, pivot, 0)
+    ln = math.hypot(fx, fy)
+    ux, uy = fx / ln, fy / ln
+    a = np.asarray(img)[..., 3] > 0
+    ys, xs = np.nonzero(a)
+    proj = (xs - pivot[0]) * ux + (ys - pivot[1]) * uy
+    e = ln * elbow
+    band = np.abs(proj - e) < 4
+    E = (float(xs[band].mean() - pivot[0]), float(ys[band].mean() - pivot[1])) if band.any() else (ux * e, uy * e)
+    return (ux, uy), e, E, (fx, fy)
+
+
 def posed2(img, pivot, a1, a2, elbow=0.5, overlap=3):
     """Bend an arm at its elbow: the upper arm turns a1 about the shoulder, the forearm
     turns a2 about the elbow (both from the rest pose, screen clockwise). Returns the image,
     the pivot inside it and the fist relative to the pivot (source pixels)."""
-    fx, fy = fist(img, pivot, 0)
+    (ux, uy), e, E, (fx, fy) = arm_geom(img, pivot, elbow)
     ln = math.hypot(fx, fy)
-    ux, uy = fx / ln, fy / ln
     a = np.asarray(img).copy()
     ys, xs = np.mgrid[0:a.shape[0], 0:a.shape[1]]
     proj = (xs - pivot[0]) * ux + (ys - pivot[1]) * uy
-    e = ln * elbow
     up = a.copy(); up[proj > e + overlap] = 0
     lo = a.copy(); lo[proj < e - overlap] = 0
     upper, pu = posed(Image.fromarray(up, "RGBA"), pivot, a1)
-    elb = (pivot[0] + ux * e, pivot[1] + uy * e)
+    elb = (pivot[0] + E[0], pivot[1] + E[1])
     fore, pf = posed(Image.fromarray(lo, "RGBA"), elb, a2)
     r1 = math.radians(a1)
     # Where the elbow went when the upper arm turned (clockwise on screen, y down).
-    ex = ux * e * math.cos(r1) - uy * e * math.sin(r1)
-    ey = ux * e * math.sin(r1) + uy * e * math.cos(r1)
+    ex = E[0] * math.cos(r1) - E[1] * math.sin(r1)
+    ey = E[0] * math.sin(r1) + E[1] * math.cos(r1)
     pad = int(ln * 2) + 8
     canvas = Image.new("RGBA", (2 * pad, 2 * pad))
     canvas.alpha_composite(upper, (int(round(pad - pu[0])), int(round(pad - pu[1]))))
@@ -167,13 +186,40 @@ def posed2(img, pivot, a1, a2, elbow=0.5, overlap=3):
     pv = (pad - box[0], pad - box[1])
     # The fist: the forearm pixels farthest along the turned rest direction.
     r2 = math.radians(a2)
-    dx, dy = ux * math.cos(r2) - uy * math.sin(r2), ux * math.sin(r2) + uy * math.cos(r2)
+    fl = math.hypot(fx - E[0], fy - E[1])
+    vx, vy = (fx - E[0]) / fl, (fy - E[1]) / fl
+    dx, dy = vx * math.cos(r2) - vy * math.sin(r2), vx * math.sin(r2) + vy * math.cos(r2)
     fa = np.asarray(fore)[..., 3] > 0
     fys, fxs = np.nonzero(fa)
     pr = (fxs - pf[0]) * dx + (fys - pf[1]) * dy
     mm = pr >= pr.max() - 12
     ffx, ffy = float(fxs[mm].mean() - pf[0]), float(fys[mm].mean() - pf[1])
     return out, pv, (ex + ffx, ey + ffy)
+
+
+def solve2(pivot_img, img, target):
+    """Two-bone IK: angles (a1, a2) that put the fist of `img` (pivot at pivot_img) on
+    `target` (source px from the pivot), elbow kept low. Returns (a1, a2, reached)."""
+    _, _, E, (fx, fy) = arm_geom(img, pivot_img)
+    F = (fx - E[0], fy - E[1])
+    l1, l2 = math.hypot(*E), math.hypot(*F)
+    tx, ty = target
+    d = math.hypot(tx, ty)
+    reached = l1 + l2 - 1 >= d >= abs(l1 - l2) + 1
+    d = min(max(d, abs(l1 - l2) + 1), l1 + l2 - 1)
+    base = math.atan2(ty, tx)
+    k = math.acos(max(-1.0, min(1.0, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d))))
+    best = None
+    for sgn in (1, -1):
+        t1 = base + sgn * k
+        ex, ey = l1 * math.cos(t1), l1 * math.sin(t1)
+        px, py = tx / math.hypot(tx, ty) * d, ty / math.hypot(tx, ty) * d
+        t2 = math.atan2(py - ey, px - ex)
+        if best is None or ey > best[2]:
+            best = (t1, t2, ey)
+    a1 = math.degrees(best[0] - math.atan2(E[1], E[0]))
+    a2 = math.degrees(best[1] - math.atan2(F[1], F[0]))
+    return a1, a2, reached
 
 
 def main():
@@ -189,8 +235,7 @@ def main():
     poses["left_arm"].update(HOLD_LEAD)
     poses["left_arm"].update(SWORD["left_arm"])
     poses["right_arm"].update(HOLD_GRIP)
-    poses["left_arm"].update(AIM_LEAD)
-    poses["right_arm"].update(AIM_GRIP)
+
     manifest = {"role": role, "scale": {str(k): v for k, v in SCALE.items()}, "poses": poses, "frames": {}}
     for k in keys:
         mk = int(k.rsplit("_", 1)[1])
@@ -219,6 +264,24 @@ def main():
                 if sl in ("left_arm", "right_arm"):
                     fx, fy = ff if bent else fist(im, pv, deg)
                     entry["parts"][sl][pose]["fist"] = [round(fx * s), round(fy * s)]
+        if role in IK_CLASSES:
+            # Shouldered rifle: solve each arm onto the aim line for this design.
+            so = m["sockets"]
+            gx, gy = so["right_arm"][0] + AIM_GRIP[0] / s, so["right_arm"][1] + AIM_GRIP[1] / s
+            jobs = [("right_arm", "ikR", (gx, gy))]
+            jobs += [("left_arm", f"ikL{dd}", (gx + dd / s, gy - 1 / s)) for dd in AIM_DIST]
+            for sl, pose, (ax, ay) in jobs:
+                img = files[(k, sl)]
+                ox, oy = m["origins"][sl]
+                pivot = (-ox, -oy)
+                tgt = (ax - so[sl][0], ay - so[sl][1])
+                a1, a2, ok = solve2(pivot, img, tgt)
+                im, pv, ff = posed2(img, pivot, a1, a2)
+                nat, org = reduce(im, pv, s, pal)
+                name = f"{k}_{sl}_{pose}.png"
+                nat.save(os.path.join(out_dir, name))
+                entry["parts"][sl][pose] = {"file": name, "origin": list(org),
+                                            "fist": [round(ff[0] * s), round(ff[1] * s)], "reached": ok}
         manifest["frames"][k] = entry
         print("baked", k)
     json.dump(manifest, open(os.path.join(out_dir, "manifest.json"), "w"), indent=1)
