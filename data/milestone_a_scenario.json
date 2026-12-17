@@ -2786,7 +2786,7 @@
       "scorch": true,
       "rekindle": true,
       "text": "Phoenix line of the Ashwing Brood. Its strikes leave the ground burning, and the first time it falls it collapses into an Ash Egg that can hatch again.",
-      "art_note": "All three stages are the approved bird rig bases from the art thread (kaiju_v2 true pixels: 96 / 128 / 160 px cells) drawn at 2x like the mechs (one pixel density for all units): 192 / 256 / 320 px against a 128 px mech.",
+      "art_note": "Stages redrawn 2026-12-17 with Nano Banana 2.1 (ComfyUI partner node) and approved by ONI: true pixels 96 / 128 / 160 px cells, feet unchanged. The layered look parts in assets/units/ashwing/ (custom wings/colours) are still the old bird.",
       "stage_native": [
         {
           "size": 96,
@@ -2837,7 +2837,7 @@
       },
       "stage_anims": [
         {
-          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
+          "note": "Nano Banana 2.1 line (ONI-approved 2026-12-17): stage I 'folded 1', II 'Try A', III 'inferno'. Poses drawn by Nano Banana, sampled on one shared pixel grid registered on the talons, snapped to the KAIJU NOIDS palette (tools/bake_ashwing_nb.py). Idle = breath + flame flicker, walk = hover flap (base/up/base/down), attack = wind-up, growing fire breath, recover.",
           "idle": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_idle.png",
             "w": 96,
@@ -2869,26 +2869,24 @@
           },
           "attack": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s1_fire_blast.png",
-            "w": 148,
+            "w": 160,
             "h": 96,
             "row": 0,
-            "frames": 10,
+            "frames": 8,
             "ms": [
-              180,
               140,
-              60,
-              60,
-              110,
-              100,
-              110,
-              90,
-              80,
+              180,
+              70,
+              70,
+              160,
+              120,
+              120,
               200
             ]
           }
         },
         {
-          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
+          "note": "Nano Banana 2.1 line (ONI-approved 2026-12-17): stage I 'folded 1', II 'Try A', III 'inferno'. Poses drawn by Nano Banana, sampled on one shared pixel grid registered on the talons, snapped to the KAIJU NOIDS palette (tools/bake_ashwing_nb.py). Idle = breath + flame flicker, walk = hover flap (base/up/base/down), attack = wind-up, growing fire breath, recover.",
           "idle": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_idle.png",
             "w": 128,
@@ -2920,26 +2918,24 @@
           },
           "attack": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s2_fire_blast.png",
-            "w": 204,
+            "w": 208,
             "h": 128,
             "row": 0,
-            "frames": 10,
+            "frames": 8,
             "ms": [
-              180,
               140,
-              60,
-              60,
-              110,
-              100,
-              110,
-              90,
-              80,
+              180,
+              70,
+              70,
+              160,
+              120,
+              120,
               200
             ]
           }
         },
         {
-          "note": "Art thread v3 2026-12-13 (anim_stage.py): idle breath + glow, hover flap (walk, lifted 14 px over a shadow), open-beak fire blast (attack). Folded in from the v0.10.9 branch.",
+          "note": "Nano Banana 2.1 line (ONI-approved 2026-12-17): stage I 'folded 1', II 'Try A', III 'inferno'. Poses drawn by Nano Banana, sampled on one shared pixel grid registered on the talons, snapped to the KAIJU NOIDS palette (tools/bake_ashwing_nb.py). Idle = breath + flame flicker, walk = hover flap (base/up/base/down), attack = wind-up, growing fire breath, recover.",
           "idle": {
             "sheet": "assets/units/kaiju_v2/anim/ashwing_s3_fire_idle.png",
             "w": 160,
@@ -2974,17 +2970,15 @@
             "w": 256,
             "h": 160,
             "row": 0,
-            "frames": 10,
+            "frames": 8,
             "ms": [
-              180,
               140,
-              60,
-              60,
-              110,
-              100,
-              110,
-              90,
-              80,
+              180,
+              70,
+              70,
+              160,
+              120,
+              120,
               200
             ]
           }
